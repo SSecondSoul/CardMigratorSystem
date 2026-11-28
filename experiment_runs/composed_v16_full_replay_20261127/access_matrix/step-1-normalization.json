@@ -1,0 +1,35 @@
+{
+  "changes": [
+    {
+      "end": 7208,
+      "replacement": "async save() {\n  if (this.data.get(\"locked\") || !this.data.get(\"dirty\")) return;\n  this.data.set(\"saveState\", \"saving\");\n  await Promise.resolve();\n  this.data.set(\"dirty\", false);\n  this.data.set(\"saveState\", \"saved\");\n  this.data.set(\"lastSaved\", new Date().toLocaleTimeString(\"zh-CN\", {\n    hour: \"2-digit\",\n    minute: \"2-digit\"\n  }));\n  this.fire(\"save\", JSON.parse(JSON.stringify(this.data.get(\"grants\"))));\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 6833
+    }
+  ],
+  "model_calls": 0,
+  "passes": [
+    {
+      "after_sha256": "99c2978919683eb95cb8ba12b430a3b17088c05941001990a7498c14807f6e30",
+      "before_sha256": "e40d1f738e8361d0e3ca30670cc7ad2595c2d3c46c8cfc497935bb20fa01ba31",
+      "changes": [
+        {
+          "end": 7208,
+          "replacement": "async save() {\n  if (this.data.get(\"locked\") || !this.data.get(\"dirty\")) return;\n  this.data.set(\"saveState\", \"saving\");\n  await Promise.resolve();\n  this.data.set(\"dirty\", false);\n  this.data.set(\"saveState\", \"saved\");\n  this.data.set(\"lastSaved\", new Date().toLocaleTimeString(\"zh-CN\", {\n    hour: \"2-digit\",\n    minute: \"2-digit\"\n  }));\n  this.fire(\"save\", JSON.parse(JSON.stringify(this.data.get(\"grants\"))));\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 6833
+        }
+      ],
+      "pass": 1,
+      "semantic_checks_ran": true
+    },
+    {
+      "after_sha256": "99c2978919683eb95cb8ba12b430a3b17088c05941001990a7498c14807f6e30",
+      "before_sha256": "99c2978919683eb95cb8ba12b430a3b17088c05941001990a7498c14807f6e30",
+      "changes": [],
+      "pass": 2,
+      "semantic_checks_ran": true
+    }
+  ],
+  "stop": "fixed_point"
+}

@@ -1,0 +1,33 @@
+test_actual_browser_nondefault_props_and_interaction_keep_source_initialization (test_raw_prop_initialization_v14.RawPropInitializationTests.test_actual_browser_nondefault_props_and_interaction_keep_source_initialization) ... FAIL
+test_declared_raw_prop_reads_are_repaired_not_preserved_in_san (test_raw_prop_initialization_v14.RawPropInitializationTests.test_declared_raw_prop_reads_are_repaired_not_preserved_in_san) ... FAIL
+test_unknown_instance_state_effects_and_mutations_are_still_rejected (test_raw_prop_initialization_v14.RawPropInitializationTests.test_unknown_instance_state_effects_and_mutations_are_still_rejected) ... ok
+test_validator_and_normalizer_share_source_proof_and_return_a_retested_candidate (test_raw_prop_initialization_loop_v14.RawPropInitializationLoopTests.test_validator_and_normalizer_share_source_proof_and_return_a_retested_candidate) ... FAIL
+
+======================================================================
+FAIL: test_actual_browser_nondefault_props_and_interaction_keep_source_initialization (test_raw_prop_initialization_v14.RawPropInitializationTests.test_actual_browser_nondefault_props_and_interaction_keep_source_initialization)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_raw_prop_initialization_v14.py", line 37, in test_actual_browser_nondefault_props_and_interaction_keep_source_initialization
+    self.assertFalse(raw['san']['errors'],raw['san']['errors'])
+AssertionError: ["san_render_failed:Cannot read properties of null (reading 'find')", 'san_interaction_failed:pick:No element found for selector: button'] is not false : ["san_render_failed:Cannot read properties of null (reading 'find')", 'san_interaction_failed:pick:No element found for selector: button']
+
+======================================================================
+FAIL: test_declared_raw_prop_reads_are_repaired_not_preserved_in_san (test_raw_prop_initialization_v14.RawPropInitializationTests.test_declared_raw_prop_reads_are_repaired_not_preserved_in_san)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_raw_prop_initialization_v14.py", line 18, in test_declared_raw_prop_reads_are_repaired_not_preserved_in_san
+    self.assertIn('restored_source_pure_prop_data_initialization_phase',r['changes'])
+AssertionError: 'restored_source_pure_prop_data_initialization_phase' not found in []
+
+======================================================================
+FAIL: test_validator_and_normalizer_share_source_proof_and_return_a_retested_candidate (test_raw_prop_initialization_loop_v14.RawPropInitializationLoopTests.test_validator_and_normalizer_share_source_proof_and_return_a_retested_candidate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_raw_prop_initialization_loop_v14.py", line 17, in test_validator_and_normalizer_share_source_proof_and_return_a_retested_candidate
+    self.assertIn(code,[e['code'] for e in before['validation_errors']])
+AssertionError: 'source_data_initialization_phase_not_landed' not found in ['missing_style_block', 'missing_require_datatypes', 'missing_data_types', 'vue_this_state']
+
+----------------------------------------------------------------------
+Ran 4 tests in 30.027s
+
+FAILED (failures=3)

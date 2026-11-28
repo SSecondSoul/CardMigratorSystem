@@ -1,0 +1,21 @@
+test_changed_delay_body_cleanup_escape_native_shadow_and_runtime_name_refuse (test_scoped_timer_handle_v17.ScopedTimerHandleTests.test_changed_delay_body_cleanup_escape_native_shadow_and_runtime_name_refuse) ... 
+  test_changed_delay_body_cleanup_escape_native_shadow_and_runtime_name_refuse (test_scoped_timer_handle_v17.ScopedTimerHandleTests.test_changed_delay_body_cleanup_escape_native_shadow_and_runtime_name_refuse) (source="<template><b>{{ticks}}</b></template><script>export default {data(){return {ticks:0}},mounted(){this._data=setInterval(()=>this.assignField('ticks',this.ticks+1),60000)},beforeDestroy(){clearInterval(this._data)},methods:{assignField(field,next){this[field]=next}}}</script><style></style>", code="<template><b>{{ticks}}</b></template><script>const san=require('san');const DataTypes=san.DataTypes;module.exports=san.defineComponent({dataTypes:{},initData(){return {ticks:0}},attached(){this._data=setInterval(()=>{this.data.set('ticks',this.data.get('ticks')+1)},60000)},disposed(){clearInterval(this._data)},assignField(field,next){this.data.set(field,next)}})</script><style></style>") ... FAIL
+test_closed_private_native_handle_and_ignored_callback_return_are_proven (test_scoped_timer_handle_v17.ScopedTimerHandleTests.test_closed_private_native_handle_and_ignored_callback_return_are_proven) ... ok
+test_names_are_not_tied_to_one_component_or_handle (test_scoped_timer_handle_v17.ScopedTimerHandleTests.test_names_are_not_tied_to_one_component_or_handle) ... ok
+
+======================================================================
+FAIL: test_changed_delay_body_cleanup_escape_native_shadow_and_runtime_name_refuse (test_scoped_timer_handle_v17.ScopedTimerHandleTests.test_changed_delay_body_cleanup_escape_native_shadow_and_runtime_name_refuse) (source="<template><b>{{ticks}}</b></template><script>export default {data(){return {ticks:0}},mounted(){this._data=setInterval(()=>this.assignField('ticks',this.ticks+1),60000)},beforeDestroy(){clearInterval(this._data)},methods:{assignField(field,next){this[field]=next}}}</script><style></style>", code="<template><b>{{ticks}}</b></template><script>const san=require('san');const DataTypes=san.DataTypes;module.exports=san.defineComponent({dataTypes:{},initData(){return {ticks:0}},attached(){this._data=setInterval(()=>{this.data.set('ticks',this.data.get('ticks')+1)},60000)},disposed(){clearInterval(this._data)},assignField(field,next){this.data.set(field,next)}})</script><style></style>")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_scoped_timer_handle_v17.py", line 38, in test_changed_delay_body_cleanup_escape_native_shadow_and_runtime_name_refuse
+    with self.subTest(source=source,code=code):self.assertEqual(proof(source,code)['status'],'unproven')
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'proven_for_source_internal_calls' != 'unproven'
+- proven_for_source_internal_calls
++ unproven
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 9.759s
+
+FAILED (failures=1)

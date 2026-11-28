@@ -1,0 +1,427 @@
+{
+  "control_gate_evidence": {
+    "complete": true,
+    "contract": "control_diagnostic_refinement_v1",
+    "source": [
+      {
+        "identity": "62a2e1eeafbc0e603d1ab964a0ecc73e60e626070ad8cdc6c56bb114bf971f29",
+        "parent_shape": "ff06588c56947902e066341018bba5bd374578e5af7d46b3229f6819b99d2ef0",
+        "path": "root.0.3"
+      }
+    ],
+    "source_snapshot": "368c885d83e4780637a46063617cd9481d6d53061bcd9c8325c6da78d2a77003",
+    "target": [
+      {
+        "identity": "62a2e1eeafbc0e603d1ab964a0ecc73e60e626070ad8cdc6c56bb114bf971f29",
+        "parent_shape": "f1a2e9088443a985c583459ad39dfbd7be50a2f66c8ffc55c1a2afb62b039250",
+        "path": "root.0.3"
+      }
+    ]
+  },
+  "coverage": "configured_props_and_representative_actions_only",
+  "default_recovery_binding": {
+    "changes": [
+      "restored_source_parent_prop_defaults"
+    ],
+    "code_sha256": "86fc6812b6e6af5b0a60846d991576bd5b835308078bd90ac075a6f5a1002a7c",
+    "complete": true,
+    "contract": "source_prop_defaults_runtime_recovery_v1",
+    "input_sha256": "8caf020974fba24a9883ffd5aafec2760016d0436c0eca8cb4d9e6c4253a0811",
+    "normalized_sha256": "8d51c929d6a79fd065931ea68a7c88d2c84dc910eba70eb988c75f2f9ea651ca",
+    "runtime_sha256": "50c9fae194bffc23a2c2c4eaafa6cc9286f42f13cab01cffc3d0c7c2e78d9777"
+  },
+  "diagnostics": [
+    {
+      "code": "source_computed_option_not_landed",
+      "details": {
+        "contract": "source_computed_option_shape_v1",
+        "name": "currentPhase",
+        "source_matched_relocation_eligible": true
+      },
+      "location": "script.computed.currentPhase",
+      "message": "Source computed value currentPhase is missing from San computed options; an ordinary method does not supply a reactive template value.",
+      "severity": "error",
+      "suggestion": "Preserve proven source lifecycle, watcher and method interface contracts; do not invent triggers or duplicate startup calls."
+    },
+    {
+      "code": "missing_prop_defaults",
+      "details": {
+        "affected_fields": [
+          "initialPhase",
+          "orderNumber"
+        ],
+        "contract": "prop_defaults_v1"
+      },
+      "location": "script",
+      "message": "\u4ee5\u4e0b\u5e26\u9ed8\u8ba4\u503c\u7684 Vue props \u672a\u5728 San initData \u4e2d\u843d\u5730\uff1aorderNumber, initialPhase\u3002",
+      "severity": "error",
+      "suggestion": "\u5c06 SSM props.default \u7684\u7b49\u4ef7\u503c\u4f5c\u4e3a\u540c\u540d\u5b57\u6bb5\u52a0\u5165 initData \u8fd4\u56de\u5bf9\u8c61\u3002"
+    },
+    {
+      "code": "rendered_dom_mismatch",
+      "comparison_policy": {
+        "approved": true,
+        "limitations": [
+          "raw_DOM_and_attribute_presence_retained",
+          "unknown_dependencies_keep_strict_comparison",
+          "not_arbitrary_external_DOM_observer_equivalence"
+        ],
+        "operations": [
+          "empty_class_presence",
+          "html_class_token_whitespace_order_duplicates"
+        ],
+        "reasons": [],
+        "scope": "comparison_only_self_contained_data_components_without_detected_DOM_or_CSS_attribute_observation",
+        "version": "class_serialization_v2"
+      },
+      "differences": [
+        {
+          "actual": "#text:\u8ba2\u5355",
+          "expected": "#text:\u8ba2\u5355 A-1024",
+          "path": "root.0.0.0.0"
+        },
+        {
+          "actual": null,
+          "expected": "#text:\u5df2\u6253\u5305",
+          "path": "root.0.0.1.0"
+        },
+        {
+          "actual": null,
+          "expected": "#text:\u5305\u88f9\u7b49\u5f85\u63fd\u6536",
+          "path": "root.0.2.0"
+        }
+      ],
+      "interpretation": "Equal live values do not prove HTML attribute presence equivalent; keep strict comparison unless an explicit policy is approved.",
+      "live_control_state": {
+        "differences": [],
+        "equal": true,
+        "paths_equal": true,
+        "scope": "captured_live_control_properties_not_attribute_equivalence",
+        "source_count": 1,
+        "target_count": 1,
+        "values_equal_in_order": true
+      },
+      "message": "Rendered DOM differs; preserve source structure and observable attributes.",
+      "raw_differences": [
+        {
+          "actual": "#text:\u8ba2\u5355",
+          "expected": "#text:\u8ba2\u5355 A-1024",
+          "path": "root.0.0.0.0"
+        },
+        {
+          "actual": null,
+          "expected": "#text:\u5df2\u6253\u5305",
+          "path": "root.0.0.1.0"
+        },
+        {
+          "actual": "span|",
+          "expected": "span|class=",
+          "path": "root.0.1.1"
+        },
+        {
+          "actual": "span|",
+          "expected": "span|class=",
+          "path": "root.0.1.2"
+        },
+        {
+          "actual": null,
+          "expected": "#text:\u5305\u88f9\u7b49\u5f85\u63fd\u6536",
+          "path": "root.0.2.0"
+        }
+      ],
+      "representation_differences": [
+        {
+          "attribute": "class",
+          "kind": "empty_class_presence",
+          "normalized": true,
+          "path": "root.0.1.1",
+          "source": "",
+          "target": null
+        },
+        {
+          "attribute": "class",
+          "kind": "empty_class_presence",
+          "normalized": true,
+          "path": "root.0.1.2",
+          "source": "",
+          "target": null
+        }
+      ]
+    }
+  ],
+  "different_pixel_ratio": 0.010657986111111111,
+  "dimensions": {
+    "compile_runtime": "pass",
+    "interaction": "not_run",
+    "source_baseline": "pass",
+    "static": "fail",
+    "structure": "fail",
+    "visual": "pass"
+  },
+  "dom_comparison_policy": {
+    "approved": true,
+    "limitations": [
+      "raw_DOM_and_attribute_presence_retained",
+      "unknown_dependencies_keep_strict_comparison",
+      "not_arbitrary_external_DOM_observer_equivalence"
+    ],
+    "operations": [
+      "empty_class_presence",
+      "html_class_token_whitespace_order_duplicates"
+    ],
+    "reasons": [],
+    "scope": "comparison_only_self_contained_data_components_without_detected_DOM_or_CSS_attribute_observation",
+    "version": "class_serialization_v2"
+  },
+  "dom_differences": [
+    {
+      "actual": "#text:\u8ba2\u5355",
+      "expected": "#text:\u8ba2\u5355 A-1024",
+      "path": "root.0.0.0.0"
+    },
+    {
+      "actual": null,
+      "expected": "#text:\u5df2\u6253\u5305",
+      "path": "root.0.0.1.0"
+    },
+    {
+      "actual": null,
+      "expected": "#text:\u5305\u88f9\u7b49\u5f85\u63fd\u6536",
+      "path": "root.0.2.0"
+    }
+  ],
+  "dom_normalization_changes": [
+    {
+      "change": "empty_class_presence_removed_from_comparison_copy",
+      "path": "source.root.0.1.1"
+    },
+    {
+      "change": "empty_class_presence_removed_from_comparison_copy",
+      "path": "source.root.0.1.2"
+    }
+  ],
+  "dom_representation_differences": [
+    {
+      "attribute": "class",
+      "kind": "empty_class_presence",
+      "normalized": true,
+      "path": "root.0.1.1",
+      "source": "",
+      "target": null
+    },
+    {
+      "attribute": "class",
+      "kind": "empty_class_presence",
+      "normalized": true,
+      "path": "root.0.1.2",
+      "source": "",
+      "target": null
+    }
+  ],
+  "dom_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 3,
+    "similarity": 0.8,
+    "source_nodes": 15,
+    "target_nodes": 13
+  },
+  "embedding_similarity": {
+    "similarity": null,
+    "status": "not_configured"
+  },
+  "functional_equivalence": "not_proven",
+  "images": {
+    "heatmap": {
+      "kind": "screenshot",
+      "relative_path": "migrations/5f50d336ed884c6bb0e572d3e74600d6/evaluations/0/heatmap.png",
+      "sha256": "7d59e6064707dc882ecfac915805138415fed66c472f7ff2915857949c01e6cb"
+    },
+    "san": {
+      "kind": "screenshot",
+      "relative_path": "migrations/5f50d336ed884c6bb0e572d3e74600d6/evaluations/0/san.png",
+      "sha256": "095c087ab206f512f2da296cf1e124b512714c0a3ce4df9515a62f7dbee3a032"
+    },
+    "vue": {
+      "kind": "screenshot",
+      "relative_path": "migrations/5f50d336ed884c6bb0e572d3e74600d6/evaluations/0/vue.png",
+      "sha256": "7db4eb83a34fae1f3ab260674f2ea5aa7edfe39b9718ea2618735e7e06217d28"
+    }
+  },
+  "initial_control_state": {
+    "differences": [],
+    "equal": true,
+    "paths_equal": true,
+    "scope": "captured_live_control_properties_not_attribute_equivalence",
+    "source_count": 1,
+    "target_count": 1,
+    "values_equal_in_order": true
+  },
+  "initialization_recovery_binding": {
+    "changes": [],
+    "code_sha256": "86fc6812b6e6af5b0a60846d991576bd5b835308078bd90ac075a6f5a1002a7c",
+    "complete": true,
+    "contract": "source_pure_data_initialization_runtime_recovery_v1",
+    "input_sha256": "8caf020974fba24a9883ffd5aafec2760016d0436c0eca8cb4d9e6c4253a0811",
+    "normalized_sha256": "86fc6812b6e6af5b0a60846d991576bd5b835308078bd90ac075a6f5a1002a7c",
+    "runtime_sha256": "6b2aa57bee04a6e8a9bbe0420c8c7b8646e80426da0f21490eafb7ace48c29dd"
+  },
+  "interaction": [],
+  "passed": false,
+  "projection_limitations": [
+    "mixed_text_child_order_checked_by_legacy_static_and_rendered_dom_not_ssm_ted",
+    "key_identity_not_proven_by_ted",
+    "script_binding_event_style_dimensions_checked_by_legacy_validator"
+  ],
+  "raw_dom_differences": [
+    {
+      "actual": "#text:\u8ba2\u5355",
+      "expected": "#text:\u8ba2\u5355 A-1024",
+      "path": "root.0.0.0.0"
+    },
+    {
+      "actual": null,
+      "expected": "#text:\u5df2\u6253\u5305",
+      "path": "root.0.0.1.0"
+    },
+    {
+      "actual": "span|",
+      "expected": "span|class=",
+      "path": "root.0.1.1"
+    },
+    {
+      "actual": "span|",
+      "expected": "span|class=",
+      "path": "root.0.1.2"
+    },
+    {
+      "actual": null,
+      "expected": "#text:\u5305\u88f9\u7b49\u5f85\u63fd\u6536",
+      "path": "root.0.2.0"
+    }
+  ],
+  "raw_dom_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 5,
+    "similarity": 0.6666666666666667,
+    "source_nodes": 15,
+    "target_nodes": 13
+  },
+  "required": [
+    "static",
+    "compile_runtime",
+    "structure",
+    "visual",
+    "source_baseline"
+  ],
+  "revision_sha256": "86fc6812b6e6af5b0a60846d991576bd5b835308078bd90ac075a6f5a1002a7c",
+  "source_ast_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 1,
+    "similarity": 0.9230769230769231,
+    "source_nodes": 13,
+    "target_nodes": 13
+  },
+  "source_blocked": false,
+  "source_diagnostics": [],
+  "source_method_contracts": [
+    {
+      "legacy_wrapper": false,
+      "name": "advance",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    }
+  ],
+  "ssim": 0.9773170023505122,
+  "structure_differences": [],
+  "structure_projection": "ssm_v3_symmetric_class_tokens_ordered_conditional_siblings_v4",
+  "structure_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 0,
+    "similarity": 1.0,
+    "source_nodes": 9,
+    "target_nodes": 9
+  },
+  "styles": {
+    "compared_properties": 143,
+    "differences": [
+      {
+        "path": "root",
+        "property": "height",
+        "source": "182px",
+        "target": "173px"
+      },
+      {
+        "path": "root.0",
+        "property": "height",
+        "source": "144px",
+        "target": "135px"
+      },
+      {
+        "path": "root.0.0",
+        "property": "height",
+        "source": "24px",
+        "target": "19px"
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "width",
+        "source": "71.5469px",
+        "target": "26px"
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "height",
+        "source": "24px",
+        "target": "19px"
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "width",
+        "source": "48px",
+        "target": "0px"
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "height",
+        "source": "24px",
+        "target": "19px"
+      },
+      {
+        "path": "root.0.2",
+        "property": "height",
+        "source": "24px",
+        "target": "20px"
+      }
+    ],
+    "matching": "child_index_path",
+    "similarity": 0.9440559440559441,
+    "truncated": false
+  },
+  "syntax": {
+    "diagnostic_count": 0,
+    "diagnostic_limit": 128,
+    "diagnostics": [],
+    "overflow": false,
+    "policy": "target_syntax_first_v1",
+    "status": "pass"
+  },
+  "target_warnings": [],
+  "thresholds": {
+    "pixel_difference": 0.05,
+    "structure": 0.95,
+    "ui": 0.95
+  },
+  "timing_ms": {
+    "source": 899.9007000000001,
+    "target": 713.4281999999998
+  },
+  "ui_restoration": 97.42722941531116
+}

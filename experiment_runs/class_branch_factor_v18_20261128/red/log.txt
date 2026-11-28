@@ -1,0 +1,44 @@
+test_changed_conditions_missing_tokens_and_merged_boundaries_still_fail (test_class_branch_factor_v18.ClassBranchTests.test_changed_conditions_missing_tokens_and_merged_boundaries_still_fail) ... ok
+test_real_browser_matches_both_boolean_states (test_class_branch_factor_v18.ClassBranchTests.test_real_browser_matches_both_boolean_states) ... FAIL
+test_same_static_prefix_in_both_branches_is_proven_without_code_edits (test_class_branch_factor_v18.ClassBranchTests.test_same_static_prefix_in_both_branches_is_proven_without_code_edits) ... FAIL
+
+======================================================================
+FAIL: test_real_browser_matches_both_boolean_states (test_class_branch_factor_v18.ClassBranchTests.test_real_browser_matches_both_boolean_states)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_class_branch_factor_v18.py", line 53, in test_real_browser_matches_both_boolean_states
+    self.assertEqual(self.analyze()['findings'], [])
+AssertionError: Lists differ: [{'code': 'source_class_binding_not_landed[145 chars]t.'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'code': 'source_class_binding_not_landed', 'location': 'template/main[0]/div[1]@class', 'message': 'Source conditional class tokens/conditions are not proven on the corresponding element.'}
+
++ []
+- [{'code': 'source_class_binding_not_landed',
+-   'location': 'template/main[0]/div[1]@class',
+-   'message': 'Source conditional class tokens/conditions are not proven on the '
+-              'corresponding element.'}]
+
+======================================================================
+FAIL: test_same_static_prefix_in_both_branches_is_proven_without_code_edits (test_class_branch_factor_v18.ClassBranchTests.test_same_static_prefix_in_both_branches_is_proven_without_code_edits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_class_branch_factor_v18.py", line 30, in test_same_static_prefix_in_both_branches_is_proven_without_code_edits
+    self.assertEqual(actual['findings'], [])
+AssertionError: Lists differ: [{'code': 'source_class_binding_not_landed[145 chars]t.'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'code': 'source_class_binding_not_landed', 'location': 'template/main[0]/div[1]@class', 'message': 'Source conditional class tokens/conditions are not proven on the corresponding element.'}
+
++ []
+- [{'code': 'source_class_binding_not_landed',
+-   'location': 'template/main[0]/div[1]@class',
+-   'message': 'Source conditional class tokens/conditions are not proven on the '
+-              'corresponding element.'}]
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.510s
+
+FAILED (failures=2)

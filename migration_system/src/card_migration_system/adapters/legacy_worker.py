@@ -17,7 +17,10 @@ def main():
     from migration_pipeline.utils.repair_prompt import RepairPromptInput, build_repair_prompt
     with tempfile.TemporaryDirectory(prefix='cardmig-check-') as directory:
         vue = Path(directory) / 'Source.vue'
-        vue.write_text(value['source'], encoding='utf-8')
+        # Preserve uploaded bytes. On Windows write_text(newline=None) expands
+        # CRLF to CRCRLF; the next universal-newline read inserts real blank
+        # lines inside inline templates and breaks source/SSM AST ownership.
+        vue.write_bytes(value['source'].encode('utf-8'))
         # The constructor of RepairStage and its .run() are NEVER called.
         with contextlib.redirect_stdout(io.StringIO()):
             if value['action'] == 'validate':

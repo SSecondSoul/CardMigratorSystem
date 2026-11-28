@@ -1,0 +1,755 @@
+Repair context policy:
+{"error_counts":{"rendered_dom_mismatch":1,"source_dynamic_assignment_unproven":1},"notice":"Evidence is a repair-only projection, not a complete source specification or a pass. Preserve all unlisted correct code and source contracts. Omitted observations and SSM fields are not absent features or resolved errors. Full source-bound evidence remains local. Never delete behavior or change thresholds to satisfy this prompt.","policy":"repair-evidence-projection-v3","required_quality_dimensions":["static","compile_runtime","structure","visual","source_baseline"],"ssm_selection":{"omitted_sections":["event_model","migration_hints","style_model","styles","sub_components"],"selected_sections":["binding_graph","metadata","san_generation_contract","schema_name","schema_version","script","template"],"selection":"error_related_sections","source_methods_defaults_and_selected_sections_not_truncated":true,"unknown_codes":[]},"thresholds":{"pixel_difference":0.05,"structure":0.95,"ui":0.95}}
+
+San data access rule: never destructure this.data or treat it as a plain object. Read fields separately, for example const initialGroups = this.data.get('initialGroups'), then write state with this.data.set(...). This also applies inside every inline child: if a Vue prop is named data, use this.data.get('data').map(...) and this.data.get('data').length, never this.data.map(...) or this.data.length. San initData runs before this.data exists, including in inline children: never read this.data or prop values there; return defaults and copy props into derived state in inited(), watching the prop if it can change. Computed values must be read with this.data.get('computedName'), not this.computedName. San computed callbacks do not receive the full component instance: never call this.getX() or any other component method inside computed; use pure helper functions with explicit data arguments. In every inline child template, on-* handlers must call component methods, not assign state directly: use on-mouseenter="setHoveredIndex(index)" with a method that calls this.data.set('hoveredIndex', index), never on-mouseenter="hoveredIndex = index". San this.fire(name, payload) carries one payload: do not pass separate key and value arguments. Fire {key, value} and unpack $event.key/$event.value in the parent binding. San event attributes must have a nonempty method handler. Put modifiers in the event value, for example on-submit="prevent:handleSubmit" and on-click="stop:handleClick", never on-submit.prevent or on-click.stop. For loop item and index aliases use s-for="item, index in items trackby item.id", never Vue's parenthesized (item, index) tuple. Preserve source-scoped native DOM modifiers: self must check event.target === event.currentTarget before the original action, even for a boolean assignment; a modifier-only dragover.prevent requires a real no-op handler with prevent, not an empty event. Native drop/dragend names must not be confused with custom drag-start/drag-end events. Restore loop alias/key syntax only with matching source element and loop/conditional scopes; do not invent identities or drop conflicting keys. Binding restoration alone does not prove the drag method's dataTransfer effects. San parses unknown enter modifiers but does not enforce Enter-only filtering: use an explicit keyboard guard with $event instead of trusting enter:handler. Computed entries are values, not callable formatters: when an inline child template uses formatDate(task.dueDate) or formatTrend(trend), define a top-level child method accepting that argument, not computed: { formatDate() { ... } }. For source-backed callable formatters, retain literal lookup tables, empty-value fallbacks and date/locale formatting exactly as in the registered Vue child. Preserve all call arguments and review script-side computed consumers before changing the contract. Do not call Math.abs(...) directly inside inline San template interpolation; call a component method such as formatChange(change). Avoid member calls in inline child render expressions: move collection checks and string formatting into top-level child methods, passing every reactive receiver and argument explicitly. Convert Vue object-style bindings to CSS strings, for example style="{{ 'background-color: ' + insight.color + ';' }}".
+Object-style Vue :class bindings must be converted to a San string expression. Each template element must have exactly one class attribute; merge static and dynamic classes. Class binding contract (parent AND every inline child): use one class attribute per element. Convert every literal-key Vue :class object entry to its complete conditional string, preserving all keys, conditions, dependencies and static classes. For example class="task-manager {{ isDarkMode ? 'dark-theme' : '' }} {{ isCompactMode ? 'compact-mode' : '' }}". Never emit class="base {{ 'dark-theme': isDarkMode, 'compact-mode': isCompactMode }}" or class="{{ { active: flag } }}" or class="{{{ selected: condition }}}" triple-brace object syntax. San may accept only a literal prefix without reporting a compile error; compile success is not full-expression or behavior proof. Do not replace conditions with always-on class tokens. Do not guess dynamic keys, spreads or unmapped source scopes; keep unsupported cases explicit for review.
+San s-if/s-else-if/s-for directive values use raw expressions: s-if="showSettings" and s-for="item in items trackby item.id". Never use s-if="{{showSettings}}", s-if="{= showSettings =}", or s-for="{{item in items}}".
+Define every JavaScript identifier used in the San components registry. For each SSM component whose definition_location is inline, migrate inline_definition.source_code to a complete local san.defineComponent definition before the parent component; never replace a source identifier with an undefined placeholder. Custom-element tag names with hyphens are STRING KEYS, never JavaScript variables: use const StatCard = san.defineComponent({...}) and components: {'stat-card': StatCard}, not const stat-card or components: {'stat-card': stat-card}. Verify every registry value names a declared identifier. For child custom events, explicitly forward the single payload with on-save="saveSettings($event)" when the parent handler needs it. Preserve modal backdrop-only close behavior: clicks inside modal content must not close it. This is a standalone San file: never use require('./Child') or another external require for an inline child.
+San this.watch(path, listener) requires a callable second argument. Never pass a Vue watch descriptor such as {handler() {}, immediate: true, deep: true} directly; extract a function callback and preserve immediate/deep behavior deliberately. An object listener may compile but fails at runtime with listener.call is not a function.
+If Vue defines a business method named initData, rename that business method in San, update all calls, and preserve mounted calls in attached(). San initData must remain only the state factory that returns defaults.
+你是一个 Vue 到 San 迁移修复专家。请根据 SSM、当前 San 代码和校验报告，修复 San 单文件组件。
+修复目标：输出必须满足下面列出的 San 结构、语法和渲染一致性规则；不要只生成语义上看起来像 San 的代码。
+
+输出要求：
+1. 只输出完整 .san 文件内容，不要输出解释、标题或 Markdown 代码围栏。
+2. 必须包含 <template>、<script>、<style> 三段。
+3. <script> 中必须使用 const san = require('san')、const DataTypes = san.DataTypes、module.exports = san.defineComponent(...)。
+4. Vue props 必须迁移为 San dataTypes，禁止在 san.defineComponent 中输出 props: {...}。
+5. initData() 只能返回稳定默认数据对象；Vue props 的 default（包括数组/对象工厂默认值）必须作为同名字段落入 initData；Vue data() 的全部初始值必须精确等价地保留，包括嵌套对象、数组、数字和启用项集合，不得用空字符串、空数组或删减后的集合替代；如果内部 data 依赖 props，必须在 inited() 中用 this.data.get('propName') 读取并 this.data.set(...) 同步。
+6. 组件状态读写必须使用 this.data.get('field') 和 this.data.set('field', value)；禁止直接修改 this.data.get(...) 或 computed 返回的对象/数组及其子对象，例如 selectedAsset.decision = value、note.resolved = true、nodes.push(node)、edges.splice(...)、node.status = status；必须用 map、filter、concat、Object.assign({}, ...) 或对象展开创建新的对象/数组，再通过 this.data.set('assets', nextAssets)、this.data.set('nodes', nextNodes) 等方式写回根字段；San computed 的结果也在 data store 中，computed 之间的依赖以及普通方法读取 computed 时必须使用 this.data.get('computedName')，禁止 this.computed.foo()；Vue 的 this.$emit(...) 或 emitEvent 包装方法必须迁移为 this.fire(...)，禁止 this.props、this.xxx 状态读写、this.$emit 和用 this.dispatch(...) 代替自定义事件。
+7. 父组件以及每一个内联子组件的方法都必须直接定义在各自 san.defineComponent 顶层；逐个检查所有组件对象，任何位置都禁止保留 Vue 的 methods: {...} 包裹。
+8. template 必须使用 San 语法：on-click、s-if、s-for；保留事件调用的全部参数，例如 on-click="move(-1)"、on-click="select(task.id)"；Vue v-for 的循环项和索引别名必须完整迁移，如果模板表达式使用 index，就必须显式写成 s-for="phase, index in phases trackby phase.key"，禁止只声明 phase 却继续引用未绑定的 index；Vue v-for 的 :key 必须写入 s-for 的 trackby 子句，例如 s-for="task in tasks trackby task.id"，禁止输出独立 key="{{ task.id }}"、key="{= task.id =}" 或 trackby="task.id" 属性；所有 {{ ... }} 和 {= ... =} 插值必须完整闭合；双向绑定 {= assignable.path =} 只用于源 Vue v-model 对应的原生 input/select/textarea 可赋值路径；Vue :prop 和普通自定义组件 props 必须保持单向 {{ ... }}，例如 value="{{ stat.value }}"，禁止写成 value="{= stat.value =}"；方法调用、computed、disabled、checked、selected 等派生表达式也必须使用单向插值，例如 checked="{{ isEnabled(rule.id, enabled) }}" 和 disabled="{{ expression }}"，禁止 disabled="{= expression =}"；class、style、checked、selected、disabled 等属性、s-if/s-for 指令以及文本插值调用普通方法时，不得把响应式依赖只隐藏在方法内部的 this.data.get(...) 中；必须保留 Vue 模板表达式中的完整参数，或将依赖字段显式传入，例如 class="{{ rowClass(row, winnerId, leaderId) }}"、class="{{ slotClass(device.id, hour, schedule) }}"、s-if="isOpen(module.id, openIds)"、s-for="lesson in visibleLessons(module.lessons, completedIds, unfinishedOnly) trackby lesson.id"、checked="{{ isSelected(row.id, selectedIds) }}"；禁止丢失参数、使用 data-args/getAttribute 绕行，或保留 @click、v-if、v-for、v-model、:class 等 Vue 模板语法。
+9. style 标签必须写成 <style>，禁止输出 <style scoped>；必须保留原有 class 名和样式内容。
+10. 不要重新设计组件，不要引入外部依赖，不要删除已有 DOM 节点、文本、class 或样式。
+11. Vue 生命周期必须完整迁移：created 中的 prop 派生状态初始化放入 inited，mounted 中的初始方法调用和副作用放入 attached，beforeDestroy/destroyed 中的定时器或监听清理放入 disposed；不能只保留空钩子或只保留钩子名称。依赖 prop 的 data 不得在 initData() 中使用 this.propName 初始化，必须先返回稳定占位值，再在 inited() 中用 this.data.get('propName') 读取、复制并通过 this.data.set(...) 写入。Vue watch: {...} 不会被 San 自动注册，必须把 this.watch('field', handler) 调用直接放在 inited() 或 attached() 内；禁止定义未被生命周期调用的普通 watch() 方法来包裹 this.watch(...)。
+12. 如果 DOM 对比报告指出缺失/新增/变化节点，优先修复 template 结构。
+13. 必须保留 Vue template 的 DOM 子节点顺序；元素和文本都存在但顺序改变仍属于错误。特别检查 label/th/footer 中 input 或 checkbox 与相邻文字、百分号、按钮的先后关系，不要用 CSS order 或 flex 排序掩盖模板顺序差异。
+14. value、checked、selected、disabled 等关键属性必须逐元素保留 Vue 原表达式，禁止把相邻或同级元素的条件合并进来。例如 select 的 :disabled="previewMode" 必须迁移为 disabled="{{ previewMode }}"，不能误用旁边按钮的 !canConnect || previewMode。
+15. 补充要求：优先修复 validate 与 visual_eval 报告中指出的问题，保持原有 DOM 结构、文本、class 和样式。
+
+修复前请按下面清单自检，但最终不要输出清单：
+- 父组件和每一个内联子组件中是否存在 props:、methods:、this.props、this.$emit、this.dispatch、<style scoped>、@click、v-if、v-for、v-model、:class？如果存在，必须改掉。
+- SSM props 是否全部出现在 dataTypes 中？
+- 带 default 的 Vue props 是否以同名字段和等价默认值出现在 initData 中？
+- Vue data() 中每个初始值是否精确保留了原始类型、嵌套内容、数组元素和数值，而不是空值或删减值？
+- computed 之间以及普通方法中是否只通过 this.data.get('computedName') 读取 computed，且完全不存在 this.computed.foo()？
+- 是否直接修改了 this.data.get(...) 或 computed 返回的对象、数组、数组元素及嵌套属性，或对其调用 push/splice/sort？所有此类更新是否改为创建新值并通过 this.data.set(...) 写回根字段？
+- created/mounted/beforeDestroy/destroyed 是否分别完整迁移到 inited/attached/disposed，且源钩子中的初始化、方法调用、定时器创建和清理均已保留？
+- 依赖 prop 的 data 是否在 inited() 中通过 this.data.get('propName') 初始化；所有 Vue watch 是否直接在 inited()/attached() 内使用 this.watch(...) 实际注册，而不是保留 watch: {...} 或未调用的普通 watch() 方法？
+- DOM 子节点顺序是否与 Vue 完全一致，尤其是 input/checkbox 与文字、百分号、按钮的相邻顺序？
+- 所有 {= ... =} 是否都来自源 Vue v-model 的原生表单可赋值路径；Vue :prop 和普通自定义组件 props 是否保持 {{ ... }} 单向绑定；disabled、checked、selected、方法调用和 computed 等派生表达式是否使用 {{ ... }}？
+- value、checked、selected、disabled 是否逐元素保留了 Vue 原表达式，而没有合并相邻元素的条件？
+- class、style、checked、selected、disabled、s-if、s-for 和文本插值中调用的普通方法是否隐藏读取了响应式字段？Vue 原表达式中的 openIds、completedIds、unfinishedOnly 等参数是否完整保留并显式传入？
+- Vue v-for 的循环项和索引别名是否完整迁移；模板中使用的 index/idx/$index 是否已在对应 s-for 中显式声明？所有 {{ ... }} 和 {= ... =} 是否完整闭合；Vue v-for 的 :key 是否迁移为 s-for 内联 trackby，且不存在独立 key 或 trackby 属性？
+- 事件绑定中的参数是否完整保留，且没有 data-args/getAttribute 绕行？
+- SSM data 字段是否全部在 initData 或 this.data.set 中有对应？
+- SSM 事件 handler 是否同时在 template 的 on-* 和 script 顶层方法中存在？
+
+--- Source File ---
+unknown
+
+--- Expected San Contract From SSM ---
+{
+  "component_name": "GradebookMatrix",
+  "props_must_be_dataTypes": [
+    "assignments",
+    "courseTitle",
+    "initialStudents"
+  ],
+  "data_fields_to_preserve": [
+    "changeCount",
+    "failingOnly",
+    "lastEdited",
+    "published",
+    "selectedId",
+    "sortMode",
+    "students",
+    "weights"
+  ],
+  "data_initial_values_to_preserve": [
+    {
+      "name": "students",
+      "expression": "[]",
+      "statically_evaluated": true,
+      "value": []
+    },
+    {
+      "name": "weights",
+      "expression": "{}",
+      "statically_evaluated": true,
+      "value": {}
+    },
+    {
+      "name": "sortMode",
+      "expression": "\"name\"",
+      "statically_evaluated": true,
+      "value": "name"
+    },
+    {
+      "name": "failingOnly",
+      "expression": "false",
+      "statically_evaluated": true,
+      "value": false
+    },
+    {
+      "name": "selectedId",
+      "expression": "null",
+      "statically_evaluated": true,
+      "value": null
+    },
+    {
+      "name": "published",
+      "expression": "false",
+      "statically_evaluated": true,
+      "value": false
+    },
+    {
+      "name": "changeCount",
+      "expression": "0",
+      "statically_evaluated": true,
+      "value": 0
+    },
+    {
+      "name": "lastEdited",
+      "expression": "\"\"",
+      "statically_evaluated": true,
+      "value": ""
+    }
+  ],
+  "computed_logic_to_preserve": [
+    {
+      "name": "rows",
+      "source": "{\n      const weights = this.weights; const totalWeight = Object.keys(weights).reduce((sum, key) => sum + weights[key], 0) || 1; const rows = this.students.map(student => { const total = this.assignments.reduce((sum, item) => sum + (student.grades[item.id] || 0) * (weights[item.id] || 0), 0) / totalWeight; return Object.assign({}, student, { total: Math.round(total), failing: total < 60 }); }); const filtered = this.failingOnly ? rows.filter(row => row.failing) : rows; return filtered.slice().sort((a, b) => this.sortMode === 'score' ? b.total - a.total : a.name.localeCompare(b.name, 'zh-CN'));\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "classAverage",
+      "source": "{\n      const rows = this.rows; return rows.length ? Math.round(rows.reduce((sum, row) => sum + row.total, 0) / rows.length) : 0;\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "passRate",
+      "source": "{\n      const rows = this.rows; return rows.length ? Math.round(rows.filter(row => !row.failing).length / rows.length * 100) : 0;\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "selectedStudent",
+      "source": "{\n      return this.students.find(item => item.id === this.selectedId) || null;\n    }",
+      "source_is_complete": true
+    }
+  ],
+  "method_logic_to_preserve": [
+    {
+      "name": "setValue",
+      "source": "{ this[key] = value; }",
+      "source_is_complete": true
+    },
+    {
+      "name": "emitEvent",
+      "source": "{ this.$emit(name, payload); }",
+      "source_is_complete": true
+    },
+    {
+      "name": "updateSort",
+      "source": "{\n      this.setValue('sortMode', event.target.value);\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "toggleFailing",
+      "source": "{\n      this.setValue('failingOnly', event.target.checked);\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "selectStudent",
+      "source": "{\n      this.setValue('selectedId', id);\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "closeDetail",
+      "source": "{\n      this.setValue('selectedId', null);\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "updateGrade",
+      "source": "{\n      const value = Math.max(0, Math.min(100, Number(event.target.value) || 0)); this.setValue('students', this.students.map(student => student.id === studentId ? Object.assign({}, student, { grades: Object.assign({}, student.grades, { [assignmentId]: value }) }) : student)); this.setValue('changeCount', this.changeCount + 1); this.setValue('lastEdited', studentId + ':' + assignmentId); this.emitEvent('grade-change', { studentId, assignmentId, value });\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "updateWeight",
+      "source": "{\n      this.setValue('weights', Object.assign({}, this.weights, { [id]: Number(event.target.value) || 0 })); this.setValue('changeCount', this.changeCount + 1);\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "resetWeights",
+      "source": "{\n      const next = {}; this.assignments.forEach(item => { next[item.id] = item.weight; }); this.setValue('weights', next); this.setValue('changeCount', this.changeCount + 1);\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "publish",
+      "source": "{\n      this.setValue('published', true); this.emitEvent('publish', this.rows.map(row => ({ id: row.id, total: row.total })));\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "gradeClass",
+      "source": "{\n      return value < 60 ? 'low' : value >= 90 ? 'high' : '';\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "letterGrade",
+      "source": "{\n      return value >= 90 ? 'A' : value >= 80 ? 'B' : value >= 70 ? 'C' : value >= 60 ? 'D' : 'F';\n    }",
+      "source_is_complete": true
+    }
+  ],
+  "computed_to_preserve": [
+    "classAverage",
+    "passRate",
+    "rows",
+    "selectedStudent"
+  ],
+  "watch_to_preserve": [
+    "changeCount"
+  ],
+  "components_to_define_and_register": [],
+  "reserved_san_method_collisions": [],
+  "event_handlers_to_define_and_bind": [
+    "closeDetail",
+    "publish",
+    "resetWeights",
+    "selectStudent",
+    "toggleFailing",
+    "updateGrade",
+    "updateSort",
+    "updateWeight"
+  ],
+  "required_san_patterns": [
+    "dataTypes: { ... } for props",
+    "initData() { return { ... } } for defaults",
+    "never destructure this.data; read each field with this.data.get('field')",
+    "all Vue data() initial values preserved exactly, including nested objects, arrays, numbers, and enabled-item collections",
+    "inited() with this.data.get('propName') and this.data.set(...) when data depends on props",
+    "created/mounted/beforeDestroy/destroyed lifecycle behavior preserved in inited/attached/disposed, including initialization, method calls, and timer cleanup",
+    "Vue watchers registered by calling this.watch(...) directly inside San inited() or attached()",
+    "every inline Vue subcomponent migrated from inline_definition.source_code to a defined local san.defineComponent identifier and registered under its source tag",
+    "standalone San output imports only require('san'); no require('./Child') or other external module",
+    "Vue business method initData renamed to avoid collision with San initData, with mounted call sites preserved in attached",
+    "DOM child order preserved exactly, especially input/checkbox relative to adjacent text, percent signs, and buttons",
+    "computed values must be read with this.data.get('computedName') from methods and other computed functions",
+    "nested objects and arrays from this.data.get(...) or computed values are updated immutably and written back with this.data.set(...) instead of property assignment or push/splice",
+    "two-way binding only for native form assignable paths originating from Vue v-model; Vue :prop and ordinary custom-component props remain one-way {{ ... }} bindings",
+    "disabled/checked/selected use one-way {{ ... }} interpolation, never {= ... =}",
+    "Vue object-style :class bindings are converted to San string expressions using ternaries and concatenation",
+    "each template element has exactly one class attribute, with static and dynamic classes merged",
+    "critical value/checked/selected/disabled expressions remain attached to the same source element and never absorb conditions from adjacent elements",
+    "reactive values used by class/style/checked/selected/disabled/s-if/s-for/text method calls must appear in the template expression or be passed explicitly as method arguments",
+    "inline child render expressions call top-level child methods with explicit reactive receiver and arguments instead of member methods",
+    "every loop item/index alias referenced by a loop element is declared in s-for, for example phase, index in phases",
+    "all interpolation delimiters are balanced and Vue v-for :key is migrated as an inline s-for trackby clause, never a separate key or trackby attribute",
+    "San s-if/s-else-if/s-for directive values use raw expressions without {{ ... }} or {= ... =} wrappers",
+    "top-level handler methods in the parent and every inline child san.defineComponent",
+    "template events as on-click/on-input/etc.",
+    "style tag without scoped"
+  ],
+  "forbidden_patterns": [
+    "props:",
+    "methods:",
+    "this.props",
+    "this.$emit",
+    "this.computed.foo or this.computed.foo(); computed values live in this.data.get('foo'), not an instance computed namespace",
+    "this.<stateField>",
+    "const { field } = this.data or any other direct destructuring of the San data store",
+    "this.data.map(...), this.data.length, or other array operations directly on the San data store, including inline children",
+    "this.getX(...) or any other component instance method call inside a San computed callback",
+    "on-mouseenter=\"hoveredIndex = index\" or other state assignments in inline child event bindings",
+    "Math.abs(...) directly in an inline San template, or style=\"{{ { backgroundColor: color } }}\" Vue object style binding",
+    "member calls such as collection.includes(item) or entry.label.toUpperCase() inside inline child render interpolation",
+    "direct property assignment or mutating array methods on values returned by this.data.get(...) or computed state",
+    "empty lifecycle hooks that omit source initialization, method calls, or timer cleanup",
+    "Vue watch: {...} option or an uncalled top-level watch() method that hides this.watch(...) outside inited()/attached()",
+    "undefined identifiers in the components registry",
+    "require('./Child') or any other external require in the standalone San output",
+    "a Vue business initData method overwriting or being confused with San's initData state factory",
+    "reordered DOM children hidden by CSS order or flex layout",
+    "{= methodCall(...) =} or other two-way binding to a derived expression",
+    "disabled=\"{= expression =}\", checked=\"{= expression =}\", or selected=\"{= expression =}\"",
+    "class=\"{{{ selected: condition }}}\" or any other Vue object literal inside a San class interpolation",
+    "duplicate class attributes on the same template element",
+    "template presentation methods that hide reactive this.data.get(...) dependencies",
+    "references to index, idx, $index, or a Vue v-for index alias that is not declared by the corresponding s-for",
+    "unbalanced interpolation delimiters or a separate key attribute on an s-for element",
+    "s-if=\"{{showSettings}}\", s-if=\"{= showSettings =}\", or s-for=\"{{item in items}}\"",
+    "<style scoped>",
+    "@click or other Vue event shorthand",
+    "v-if/v-for/v-model",
+    ":class or other Vue binding shorthand"
+  ]
+}
+
+--- Relevant SSM Evidence ---
+{"binding_graph":{"data_fields_usage":[{"field_name":"students","initialized_from_external":null,"initialized_from_props":true,"read_in_computed":[],"read_in_methods":["updateGrade"],"read_in_template_nodes":["template.root_section_0_div_1_article_2_strong_1"],"watched_by":[],"written_in_methods":[]},{"field_name":"weights","initialized_from_external":null,"initialized_from_props":true,"read_in_computed":["rows"],"read_in_methods":["updateWeight"],"read_in_template_nodes":["template.root_section_0_div_3_table_0_thead_0_tr_0_th_1_input_1","template.root_section_0_div_3_table_0_thead_0_tr_0_th_1_input_1"],"watched_by":[],"written_in_methods":[]},{"field_name":"sortMode","initialized_from_external":null,"initialized_from_props":false,"read_in_computed":[],"read_in_methods":[],"read_in_template_nodes":["template.root_section_0_div_2_select_0","template.root_section_0_div_2_select_0"],"watched_by":[],"written_in_methods":[]},{"field_name":"failingOnly","initialized_from_external":null,"initialized_from_props":false,"read_in_computed":[],"read_in_methods":[],"read_in_template_nodes":["template.root_section_0_div_2_label_1_input_0","template.root_section_0_div_2_label_1_input_0"],"watched_by":[],"written_in_methods":[]},{"field_name":"selectedId","initialized_from_external":null,"initialized_from_props":false,"read_in_computed":[],"read_in_methods":[],"read_in_template_nodes":[],"watched_by":[],"written_in_methods":[]},{"field_name":"published","initialized_from_external":null,"initialized_from_props":false,"read_in_computed":[],"read_in_methods":[],"read_in_template_nodes":["template.root_section_0_header_0_div_0_p_0"],"watched_by":[],"written_in_methods":[]},{"field_name":"changeCount","initialized_from_external":null,"initialized_from_props":true,"read_in_computed":[],"read_in_methods":["updateGrade","updateWeight","resetWeights"],"read_in_template_nodes":["template.root_section_0_header_0_div_0_p_0"],"watched_by":["changeCount"],"written_in_methods":[]},{"field_name":"lastEdited","initialized_from_external":null,"initialized_from_props":false,"read_in_computed":[],"read_in_methods":[],"read_in_template_nodes":["template.root_section_0_div_3_aside_1_p_3"],"watched_by":[],"written_in_methods":[]}],"edges":[{"edge_type":"binds_to","expression":"{{published ? '成绩已发布' : changeCount + ' 项未发布变更'}}","from":"template.root_section_0_header_0_div_0_p_0","san_access":"this.data.get('published')","to":"data.published"},{"edge_type":"binds_to","expression":"{{published ? '成绩已发布' : changeCount + ' 项未发布变更'}}","from":"template.root_section_0_header_0_div_0_p_0","san_access":"this.data.get('changeCount')","to":"data.changeCount"},{"edge_type":"binds_to","expression":"{{courseTitle}}","from":"template.root_section_0_header_0_div_0_h2_1","san_access":"this.data.get('courseTitle')","to":"prop.courseTitle"},{"edge_type":"binds_to","expression":"{{classAverage}}","from":"template.root_section_0_div_1_article_0_strong_1","san_access":"this.data.get('classAverage')","to":"computed.classAverage"},{"edge_type":"binds_to","expression":"{{passRate}}","from":"template.root_section_0_div_1_article_1_strong_1","san_access":"this.data.get('passRate')","to":"computed.passRate"},{"edge_type":"binds_to","expression":"{{students.length}}","from":"template.root_section_0_div_1_article_2_strong_1","san_access":"this.data.get('students.length')","to":"data.students"},{"edge_type":"binds_to","expression":"sortMode","from":"template.root_section_0_div_2_select_0","san_access":"this.data.get('sortMode')","to":"data.sortMode"},{"edge_type":"binds_to","expression":"sortMode","from":"template.root_section_0_div_2_select_0","san_access":"this.data.get('sortMode')","to":"data.sortMode"},{"edge_type":"binds_to","expression":"failingOnly","from":"template.root_section_0_div_2_label_1_input_0","san_access":"this.data.get('failingOnly')","to":"data.failingOnly"},{"edge_type":"binds_to","expression":"failingOnly","from":"template.root_section_0_div_2_label_1_input_0","san_access":"this.data.get('failingOnly')","to":"data.failingOnly"},{"edge_type":"binds_to","expression":"assignment in assignments","from":"template.root_section_0_div_3_table_0_thead_0_tr_0_th_1","san_access":"this.data.get('assignments')","to":"prop.assignments"},{"edge_type":"binds_to","expression":"weights[assignment.id]","from":"template.root_section_0_div_3_table_0_thead_0_tr_0_th_1_input_1","san_access":"this.data.get('weights')","to":"data.weights"},{"edge_type":"binds_to","expression":"weights[assignment.id]","from":"template.root_section_0_div_3_table_0_thead_0_tr_0_th_1_input_1","san_access":"this.data.get('weights')","to":"data.weights"},{"edge_type":"binds_to","expression":"student in rows","from":"template.root_section_0_div_3_table_0_tbody_1_tr_0","san_access":"this.data.get('rows')","to":"computed.rows"},{"edge_type":"binds_to","expression":"assignment in assignments","from":"template.root_section_0_div_3_table_0_tbody_1_tr_0_td_1","san_access":"this.data.get('assignments')","to":"prop.assignments"},{"edge_type":"binds_to","expression":"selectedStudent","from":"template.root_section_0_div_3_aside_1","san_access":"this.data.get('selectedStudent')","to":"computed.selectedStudent"},{"edge_type":"binds_to","expression":"assignment in assignments","from":"template.root_section_0_div_3_aside_1_dl_2_div_0","san_access":"this.data.get('assignments')","to":"prop.assignments"},{"edge_type":"binds_to","expression":"{{lastEdited || '无'}}","from":"template.root_section_0_div_3_aside_1_p_3","san_access":"this.data.get('lastEdited')","to":"data.lastEdited"},{"edge_type":"depends_on","expression":"weights","from":"computed.rows","san_access":"this.data.get('weights')","to":"data.weights"},{"edge_type":"reads","expression":"students","from":"method.updateGrade","san_access":"this.data.get('students')","to":"data.students"},{"edge_type":"reads","expression":"changeCount","from":"method.updateGrade","san_access":"this.data.get('changeCount')","to":"data.changeCount"},{"edge_type":"reads","expression":"weights","from":"method.updateWeight","san_access":"this.data.get('weights')","to":"data.weights"},{"edge_type":"reads","expression":"changeCount","from":"method.updateWeight","san_access":"this.data.get('changeCount')","to":"data.changeCount"},{"edge_type":"reads","expression":"changeCount","from":"method.resetWeights","san_access":"this.data.get('changeCount')","to":"data.changeCount"},{"edge_type":"depends_on","expression":"changeCount","from":"watcher.changeCount","san_access":"this.watch","to":"data.changeCount"}],"nodes":[{"kind":"data","name":"students","node_id":"data.students","source_location":"script.data"},{"kind":"data","name":"weights","node_id":"data.weights","source_location":"script.data"},{"kind":"data","name":"sortMode","node_id":"data.sortMode","source_location":"script.data"},{"kind":"data","name":"failingOnly","node_id":"data.failingOnly","source_location":"script.data"},{"kind":"data","name":"selectedId","node_id":"data.selectedId","source_location":"script.data"},{"kind":"data","name":"published","node_id":"data.published","source_location":"script.data"},{"kind":"data","name":"changeCount","node_id":"data.changeCount","source_location":"script.data"},{"kind":"data","name":"lastEdited","node_id":"data.lastEdited","source_location":"script.data"},{"kind":"prop","name":"courseTitle","node_id":"prop.courseTitle","source_location":"script.props"},{"kind":"prop","name":"assignments","node_id":"prop.assignments","source_location":"script.props"},{"kind":"prop","name":"initialStudents","node_id":"prop.initialStudents","source_location":"script.props"},{"kind":"computed","name":"rows","node_id":"computed.rows","source_location":"script.computed"},{"kind":"computed","name":"classAverage","node_id":"computed.classAverage","source_location":"script.computed"},{"kind":"computed","name":"passRate","node_id":"computed.passRate","source_location":"script.computed"},{"kind":"computed","name":"selectedStudent","node_id":"computed.selectedStudent","source_location":"script.computed"},{"kind":"method","name":"setValue","node_id":"method.setValue","source_location":"script.methods"},{"kind":"method","name":"emitEvent","node_id":"method.emitEvent","source_location":"script.methods"},{"kind":"method","name":"updateSort","node_id":"method.updateSort","source_location":"script.methods"},{"kind":"method","name":"toggleFailing","node_id":"method.toggleFailing","source_location":"script.methods"},{"kind":"method","name":"selectStudent","node_id":"method.selectStudent","source_location":"script.methods"},{"kind":"method","name":"closeDetail","node_id":"method.closeDetail","source_location":"script.methods"},{"kind":"method","name":"updateGrade","node_id":"method.updateGrade","source_location":"script.methods"},{"kind":"method","name":"updateWeight","node_id":"method.updateWeight","source_location":"script.methods"},{"kind":"method","name":"resetWeights","node_id":"method.resetWeights","source_location":"script.methods"},{"kind":"method","name":"publish","node_id":"method.publish","source_location":"script.methods"},{"kind":"method","name":"gradeClass","node_id":"method.gradeClass","source_location":"script.methods"},{"kind":"method","name":"letterGrade","node_id":"method.letterGrade","source_location":"script.methods"},{"kind":"template_node","name":"root_section_0","node_id":"template.root_section_0","source_location":"template.section"},{"kind":"template_node","name":"root_section_0_header_0","node_id":"template.root_section_0_header_0","source_location":"template.header"},{"kind":"template_node","name":"root_section_0_header_0_div_0","node_id":"template.root_section_0_header_0_div_0","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_header_0_div_0_p_0","node_id":"template.root_section_0_header_0_div_0_p_0","source_location":"template.p"},{"kind":"template_node","name":"root_section_0_header_0_div_0_h2_1","node_id":"template.root_section_0_header_0_div_0_h2_1","source_location":"template.h2"},{"kind":"template_node","name":"root_section_0_header_0_button_1","node_id":"template.root_section_0_header_0_button_1","source_location":"template.button"},{"kind":"template_node","name":"root_section_0_div_1","node_id":"template.root_section_0_div_1","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_div_1_article_0","node_id":"template.root_section_0_div_1_article_0","source_location":"template.article"},{"kind":"template_node","name":"root_section_0_div_1_article_0_span_0","node_id":"template.root_section_0_div_1_article_0_span_0","source_location":"template.span"},{"kind":"template_node","name":"root_section_0_div_1_article_0_strong_1","node_id":"template.root_section_0_div_1_article_0_strong_1","source_location":"template.strong"},{"kind":"template_node","name":"root_section_0_div_1_article_1","node_id":"template.root_section_0_div_1_article_1","source_location":"template.article"},{"kind":"template_node","name":"root_section_0_div_1_article_1_span_0","node_id":"template.root_section_0_div_1_article_1_span_0","source_location":"template.span"},{"kind":"template_node","name":"root_section_0_div_1_article_1_strong_1","node_id":"template.root_section_0_div_1_article_1_strong_1","source_location":"template.strong"},{"kind":"template_node","name":"root_section_0_div_1_article_2","node_id":"template.root_section_0_div_1_article_2","source_location":"template.article"},{"kind":"template_node","name":"root_section_0_div_1_article_2_span_0","node_id":"template.root_section_0_div_1_article_2_span_0","source_location":"template.span"},{"kind":"template_node","name":"root_section_0_div_1_article_2_strong_1","node_id":"template.root_section_0_div_1_article_2_strong_1","source_location":"template.strong"},{"kind":"template_node","name":"root_section_0_div_2","node_id":"template.root_section_0_div_2","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_div_2_select_0","node_id":"template.root_section_0_div_2_select_0","source_location":"template.select"},{"kind":"template_node","name":"root_section_0_div_2_select_0_option_0","node_id":"template.root_section_0_div_2_select_0_option_0","source_location":"template.option"},{"kind":"template_node","name":"root_section_0_div_2_select_0_option_1","node_id":"template.root_section_0_div_2_select_0_option_1","source_location":"template.option"},{"kind":"template_node","name":"root_section_0_div_2_label_1","node_id":"template.root_section_0_div_2_label_1","source_location":"template.label"},{"kind":"template_node","name":"root_section_0_div_2_label_1_input_0","node_id":"template.root_section_0_div_2_label_1_input_0","source_location":"template.input"},{"kind":"template_node","name":"root_section_0_div_2_button_2","node_id":"template.root_section_0_div_2_button_2","source_location":"template.button"},{"kind":"template_node","name":"root_section_0_div_3","node_id":"template.root_section_0_div_3","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_div_3_table_0","node_id":"template.root_section_0_div_3_table_0","source_location":"template.table"},{"kind":"template_node","name":"root_section_0_div_3_table_0_thead_0","node_id":"template.root_section_0_div_3_table_0_thead_0","source_location":"template.thead"},{"kind":"template_node","name":"root_section_0_div_3_table_0_thead_0_tr_0","node_id":"template.root_section_0_div_3_table_0_thead_0_tr_0","source_location":"template.tr"},{"kind":"template_node","name":"root_section_0_div_3_table_0_thead_0_tr_0_th_0","node_id":"template.root_section_0_div_3_table_0_thead_0_tr_0_th_0","source_location":"template.th"},{"kind":"template_node","name":"root_section_0_div_3_table_0_thead_0_tr_0_th_1","node_id":"template.root_section_0_div_3_table_0_thead_0_tr_0_th_1","source_location":"template.th"},{"kind":"template_node","name":"root_section_0_div_3_table_0_thead_0_tr_0_th_1_input_1","node_id":"template.root_section_0_div_3_table_0_thead_0_tr_0_th_1_input_1","source_location":"template.input"},{"kind":"template_node","name":"root_section_0_div_3_table_0_thead_0_tr_0_th_2","node_id":"template.root_section_0_div_3_table_0_thead_0_tr_0_th_2","source_location":"template.th"},{"kind":"template_node","name":"root_section_0_div_3_table_0_tbody_1","node_id":"template.root_section_0_div_3_table_0_tbody_1","source_location":"template.tbody"},{"kind":"template_node","name":"root_section_0_div_3_table_0_tbody_1_tr_0","node_id":"template.root_section_0_div_3_table_0_tbody_1_tr_0","source_location":"template.tr"},{"kind":"template_node","name":"root_section_0_div_3_table_0_tbody_1_tr_0_th_0","node_id":"template.root_section_0_div_3_table_0_tbody_1_tr_0_th_0","source_location":"template.th"},{"kind":"template_node","name":"root_section_0_div_3_table_0_tbody_1_tr_0_th_0_button_0","node_id":"template.root_section_0_div_3_table_0_tbody_1_tr_0_th_0_button_0","source_location":"template.button"},{"kind":"template_node","name":"root_section_0_div_3_table_0_tbody_1_tr_0_td_1","node_id":"template.root_section_0_div_3_table_0_tbody_1_tr_0_td_1","source_location":"template.td"},{"kind":"template_node","name":"root_section_0_div_3_table_0_tbody_1_tr_0_td_1_input_0","node_id":"template.root_section_0_div_3_table_0_tbody_1_tr_0_td_1_input_0","source_location":"template.input"},{"kind":"template_node","name":"root_section_0_div_3_table_0_tbody_1_tr_0_td_2","node_id":"template.root_section_0_div_3_table_0_tbody_1_tr_0_td_2","source_location":"template.td"},{"kind":"template_node","name":"root_section_0_div_3_table_0_tbody_1_tr_0_td_2_strong_0","node_id":"template.root_section_0_div_3_table_0_tbody_1_tr_0_td_2_strong_0","source_location":"template.strong"},{"kind":"template_node","name":"root_section_0_div_3_table_0_tbody_1_tr_0_td_2_small_1","node_id":"template.root_section_0_div_3_table_0_tbody_1_tr_0_td_2_small_1","source_location":"template.small"},{"kind":"template_node","name":"root_section_0_div_3_aside_1","node_id":"template.root_section_0_div_3_aside_1","source_location":"template.aside"},{"kind":"template_node","name":"root_section_0_div_3_aside_1_button_0","node_id":"template.root_section_0_div_3_aside_1_button_0","source_location":"template.button"},{"kind":"template_node","name":"root_section_0_div_3_aside_1_h3_1","node_id":"template.root_section_0_div_3_aside_1_h3_1","source_location":"template.h3"},{"kind":"template_node","name":"root_section_0_div_3_aside_1_dl_2","node_id":"template.root_section_0_div_3_aside_1_dl_2","source_location":"template.dl"},{"kind":"template_node","name":"root_section_0_div_3_aside_1_dl_2_div_0","node_id":"template.root_section_0_div_3_aside_1_dl_2_div_0","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_div_3_aside_1_dl_2_div_0_dt_0","node_id":"template.root_section_0_div_3_aside_1_dl_2_div_0_dt_0","source_location":"template.dt"},{"kind":"template_node","name":"root_section_0_div_3_aside_1_dl_2_div_0_dd_1","node_id":"template.root_section_0_div_3_aside_1_dl_2_div_0_dd_1","source_location":"template.dd"},{"kind":"template_node","name":"root_section_0_div_3_aside_1_p_3","node_id":"template.root_section_0_div_3_aside_1_p_3","source_location":"template.p"}]},"metadata":{"component_name":"GradebookMatrix","sfc_blocks":{"has_script":true,"has_style":true,"has_template":true,"style_lang":"css","style_scoped":true},"source_file":"GradebookMatrix.vue","source_framework":"Vue","target_framework":"San"},"san_generation_contract":{"description":"约束大模型基于本 schema 生成 San 组件时必须满足的条件。","must_preserve":["metadata.component_name 和根节点语义","template.dom_tree 的层级结构、节点顺序与语义角色","template.component_refs 中每个子组件的注册名和父子通信事件","binding_graph 中 data/props/computed 到模板节点的可见绑定","event_model 中每个 DOM 事件和自定义事件的触发时机与 payload","style_model 中动态类名、动态样式、scoped CSS 和关键视觉状态","script.options.lifecycle_hooks 中的副作用初始化与清理逻辑","script.options.data 中所有字段的默认值和外部初始化来源"],"quality_checks":["template.component_refs 中每个子组件都在 script.components 或 san_registration 中有定义","binding_graph.edges 中每条 template 依赖都能在 script.options 中找到来源","event_model.dom_events 中每个 handler_name 都存在于 script.options.methods","event_model.custom_events 中每个 emit_points 都对应 method 中的 $emit 调用","style_model.dynamic_class_bindings 的 dependencies 都存在于 binding_graph.nodes","script.options.watch 中的 deep watcher 在 migration_hints 中被标记并给出替代策略"],"san_syntax_requirements":["输出完整的 .san 单文件组件，包含 <template>、<script>、<style> 三个代码块；若无样式也保留空 style 或显式说明无样式","脚本块显式引入 san：const san = require('san')，并使用 module.exports = san.defineComponent(...) 导出组件","props 使用 san.DataTypes 声明，与 script.options.props 一一对应；优先输出 DataTypes.number / string / bool / array / object","组件定义使用 san.defineComponent","组件名来自 metadata.component_name，并显式输出 name 字段","data 使用 initData 返回默认值，与 script.options.data 一一对应；不要在 initData 中直接依赖复杂运行时读取","当 data 字段来源于 props 或外部初始化时，优先在 inited/attached 中用 this.data.set 完成同步","模板中使用 s-if、s-for、on-event、value={= =}、checked={= =} 等 San 语法","状态访问统一使用 this.data.get() / this.data.set()","优先将 methods 直接定义在组件对象顶层，避免保留 Vue 风格的 methods: {} 包裹","子组件标签使用短横线命名","子组件在 components 中显式注册","样式块需尽量完整输出，优先复用 styles/style_model 中已有 class 与 css_rules 信息","定时器、timeout、外部监听等副作用在 attached/disposed 中管理"]},"schema_name":"San Source Model (Generic)","schema_version":"3.0","script":{"export_info":{"export_type":"module_exports","has_export":true},"imports":[],"options":{"components":[],"computed":[{"dependencies_inferred":["const","weights","this.weights","totalWeight","Object.keys","reduce","sum","key","rows","this.students","map","student","total","this.assignments","item","student.grades","item.id","Object.assign","Math.round","failing","filtered","this.failingOnly","rows.filter","row","row.failing","filtered.slice","sort","a","b","this.sortMode","score","b.total","a.total","a.name","localeCompare","b.name","zh","CN"],"getter_body":"{\n      const weights = this.weights; const totalWeight = Object.keys(weights).reduce((sum, key) => sum + weights[key], 0) || 1; const rows = this.students.map(student => { const total = this.assignme","getter_body_full":"{\n      const weights = this.weights; const totalWeight = Object.keys(weights).reduce((sum, key) => sum + weights[key], 0) || 1; const rows = this.students.map(student => { const total = this.assignments.reduce((sum, item) => sum + (student.grades[item.id] || 0) * (weights[item.id] || 0), 0) / totalWeight; return Object.assign({}, student, { total: Math.round(total), failing: total < 60 }); }); const filtered = this.failingOnly ? rows.filter(row => row.failing) : rows; return filtered.slice().sort((a, b) => this.sortMode === 'score' ? b.total - a.total : a.name.localeCompare(b.name, 'zh-CN'));\n    }","has_setter":false,"name":"rows","return_type_inferred":null},{"dependencies_inferred":["const","rows","this.rows","rows.length","Math.round","rows.reduce","sum","row","row.total"],"getter_body":"{\n      const rows = this.rows; return rows.length ? Math.round(rows.reduce((sum, row) => sum + row.total, 0) / rows.length) : 0;\n    }","getter_body_full":"{\n      const rows = this.rows; return rows.length ? Math.round(rows.reduce((sum, row) => sum + row.total, 0) / rows.length) : 0;\n    }","has_setter":false,"name":"classAverage","return_type_inferred":null},{"dependencies_inferred":["const","rows","this.rows","rows.length","Math.round","rows.filter","row","row.failing","length"],"getter_body":"{\n      const rows = this.rows; return rows.length ? Math.round(rows.filter(row => !row.failing).length / rows.length * 100) : 0;\n    }","getter_body_full":"{\n      const rows = this.rows; return rows.length ? Math.round(rows.filter(row => !row.failing).length / rows.length * 100) : 0;\n    }","has_setter":false,"name":"passRate","return_type_inferred":null},{"dependencies_inferred":["this.students","find","item","item.id","this.selectedId"],"getter_body":"{\n      return this.students.find(item => item.id === this.selectedId) || null;\n    }","getter_body_full":"{\n      return this.students.find(item => item.id === this.selectedId) || null;\n    }","has_setter":false,"name":"selectedStudent","return_type_inferred":null}],"data":[{"default_value":[],"default_value_expression":"[]","default_value_static":true,"default_value_summary":"[]","name":"students","value_type_inferred":"array"},{"default_value":{},"default_value_expression":"{}","default_value_static":true,"default_value_summary":"{}","name":"weights","value_type_inferred":"object"},{"default_value":"name","default_value_expression":"\"name\"","default_value_static":true,"default_value_summary":"\"name\"","name":"sortMode","value_type_inferred":"string"},{"default_value":false,"default_value_expression":"false","default_value_static":true,"default_value_summary":"false","name":"failingOnly","value_type_inferred":"boolean"},{"default_value":null,"default_value_expression":"null","default_value_static":true,"default_value_summary":"null","name":"selectedId","value_type_inferred":"null"},{"default_value":false,"default_value_expression":"false","default_value_static":true,"default_value_summary":"false","name":"published","value_type_inferred":"boolean"},{"default_value":0,"default_value_expression":"0","default_value_static":true,"default_value_summary":"0","name":"changeCount","value_type_inferred":"number"},{"default_value":"","default_value_expression":"\"\"","default_value_static":true,"default_value_summary":"\"\"","name":"lastEdited","value_type_inferred":"string"}],"emits":[],"extends":[],"filters":[],"inject_keys":[],"lifecycle_hooks":[{"body":"{\n    this.setValue('students', this.initialStudents.map(item => ({ id: item.id, name: item.name, grades: Object.assign({}, item.grades) }))); const weights = {}; this.assignments.forEach(item => { weights[item.id] = item.weight; }); this.setValue('weights', weights);\n  }","cleanup_required":false,"responsibilities_inferred":["init_state"],"san_hook":"inited","state_reads":["setValue","initialStudents","assignments"],"state_writes":[],"vue_hook":"created"}],"methods":[{"body":"{ this[key] = value; }","body_full":"{ this[key] = value; }","calls_inferred":[],"emits_inferred":[],"is_async":false,"name":"setValue","params":["key","value"],"reads_inferred":[],"side_effects_inferred":[],"writes_inferred":["key"]},{"body":"{ this.$emit(name, payload); }","body_full":"{ this.$emit(name, payload); }","calls_inferred":["$emit"],"emits_inferred":[],"is_async":false,"name":"emitEvent","params":["name","payload"],"reads_inferred":["$emit"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      this.setValue('sortMode', event.target.value);\n    }","body_full":"{\n      this.setValue('sortMode', event.target.value);\n    }","calls_inferred":["setValue"],"emits_inferred":[],"is_async":false,"name":"updateSort","params":["event"],"reads_inferred":["setValue"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      this.setValue('failingOnly', event.target.checked);\n    }","body_full":"{\n      this.setValue('failingOnly', event.target.checked);\n    }","calls_inferred":["setValue"],"emits_inferred":[],"is_async":false,"name":"toggleFailing","params":["event"],"reads_inferred":["setValue"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      this.setValue('selectedId', id);\n    }","body_full":"{\n      this.setValue('selectedId', id);\n    }","calls_inferred":["setValue"],"emits_inferred":[],"is_async":false,"name":"selectStudent","params":["id"],"reads_inferred":["setValue"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      this.setValue('selectedId', null);\n    }","body_full":"{\n      this.setValue('selectedId', null);\n    }","calls_inferred":["setValue"],"emits_inferred":[],"is_async":false,"name":"closeDetail","params":[],"reads_inferred":["setValue"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      const value = Math.max(0, Math.min(100, Number(event.target.value) || 0)); this.setValue('students', this.students.map(student => student.id === studentId ? Object.assign({}, student, { grades: Object.assign({}, student.grades, { [assignmentId]: value }) }) : student)); this.setValue('changeCount', this.changeCount + 1); this.setValue('lastEdited', studentId + ':' + assignmentId); this.emitEvent('grade-change', { studentId, assignmentId, value });\n    }","body_full":"{\n      const value = Math.max(0, Math.min(100, Number(event.target.value) || 0)); this.setValue('students', this.students.map(student => student.id === studentId ? Object.assign({}, student, { grades: Object.assign({}, student.grades, { [assignmentId]: value }) }) : student)); this.setValue('changeCount', this.changeCount + 1); this.setValue('lastEdited', studentId + ':' + assignmentId); this.emitEvent('grade-change', { studentId, assignmentId, value });\n    }","calls_inferred":["setValue","emitEvent"],"emits_inferred":[],"is_async":false,"name":"updateGrade","params":["studentId","assignmentId","event"],"reads_inferred":["setValue","students","changeCount","emitEvent"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      this.setValue('weights', Object.assign({}, this.weights, { [id]: Number(event.target.value) || 0 })); this.setValue('changeCount', this.changeCount + 1);\n    }","body_full":"{\n      this.setValue('weights', Object.assign({}, this.weights, { [id]: Number(event.target.value) || 0 })); this.setValue('changeCount', this.changeCount + 1);\n    }","calls_inferred":["setValue"],"emits_inferred":[],"is_async":false,"name":"updateWeight","params":["id","event"],"reads_inferred":["setValue","weights","changeCount"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      const next = {}; this.assignments.forEach(item => { next[item.id] = item.weight; }); this.setValue('weights', next); this.setValue('changeCount', this.changeCount + 1);\n    }","body_full":"{\n      const next = {}; this.assignments.forEach(item => { next[item.id] = item.weight; }); this.setValue('weights', next); this.setValue('changeCount', this.changeCount + 1);\n    }","calls_inferred":["setValue"],"emits_inferred":[],"is_async":false,"name":"resetWeights","params":[],"reads_inferred":["assignments","setValue","changeCount"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      this.setValue('published', true); this.emitEvent('publish', this.rows.map(row => ({ id: row.id, total: row.total })));\n    }","body_full":"{\n      this.setValue('published', true); this.emitEvent('publish', this.rows.map(row => ({ id: row.id, total: row.total })));\n    }","calls_inferred":["setValue","emitEvent"],"emits_inferred":[],"is_async":false,"name":"publish","params":[],"reads_inferred":["setValue","emitEvent","rows"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      return value < 60 ? 'low' : value >= 90 ? 'high' : '';\n    }","body_full":"{\n      return value < 60 ? 'low' : value >= 90 ? 'high' : '';\n    }","calls_inferred":[],"emits_inferred":[],"is_async":false,"name":"gradeClass","params":["value"],"reads_inferred":[],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      return value >= 90 ? 'A' : value >= 80 ? 'B' : value >= 70 ? 'C' : value >= 60 ? 'D' : 'F';\n    }","body_full":"{\n      return value >= 90 ? 'A' : value >= 80 ? 'B' : value >= 70 ? 'C' : value >= 60 ? 'D' : 'F';\n    }","calls_inferred":[],"emits_inferred":[],"is_async":false,"name":"letterGrade","params":["value"],"reads_inferred":[],"side_effects_inferred":[],"writes_inferred":[]}],"mixins":[],"name":"GradebookMatrix","props":[{"default":"\"前端工程实践\"","name":"courseTitle","required":false,"type":"String","validator":false},{"default":"() => ([\n          {\n            \"id\": \"lab\",\n            \"label\": \"实验\",\n            \"weight\": 40\n          },\n          {\n            \"id\": \"exam\",\n            \"label\": \"考试\",\n            \"weight\": 60\n          }\n        ])","name":"assignments","required":false,"type":"Array","validator":false},{"default":"() => ([\n          {\n            \"id\": 1,\n            \"name\": \"林晓\",\n            \"grades\": {\n              \"lab\": 88,\n              \"exam\": 92\n            }\n          },\n          {\n            \"id\": 2,\n            \"name\": \"周宁\",\n            \"grades\": {\n              \"lab\": 74,\n              \"exam\": 81\n            }\n          },\n          {\n            \"id\": 3,\n            \"name\": \"陈雨\",\n            \"grades\": {\n              \"lab\": 95,\n              \"exam\": 86\n            }\n          },\n          {\n            \"id\": 4,\n            \"name\": \"孟然\",\n            \"grades\": {\n              \"lab\": 62,\n              \"exam\": 55\n            }\n          }\n        ])","name":"initialStudents","required":false,"type":"Array","validator":false}],"provide_keys":[],"watch":[{"deep":false,"expression":"changeCount","handler_body":"{\n      this.setValue('published', false);\n    }","handler_name":"","handler_type":"object_config","immediate":false}]},"top_level_declarations":[]},"template":{"component_refs":[],"directives_registry":[{"count":8,"directive_name":"v-on","example_nodes":["root_section_0_header_0_button_1","root_section_0_div_2_select_0","root_section_0_div_2_label_1_input_0"]},{"count":10,"directive_name":"v-bind","example_nodes":["root_section_0_div_2_select_0","root_section_0_div_2_label_1_input_0","root_section_0_div_3_table_0_thead_0_tr_0_th_1"]},{"count":4,"directive_name":"v-for","example_nodes":["root_section_0_div_3_table_0_thead_0_tr_0_th_1","root_section_0_div_3_table_0_tbody_1_tr_0","root_section_0_div_3_table_0_tbody_1_tr_0_td_1"]},{"count":1,"directive_name":"v-if","example_nodes":["root_section_0_div_3_aside_1"]}],"dom_tree":{"children":[{"children":[{"children":[{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_header_0_div_0_p_0","node_type":"element","parent_id":"root_section_0_header_0_div_0","path":"/section[0]/header[0]/div[0]/p[0]","san_tag":"p","semantic_role":"muted","source_tag":"p","static_attrs":{"class":"muted"},"text_bindings":[{"dependencies":["published","changeCount"],"expression":"published ? '成绩已发布' : changeCount + ' 项未发布变更'","is_interpolation":true,"raw_text":"{{published ? '成绩已发布' : changeCount + ' 项未发布变更'}}","san_text":"{{published ? '成绩已发布' : changeCount + ' 项未发布变更'}}"}]},{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_header_0_div_0_h2_1","node_type":"element","parent_id":"root_section_0_header_0_div_0","path":"/section[0]/header[0]/div[0]/h2[1]","san_tag":"h2","semantic_role":"","source_tag":"h2","static_attrs":{},"text_bindings":[{"dependencies":["courseTitle"],"expression":"courseTitle","is_interpolation":true,"raw_text":"{{courseTitle}}","san_text":"{{courseTitle}}"}]}],"depth":2,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_header_0_div_0","node_type":"element","parent_id":"root_section_0_header_0","path":"/section[0]/header[0]/div[0]","san_tag":"div","semantic_role":"","source_tag":"div","static_attrs":{},"text_bindings":[]},{"children":[],"depth":2,"directives":[{"argument":"click","dependencies":["publish"],"directive_name":"v-on","expression":"publish","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[],"event_bindings":[{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"publish","handler_name":"publish","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_header_0_button_1","san_event_syntax":"on-click=\"publish\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_header_0_button_1","node_type":"element","parent_id":"root_section_0_header_0","path":"/section[0]/header[0]/button[1]","san_tag":"button","semantic_role":"primary","source_tag":"button","static_attrs":{"class":"primary"},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"发布成绩","san_text":"发布成绩"}]}],"depth":1,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_header_0","node_type":"element","parent_id":"root_section_0","path":"/section[0]/header[0]","san_tag":"header","semantic_role":"","source_tag":"header","static_attrs":{},"text_bindings":[]},{"children":[{"children":[{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_article_0_span_0","node_type":"element","parent_id":"root_section_0_div_1_article_0","path":"/section[0]/div[1]/article[0]/span[0]","san_tag":"span","semantic_role":"","source_tag":"span","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"班级均分","san_text":"班级均分"}]},{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_article_0_strong_1","node_type":"element","parent_id":"root_section_0_div_1_article_0","path":"/section[0]/div[1]/article[0]/strong[1]","san_tag":"strong","semantic_role":"","source_tag":"strong","static_attrs":{},"text_bindings":[{"dependencies":["classAverage"],"expression":"classAverage","is_interpolation":true,"raw_text":"{{classAverage}}","san_text":"{{classAverage}}"}]}],"depth":2,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_article_0","node_type":"element","parent_id":"root_section_0_div_1","path":"/section[0]/div[1]/article[0]","san_tag":"article","semantic_role":"","source_tag":"article","static_attrs":{},"text_bindings":[]},{"children":[{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_article_1_span_0","node_type":"element","parent_id":"root_section_0_div_1_article_1","path":"/section[0]/div[1]/article[1]/span[0]","san_tag":"span","semantic_role":"","source_tag":"span","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"通过率","san_text":"通过率"}]},{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_article_1_strong_1","node_type":"element","parent_id":"root_section_0_div_1_article_1","path":"/section[0]/div[1]/article[1]/strong[1]","san_tag":"strong","semantic_role":"","source_tag":"strong","static_attrs":{},"text_bindings":[{"dependencies":["passRate"],"expression":"passRate","is_interpolation":true,"raw_text":"{{passRate}}","san_text":"{{passRate}}"},{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"%","san_text":"%"}]}],"depth":2,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_article_1","node_type":"element","parent_id":"root_section_0_div_1","path":"/section[0]/div[1]/article[1]","san_tag":"article","semantic_role":"","source_tag":"article","static_attrs":{},"text_bindings":[]},{"children":[{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_article_2_span_0","node_type":"element","parent_id":"root_section_0_div_1_article_2","path":"/section[0]/div[1]/article[2]/span[0]","san_tag":"span","semantic_role":"","source_tag":"span","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"学生数","san_text":"学生数"}]},{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_article_2_strong_1","node_type":"element","parent_id":"root_section_0_div_1_article_2","path":"/section[0]/div[1]/article[2]/strong[1]","san_tag":"strong","semantic_role":"","source_tag":"strong","static_attrs":{},"text_bindings":[{"dependencies":["students.length"],"expression":"students.length","is_interpolation":true,"raw_text":"{{students.length}}","san_text":"{{students.length}}"}]}],"depth":2,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_article_2","node_type":"element","parent_id":"root_section_0_div_1","path":"/section[0]/div[1]/article[2]","san_tag":"article","semantic_role":"","source_tag":"article","static_attrs":{},"text_bindings":[]}],"depth":1,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1","node_type":"element","parent_id":"root_section_0","path":"/section[0]/div[1]","san_tag":"div","semantic_role":"metric-strip","source_tag":"div","static_attrs":{"class":"metric-strip"},"text_bindings":[]},{"children":[{"children":[{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_select_0_option_0","node_type":"element","parent_id":"root_section_0_div_2_select_0","path":"/section[0]/div[2]/select[0]/option[0]","san_tag":"option","semantic_role":"","source_tag":"option","static_attrs":{"value":"name"},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"按姓名","san_text":"按姓名"}]},{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_select_0_option_1","node_type":"element","parent_id":"root_section_0_div_2_select_0","path":"/section[0]/div[2]/select[0]/option[1]","san_tag":"option","semantic_role":"","source_tag":"option","static_attrs":{"value":"score"},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"按总分","san_text":"按总分"}]}],"depth":2,"directives":[{"argument":"value","dependencies":["sortMode"],"directive_name":"v-bind","expression":"sortMode","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"change","dependencies":["updateSort"],"directive_name":"v-on","expression":"updateSort","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[{"dependencies":["sortMode"],"expression":"sortMode","san_strategy":"attr 绑定","source_attr":":value","target_attr":"value"}],"event_bindings":[{"arguments":[],"element_tag":"select","event_name":"change","handler_expression":"updateSort","handler_name":"updateSort","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_select_0","san_event_syntax":"on-change=\"updateSort\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_select_0","node_type":"element","parent_id":"root_section_0_div_2","path":"/section[0]/div[2]/select[0]","san_tag":"select","semantic_role":"","source_tag":"select","static_attrs":{},"text_bindings":[]},{"children":[{"children":[],"depth":3,"directives":[{"argument":"checked","dependencies":["failingOnly"],"directive_name":"v-bind","expression":"failingOnly","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"change","dependencies":["toggleFailing"],"directive_name":"v-on","expression":"toggleFailing","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[{"dependencies":["failingOnly"],"expression":"failingOnly","san_strategy":"attr 绑定","source_attr":":checked","target_attr":"checked"}],"event_bindings":[{"arguments":[],"element_tag":"input","event_name":"change","handler_expression":"toggleFailing","handler_name":"toggleFailing","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_label_1_input_0","san_event_syntax":"on-change=\"toggleFailing\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_label_1_input_0","node_type":"element","parent_id":"root_section_0_div_2_label_1","path":"/section[0]/div[2]/label[1]/input[0]","san_tag":"input","semantic_role":"","source_tag":"input","static_attrs":{"type":"checkbox"},"text_bindings":[]}],"depth":2,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_label_1","node_type":"element","parent_id":"root_section_0_div_2","path":"/section[0]/div[2]/label[1]","san_tag":"label","semantic_role":"","source_tag":"label","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":" 仅看不及格","san_text":" 仅看不及格"}]},{"children":[],"depth":2,"directives":[{"argument":"click","dependencies":["resetWeights"],"directive_name":"v-on","expression":"resetWeights","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[],"event_bindings":[{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"resetWeights","handler_name":"resetWeights","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_button_2","san_event_syntax":"on-click=\"resetWeights\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_button_2","node_type":"element","parent_id":"root_section_0_div_2","path":"/section[0]/div[2]/button[2]","san_tag":"button","semantic_role":"","source_tag":"button","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"恢复权重","san_text":"恢复权重"}]}],"depth":1,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2","node_type":"element","parent_id":"root_section_0","path":"/section[0]/div[2]","san_tag":"div","semantic_role":"toolbar","source_tag":"div","static_attrs":{"class":"toolbar"},"text_bindings":[]},{"children":[{"children":[{"children":[{"children":[{"children":[],"depth":5,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_thead_0_tr_0_th_0","node_type":"element","parent_id":"root_section_0_div_3_table_0_thead_0_tr_0","path":"/section[0]/div[3]/table[0]/thead[0]/tr[0]/th[0]","san_tag":"th","semantic_role":"","source_tag":"th","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"学生","san_text":"学生"}]},{"children":[{"children":[],"depth":6,"directives":[{"argument":"value","dependencies":["weights","assignment.id"],"directive_name":"v-bind","expression":"weights[assignment.id]","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"input","dependencies":["updateWeight","assignment.id","event"],"directive_name":"v-on","expression":"updateWeight(assignment.id, $event)","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[{"dependencies":["weights","assignment.id"],"expression":"weights[assignment.id]","san_strategy":"attr 绑定","source_attr":":value","target_attr":"value"}],"event_bindings":[{"arguments":["assignment.id","$event"],"element_tag":"input","event_name":"input","handler_expression":"updateWeight(assignment.id, $event)","handler_name":"updateWeight","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_3_table_0_thead_0_tr_0_th_1_input_1","san_event_syntax":"on-input=\"updateWeight\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_thead_0_tr_0_th_1_input_1","node_type":"element","parent_id":"root_section_0_div_3_table_0_thead_0_tr_0_th_1","path":"/section[0]/div[3]/table[0]/thead[0]/tr[0]/th[1]/input[1]","san_tag":"input","semantic_role":"","source_tag":"input","static_attrs":{"type":"number"},"text_bindings":[]}],"depth":5,"directives":[{"argument":"","dependencies":["assignment","assignments"],"directive_name":"v-for","expression":"assignment in assignments","migration_note":"v-for 需要迁移到 San","modifiers":[],"san_equivalent":"s-for"},{"argument":"key","dependencies":["assignment.id"],"directive_name":"v-bind","expression":"assignment.id","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"}],"dynamic_attrs":[{"dependencies":["assignment.id"],"expression":"assignment.id","san_strategy":"attr 绑定","source_attr":":key","target_attr":"key"}],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_thead_0_tr_0_th_1","node_type":"element","parent_id":"root_section_0_div_3_table_0_thead_0_tr_0","path":"/section[0]/div[3]/table[0]/thead[0]/tr[0]/th[1]","san_tag":"th","semantic_role":"","source_tag":"th","static_attrs":{},"text_bindings":[{"dependencies":["assignment.label"],"expression":"assignment.label","is_interpolation":true,"raw_text":"{{assignment.label}}","san_text":"{{assignment.label}}"},{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"%","san_text":"%"}]},{"children":[],"depth":5,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_thead_0_tr_0_th_2","node_type":"element","parent_id":"root_section_0_div_3_table_0_thead_0_tr_0","path":"/section[0]/div[3]/table[0]/thead[0]/tr[0]/th[2]","san_tag":"th","semantic_role":"","source_tag":"th","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"总分","san_text":"总分"}]}],"depth":4,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_thead_0_tr_0","node_type":"element","parent_id":"root_section_0_div_3_table_0_thead_0","path":"/section[0]/div[3]/table[0]/thead[0]/tr[0]","san_tag":"tr","semantic_role":"","source_tag":"tr","static_attrs":{},"text_bindings":[]}],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_thead_0","node_type":"element","parent_id":"root_section_0_div_3_table_0","path":"/section[0]/div[3]/table[0]/thead[0]","san_tag":"thead","semantic_role":"","source_tag":"thead","static_attrs":{},"text_bindings":[]},{"children":[{"children":[{"children":[{"children":[],"depth":6,"directives":[{"argument":"click","dependencies":["selectStudent","student.id"],"directive_name":"v-on","expression":"selectStudent(student.id)","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[],"event_bindings":[{"arguments":["student.id"],"element_tag":"button","event_name":"click","handler_expression":"selectStudent(student.id)","handler_name":"selectStudent","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_3_table_0_tbody_1_tr_0_th_0_button_0","san_event_syntax":"on-click=\"selectStudent\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_tbody_1_tr_0_th_0_button_0","node_type":"element","parent_id":"root_section_0_div_3_table_0_tbody_1_tr_0_th_0","path":"/section[0]/div[3]/table[0]/tbody[1]/tr[0]/th[0]/button[0]","san_tag":"button","semantic_role":"","source_tag":"button","static_attrs":{},"text_bindings":[{"dependencies":["student.name"],"expression":"student.name","is_interpolation":true,"raw_text":"{{student.name}}","san_text":"{{student.name}}"}]}],"depth":5,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_tbody_1_tr_0_th_0","node_type":"element","parent_id":"root_section_0_div_3_table_0_tbody_1_tr_0","path":"/section[0]/div[3]/table[0]/tbody[1]/tr[0]/th[0]","san_tag":"th","semantic_role":"","source_tag":"th","static_attrs":{},"text_bindings":[]},{"children":[{"children":[],"depth":6,"directives":[{"argument":"class","dependencies":["gradeClass","student.grades","assignment.id"],"directive_name":"v-bind","expression":"gradeClass(student.grades[assignment.id])","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"value","dependencies":["student.grades","assignment.id"],"directive_name":"v-bind","expression":"student.grades[assignment.id]","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"input","dependencies":["updateGrade","student.id","assignment.id","event"],"directive_name":"v-on","expression":"updateGrade(student.id, assignment.id, $event)","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[{"dependencies":["gradeClass","student.grades","assignment.id"],"expression":"gradeClass(student.grades[assignment.id])","san_strategy":"attr 绑定","source_attr":":class","target_attr":"class"},{"dependencies":["student.grades","assignment.id"],"expression":"student.grades[assignment.id]","san_strategy":"attr 绑定","source_attr":":value","target_attr":"value"}],"event_bindings":[{"arguments":["student.id","assignment.id","$event"],"element_tag":"input","event_name":"input","handler_expression":"updateGrade(student.id, assignment.id, $event)","handler_name":"updateGrade","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_3_table_0_tbody_1_tr_0_td_1_input_0","san_event_syntax":"on-input=\"updateGrade\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_tbody_1_tr_0_td_1_input_0","node_type":"element","parent_id":"root_section_0_div_3_table_0_tbody_1_tr_0_td_1","path":"/section[0]/div[3]/table[0]/tbody[1]/tr[0]/td[1]/input[0]","san_tag":"input","semantic_role":"","source_tag":"input","static_attrs":{"type":"number"},"text_bindings":[]}],"depth":5,"directives":[{"argument":"","dependencies":["assignment","assignments"],"directive_name":"v-for","expression":"assignment in assignments","migration_note":"v-for 需要迁移到 San","modifiers":[],"san_equivalent":"s-for"},{"argument":"key","dependencies":["assignment.id"],"directive_name":"v-bind","expression":"assignment.id","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"}],"dynamic_attrs":[{"dependencies":["assignment.id"],"expression":"assignment.id","san_strategy":"attr 绑定","source_attr":":key","target_attr":"key"}],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_tbody_1_tr_0_td_1","node_type":"element","parent_id":"root_section_0_div_3_table_0_tbody_1_tr_0","path":"/section[0]/div[3]/table[0]/tbody[1]/tr[0]/td[1]","san_tag":"td","semantic_role":"","source_tag":"td","static_attrs":{},"text_bindings":[]},{"children":[{"children":[],"depth":6,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_tbody_1_tr_0_td_2_strong_0","node_type":"element","parent_id":"root_section_0_div_3_table_0_tbody_1_tr_0_td_2","path":"/section[0]/div[3]/table[0]/tbody[1]/tr[0]/td[2]/strong[0]","san_tag":"strong","semantic_role":"","source_tag":"strong","static_attrs":{},"text_bindings":[{"dependencies":["student.total"],"expression":"student.total","is_interpolation":true,"raw_text":"{{student.total}}","san_text":"{{student.total}}"}]},{"children":[],"depth":6,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_tbody_1_tr_0_td_2_small_1","node_type":"element","parent_id":"root_section_0_div_3_table_0_tbody_1_tr_0_td_2","path":"/section[0]/div[3]/table[0]/tbody[1]/tr[0]/td[2]/small[1]","san_tag":"small","semantic_role":"","source_tag":"small","static_attrs":{},"text_bindings":[{"dependencies":["letterGrade","student.total"],"expression":"letterGrade(student.total)","is_interpolation":true,"raw_text":"{{letterGrade(student.total)}}","san_text":"{{letterGrade(student.total)}}"}]}],"depth":5,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_tbody_1_tr_0_td_2","node_type":"element","parent_id":"root_section_0_div_3_table_0_tbody_1_tr_0","path":"/section[0]/div[3]/table[0]/tbody[1]/tr[0]/td[2]","san_tag":"td","semantic_role":"","source_tag":"td","static_attrs":{},"text_bindings":[]}],"depth":4,"directives":[{"argument":"","dependencies":["student","rows"],"directive_name":"v-for","expression":"student in rows","migration_note":"v-for 需要迁移到 San","modifiers":[],"san_equivalent":"s-for"},{"argument":"key","dependencies":["student.id"],"directive_name":"v-bind","expression":"student.id","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"class","dependencies":["student.failing","failing"],"directive_name":"v-bind","expression":"student.failing ? 'failing' : ''","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"}],"dynamic_attrs":[{"dependencies":["student.id"],"expression":"student.id","san_strategy":"attr 绑定","source_attr":":key","target_attr":"key"},{"dependencies":["student.failing","failing"],"expression":"student.failing ? 'failing' : ''","san_strategy":"attr 绑定","source_attr":":class","target_attr":"class"}],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_tbody_1_tr_0","node_type":"element","parent_id":"root_section_0_div_3_table_0_tbody_1","path":"/section[0]/div[3]/table[0]/tbody[1]/tr[0]","san_tag":"tr","semantic_role":"","source_tag":"tr","static_attrs":{},"text_bindings":[]}],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0_tbody_1","node_type":"element","parent_id":"root_section_0_div_3_table_0","path":"/section[0]/div[3]/table[0]/tbody[1]","san_tag":"tbody","semantic_role":"","source_tag":"tbody","static_attrs":{},"text_bindings":[]}],"depth":2,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_table_0","node_type":"element","parent_id":"root_section_0_div_3","path":"/section[0]/div[3]/table[0]","san_tag":"table","semantic_role":"","source_tag":"table","static_attrs":{},"text_bindings":[]},{"children":[{"children":[],"depth":3,"directives":[{"argument":"click","dependencies":["closeDetail"],"directive_name":"v-on","expression":"closeDetail","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[],"event_bindings":[{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"closeDetail","handler_name":"closeDetail","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_3_aside_1_button_0","san_event_syntax":"on-click=\"closeDetail\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_aside_1_button_0","node_type":"element","parent_id":"root_section_0_div_3_aside_1","path":"/section[0]/div[3]/aside[1]/button[0]","san_tag":"button","semantic_role":"","source_tag":"button","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"×","san_text":"×"}]},{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_aside_1_h3_1","node_type":"element","parent_id":"root_section_0_div_3_aside_1","path":"/section[0]/div[3]/aside[1]/h3[1]","san_tag":"h3","semantic_role":"","source_tag":"h3","static_attrs":{},"text_bindings":[{"dependencies":["selectedStudent.name"],"expression":"selectedStudent.name","is_interpolation":true,"raw_text":"{{selectedStudent.name}}","san_text":"{{selectedStudent.name}}"}]},{"children":[{"children":[{"children":[],"depth":5,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_aside_1_dl_2_div_0_dt_0","node_type":"element","parent_id":"root_section_0_div_3_aside_1_dl_2_div_0","path":"/section[0]/div[3]/aside[1]/dl[2]/div[0]/dt[0]","san_tag":"dt","semantic_role":"","source_tag":"dt","static_attrs":{},"text_bindings":[{"dependencies":["assignment.label"],"expression":"assignment.label","is_interpolation":true,"raw_text":"{{assignment.label}}","san_text":"{{assignment.label}}"}]},{"children":[],"depth":5,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_aside_1_dl_2_div_0_dd_1","node_type":"element","parent_id":"root_section_0_div_3_aside_1_dl_2_div_0","path":"/section[0]/div[3]/aside[1]/dl[2]/div[0]/dd[1]","san_tag":"dd","semantic_role":"","source_tag":"dd","static_attrs":{},"text_bindings":[{"dependencies":["selectedStudent.grades","assignment.id"],"expression":"selectedStudent.grades[assignment.id]","is_interpolation":true,"raw_text":"{{selectedStudent.grades[assignment.id]}}","san_text":"{{selectedStudent.grades[assignment.id]}}"}]}],"depth":4,"directives":[{"argument":"","dependencies":["assignment","assignments"],"directive_name":"v-for","expression":"assignment in assignments","migration_note":"v-for 需要迁移到 San","modifiers":[],"san_equivalent":"s-for"},{"argument":"key","dependencies":["assignment.id"],"directive_name":"v-bind","expression":"assignment.id","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"}],"dynamic_attrs":[{"dependencies":["assignment.id"],"expression":"assignment.id","san_strategy":"attr 绑定","source_attr":":key","target_attr":"key"}],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_aside_1_dl_2_div_0","node_type":"element","parent_id":"root_section_0_div_3_aside_1_dl_2","path":"/section[0]/div[3]/aside[1]/dl[2]/div[0]","san_tag":"div","semantic_role":"","source_tag":"div","static_attrs":{},"text_bindings":[]}],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_aside_1_dl_2","node_type":"element","parent_id":"root_section_0_div_3_aside_1","path":"/section[0]/div[3]/aside[1]/dl[2]","san_tag":"dl","semantic_role":"","source_tag":"dl","static_attrs":{},"text_bindings":[]},{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_aside_1_p_3","node_type":"element","parent_id":"root_section_0_div_3_aside_1","path":"/section[0]/div[3]/aside[1]/p[3]","san_tag":"p","semantic_role":"","source_tag":"p","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"最近编辑：","san_text":"最近编辑："},{"dependencies":["lastEdited"],"expression":"lastEdited || '无'","is_interpolation":true,"raw_text":"{{lastEdited || '无'}}","san_text":"{{lastEdited || '无'}}"}]}],"depth":2,"directives":[{"argument":"","dependencies":["selectedStudent"],"directive_name":"v-if","expression":"selectedStudent","migration_note":"v-if 需要迁移到 San","modifiers":[],"san_equivalent":"s-if"}],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3_aside_1","node_type":"element","parent_id":"root_section_0_div_3","path":"/section[0]/div[3]/aside[1]","san_tag":"aside","semantic_role":"","source_tag":"aside","static_attrs":{},"text_bindings":[]}],"depth":1,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_3","node_type":"element","parent_id":"root_section_0","path":"/section[0]/div[3]","san_tag":"div","semantic_role":"gradebook-layout","source_tag":"div","static_attrs":{"class":"gradebook-layout"},"text_bindings":[]}],"depth":0,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":true,"is_void":false,"node_id":"root_section_0","node_type":"element","parent_id":null,"path":"/section[0]","san_tag":"section","semantic_role":"gradebook-matrix","source_tag":"section","static_attrs":{"class":"gradebook-matrix"},"text_bindings":[]},"event_bindings":[{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"publish","handler_name":"publish","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_header_0_button_1","san_event_syntax":"on-click=\"publish\""},{"arguments":[],"element_tag":"select","event_name":"change","handler_expression":"updateSort","handler_name":"updateSort","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_select_0","san_event_syntax":"on-change=\"updateSort\""},{"arguments":[],"element_tag":"input","event_name":"change","handler_expression":"toggleFailing","handler_name":"toggleFailing","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_label_1_input_0","san_event_syntax":"on-change=\"toggleFailing\""},{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"resetWeights","handler_name":"resetWeights","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_button_2","san_event_syntax":"on-click=\"resetWeights\""},{"arguments":["assignment.id","$event"],"element_tag":"input","event_name":"input","handler_expression":"updateWeight(assignment.id, $event)","handler_name":"updateWeight","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_3_table_0_thead_0_tr_0_th_1_input_1","san_event_syntax":"on-input=\"updateWeight\""},{"arguments":["student.id"],"element_tag":"button","event_name":"click","handler_expression":"selectStudent(student.id)","handler_name":"selectStudent","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_3_table_0_tbody_1_tr_0_th_0_button_0","san_event_syntax":"on-click=\"selectStudent\""},{"arguments":["student.id","assignment.id","$event"],"element_tag":"input","event_name":"input","handler_expression":"updateGrade(student.id, assignment.id, $event)","handler_name":"updateGrade","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_3_table_0_tbody_1_tr_0_td_1_input_0","san_event_syntax":"on-input=\"updateGrade\""},{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"closeDetail","handler_name":"closeDetail","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_3_aside_1_button_0","san_event_syntax":"on-click=\"closeDetail\""}],"slot_distribution":[]}}
+
+--- Current San Code ---
+<template><section class="gradebook-matrix"><header><div><p class="muted">{{published ? '成绩已发布' : changeCount + ' 项未发布变更'}}</p><h2>{{courseTitle}}</h2></div><button class="primary" on-click="publish">发布成绩</button></header><div class="metric-strip"><article><span>班级均分</span><strong>{{classAverage}}</strong></article><article><span>通过率</span><strong>{{passRate}}%</strong></article><article><span>学生数</span><strong>{{students.length}}</strong></article></div><div class="toolbar"><select on-change="updateSort" value="{{sortMode}}" s-ref="__migrationNativeSelect0" VALUE="{{sortMode}}"><option value="name">按姓名</option><option value="score">按总分</option></select><label><input type="checkbox" on-change="toggleFailing" checked="{{failingOnly}}"/> 仅看不及格</label><button on-click="resetWeights">恢复权重</button></div><div class="gradebook-layout"><table><thead><tr><th>学生</th><th s-for="assignment in assignments trackby assignment.id"><input type="number" on-input="updateWeight(assignment.id, $event)" value="{{weights[assignment.id]}}"/>{{assignment.label}}%</th><th>总分</th></tr></thead><tbody><tr s-for="student in rows trackby student.id" class="{{student.failing ? 'failing' : ''}}" className="{{student.failing ? 'failing' : ''}}"><th><button on-click="selectStudent(student.id)">{{student.name}}</button></th><td s-for="assignment in assignments trackby assignment.id"><input type="number" on-input="updateGrade(student.id, assignment.id, $event)" class="{{gradeClass(student.grades[assignment.id])}}" value="{{student.grades[assignment.id]}}"/></td><td><strong>{{student.total}}</strong><small>{{letterGrade(student.total)}}</small></td></tr></tbody></table><aside s-if="selectedStudent"><button on-click="closeDetail">×</button><h3>{{selectedStudent.name}}</h3><dl><div s-for="assignment in assignments trackby assignment.id"><dt>{{assignment.label}}</dt><dd>{{selectedStudent.grades[assignment.id]}}</dd></div></dl><p>最近编辑：{{lastEdited || '无'}}</p></aside></div></section></template><script>const san=require("san");const DataTypes=san.DataTypes;module.exports=san.defineComponent({__migrationSyncSelectValues() {
+  const node0 = this.ref("__migrationNativeSelect0");
+  if (node0) node0.value = this.data.get("sortMode") == null ? "" : this.data.get("sortMode");
+},
+attached(){this.__migrationSyncSelectValues();},
+updated(){this.__migrationSyncSelectValues();},
+name:"GradebookMatrix",dataTypes:{courseTitle:DataTypes.string,assignments:DataTypes.array,initialStudents:DataTypes.array},initData(){return {
+courseTitle: "前端工程实践",
+assignments: [{
+  "id": "lab",
+  "label": "实验",
+  "weight": 40
+}, {
+  "id": "exam",
+  "label": "考试",
+  "weight": 60
+}],
+initialStudents: [{
+  "id": 1,
+  "name": "林晓",
+  "grades": {
+    "lab": 88,
+    "exam": 92
+  }
+}, {
+  "id": 2,
+  "name": "周宁",
+  "grades": {
+    "lab": 74,
+    "exam": 81
+  }
+}, {
+  "id": 3,
+  "name": "陈雨",
+  "grades": {
+    "lab": 95,
+    "exam": 86
+  }
+}, {
+  "id": 4,
+  "name": "孟然",
+  "grades": {
+    "lab": 62,
+    "exam": 55
+  }
+}],
+students:[],weights:{},sortMode:"name",failingOnly:false,selectedId:null,published:false,changeCount:0,lastEdited:""}},inited(){this.data.set("students",this.data.get("initialStudents").map(item=>({id:item.id,name:item.name,grades:Object.assign({},item.grades)})));const weights={};this.data.get("assignments").forEach(item=>{weights[item.id]=item.weight});this.data.set("weights",weights);this.watch("changeCount",()=>{this.data.set("published",false);});},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},updateSort(event){this.data.set("sortMode",event.target.value)},toggleFailing(event){this.data.set("failingOnly",event.target.checked)},selectStudent(id){this.data.set("selectedId",id)},closeDetail(){this.data.set("selectedId",null)},updateGrade(studentId,assignmentId,event){const value=Math.max(0,Math.min(100,Number(event.target.value)||0));this.data.set("students",this.data.get("students").map(student=>student.id===studentId?Object.assign({},student,{grades:Object.assign({},student.grades,{[assignmentId]:value})}):student));this.data.set("changeCount",this.data.get("changeCount")+1);this.data.set("lastEdited",studentId+":"+assignmentId);this.emitEvent("grade-change",{studentId,assignmentId,value})},updateWeight(id,event){this.data.set("weights",Object.assign({},this.data.get("weights"),{[id]:Number(event.target.value)||0}));this.data.set("changeCount",this.data.get("changeCount")+1)},resetWeights(){const next={};this.data.get("assignments").forEach(item=>{next[item.id]=item.weight});this.data.set("weights",next);this.data.set("changeCount",this.data.get("changeCount")+1)},publish(){this.data.set("published",true);this.emitEvent("publish",this.data.get("rows").map(row=>({id:row.id,total:row.total})))},gradeClass(value){return value<60?"low":value>=90?"high":""},letterGrade(value){return value>=90?"A":value>=80?"B":value>=70?"C":value>=60?"D":"F"},computed:{rows(){const weights=this.data.get("weights");const totalWeight=Object.keys(weights).reduce((sum,key)=>sum+weights[key],0)||1;const rows=this.data.get("students").map(student=>{const total=this.data.get("assignments").reduce((sum,item)=>sum+(student.grades[item.id]||0)*(weights[item.id]||0),0)/totalWeight;return Object.assign({},student,{total:Math.round(total),failing:total<60})});const filtered=this.data.get("failingOnly")?rows.filter(row=>row.failing):rows;return filtered.slice().sort((a,b)=>this.data.get("sortMode")==="score"?b.total-a.total:a.name.localeCompare(b.name,"zh-CN"))},classAverage(){const rows=this.data.get("rows");return rows.length?Math.round(rows.reduce((sum,row)=>sum+row.total,0)/rows.length):0},passRate(){const rows=this.data.get("rows");return rows.length?Math.round(rows.filter(row=>!row.failing).length/rows.length*100):0},selectedStudent(){return this.data.get("students").find(item=>item.id===this.data.get("selectedId"))||null}}});</script><style>.gradebook-matrix{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:6px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}.gradebook-matrix *{box-sizing:border-box}.gradebook-matrix h2,.gradebook-matrix h3,.gradebook-matrix p{margin-top:0}.gradebook-matrix h2{margin-bottom:14px;font-size:21px}.gradebook-matrix button{padding:7px 11px;border:1px solid #aeb8c2;border-radius:4px;background:#fff;color:#273746;cursor:pointer}.gradebook-matrix button.primary{border-color:#1d4ed8;background:#1d4ed8;color:#fff}.gradebook-matrix button:disabled{opacity:.45;cursor:not-allowed}.gradebook-matrix input,.gradebook-matrix select,.gradebook-matrix textarea{padding:8px;border:1px solid #b9c3cc;border-radius:4px;font:inherit}.gradebook-matrix .toolbar,.gradebook-matrix .summary,.gradebook-matrix .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gradebook-matrix .muted{color:#71808e;font-size:12px}.gradebook-matrix .empty{padding:24px;color:#7c8792;text-align:center;border:1px dashed #c8d0d8}header,.metric-strip{display:flex;justify-content:space-between}.metric-strip{gap:8px;margin:12px 0}.metric-strip article{flex:1;padding:12px;background:#eff6ff}.metric-strip strong{display:block;font-size:24px}.gradebook-layout{display:grid;grid-template-columns:1fr auto;gap:12px;overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:8px;border:1px solid #dce2e8;text-align:center}thead input{width:54px}tbody input{width:60px}.low{border-color:#dc2626!important}.high{border-color:#15803d!important}tr.failing{background:#fff7ed}td small{display:block}aside{width:180px;padding:12px;background:#f8fafc}dl div{display:flex;justify-content:space-between}</style>
+
+--- Repair Report ---
+{
+  "validation": {
+    "errors": [
+      {
+        "code": "source_dynamic_assignment_unproven",
+        "message": "Dynamic setter is unproven even under the source-internal declared-state contract: caller_body_not_source_matched:inited, target:source_watch_registration_prefix_unproven. Do not waive unknown calls or claim arbitrary public-key equivalence.",
+        "severity": "error",
+        "location": "script.methods.setValue",
+        "suggestion": "Preserve proven source lifecycle, watcher and method interface contracts; do not invent triggers or duplicate startup calls.",
+        "details": {
+          "duplicate_count": 1,
+          "arbitrary_key_semantics_proven": false,
+          "caller_mappings": [
+            {
+              "caller": "watch:changeCount",
+              "status": "complete_caller_with_inlined_write"
+            },
+            {
+              "caller": "inited",
+              "status": "unproven"
+            },
+            {
+              "caller": "updateSort",
+              "status": "complete_caller_with_inlined_write"
+            },
+            {
+              "caller": "toggleFailing",
+              "status": "complete_caller_with_inlined_write"
+            },
+            {
+              "caller": "selectStudent",
+              "status": "complete_caller_with_inlined_write"
+            },
+            {
+              "caller": "closeDetail",
+              "status": "complete_caller_with_inlined_write"
+            },
+            {
+              "caller": "updateGrade",
+              "status": "complete_caller_with_inlined_write"
+            },
+            {
+              "caller": "updateWeight",
+              "status": "complete_caller_with_inlined_write"
+            },
+            {
+              "caller": "resetWeights",
+              "status": "complete_caller_with_inlined_write"
+            },
+            {
+              "caller": "publish",
+              "status": "complete_caller_with_inlined_write"
+            }
+          ],
+          "calls": {
+            "source": [
+              {
+                "caller": "watch:changeCount",
+                "key": "published",
+                "line": 81
+              },
+              {
+                "caller": "inited",
+                "key": "students",
+                "line": 85
+              },
+              {
+                "caller": "inited",
+                "key": "weights",
+                "line": 85
+              },
+              {
+                "caller": "updateSort",
+                "key": "sortMode",
+                "line": 91
+              },
+              {
+                "caller": "toggleFailing",
+                "key": "failingOnly",
+                "line": 94
+              },
+              {
+                "caller": "selectStudent",
+                "key": "selectedId",
+                "line": 97
+              },
+              {
+                "caller": "closeDetail",
+                "key": "selectedId",
+                "line": 100
+              },
+              {
+                "caller": "updateGrade",
+                "key": "students",
+                "line": 103
+              },
+              {
+                "caller": "updateGrade",
+                "key": "changeCount",
+                "line": 103
+              },
+              {
+                "caller": "updateGrade",
+                "key": "lastEdited",
+                "line": 103
+              },
+              {
+                "caller": "updateWeight",
+                "key": "weights",
+                "line": 106
+              },
+              {
+                "caller": "updateWeight",
+                "key": "changeCount",
+                "line": 106
+              },
+              {
+                "omitted_items": 3
+              }
+            ],
+            "target": [
+              {
+                "caller": "inited",
+                "form": "inlined_data_set",
+                "key": "students",
+                "line": 47
+              },
+              {
+                "caller": "inited",
+                "form": "inlined_data_set",
+                "key": "weights",
+                "line": 47
+              },
+              {
+                "caller": "watch:changeCount",
+                "form": "inlined_data_set",
+                "key": "published",
+                "line": 47
+              },
+              {
+                "caller": "updateSort",
+                "form": "inlined_data_set",
+                "key": "sortMode",
+                "line": 47
+              },
+              {
+                "caller": "toggleFailing",
+                "form": "inlined_data_set",
+                "key": "failingOnly",
+                "line": 47
+              },
+              {
+                "caller": "selectStudent",
+                "form": "inlined_data_set",
+                "key": "selectedId",
+                "line": 47
+              },
+              {
+                "caller": "closeDetail",
+                "form": "inlined_data_set",
+                "key": "selectedId",
+                "line": 47
+              },
+              {
+                "caller": "updateGrade",
+                "form": "inlined_data_set",
+                "key": "students",
+                "line": 47
+              },
+              {
+                "caller": "updateGrade",
+                "form": "inlined_data_set",
+                "key": "changeCount",
+                "line": 47
+              },
+              {
+                "caller": "updateGrade",
+                "form": "inlined_data_set",
+                "key": "lastEdited",
+                "line": 47
+              },
+              {
+                "caller": "updateWeight",
+                "form": "inlined_data_set",
+                "key": "weights",
+                "line": 47
+              },
+              {
+                "caller": "updateWeight",
+                "form": "inlined_data_set",
+                "key": "changeCount",
+                "line": 47
+              },
+              {
+                "omitted_items": 3
+              }
+            ]
+          },
+          "contract": "source_internal_declared_state_assignment_v1",
+          "limitations": [
+            "not_arbitrary_external_public_key_equivalence",
+            "surrounding_call_timing_values_and_other_methods_checked_separately"
+          ],
+          "owned_private_timer_handles": [],
+          "parameter_flows": [],
+          "refusals": [
+            "caller_body_not_source_matched:inited",
+            "target:source_watch_registration_prefix_unproven"
+          ],
+          "source_keys": [
+            "published",
+            "students",
+            "weights",
+            "sortMode",
+            "failingOnly",
+            "selectedId",
+            "changeCount",
+            "lastEdited"
+          ],
+          "status": "unproven",
+          "watch_owners": [
+            {
+              "owner": "watch:changeCount",
+              "registration_prefix_proven": false,
+              "scope": "callback_ownership_and_complete_setter_transfer_not_scheduling_or_observation_equivalence",
+              "status": "complete_caller_with_inlined_write"
+            }
+          ]
+        }
+      },
+      {
+        "code": "rendered_dom_mismatch",
+        "message": "Rendered DOM differs; preserve source structure and observable attributes.",
+        "severity": "",
+        "location": "",
+        "suggestion": "",
+        "details": {
+          "duplicate_count": 1,
+          "differences": {
+            "recorded_count": 14,
+            "unique_count": 14,
+            "examples": [
+              {
+                "actual": "input|type=number",
+                "expected": "#text:实验",
+                "path": "root.0.3.0.0.0.1.0"
+              },
+              {
+                "actual": "#text:实验%",
+                "expected": "input|type=number|value=40",
+                "path": "root.0.3.0.0.0.1.1"
+              },
+              {
+                "actual": null,
+                "expected": "#text:%",
+                "path": "root.0.3.0.0.0.1.2"
+              },
+              {
+                "actual": "input|type=number",
+                "expected": "#text:考试",
+                "path": "root.0.3.0.0.0.2.0"
+              },
+              {
+                "actual": "#text:考试%",
+                "expected": "input|type=number|value=60",
+                "path": "root.0.3.0.0.0.2.1"
+              },
+              {
+                "actual": null,
+                "expected": "#text:%",
+                "path": "root.0.3.0.0.0.2.2"
+              },
+              {
+                "actual": "input|class=high|type=number",
+                "expected": "input|class=high|type=number|value=95",
+                "path": "root.0.3.0.1.0.1.0"
+              },
+              {
+                "actual": "input|type=number",
+                "expected": "input|class=|type=number|value=86",
+                "path": "root.0.3.0.1.0.2.0"
+              },
+              {
+                "actual": "input|type=number",
+                "expected": "input|class=|type=number|value=88",
+                "path": "root.0.3.0.1.1.1.0"
+              },
+              {
+                "actual": "input|class=high|type=number",
+                "expected": "input|class=high|type=number|value=92",
+                "path": "root.0.3.0.1.1.2.0"
+              },
+              {
+                "actual": "input|type=number",
+                "expected": "input|class=|type=number|value=62",
+                "path": "root.0.3.0.1.2.1.0"
+              },
+              {
+                "actual": "input|class=low|type=number",
+                "expected": "input|class=low|type=number|value=55",
+                "path": "root.0.3.0.1.2.2.0"
+              }
+            ],
+            "omitted_unique_count": 2
+          },
+          "representation_differences": {
+            "recorded_count": 5,
+            "unique_count": 5,
+            "examples": [
+              {
+                "attribute": "class",
+                "kind": "empty_class_presence",
+                "normalized": false,
+                "path": "root.0.3.0.1.0.2.0",
+                "source": "",
+                "target": null
+              },
+              {
+                "attribute": "class",
+                "kind": "empty_class_presence",
+                "normalized": false,
+                "path": "root.0.3.0.1.1.1.0",
+                "source": "",
+                "target": null
+              },
+              {
+                "attribute": "class",
+                "kind": "empty_class_presence",
+                "normalized": false,
+                "path": "root.0.3.0.1.2.1.0",
+                "source": "",
+                "target": null
+              },
+              {
+                "attribute": "class",
+                "kind": "empty_class_presence",
+                "normalized": false,
+                "path": "root.0.3.0.1.3.1.0",
+                "source": "",
+                "target": null
+              },
+              {
+                "attribute": "class",
+                "kind": "empty_class_presence",
+                "normalized": false,
+                "path": "root.0.3.0.1.3.2.0",
+                "source": "",
+                "target": null
+              }
+            ],
+            "omitted_unique_count": 0
+          },
+          "comparison_policy": {
+            "approved": false,
+            "limitations": [
+              "raw_DOM_and_attribute_presence_retained",
+              "unknown_dependencies_keep_strict_comparison",
+              "not_arbitrary_external_DOM_observer_equivalence"
+            ],
+            "operations": [
+              "empty_class_presence",
+              "html_class_token_whitespace_order_duplicates"
+            ],
+            "reasons": [
+              "source:dom_or_reflective_member",
+              "source:dynamic_member",
+              "source:dynamic_template_member",
+              "source:reflective_property",
+              "source:unknown_member_call",
+              "target:dom_or_reflective_member",
+              "target:dynamic_member",
+              "target:dynamic_template_member",
+              "target:reflective_property",
+              "target:unknown_member_call"
+            ],
+            "scope": "comparison_only_self_contained_data_components_without_detected_DOM_or_CSS_attribute_observation",
+            "version": "class_serialization_v2"
+          },
+          "live_control_state": {
+            "differences": [],
+            "equal": true,
+            "paths_equal": true,
+            "scope": "captured_live_control_properties_not_attribute_equivalence",
+            "source_count": 20,
+            "target_count": 20,
+            "values_equal_in_order": true
+          }
+        }
+      }
+    ],
+    "warnings": []
+  },
+  "visual_eval": {
+    "errors": [],
+    "warnings": [],
+    "dom_compare": {}
+  }
+}
+
+Dynamic instance assignment has a bounded production contract: source-internal, statically resolved ordinary declared data keys ONLY. Follow each diagnostic's refusal evidence. For that supported shape preserve the two parameters, one this.data.set(key,value) statement and implicit undefined return; keep source caller/key multiplicity and lifecycle mapping. Do not add guards, default keys, return values, notifications or a compatibility runtime. Unknown/escaped keys, dotted keys, Symbols, props/computed and runtime names remain unproven. A scoped proof is NOT arbitrary external public-key equivalence; never suppress a refusal or rewrite source callers to manufacture the scoped proof.
+
+Source method interface preservation: retain callable parent methods even when unused by the current template or lifecycle. A renamed body alone does not prove the original public interface is retained; preserve a callable wrapper where appropriate. San reserved-name collisions require a proven mapping, never overwrite the San initData factory. Do not add UI/lifecycle calls to previously unreferenced methods, including permission requests.
+Source method names: [
+  "setValue",
+  "emitEvent",
+  "updateSort",
+  "toggleFailing",
+  "selectStudent",
+  "closeDetail",
+  "updateGrade",
+  "updateWeight",
+  "resetWeights",
+  "publish",
+  "gradeClass",
+  "letterGrade"
+]

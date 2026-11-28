@@ -1,0 +1,25 @@
+{
+  "diagnostics": [
+    {
+      "code": "vue_this_state",
+      "location": "script",
+      "message": "San script 中检测到 4 处 Vue 写法残留。",
+      "severity": "error",
+      "suggestion": "San 状态读写应使用 this.data.get()/this.data.set()。"
+    },
+    {
+      "code": "lifecycle_behavior_not_landed",
+      "location": "script",
+      "message": "以下生命周期行为未完整迁移：mounted -> attached: 访问字段 timer; beforeDestroy -> disposed: 访问字段 timer。",
+      "severity": "error",
+      "suggestion": "在对应 San 生命周期中保留源钩子的状态初始化、方法调用和定时器创建/清理；不要只保留空的 inited/attached/disposed 方法。"
+    }
+  ],
+  "historical_passed": false,
+  "sample_id": "topology_editor",
+  "scope": "syntax_static_only",
+  "static_passed": false,
+  "syntax_after": "pass",
+  "syntax_before": "pass",
+  "syntax_changes": []
+}

@@ -2,6 +2,7 @@
 // Offsets refer to the original SFC, including static inline component templates.
 import {nonNullableRootState} from './native-value.mjs'
 import {nativeSelectPlan} from './native-select.mjs'
+import {decodeStaticTemplate,mapTemplateEdit} from './template-literal-offsets.mjs'
 function walk(n, fn) {
   if (!n || typeof n !== 'object') return
   if (Array.isArray(n)) {n.forEach(x => walk(x, fn)); return}
@@ -9,7 +10,7 @@ function walk(n, fn) {
   for (const [k,v] of Object.entries(n)) if (!['loc','extra','comments','tokens'].includes(k)) walk(v, fn)
 }
 const key = p => !p.computed && (p.key?.name ?? p.key?.value)
-export function templateRegions(code, require, source=false) {
+export function templateRegions(code, require, source=false, {includeUneditable=false}={}) {
   const {descriptor} = require('@vue/compiler-sfc').parse(code), regions = []
   if (descriptor.template) regions.push({text:descriptor.template.content, offset:descriptor.template.loc.start.offset, outer:true,scope:'@outer'})
   if (!descriptor.script) return regions
@@ -49,11 +50,15 @@ export function templateRegions(code, require, source=false) {
       const v = p[0].value, name=n.properties.filter(p=>key(p)==='name'),
         scope=name.length===1&&name[0].value?.type==='StringLiteral'?name[0].value.value:identities.get(n)
       if (!scope) return
-      // Editing escaped string literals would need a separate byte-offset map.
-      if (v.type === 'TemplateLiteral' && !v.expressions.length && v.quasis[0].value.raw === v.quasis[0].value.cooked)
-        regions.push({text:v.quasis[0].value.raw, offset:base+v.start+1, owner:n, scriptOffset:base,scope})
-      else if (v.type === 'StringLiteral' && code.slice(base+v.start+1,base+v.end-1) === v.value)
-        regions.push({text:v.value,offset:base+v.start+1,owner:n,scriptOffset:base,scope})
+      const rawTemplate=code.slice(base+v.start+1,base+v.end-1)
+      const cooked=v.type==='TemplateLiteral'&&!v.expressions.length?v.quasis[0].value.cooked:
+        v.type==='StringLiteral'?v.value:null
+      if(typeof cooked!=='string')return
+      const common={text:cooked,offset:base+v.start+1,owner:n,scriptOffset:base,scope}
+      if(source){regions.push(common);return}
+      const quote=code[base+v.start],decoded=decodeStaticTemplate(rawTemplate,cooked,quote)
+      if(decoded)regions.push({...common,literalMap:decoded.map,literalQuote:quote,literalMapped:rawTemplate!==cooked})
+      else if(includeUneditable)regions.push({...common,uneditable:true})
     })
     if (parents.length === 1 && regions[0]?.outer) Object.assign(regions[0],{owner:parents[0],scriptOffset:base})
   } catch { /* Keep outer template diagnostics even when the script is broken. */ }
@@ -73,31 +78,39 @@ function nodes(region, require) {
 }
 export function attributeDiagnostics(code, require) {
   const result = [], san = require('san')
-  for (const region of templateRegions(code,require)) for (const {node} of nodes(region,require)) {
+  const location=(region,at)=>{
+    const mapped=region.literalMap?region.literalMap[at]:at
+    return region.uneditable||mapped==null?{offset:region.offset,precision:'template_block_start'}:
+      {offset:region.offset+mapped,precision:'exact'}
+  }
+  for (const region of templateRegions(code,require,false,{includeUneditable:true})) for (const {node} of nodes(region,require)) {
     for (const p of node.props) {
       if (p.type===7) {
-        result.push({message:'Vue directive '+p.loc.source+' remains in a San component template.',offset:region.offset+p.loc.start.offset,attribute:p.loc.source.split(/[=\s]/)[0]})
+        result.push({message:'Vue directive '+p.loc.source+' remains in a San component template.',...location(region,p.loc.start.offset),attribute:p.loc.source.split(/[=\s]/)[0]})
         continue
       }
       if (p.type !== 6 || !/^(on-|s-(for|if|elif)$)/.test(p.name)) continue
       try {san.parseTemplate((p.name==='s-elif'?'<div s-if="true"></div>':'')+'<div '+p.loc.source+'></div>')}
-      catch (e) {result.push({message:String(e.message),offset:region.offset+p.loc.start.offset,attribute:p.name})}
+      catch (e) {result.push({message:String(e.message),...location(region,p.loc.start.offset),attribute:p.name})}
     }
     for (const p of node.props) if (p.type===6 && p.value && !p.name.startsWith('on-') && !p.name.startsWith('s-'))
       try {san.parseTemplate('<div '+p.loc.source+'></div>')}
-      catch (e) {result.push({message:String(e.message),offset:region.offset+p.loc.start.offset,attribute:p.name})}
+      catch (e) {result.push({message:String(e.message),...location(region,p.loc.start.offset),attribute:p.name})}
     for (const c of node.children??[]) if (c.type===5)
       try {san.parseTemplate('<div>'+c.loc.source+'</div>')}
-      catch (e) {result.push({message:String(e.message),offset:region.offset+c.loc.start.offset,attribute:'#interpolation'})}
+      catch (e) {result.push({message:String(e.message),...location(region,c.loc.start.offset),attribute:'#interpolation'})}
   }
   return result
 }
-function expression(text, require, target=false) {
+function expression(text, require, target=false, ownedMethods=null) {
   const babel = require('@babel/parser'), t = require('@babel/types'), generate = require('@babel/generator').default
   let n = babel.parseExpression(text)
   function convert(v) {
     if (!v || typeof v !== 'object') return v
     if (Array.isArray(v)) return v.map(convert)
+    if(target&&ownedMethods&&v.type==='CallExpression'&&!v.optional&&v.callee.type==='MemberExpression'
+        &&!v.callee.computed&&v.callee.object.type==='ThisExpression'&&ownedMethods.has(v.callee.property.name))
+      return t.callExpression(t.identifier(v.callee.property.name),v.arguments.map(convert))
     if (target && v.type === 'CallExpression' && !v.optional && v.arguments.length === 1 &&
         v.arguments[0].type === 'StringLiteral' && /^[A-Za-z_$][\w$]*$/.test(v.arguments[0].value) &&
         v.callee.type === 'MemberExpression' && !v.callee.computed && v.callee.property.name === 'get' &&
@@ -132,6 +145,52 @@ function ownsNative(region,node){
   const object=options[0].value
   return object?.type==='ObjectExpression'&&object.properties.every(p=>key(p)&&key(p)!==node.tag)
 }
+// Only remove a template method receiver when the same callable is declared on
+// both owners, is not state/prop/computed/loop-shadowed, and is not a San API.
+// This does not certify the helper body; the ordinary source contract and
+// candidate retest still have to prove its behavior after syntax is unblocked.
+function ownedTemplateMethods(source,target,aliases){
+  const none=new Set(),one=(o,n)=>{const ps=o?.properties?.filter(p=>key(p)===n)??[];return ps.length===1?ps[0]:null}
+  const callable=p=>p?.type==='ObjectMethod'&&p.kind==='method'?p:
+    p?.type==='ObjectProperty'&&p.value?.type==='FunctionExpression'?p.value:null
+  const plain=o=>o?.type==='ObjectExpression'&&o.properties.every(p=>typeof key(p)==='string')
+  if(!plain(source)||!plain(target)||!plain(one(source,'methods')?.value))return none
+  function fields(o,vue){
+    const out=new Set()
+    for(const option of [vue?'props':'dataTypes','computed']){
+      const ps=o.properties.filter(p=>key(p)===option);if(ps.length>1)return null;if(!ps.length)continue
+      const value=ps[0].value
+      if(vue&&option==='props'&&value?.type==='ArrayExpression'){
+        if(value.elements.some(p=>p?.type!=='StringLiteral'))return null
+        value.elements.forEach(p=>out.add(p.value))
+      }else{if(!plain(value))return null;value.properties.forEach(p=>out.add(key(p)))}
+    }
+    const factories=o.properties.filter(p=>key(p)===(vue?'data':'initData'))
+    if(factories.length>1)return null
+    if(factories.length){
+      const fn=callable(factories[0]);if(!fn||fn.async||fn.generator)return null
+      const returns=fn.body.body.filter(p=>p.type==='ReturnStatement')
+      if(returns.length!==1||!plain(returns[0].argument))return null
+      returns[0].argument.properties.forEach(p=>out.add(key(p)))
+    }
+    return out
+  }
+  const a=fields(source,true),b=fields(target,false),methods=one(source,'methods').value
+  if(!a||!b)return none
+  const reserved=new Set(['data','watch','fire','ref','slot','attach','detach','dispose','initData','inited',
+    'compiled','created','attached','updated','detached','disposed','template','components','computed',
+    'dataTypes','filters','messages','constructor','prototype','__proto__'])
+  for(const p of methods.properties){
+    const name=key(p),left=callable(p),right=callable(one(target,name))
+    if(!name||reserved.has(name)||a.has(name)||b.has(name)||aliases.has(name)
+        ||methods.properties.filter(p=>key(p)===name).length!==1||!left||!right
+        ||left.async||right.async||left.generator||right.generator
+        ||left.params.length!==right.params.length
+        ||[...left.params,...right.params].some(p=>p.type!=='Identifier'))continue
+    none.add(name)
+  }
+  return none
+}
 function structuralSignature(node,require,source){
   const parts=[]
   for(const p of node.props??[]){
@@ -151,6 +210,140 @@ function structuralSignature(node,require,source){
     }
   }
   return parts.sort().join('|')
+}
+// Restore one misplaced, byte-identical native subtree, not the source template.
+// A unique full subtree match plus an otherwise identical ordered topology maps
+// the expected parent and adjacent sibling. Dynamic/interactive ancestor scopes
+// and any ambiguity are refused. Candidate quality is still evaluated normally.
+export function sourceSingleReparentEdits(source,code,require){
+  const plans=[],sources=templateRegions(source,require,true),parse=require('@vue/compiler-dom').parse
+  const elements=n=>(n.children??[]).filter(c=>c.type===1)
+  const emptyText=n=>(n.children??[]).every(c=>c.type===1||(c.type===2&&!c.content.trim()))
+  const pure=text=>{
+    const canonical=expression(text,require)
+    let valid=true
+    walk(require('@babel/parser').parseExpression(canonical),n=>{
+      if(['CallExpression','OptionalCallExpression','NewExpression','AssignmentExpression','UpdateExpression',
+          'AwaitExpression','YieldExpression','TaggedTemplateExpression','FunctionExpression','ArrowFunctionExpression']
+          .includes(n.type))valid=false
+    })
+    return valid?canonical:null
+  }
+  for(const region of templateRegions(code,require)){
+    if(region.literalMapped)continue
+    const matches=sources.filter(s=>s.scope===region.scope)
+    if(matches.length!==1)continue
+    const original=matches[0]
+    try{
+      const roots=[parse(original.text),parse(region.text)]
+      if(elements(roots[0]).length!==1||elements(roots[1]).length!==1)continue
+      function attrs(node,side){
+        const r=side?region:original
+        if(!ownsNative(r,node))return null
+        const values=[],seen=new Set()
+        for(const p of node.props){
+          if(!side&&p.type===7){
+            if(['if','else-if','else','for'].includes(p.name))continue
+            if(p.name!=='bind'||!p.arg?.isStatic||!p.exp||p.modifiers.length)return null
+            const name=p.arg.content
+            if(name==='key'&&sourceAttr(node,'for').length===1)continue
+            if(seen.has(name)||['ref','is','slot','innerHTML','textContent'].includes(name))return null
+            seen.add(name)
+            const value=pure(p.exp.content);if(value===null)return null
+            values.push(['bound',name,value]);continue
+          }
+          if(p.type!==6)return null
+          if(side&&['s-if','s-elif','s-else','s-for'].includes(p.name))continue
+          if(/^(on-|s-|v-|@|:)/.test(p.name)||['ref','is','slot','innerHTML','textContent'].includes(p.name)
+              ||seen.has(p.name))return null
+          seen.add(p.name)
+          const raw=p.value?.content??null,full=side&&/^\s*{{([\s\S]+)}}\s*$/.exec(raw??'')
+          if(full){const value=pure(expression(full[1],require,true));if(value===null)return null
+            values.push(['bound',p.name,value])}
+          else{if(raw&&(/{{|{=/.test(raw)))return null;values.push(['literal',p.name,raw])}
+        }
+        return values.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))
+      }
+      function full(node,side){
+        const properties=attrs(node,side);if(properties===null)return null
+        const signature=structuralSignature(node,require,!side);if(signature===null)return null
+        const content=[]
+        for(const child of node.children??[]){
+          if(child.type===1){const value=full(child,side);if(value===null)return null;content.push(value)}
+          else if(child.type===2)content.push(['text',child.content])
+          else if(child.type===5){const value=pure(expression(child.content.content,require,!!side))
+            if(value===null)return null;content.push(['expression',value])}
+          else return null
+        }
+        return [node.tag,signature,properties,content]
+      }
+      function rows(root){
+        const result=[]
+        function visit(parent){for(const node of elements(parent)){result.push({node,parent});visit(node)}}
+        visit(root);return result
+      }
+      const left=rows(roots[0]),right=rows(roots[1]),leftParents=new Map(left.map(r=>[r.node,r.parent])),
+        rightParents=new Map(right.map(r=>[r.node,r.parent]))
+      if(left.length+right.length>1500)continue
+      function signatures(records,side){
+        const map=new Map()
+        for(const {node} of records){const value=full(node,side);if(value===null)continue
+          const text=JSON.stringify(value);if(!map.has(text))map.set(text,[]);map.get(text).push(node)}
+        return map
+      }
+      const a=signatures(left,0),b=signatures(right,1),possibilities=[]
+      for(const [signature,aa] of a){
+        const bb=b.get(signature)
+        if(aa.length!==1||bb?.length!==1)continue
+        const x=aa[0],y=bb[0],mapping=new Map()
+        function same(ln,rn){
+          if(ln.type!==rn.type||ln.tag!==rn.tag)return false
+          if(ln.type===1&&structuralSignature(ln,require,true)!==structuralSignature(rn,require,false))return false
+          mapping.set(ln,rn)
+          const lc=elements(ln).filter(n=>n!==x),rc=elements(rn).filter(n=>n!==y)
+          return lc.length===rc.length&&lc.every((n,i)=>same(n,rc[i]))
+        }
+        if(!same(roots[0],roots[1]))continue
+        const sourceParent=leftParents.get(x),oldParent=rightParents.get(y),newParent=mapping.get(sourceParent)
+        if(!newParent||newParent===oldParent||newParent.type!==1||oldParent.type!==1||newParent.isSelfClosing)continue
+        if(!emptyText(sourceParent)||!emptyText(oldParent)||!emptyText(newParent))continue
+        // No instance/loop aliases, event bubbling, or conditional context may
+        // be changed across the move. Match both ancestor chains to the source.
+        let valid=true
+        const reverse=new Map([...mapping].map(([l,r])=>[r,l]))
+        for(const start of [newParent,oldParent]){
+          for(let n=start;n?.type===1;n=rightParents.get(n)){
+            const sourceNode=reverse.get(n)
+            if(!sourceNode||structuralSignature(sourceNode,require,true)!==''||structuralSignature(n,require,false)!==''
+                ||JSON.stringify(attrs(sourceNode,0))!==JSON.stringify(attrs(n,1))||attrs(n,1)===null){valid=false;break}
+          }
+        }
+        if(!valid)continue
+        const sourceSiblings=elements(sourceParent),next=sourceSiblings[sourceSiblings.indexOf(x)+1]
+        // Never split a v-if / v-else chain or move a loop's alias scope.
+        if(sourceAttr(x,'for').length||rawAttr(y,'s-for').length
+            ||sourceAttr(x,'else').length||sourceAttr(x,'else-if').length
+            ||(next&&(sourceAttr(next,'else').length||sourceAttr(next,'else-if').length)))continue
+        let at
+        if(next){const targetNext=mapping.get(next)
+          if(!targetNext||rightParents.get(targetNext)!==newParent)continue
+          at=targetNext.loc.start.offset
+        }else{
+          const close=new RegExp('</'+newParent.tag+'\\s*>$','i').exec(newParent.loc.source)
+          if(!close)continue
+          at=newParent.loc.end.offset-close[0].length
+        }
+        if(at>=y.loc.start.offset&&at<=y.loc.end.offset)continue
+        possibilities.push([
+          {start:region.offset+y.loc.start.offset,end:region.offset+y.loc.end.offset,replacement:'',
+            rule:'source_proven_single_subtree_reparent_v18'},
+          {start:region.offset+at,end:region.offset+at,replacement:y.loc.source,
+            rule:'source_proven_single_subtree_reparent_v18'}])
+      }
+      if(possibilities.length===1)plans.push(...possibilities[0])
+    }catch{/* Malformed or unsupported input keeps its ordinary blocking diagnostic. */}
+  }
+  return plans
 }
 // Remove only generated, attribute-free text spans whose conceptual removal
 // uniquely reproduces the complete source parent's child stream. All literal
@@ -276,7 +469,9 @@ function componentLiteralEdits(source,code,require){
       }}catch{owned=false}
       if(!owned)continue
       const props=one(a.object,'props')?.value,types=one(b.object,'dataTypes')?.value
-      if(!safe(props)||!safe(types))continue
+      const arrayProps=t.isArrayExpression(props)&&props.elements.every(p=>t.isStringLiteral(p))
+        &&new Set(props.elements.map(p=>p.value)).size===props.elements.length
+      if((!safe(props)&&!arrayProps)||!safe(types))continue
       for(const attr of node.props){
         if(attr.type!==6||!attr.value||!/^[A-Za-z_$][\w$-]*$/.test(attr.name)||rawAttr(node,attr.name).length!==1)continue
         const bindings=sourceAttr(src,'bind',attr.name),name=shared.camelize(attr.name)
@@ -284,9 +479,12 @@ function componentLiteralEdits(source,code,require){
         let value;try{value=babel.parseExpression(bindings[0].exp.content)}catch{continue}
         const number=t.isNumericLiteral(value)?value.value:t.isUnaryExpression(value,{operator:'-'})&&t.isNumericLiteral(value.argument)?-value.argument.value:null
         const type=number!==null&&Number.isFinite(number)?'Number':t.isBooleanLiteral(value)?'Boolean':null
-        if(!type||sg.scope.getBinding(type))continue
-        const declaration=one(props,name)?.value,declared=t.isIdentifier(declaration)?declaration:one(declaration,'type')?.value
-        if(!t.isIdentifier(declared,{name:type}))continue
+        if(!type)continue
+        if(arrayProps){if(!props.elements.some(p=>p.value===name))continue}
+        else{
+          const declaration=one(props,name)?.value,declared=t.isIdentifier(declaration)?declaration:one(declaration,'type')?.value
+          if(sg.scope.getBinding(type)||!t.isIdentifier(declared,{name:type}))continue
+        }
         const actualType=one(types,name)?.value
         if(!t.isMemberExpression(actualType)||actualType.computed||!t.isIdentifier(actualType.object)
             ||!t.isIdentifier(actualType.property,{name:type==='Number'?'number':'bool'}))continue
@@ -304,7 +502,27 @@ function componentLiteralEdits(source,code,require){
   }
   return edits
 }
-export function attributeEdits(source,code,require) {
+// Only an invented constant-true condition on a single owned native root.
+// Do not ignore conditional scope in comparisons: physically repair the extra
+// directive, then the ordinary source-scope proofs can run on the new bytes.
+function trueRootConditionEdits(source,code,require){
+  const edits=[],sources=templateRegions(source,require,true).filter(r=>r.outer),targets=templateRegions(code,require).filter(r=>r.outer)
+  if(sources.length!==1||targets.length!==1)return edits
+  const a=sources[0],b=targets[0],dom=require('@vue/compiler-dom')
+  let x,y;try{x=dom.parse(a.text);y=dom.parse(b.text)}catch{return edits}
+  const root=n=>{const live=n.children.filter(c=>c.type!==3&&!(c.type===2&&!c.content.trim()));return live.length===1&&live[0].type===1?live[0]:null}
+  const src=root(x),dst=root(y)
+  if(!src||!dst||src.tag!==dst.tag||!ownsNative(a,src)||!ownsNative(b,dst)
+      ||src.props.some(p=>p.type===7&&(['if','else-if','else','for','html','text','pre','slot'].includes(p.name)
+        ||p.name==='bind'&&(!p.arg||!p.arg.isStatic))))return edits
+  const directives=dst.props.filter(p=>p.type===6&&['s-if','s-elif','s-else','s-for'].includes(p.name))
+  if(directives.length!==1||directives[0].name!=='s-if'||directives[0].value?.content.trim()!=='true')return edits
+  const p=directives[0]
+  edits.push({start:b.offset+p.loc.start.offset,end:b.offset+p.loc.end.offset,replacement:'',
+    rule:'source_proven_redundant_true_root_condition_v1'})
+  return edits
+}
+function decodedAttributeEdits(source,code,require) {
   const expected = templateRegions(source,require,true).flatMap(region => nodes(region,require).map(n=>({...n,scope:region.scope,region}))), edits=[], noops=new Map()
   const actualRegions=new Map(templateRegions(code,require).map(region=>[region,nodes(region,require)]))
   const match = (region,path,node) => expected.filter(s => s.scope===region.scope && s.path===path && s.node.tag===node.tag)
@@ -314,18 +532,44 @@ export function attributeEdits(source,code,require) {
     const src=choices[0].node, base=region.offset
     const add=(p,replacement,rule)=>edits.push({start:base+p.loc.start.offset,end:base+p.loc.end.offset,replacement,rule})
     const sourceOwned=ownsNative(choices[0].region,src)
-    let matchingScope=true,route=path
+    let matchingScope=true,loopScope=false,route=path
+    const loopAliases=new Set()
     try{while(route){
       const a=expected.filter(r=>r.scope===region.scope&&r.path===route),b=actual.filter(r=>r.path===route)
       if(a.length!==1||b.length!==1||!ownsNative(a[0].region,a[0].node)||!ownsNative(region,b[0].node)
           ||a[0].node.tag!==b[0].node.tag){matchingScope=false;break}
       const left=structuralSignature(a[0].node,require,true),right=structuralSignature(b[0].node,require,false)
+      if(sourceAttr(a[0].node,'for').length){
+        loopScope=true
+        const aliases=/^\s*\(?\s*([\w$]+)(?:\s*,\s*([\w$]+))?\s*\)?\s+in\b/.exec(sourceAttr(a[0].node,'for')[0].exp?.content??'')
+        if(aliases)[aliases[1],aliases[2]].filter(Boolean).forEach(n=>loopAliases.add(n))
+      }
       const opaque=a[0].node.props.some(p=>p.type===7&&(['html','text','pre','slot'].includes(p.name)
         ||p.name==='bind'&&(!p.arg||!p.arg.isStatic)))
-      if(opaque||left===null||right===null||left!==right){matchingScope=false;break}
+      // A generated literal-true root guard introduces no lexical scope. Its
+      // separate removal rule uses a strict parser and can only run AFTER a
+      // malformed unquoted control attribute is repaired. Do not deadlock
+      // those two source-proven repairs on each other's parser precondition.
+      const redundantRoot=route.lastIndexOf('/')===0&&left===''&&right==='if:true'
+      if(opaque||left===null||right===null||left!==right&&!redundantRoot){matchingScope=false;break}
       route=route.slice(0,route.lastIndexOf('/'))
     }}catch{matchingScope=false} // Unproven ancestor ownership/loop/condition.
     if(sourceOwned&&matchingScope&&ownsNative(region,node)&&!src.props.some(p=>p.type===7&&p.name==='bind'&&(!p.arg||!p.arg.isStatic))){
+      // The HTML parser splits an unquoted San {= value =} into several
+      // attributes. Recover its ORIGINAL byte span, never join parsed tokens
+      // or invent a two-way binding. The exact operand must already be the
+      // source's plain native v-model (not .number/.trim/custom/loop scope).
+      // Numeric coercion and interaction equivalence remain separate checks.
+      if(!loopScope&&['input','select','textarea'].includes(node.tag)){
+        const models=sourceAttr(src,'model'),values=rawAttr(node,'value'),model=models[0]
+        if(models.length===1&&!model.arg&&!model.modifiers.length&&values.length===1
+            &&/^[A-Za-z_$][\w$]*$/.test(model.exp?.content.trim()??'')){
+          const at=values[0].loc.start.offset
+          const span=/^value\s*=\s*(\{=\s*([A-Za-z_$][\w$]*)\s*=\})(?=\s|\/?>)/.exec(region.text.slice(at))
+          if(span&&span[2]===model.exp.content.trim())edits.push({start:base+at,end:base+at+span[0].length,
+            replacement:'value="'+span[1]+'"',rule:'source_owned_native_two_way_binding_quotes_v17'})
+        }
+      }
       const htmlAttr=(n,name)=>n.props.filter(p=>p.type===6&&p.name.toLowerCase()===name)
       const htmlBind=(n,name)=>n.props.filter(p=>p.type===7&&p.name==='bind'&&p.arg?.isStatic&&p.arg.content.toLowerCase()===name)
       const actualType=htmlAttr(node,'type'),sourceType=htmlAttr(src,'type'),boundType=htmlBind(src,'type')
@@ -441,20 +685,43 @@ export function attributeEdits(source,code,require) {
         }
       }
     } catch { /* Unknown class maps stay blocked. */ }
+    const methodNames=sourceOwned&&matchingScope&&ownsNative(region,node)?
+      ownedTemplateMethods(choices[0].region.owner,region.owner,loopAliases):new Set()
     for (const p of node.props) {
-      if (p.type!==6 || !p.value) continue
+      if (p.type!==6) continue
+      if(!p.value){
+        // A bare on-dragover.prevent is an HTML boolean attribute, not a San
+        // handler. Recover only an exact modifier-only source event; never
+        // invent a missing source handler, keyboard filter or .self guard.
+        if(sourceOwned&&matchingScope&&ownsNative(region,node)&&region.owner&&p.name.startsWith('on-')){
+          const parts=p.name.slice(3).split('.'),events=sourceAttr(src,'on',parts[0])
+          const modifiers=events[0]?.modifiers.map(m=>typeof m==='string'?m:m.content)??[]
+          if(events.length===1&&!events[0].exp?.content.trim()&&modifiers.length
+              &&modifiers.every(m=>['stop','prevent'].includes(m))&&rawAttr(node,p.name).length===1){
+            const identity=region.scriptOffset+region.owner.start
+            let plan=noops.get(identity)
+            if(!plan){let name='__migrationNoopEvent',i=0;while(code.includes(name))name='__migrationNoopEvent'+(++i)
+              plan={region,name};noops.set(identity,plan)}
+            add(p,'on-'+parts[0]+'="'+modifiers.map(m=>m+':').join('')+plan.name+'($event)"',
+              'source_owned_bare_modifier_event_v18')
+          }
+        }
+        continue
+      }
       const v=p.value.content, q=p.value.loc.source[0]
       if (!['"',"'"].includes(q) || p.value.loc.source.slice(1,-1)!==v) continue
       if (!p.name.startsWith('on-') && p.name!=='s-for') try {
         const wrapped=/^\s*{{([\s\S]+)}}\s*$/.exec(v)
         const directive=['s-if','s-elif'].includes(p.name), bindings=directive?
           sourceAttr(src,p.name==='s-if'?'if':'else-if'):sourceAttr(src,'bind',p.name)
-        if (bindings.length===1 && wrapped && (directive || v.includes('this.data')) && expression(wrapped[1],require,true)===expression(bindings[0].exp.content,require)) {
+        if (bindings.length===1 && wrapped && (directive || v.includes('this.data') || methodNames.size&&v.includes('this.'))
+            && expression(wrapped[1],require,true,methodNames)===expression(bindings[0].exp.content,require)) {
           const exp=bindings[0].exp.content.trim(), next=directive?exp:'{{'+exp+'}}'
           if (!next.includes(q) && next!==v) {
             const replacement=p.name+'='+q+next+q
             require('san').parseTemplate('<div '+replacement+'></div>')
-            add(p,replacement,'source_matched_template_data_path_v1')
+            add(p,replacement,expression(wrapped[1],require,true)!==expression(wrapped[1],require,true,methodNames)?
+              'source_owned_template_method_receiver_v18':'source_matched_template_data_path_v1')
           }
         }
       } catch {}
@@ -500,6 +767,39 @@ export function attributeEdits(source,code,require) {
         const modifiers=sourceEvents[0].modifiers.map(m=>typeof m==='string'?m:m.content)
         const srcExpr=sourceEvents[0].exp?.content?.trim()
         if (v.trim()) {
+          // Vue's template $emit and San's instance fire share this bounded
+          // single-payload form. Compare every operand against the actual
+          // source before lowering script-only Data.get reads in a template.
+          // Never rename arbitrary callees, guess payloads, or emulate .self
+          // / keyboard filters with San event-name prefixes.
+          if(sourceOwned&&matchingScope&&ownsNative(region,node)&&srcExpr
+              &&modifiers.every(m=>['stop','prevent'].includes(m))){
+            try{
+              const babel=require('@babel/parser'),t=require('@babel/types')
+              const left=babel.parseExpression(expression(srcExpr,require)),right=babel.parseExpression(expression(v,require,true))
+              const shadow=(owner,name,vue=false)=>owner?.properties.some(p=>key(p)===name
+                ||vue&&['methods','props'].includes(key(p))&&p.value?.properties?.some(v=>key(v)===name))
+              const operand=n=>t.isIdentifier(n)||t.isStringLiteral(n)||t.isNumericLiteral(n)
+                ||t.isBooleanLiteral(n)||t.isNullLiteral(n)||t.isMemberExpression(n)&&!n.optional
+                  &&operand(n.object)&&(n.computed?t.isStringLiteral(n.property)||t.isNumericLiteral(n.property):t.isIdentifier(n.property))
+              if(t.isCallExpression(left)&&!left.optional&&t.isIdentifier(left.callee,{name:'$emit'})
+                  &&left.arguments.length===2&&t.isStringLiteral(left.arguments[0])&&left.arguments.every(operand)
+                  &&t.isCallExpression(right)&&!right.optional&&t.isIdentifier(right.callee,{name:'fire'})
+                  &&right.arguments.length===2&&right.arguments.every(operand)
+                  &&!shadow(choices[0].region.owner,'$emit',true)&&!shadow(region.owner,'fire')){
+                left.callee=t.identifier('fire')
+                const wanted=expression(require('@babel/generator').default(left,{compact:true,comments:false}).code,require)
+                if(wanted===expression(v,require,true)){
+                  const next=modifiers.map(m=>m+':').join('')+wanted
+                  require('san').parseTemplate('<div on-'+parts[0]+'='+q+next+q+'></div>')
+                  if(!next.includes(q)&&(p.name!=='on-'+parts[0]||next!==v)){
+                    add(p,'on-'+parts[0]+'='+q+next+q,'source_owned_emit_template_operands_v17')
+                    continue
+                  }
+                }
+              }
+            }catch{/* Unsupported source/target grammar remains a diagnostic. */}
+          }
           // Ordinary method/call grammar only. Assignments, .self and event
           // payload adapters belong to the existing bounded semantic repair.
           if (!srcExpr || modifiers.some(m=>!['stop','prevent','enter'].includes(m)) ||
@@ -528,10 +828,13 @@ export function attributeEdits(source,code,require) {
     const sText=(src.children??[]).filter(n=>n.type===5), nText=(node.children??[]).filter(n=>n.type===5)
     if (sText.length===nText.length) for(let i=0;i<sText.length;i++) try {
       const wanted=sText[i].content.content, actual=nText[i].content.content
-      if (actual.includes('this.data') && wanted!==actual && expression(actual,require,true)===expression(wanted,require)) {
+      if ((actual.includes('this.data') || methodNames.size&&actual.includes('this.')) && wanted!==actual
+          && expression(actual,require,true,methodNames)===expression(wanted,require)) {
         const replacement='{{'+wanted+'}}'
         require('san').parseTemplate('<div>'+replacement+'</div>')
-        edits.push({start:base+nText[i].loc.start.offset,end:base+nText[i].loc.end.offset,replacement,rule:'source_matched_template_data_path_v1'})
+        edits.push({start:base+nText[i].loc.start.offset,end:base+nText[i].loc.end.offset,replacement,
+          rule:expression(actual,require,true)!==expression(actual,require,true,methodNames)?
+            'source_owned_template_method_receiver_v18':'source_matched_template_data_path_v1'})
       }
     } catch {}
   }
@@ -542,6 +845,21 @@ export function attributeEdits(source,code,require) {
   edits.push(...textSpanEdits(source,code,require))
   edits.push(...(nativeSelectPlan(source,code,require)?.edits??[]))
   edits.push(...componentLiteralEdits(source,code,require))
+  edits.push(...trueRootConditionEdits(source,code,require))
   return edits
 }
+
+export function attributeEdits(source,code,require){
+  return mapRegionPlans(decodedAttributeEdits(source,code,require),templateRegions(code,require))
+}
+
+export function mapRegionPlans(plans,regions){
+  return plans.flatMap(edit=>{
+    const region=regions.find(r=>r.literalMap&&edit.start>=r.offset&&edit.end<=r.offset+r.text.length)
+    if(!region)return [edit]
+    const mapped=mapTemplateEdit(edit,region)
+    return mapped?[mapped]:[]
+  })
+}
+
 

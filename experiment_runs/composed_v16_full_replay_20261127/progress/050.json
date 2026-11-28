@@ -1,0 +1,67 @@
+{
+  "baseline_codes": [
+    "rendered_control_position_mismatch",
+    "rendered_dom_mismatch"
+  ],
+  "baseline_dimensions": {
+    "compile_runtime": "pass",
+    "interaction": "not_run",
+    "source_baseline": "pass",
+    "static": "pass",
+    "structure": "fail",
+    "visual": "fail"
+  },
+  "complexity": "complex",
+  "component": "AccessMatrix",
+  "effective_codes": [
+    "rendered_control_position_mismatch",
+    "rendered_dom_mismatch"
+  ],
+  "effective_dimensions": {
+    "compile_runtime": "pass",
+    "interaction": "not_run",
+    "source_baseline": "pass",
+    "static": "pass",
+    "structure": "fail",
+    "visual": "fail"
+  },
+  "effective_passed": false,
+  "effective_sha256": "e40d1f738e8361d0e3ca30670cc7ad2595c2d3c46c8cfc497935bb20fa01ba31",
+  "fresh_baseline_passed": false,
+  "historical_real_model_passed": false,
+  "model_calls": 0,
+  "parent_origin": "v8_gate_effective_code_never_rejected_candidate",
+  "parent_sha256": "e40d1f738e8361d0e3ca30670cc7ad2595c2d3c46c8cfc497935bb20fa01ba31",
+  "recorded_reference_passed": false,
+  "sample_id": "access_matrix",
+  "scope": "offline_sequential_development_replay_NOT_fresh_generation",
+  "source_report": "real_system_experiment70_v3_general_repairs_20261119/samples/050_access_matrix/report.json",
+  "status": "replayed",
+  "steps": [
+    {
+      "candidate_sha256": "99c2978919683eb95cb8ba12b430a3b17088c05941001990a7498c14807f6e30",
+      "changes": [
+        {
+          "end": 7208,
+          "replacement": "async save() {\n  if (this.data.get(\"locked\") || !this.data.get(\"dirty\")) return;\n  this.data.set(\"saveState\", \"saving\");\n  await Promise.resolve();\n  this.data.set(\"dirty\", false);\n  this.data.set(\"saveState\", \"saved\");\n  this.data.set(\"lastSaved\", new Date().toLocaleTimeString(\"zh-CN\", {\n    hour: \"2-digit\",\n    minute: \"2-digit\"\n  }));\n  this.fire(\"save\", JSON.parse(JSON.stringify(this.data.get(\"grants\"))));\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 6833
+        }
+      ],
+      "codes": [
+        "rendered_control_position_mismatch",
+        "rendered_dom_mismatch"
+      ],
+      "gate": {
+        "accepted": false,
+        "reason": "no_strict_improvement"
+      },
+      "normalization_stop": "fixed_point",
+      "number": 1,
+      "parent_sha256": "e40d1f738e8361d0e3ca30670cc7ad2595c2d3c46c8cfc497935bb20fa01ba31",
+      "passed": false
+    }
+  ],
+  "stop": "repeated_rejected_candidate_not_retried",
+  "v8_effective_passed": false
+}

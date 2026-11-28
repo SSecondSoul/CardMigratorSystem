@@ -61,6 +61,19 @@ function dataNames(o,vue){
   s.argument.properties.forEach(p=>{if(ident(key(p)))result.add(key(p));});
  return result;
 }
+function ordinaryLiteralFields(o,vue){
+ const factory=method(o,vue?'data':'initData'),body=factory?.body.body;
+ if(!body||body.length!==1||!t.isReturnStatement(body[0])||!t.isObjectExpression(body[0].argument))return new Set();
+ const props=body[0].argument.properties,names=props.map(key);
+ if(props.some(p=>!t.isObjectProperty(p)||!ident(key(p)))||new Set(names).size!==names.length)return new Set();
+ const reserved=new Set(['data','watch','fire','ref','initData','inited','attached','disposed','computed','components','template','constructor','prototype','__proto__']);
+ return new Set(names.filter(name=>/^[A-Za-z][\w$]*$/.test(name)&&!reserved.has(name)
+  &&!(vue&&(one(one(o,'props')?.value,name)||one(o,'props')?.value?.elements?.some(p=>p?.value===name)))
+  &&!one(one(o,'computed')?.value,name)
+  &&!one(one(o,'methods')?.value,name)&&!method(o,name)));
+}
+const primitiveLiteral=n=>t.isStringLiteral(n)||t.isNumericLiteral(n)||t.isNullLiteral(n)
+ ||t.isUnaryExpression(n)&&['+','-'].includes(n.operator)&&t.isNumericLiteral(n.argument);
 function own(n,name){return t.isMemberExpression(n)&&!n.computed&&t.isThisExpression(n.object)&&t.isIdentifier(n.property,{name});}
 function guardAction(m,kind='self'){
  if(!m||m.params.length!==1||!t.isIdentifier(m.params[0])||m.body.body.length!==1)return null;
@@ -91,9 +104,45 @@ function sourceParent(ast){
   &&t.isMemberExpression(n.left)&&!n.left.computed&&n.left.object.name==='module'&&n.left.property.name==='exports')xs.push(n.right);}});
  return xs.length===1&&t.isObjectExpression(xs[0])?xs[0]:null;
 }
+// Read actual attributes, not text inside comments/data-* attributes. The
+// ordinary event checks compare full typed JS arguments, independently of
+// the source-scoped modifier/guard proof below. No SFC code is executed.
+function eventMetadata(code,ssm){
+ const result={contract:'template_event_ast_v1',status:'unproven',bindings:[],expected:[]};
+ const parts=parseSFC(code);if(parts.errors.length||!parts.descriptor.template)return result;
+ const render=parseTemplate(parts.descriptor.template.content);if(render.errors.length)return result;
+ const signature=text=>print(clean(expr(text)));
+ const visit=n=>{
+  if(n.type===1)for(const p of n.props){
+   const event=p.type===6&&/^on-([A-Za-z][\w-]*)$/.exec(p.name);
+   if(!event||!p.value)continue;
+   const match=/^((?:(?:stop|prevent|capture|native):)*)([\s\S]+)$/.exec(p.value.content.trim());
+   if(!match)continue;
+   try{
+    const value=expr(match[2]);
+    if(!(t.isIdentifier(value)||t.isCallExpression(value)&&!value.optional&&t.isIdentifier(value.callee)))continue;
+    result.bindings.push({event:event[1],handler:t.isIdentifier(value)?value.name:value.callee.name,
+     expression:signature(match[2]),modifiers:match[1].split(':').filter(Boolean)});
+   }catch(_){}
+  }
+  for(const child of n.children||[])visit(child);
+ };visit(render.ast);
+ const expected=node=>{
+  if(Array.isArray(node)){node.forEach(expected);return;}if(!node||typeof node!=='object')return;
+  for(const binding of node.event_bindings||[]){
+   if(!binding.arguments?.length)continue;
+   const event=binding.event_name||binding.event,text=binding.handler_expression||binding.expression;
+   if(typeof event!=='string'||typeof text!=='string')continue;
+   try{result.expected.push({event,source:text,expression:signature(text)});}catch(_){}
+  }
+  if(Array.isArray(node.children))node.children.forEach(expected);
+ };expected(ssm?.template?.dom_tree||ssm?.template);
+ result.status='complete';return result;
+}
 function analyze(input){
  const code=input.code,findings=[],changes=[],proofs=[],reviews=[],edits=[],native_guards=[],mapped_scopes=[],mapped_nodes=[];
- const result=()=>({code,findings,changes:[],proofs,reviews,native_guards,mapped_scopes,mapped_nodes});
+ const event_metadata=eventMetadata(code,input.ssm);
+ const result=()=>({code,findings,changes:[],proofs,reviews,native_guards,mapped_scopes,mapped_nodes,event_metadata});
  const block=/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i.exec(code);
  if(!block)return result();
  const script=block[1],scriptOffset=block.index+block[0].indexOf('>')+1;
@@ -146,7 +195,8 @@ function analyze(input){
   const {id,source,target,offset}=scopeItem,a=parseTemplate(scopeItem.sourceText),b=parseTemplate(scopeItem.targetText);
   if(a.errors.length||b.errors.length||!shape(a.ast,b.ast)){reviews.push({scope:id,reason:'unmatched_or_unparseable_element_shape'});continue;}
   mapped_scopes.push(id);
-  const additions=[],declared=dataNames(target,false),srcDeclared=dataNames(source,true);
+  const additions=[],declared=dataNames(target,false),srcDeclared=dataNames(source,true),
+   sourceLiteralFields=ordinaryLiteralFields(source,true),targetLiteralFields=ordinaryLiteralFields(target,false);
   const add=(start,end,text,rule,path)=>{edits.push({start:offset+start,end:offset+end,text});changes.push(rule);proofs.push({scope:id,path,rule});};
   const eventAttribute=(n,event)=>{
    const xs=n.props.filter(p=>p.type===6&&(p.name==='on-'+event||p.name.startsWith('on-'+event+'.')));
@@ -210,11 +260,15 @@ function analyze(input){
         &&t.isBooleanLiteral(expected.right)&&!local.includes(expected.left.name)
         &&declared.has(expected.left.name)&&srcDeclared.has(expected.left.name)){
         action=expr(`this.data.set(${JSON.stringify(expected.left.name)},${expected.right.value})`);kind='boolean';
+       }else if(t.isAssignmentExpression(expected,{operator:'='})&&t.isIdentifier(expected.left)
+        &&primitiveLiteral(expected.right)&&!local.includes(expected.left.name)
+        &&sourceLiteralFields.has(expected.left.name)&&targetLiteralFields.has(expected.left.name)){
+        action=t.callExpression(expr('this.data.set'),[t.stringLiteral(expected.left.name),t.cloneNode(expected.right,true)]);kind='literal';
        }else continue;
       }
      }catch(_){continue;}
      let replacement=null;
-     if(mods[0]==='self'&&(kind==='method'||kind==='boolean')){
+     if(mods[0]==='self'&&(kind==='method'||kind==='boolean'||kind==='literal')){
       if(kind==='method'&&method(target,expected.name).params.length)continue;
       let callable=null;
       if(t.isIdentifier(value.node))callable=method(target,value.node.name);
@@ -223,7 +277,7 @@ function analyze(input){
       let guarded=guardAction(callable);
       // One exact, zero-argument setter indirection is still a single proven
       // boolean effect, not a general alias-name exemption.
-      if(kind==='boolean'&&t.isCallExpression(guarded)&&!guarded.arguments.length
+      if(['boolean','literal'].includes(kind)&&t.isCallExpression(guarded)&&!guarded.arguments.length
        &&t.isMemberExpression(guarded.callee)&&!guarded.callee.computed&&t.isThisExpression(guarded.callee.object)){
        const setter=method(target,guarded.callee.property.name);
        if(setter&&!setter.params.length&&setter.body.body.length===1&&t.isExpressionStatement(setter.body.body[0]))
@@ -234,7 +288,7 @@ function analyze(input){
        continue;
       }
       let equivalent=value.node&&equal(value.node,expected);
-      if(kind==='boolean'&&callable&&!callable.params.length&&callable.body.body.length===1
+      if(['boolean','literal'].includes(kind)&&callable&&!callable.params.length&&callable.body.body.length===1
        &&t.isExpressionStatement(callable.body.body[0])&&equal(callable.body.body[0].expression,action))equivalent=true;
       // A missing .self boolean assignment can be restored from the declared
       // source state contract; never replace an unknown existing handler.
@@ -273,6 +327,16 @@ function analyze(input){
       }else{
        const name=fresh('Noop');additions.push(`${name}(){}`);replacement=mods[0]+':'+name;
       }
+     }else if(kind==='literal'){
+      if(mods.includes('enter'))continue;
+      const callable=t.isIdentifier(value.node)?method(target,value.node.name):null;
+      const landed=callable&&!callable.params.length&&callable.body.body.length===1
+       &&t.isExpressionStatement(callable.body.body[0])&&equal(callable.body.body[0].expression,action);
+      if(landed&&value.modifiers.join()===mods.join()&&tp?.name==='on-'+event)continue;
+      if(tp&&!(value.node&&equal(value.node,expected)||landed))continue;
+      if(value.modifiers.length&&value.modifiers.join()!==mods.join())continue;
+      const name=fresh('LiteralSet');additions.push(`${name}(){${print(action)};}`);
+      replacement=(mods.length?mods[0]+':':'')+name;
      }else if(kind==='method'||kind==='emit'){
       // Missing named handlers are restored only for native drag/drop bindings;
       // method-body/dataTransfer equivalence is a separate, still-required proof.
@@ -308,7 +372,7 @@ function analyze(input){
  let next=code;
  if(input.repair)for(const e of grouped)next=next.slice(0,e.start)+e.text+next.slice(e.end);
  if(input.repair&&grouped.length)parser.parse(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i.exec(next)[1],{sourceType:'unambiguous'});
- return {code:next,findings,changes:input.repair?[...new Set(changes)]:[],proofs,reviews,native_guards,mapped_scopes,mapped_nodes};
+ return {code:next,findings,changes:input.repair?[...new Set(changes)]:[],proofs,reviews,native_guards,mapped_scopes,mapped_nodes,event_metadata};
 }
 try{process.stdout.write(JSON.stringify(analyze(JSON.parse(fs.readFileSync(0,'utf8')))));}
 catch(e){process.stdout.write(JSON.stringify({error:e.message}));}

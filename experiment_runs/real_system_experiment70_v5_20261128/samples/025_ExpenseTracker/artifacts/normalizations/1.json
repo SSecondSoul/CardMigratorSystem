@@ -1,0 +1,83 @@
+{
+  "changes": [
+    {
+      "end": 1813,
+      "replacement": "<div s-for=\"item in expenseByCategory trackby item.category\" class=\"chart-item\"><span class=\"chart-label\">{{item.category}}</span><div class=\"bar-container\"><div class=\"bar\" style=\"{{'width: ' + getBarWidth(item.amount) + '%'}}\"></div><span class=\"bar-value\">\u00a5{{item.amount}}</span></div></div>",
+      "rule": "source_matched_single_child_loop_attribute_v1",
+      "start": 1510
+    },
+    {
+      "end": 2342,
+      "replacement": "<div s-for=\"record in filteredRecords trackby record.id\" class=\"record-item{{record.type}}\" key=\"{{record.id}}\"><div class=\"record-info\"><span class=\"record-category\">{{record.category}}</span><span class=\"record-date\">{{formatDate(record.date)}}</span></div><div class=\"record-amount{{record.type === 'income' ? ' income' : ' expense'}}\">{{record.type === 'income' ? '+' : '-'}}\u00a5{{record.amount}}</div><button class=\"delete-btn\" on-click=\"deleteRecord(record.id)\">\u5220\u9664</button></div>",
+      "rule": "source_matched_single_child_loop_attribute_v1",
+      "start": 1851
+    },
+    {
+      "end": 6340,
+      "replacement": ",",
+      "rule": "parsed_adjacent_object_methods_comma_v1",
+      "start": 6340
+    },
+    {
+      "end": 891,
+      "replacement": "on-keyup=\"enter:addRecord\"",
+      "rule": "source_proven_event_modifier_and_operand_v1",
+      "start": 871
+    },
+    {
+      "end": 975,
+      "replacement": "on-keyup=\"enter:addRecord\"",
+      "rule": "source_proven_event_modifier_and_operand_v1",
+      "start": 955
+    }
+  ],
+  "model_calls": 0,
+  "passes": [
+    {
+      "after_sha256": "41d9056361d9e7474bcf7ef737f3b580b46abeb2ae5f929fde12ab8aec242ae4",
+      "before_sha256": "02c68910e7cd6f5cee1b56ed03ba993deaf382a9c64a368a0983ca43535ca431",
+      "changes": [
+        {
+          "end": 1813,
+          "replacement": "<div s-for=\"item in expenseByCategory trackby item.category\" class=\"chart-item\"><span class=\"chart-label\">{{item.category}}</span><div class=\"bar-container\"><div class=\"bar\" style=\"{{'width: ' + getBarWidth(item.amount) + '%'}}\"></div><span class=\"bar-value\">\u00a5{{item.amount}}</span></div></div>",
+          "rule": "source_matched_single_child_loop_attribute_v1",
+          "start": 1510
+        },
+        {
+          "end": 2342,
+          "replacement": "<div s-for=\"record in filteredRecords trackby record.id\" class=\"record-item{{record.type}}\" key=\"{{record.id}}\"><div class=\"record-info\"><span class=\"record-category\">{{record.category}}</span><span class=\"record-date\">{{formatDate(record.date)}}</span></div><div class=\"record-amount{{record.type === 'income' ? ' income' : ' expense'}}\">{{record.type === 'income' ? '+' : '-'}}\u00a5{{record.amount}}</div><button class=\"delete-btn\" on-click=\"deleteRecord(record.id)\">\u5220\u9664</button></div>",
+          "rule": "source_matched_single_child_loop_attribute_v1",
+          "start": 1851
+        },
+        {
+          "end": 6340,
+          "replacement": ",",
+          "rule": "parsed_adjacent_object_methods_comma_v1",
+          "start": 6340
+        },
+        {
+          "end": 891,
+          "replacement": "on-keyup=\"enter:addRecord\"",
+          "rule": "source_proven_event_modifier_and_operand_v1",
+          "start": 871
+        },
+        {
+          "end": 975,
+          "replacement": "on-keyup=\"enter:addRecord\"",
+          "rule": "source_proven_event_modifier_and_operand_v1",
+          "start": 955
+        }
+      ],
+      "pass": 1,
+      "semantic_checks_ran": false
+    },
+    {
+      "after_sha256": "41d9056361d9e7474bcf7ef737f3b580b46abeb2ae5f929fde12ab8aec242ae4",
+      "before_sha256": "41d9056361d9e7474bcf7ef737f3b580b46abeb2ae5f929fde12ab8aec242ae4",
+      "changes": [],
+      "pass": 2,
+      "semantic_checks_ran": false
+    }
+  ],
+  "stop": "fixed_point"
+}

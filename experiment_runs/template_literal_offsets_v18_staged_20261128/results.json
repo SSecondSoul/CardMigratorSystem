@@ -1,0 +1,321 @@
+{
+  "decoded": [
+    {
+      "cooked": "hello",
+      "map": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "name": "plain_backtick",
+      "passed": true,
+      "round": "`hello`",
+      "token": "`hello`"
+    },
+    {
+      "cooked": "a\nb",
+      "map": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "name": "escaped_newline",
+      "passed": true,
+      "round": "'a\\nb'",
+      "token": "'a\\nb'"
+    },
+    {
+      "cooked": "a'b",
+      "map": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "name": "escaped_quote",
+      "passed": true,
+      "round": "'a\\'b'",
+      "token": "'a\\'b'"
+    },
+    {
+      "cooked": "a\"b",
+      "map": [
+        0,
+        1,
+        5,
+        6
+      ],
+      "name": "hex",
+      "passed": true,
+      "round": "`a\"b`",
+      "token": "`a\\x22b`"
+    },
+    {
+      "cooked": "a\"b",
+      "map": [
+        0,
+        1,
+        7,
+        8
+      ],
+      "name": "unicode",
+      "passed": true,
+      "round": "`a\"b`",
+      "token": "`a\\u0022b`"
+    },
+    {
+      "cooked": "a😀b",
+      "map": [
+        0,
+        1,
+        null,
+        10,
+        11
+      ],
+      "name": "unicode_codepoint",
+      "passed": true,
+      "round": "`a😀b`",
+      "token": "`a\\u{1f600}b`"
+    },
+    {
+      "cooked": "a\nb",
+      "map": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "name": "crlf",
+      "passed": true,
+      "round": "`a\nb`",
+      "token": "`a\r\nb`"
+    },
+    {
+      "cooked": "ab",
+      "map": [
+        0,
+        4,
+        5
+      ],
+      "name": "escaped_crlf",
+      "passed": true,
+      "round": "`ab`",
+      "token": "`a\\\r\nb`"
+    },
+    {
+      "cooked": "ab",
+      "map": [
+        0,
+        3,
+        4
+      ],
+      "name": "escaped_lf",
+      "passed": true,
+      "round": "`ab`",
+      "token": "`a\\\nb`"
+    },
+    {
+      "cooked": "a\u0000b",
+      "map": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "name": "null",
+      "passed": true,
+      "round": "`a\\x00b`",
+      "token": "`a\\0b`"
+    },
+    {
+      "cooked": "a\\b",
+      "map": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "name": "backslash",
+      "passed": true,
+      "round": "`a\\\\b`",
+      "token": "`a\\\\b`"
+    },
+    {
+      "cooked": "${value}",
+      "map": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "name": "escaped_interpolation",
+      "passed": true,
+      "round": "`\\${value}`",
+      "token": "`\\${value}`"
+    }
+  ],
+  "edits": [
+    {
+      "after": "`<div title=\"{{'a\\\\x22b'}}\"></div>`",
+      "before": "`<div title=\"{{'a\"b'}}\"></div>`",
+      "cooked": "<div title=\"{{'a\\x22b'}}\"></div>",
+      "expr": {
+        "type": 1,
+        "value": "a\"b"
+      },
+      "mapped": [
+        {
+          "end": 119,
+          "replacement": "'a\\\\x22b'",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 114
+        }
+      ],
+      "name": "backtick_embedded_quote",
+      "passed": true
+    },
+    {
+      "after": "'<div title=\"{{\\'yes\\'}}\"></div>'",
+      "before": "'<div title=\"{{\"yes\"}}\"></div>'",
+      "cooked": "<div title=\"{{'yes'}}\"></div>",
+      "expr": {
+        "type": 1,
+        "value": "yes"
+      },
+      "mapped": [
+        {
+          "end": 119,
+          "replacement": "\\'yes\\'",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 114
+        }
+      ],
+      "name": "single_js_literal",
+      "passed": true
+    },
+    {
+      "after": "\"<div title='{{\\\"yes\\\"}}'></div>\"",
+      "before": "\"<div title='{{'yes'}}'></div>\"",
+      "cooked": "<div title='{{\"yes\"}}'></div>",
+      "expr": {
+        "type": 1,
+        "value": "yes"
+      },
+      "mapped": [
+        {
+          "end": 119,
+          "replacement": "\\\"yes\\\"",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 114
+        }
+      ],
+      "name": "double_js_literal",
+      "passed": true
+    },
+    {
+      "after": "`<div title=\"{{caption==='on'?'\\${value}':'no'}}\"></div>`",
+      "before": "`<div title=\"{{caption === \"on\" ? '\\${value}' : \"no\"}}\"></div>`",
+      "cooked": "<div title=\"{{caption==='on'?'${value}':'no'}}\"></div>",
+      "expr": {
+        "segs": [
+          {
+            "operator": 183,
+            "segs": [
+              {
+                "paths": [
+                  {
+                    "type": 1,
+                    "value": "caption"
+                  }
+                ],
+                "type": 4
+              },
+              {
+                "type": 1,
+                "value": "on"
+              }
+            ],
+            "type": 8
+          },
+          {
+            "type": 1,
+            "value": "${value}"
+          },
+          {
+            "type": 1,
+            "value": "no"
+          }
+        ],
+        "type": 10
+      },
+      "mapped": [
+        {
+          "end": 151,
+          "replacement": "caption==='on'?'\\${value}':'no'",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 114
+        }
+      ],
+      "name": "backtick_interpolation_text",
+      "passed": true
+    },
+    {
+      "after": "`<div title=\"{{caption==='on'?'\\`':'no'}}\"></div>`",
+      "before": "`<div title=\"{{caption === \"on\" ? '\\`' : \"no\"}}\"></div>`",
+      "cooked": "<div title=\"{{caption==='on'?'`':'no'}}\"></div>",
+      "expr": {
+        "segs": [
+          {
+            "operator": 183,
+            "segs": [
+              {
+                "paths": [
+                  {
+                    "type": 1,
+                    "value": "caption"
+                  }
+                ],
+                "type": 4
+              },
+              {
+                "type": 1,
+                "value": "on"
+              }
+            ],
+            "type": 8
+          },
+          {
+            "type": 1,
+            "value": "`"
+          },
+          {
+            "type": 1,
+            "value": "no"
+          }
+        ],
+        "type": 10
+      },
+      "mapped": [
+        {
+          "end": 144,
+          "replacement": "caption==='on'?'\\`':'no'",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 114
+        }
+      ],
+      "name": "backtick_literal_tick",
+      "passed": true
+    }
+  ],
+  "reject_mid_surrogate_escape_boundary": true,
+  "successful": true
+}

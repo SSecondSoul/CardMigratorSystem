@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "client_date": "2026-11-27",
+  "batch_id": "real_system_experiment70_v4_20261127",
+  "sample_id": "attendance_roster",
+  "migration_id": "b05d605825434f3096134623a4785d9a",
+  "classification": "infrastructure_block_with_possible_operator_diagnostic_interference",
+  "causality": "not_proven_specific_internal_exception_was_not_preserved",
+  "operator_diagnostic_failure": {
+    "query": "terminal export/cloud status audit",
+    "mistake": "worker_available opened a second serialized transaction inside an existing transaction",
+    "observed_error": "mysql_transaction_lock_unavailable",
+    "nested_get_lock_timeout_seconds": 5,
+    "writes_or_model_calls_from_diagnostic": false,
+    "correction": "plain read-only engine.connect SELECTs; worker health checked outside that connection scope"
+  },
+  "job_observation": {
+    "terminal_observed_at_utc": "2026-11-27T06:14:23.068588+00:00",
+    "terminal_observed_at_asia_shanghai": "2026-11-27T14:14:23.068588+08:00",
+    "status": "blocked",
+    "stop_reason": "ValueError",
+    "last_trace_stage": "evaluate",
+    "last_trace_stage_error_type": null,
+    "returned_model_calls": 1,
+    "known_total_tokens": 16286,
+    "usage_complete": true,
+    "initial_assessment_also_contains_genuine_target_defects": true,
+    "normal_repair_budget_was_not_completed": true,
+    "failure_file": "samples/027_attendance_roster/artifacts/failure-7bce748362704a03a8bf5ea0f3e1ae63.json",
+    "failure_file_sha256": "ad7cb70af2417ddd71e639ddf7c46c9d1797503987ee99462ff8610ae7c690cd"
+  },
+  "handling": {
+    "original_report_and_checkpoint_preserved": true,
+    "original_denominator_and_not_passed_count_preserved": true,
+    "do_not_classify_as_plain_component_failure_or_unknown_model_result": true,
+    "automatic_rerun": false,
+    "subsequent_worker_and_job_confirmed_running": true,
+    "production_code_budget_thresholds_and_protocol_unchanged": true,
+    "final_analysis_must_disclose_incident_and_infrastructure_stratum": true
+  }
+}

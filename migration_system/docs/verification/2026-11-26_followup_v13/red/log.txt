@@ -1,0 +1,52 @@
+test_effectful_ambiguous_or_runtime_colliding_factories_are_not_proofs (test_inline_literal_initial_state_v13.InlineLiteralInitialStateTests.test_effectful_ambiguous_or_runtime_colliding_factories_are_not_proofs) ... ok
+test_fresh_object_defaults_and_browser_svg_warning_recover (test_inline_literal_initial_state_v13.InlineLiteralInitialStateTests.test_fresh_object_defaults_and_browser_svg_warning_recover) ... FAIL
+test_partial_factory_only_adds_missing_fields_not_overriding_existing_values (test_inline_literal_initial_state_v13.InlineLiteralInitialStateTests.test_partial_factory_only_adds_missing_fields_not_overriding_existing_values) ... FAIL
+test_source_registered_missing_factory_is_restored_and_idempotent (test_inline_literal_initial_state_v13.InlineLiteralInitialStateTests.test_source_registered_missing_factory_is_restored_and_idempotent) ... FAIL
+test_existing_computed_hooks_callbacks_and_non_source_expressions_are_not_erased (test_inline_prop_initial_state_v13.InlinePropInitialStateTests.test_existing_computed_hooks_callbacks_and_non_source_expressions_are_not_erased) ... ok
+test_initial_prop_copy_not_alias_is_restored_before_render (test_inline_prop_initial_state_v13.InlinePropInitialStateTests.test_initial_prop_copy_not_alias_is_restored_before_render) ... FAIL
+test_real_browser_initial_render_and_edit_do_not_mutate_parent_prop (test_inline_prop_initial_state_v13.InlinePropInitialStateTests.test_real_browser_initial_render_and_edit_do_not_mutate_parent_prop) ... FAIL
+
+======================================================================
+FAIL: test_fresh_object_defaults_and_browser_svg_warning_recover (test_inline_literal_initial_state_v13.InlineLiteralInitialStateTests.test_fresh_object_defaults_and_browser_svg_warning_recover)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_inline_literal_initial_state_v13.py", line 63, in test_fresh_object_defaults_and_browser_svg_warning_recover
+    self.assertFalse(after['san']['warnings'],after['san']['warnings'])
+AssertionError: ['Error: <svg> attribute viewBox: Unexpected end of attribute. Expected number, "0 0  20".'] is not false : ['Error: <svg> attribute viewBox: Unexpected end of attribute. Expected number, "0 0  20".']
+
+======================================================================
+FAIL: test_partial_factory_only_adds_missing_fields_not_overriding_existing_values (test_inline_literal_initial_state_v13.InlineLiteralInitialStateTests.test_partial_factory_only_adds_missing_fields_not_overriding_existing_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_inline_literal_initial_state_v13.py", line 37, in test_partial_factory_only_adds_missing_fields_not_overriding_existing_values
+    self.assertIn('width: 17',r['code'])
+AssertionError: 'width: 17' not found in '<template><main><plot-panel/></main></template><script>const san=require(\'san\');\nconst Plot=san.defineComponent({initData(){return {width:17,extra:true}},template:`<svg viewBox="0 0 {{width}} 20"><text>{{label}}</text></svg>`});\nmodule.exports=san.defineComponent({components:{\'plot-panel\':Plot}})</script>'
+
+======================================================================
+FAIL: test_source_registered_missing_factory_is_restored_and_idempotent (test_inline_literal_initial_state_v13.InlineLiteralInitialStateTests.test_source_registered_missing_factory_is_restored_and_idempotent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_inline_literal_initial_state_v13.py", line 27, in test_source_registered_missing_factory_is_restored_and_idempotent
+    self.assertEqual(sum(c['rule']==RULE for c in result['changes']),1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_initial_prop_copy_not_alias_is_restored_before_render (test_inline_prop_initial_state_v13.InlinePropInitialStateTests.test_initial_prop_copy_not_alias_is_restored_before_render)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_inline_prop_initial_state_v13.py", line 29, in test_initial_prop_copy_not_alias_is_restored_before_render
+    self.assertTrue(any(c['rule']==RULE for c in r['changes']))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_real_browser_initial_render_and_edit_do_not_mutate_parent_prop (test_inline_prop_initial_state_v13.InlinePropInitialStateTests.test_real_browser_initial_render_and_edit_do_not_mutate_parent_prop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_inline_prop_initial_state_v13.py", line 54, in test_real_browser_initial_render_and_edit_do_not_mutate_parent_prop
+    self.assertFalse(after['san']['errors'],after['san']['errors'])
+AssertionError: ["san_render_failed:Cannot read properties of undefined (reading 'get')", 'san_interaction_failed:edit:No element found for selector: button'] is not false : ["san_render_failed:Cannot read properties of undefined (reading 'get')", 'san_interaction_failed:edit:No element found for selector: button']
+
+----------------------------------------------------------------------
+Ran 7 tests in 78.276s
+
+FAILED (failures=5)

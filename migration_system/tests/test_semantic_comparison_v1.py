@@ -110,13 +110,14 @@ class DOMClassificationTests(unittest.TestCase):
         self.assertIn('rendered_control_position_mismatch',[i['code'] for i in report['diagnostics']])
         self.assertNotIn('rendered_control_state_mismatch',[i['code'] for i in report['diagnostics']])
 
-    def test_repair_receives_representation_evidence_and_position_uses_template_scope(self):
+    def test_repair_receives_representation_and_state_causes_of_control_position(self):
         issue={'code':'rendered_dom_mismatch','message':'diff',
             'representation_differences':[{'path':'root.1','kind':'empty_class_presence','normalized':False}]}
         self.assertEqual(compact_issues([issue])[0]['details']['representation_differences']['examples'][0]['path'],'root.1')
-        selected,audit=relevant_ssm({'template':{'must':'retain'},'script':{'not_needed_for_position':True}},
+        script={'initialization_can_change_rendered_branches':True}
+        selected,audit=relevant_ssm({'template':{'must':'retain'},'script':script},
             {'diagnostics':[{'code':'rendered_control_position_mismatch'}],'dimensions':{'visual':'pass'}})
-        self.assertIn('template',selected);self.assertNotIn('script',selected)
+        self.assertIn('template',selected);self.assertEqual(selected['script'],script)
 
 
 class DynamicAssignmentProofTests(unittest.TestCase):

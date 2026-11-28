@@ -1,0 +1,251 @@
+{
+  "diagnostics": [
+    {
+      "code": "source_dynamic_assignment_unproven",
+      "details": {
+        "arbitrary_key_semantics_proven": false,
+        "caller_mappings": [
+          {
+            "caller": "inited",
+            "status": "unproven"
+          },
+          {
+            "caller": "updateSort",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "toggleFailing",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "selectStudent",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "closeDetail",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "updateGrade",
+            "status": "unproven"
+          },
+          {
+            "caller": "updateWeight",
+            "status": "unproven"
+          },
+          {
+            "caller": "resetWeights",
+            "status": "unproven"
+          },
+          {
+            "caller": "publish",
+            "status": "unproven"
+          }
+        ],
+        "calls": {
+          "source": [
+            {
+              "caller": "inited",
+              "key": "students",
+              "line": 85
+            },
+            {
+              "caller": "inited",
+              "key": "weights",
+              "line": 85
+            },
+            {
+              "caller": "updateSort",
+              "key": "sortMode",
+              "line": 91
+            },
+            {
+              "caller": "toggleFailing",
+              "key": "failingOnly",
+              "line": 94
+            },
+            {
+              "caller": "selectStudent",
+              "key": "selectedId",
+              "line": 97
+            },
+            {
+              "caller": "closeDetail",
+              "key": "selectedId",
+              "line": 100
+            },
+            {
+              "caller": "updateGrade",
+              "key": "students",
+              "line": 103
+            },
+            {
+              "caller": "updateGrade",
+              "key": "changeCount",
+              "line": 103
+            },
+            {
+              "caller": "updateGrade",
+              "key": "lastEdited",
+              "line": 103
+            },
+            {
+              "caller": "updateWeight",
+              "key": "weights",
+              "line": 106
+            },
+            {
+              "caller": "updateWeight",
+              "key": "changeCount",
+              "line": 106
+            },
+            {
+              "caller": "resetWeights",
+              "key": "weights",
+              "line": 109
+            },
+            {
+              "caller": "resetWeights",
+              "key": "changeCount",
+              "line": 109
+            },
+            {
+              "caller": "publish",
+              "key": "published",
+              "line": 112
+            }
+          ],
+          "target": [
+            {
+              "caller": "inited",
+              "form": "inlined_data_set",
+              "key": "students",
+              "line": 47
+            },
+            {
+              "caller": "inited",
+              "form": "inlined_data_set",
+              "key": "weights",
+              "line": 47
+            },
+            {
+              "caller": "inited",
+              "form": "inlined_data_set",
+              "key": "published",
+              "line": 47
+            },
+            {
+              "caller": "updateSort",
+              "form": "inlined_data_set",
+              "key": "sortMode",
+              "line": 47
+            },
+            {
+              "caller": "toggleFailing",
+              "form": "inlined_data_set",
+              "key": "failingOnly",
+              "line": 47
+            },
+            {
+              "caller": "selectStudent",
+              "form": "inlined_data_set",
+              "key": "selectedId",
+              "line": 47
+            },
+            {
+              "caller": "closeDetail",
+              "form": "inlined_data_set",
+              "key": "selectedId",
+              "line": 47
+            },
+            {
+              "caller": "updateGrade",
+              "form": "inlined_data_set",
+              "key": "students",
+              "line": 47
+            },
+            {
+              "caller": "updateGrade",
+              "form": "inlined_data_set",
+              "key": "changeCount",
+              "line": 47
+            },
+            {
+              "caller": "updateGrade",
+              "form": "inlined_data_set",
+              "key": "lastEdited",
+              "line": 47
+            },
+            {
+              "caller": "updateWeight",
+              "form": "inlined_data_set",
+              "key": "weights",
+              "line": 47
+            },
+            {
+              "caller": "updateWeight",
+              "form": "inlined_data_set",
+              "key": "changeCount",
+              "line": 47
+            },
+            {
+              "caller": "resetWeights",
+              "form": "inlined_data_set",
+              "key": "weights",
+              "line": 47
+            },
+            {
+              "caller": "resetWeights",
+              "form": "inlined_data_set",
+              "key": "changeCount",
+              "line": 47
+            },
+            {
+              "caller": "publish",
+              "form": "inlined_data_set",
+              "key": "published",
+              "line": 47
+            }
+          ]
+        },
+        "contract": "source_internal_declared_state_assignment_v1",
+        "limitations": [
+          "not_arbitrary_external_public_key_equivalence",
+          "surrounding_call_timing_values_and_other_methods_checked_separately"
+        ],
+        "parameter_flows": [],
+        "refusals": [
+          "caller_body_not_source_matched:inited",
+          "caller_body_not_source_matched:publish",
+          "caller_body_not_source_matched:resetWeights",
+          "caller_body_not_source_matched:updateGrade",
+          "caller_body_not_source_matched:updateWeight",
+          "caller_key_multiplicity_mismatch",
+          "source:unknown_this_owner"
+        ],
+        "source_keys": [
+          "students",
+          "weights",
+          "sortMode",
+          "failingOnly",
+          "selectedId",
+          "changeCount",
+          "lastEdited",
+          "published"
+        ],
+        "status": "unproven"
+      },
+      "location": "script.methods.setValue",
+      "message": "Dynamic setter is unproven even under the source-internal declared-state contract: caller_body_not_source_matched:inited, caller_body_not_source_matched:publish, caller_body_not_source_matched:resetWeights, caller_body_not_source_matched:updateGrade, caller_body_not_source_matched:updateWeight, caller_key_multiplicity_mismatch, source:unknown_this_owner. Do not waive unknown calls or claim arbitrary public-key equivalence.",
+      "severity": "error",
+      "suggestion": "Preserve proven source lifecycle, watcher and method interface contracts; do not invent triggers or duplicate startup calls."
+    }
+  ],
+  "historical_passed": false,
+  "sample_id": "gradebook_matrix",
+  "scope": "syntax_static_only",
+  "static_passed": false,
+  "syntax_after": "pass",
+  "syntax_before": "pass",
+  "syntax_changes": []
+}

@@ -1,5 +1,8 @@
 // Parse only: never execute uploaded/generated JavaScript. Edits are bounded and audited.
-import {attributeDiagnostics, attributeEdits, templateRegions} from './attribute-syntax.mjs'
+import {attributeDiagnostics, attributeEdits, templateRegions, sourceSingleReparentEdits,mapRegionPlans} from './attribute-syntax.mjs'
+import {interpolationQuoteEdits,rootClassCloseEdits} from './template-quote-escape.mjs'
+import {inlineInitialStateEdits} from './inline-initial-state.mjs'
+import {duplicateRegistryEdits,sourceOptionMethodEdits,sourceReservedStartupEdits} from './option-shapes.mjs'
 export const syntaxPolicy = 'target_syntax_first_v1'
 
 function position(code, offset) {
@@ -26,8 +29,8 @@ export function inspectTarget(code, require) {
   }
   if (descriptor.template) {
     const attributes = attributeDiagnostics(code,require)
-    for (const item of attributes) errors.push({...finding(code,'target_template_syntax_error',item.message,item.offset),attribute:item.attribute})
-    for (const region of templateRegions(code,require)) try {san.parseTemplate(region.text)}
+    for (const item of attributes) errors.push({...finding(code,'target_template_syntax_error',item.message,item.offset,item.precision??'exact'),attribute:item.attribute})
+    for (const region of templateRegions(code,require,false,{includeUneditable:true})) try {san.parseTemplate(region.text)}
     catch (error) {
       if (!attributes.some(a=>a.offset>=region.offset && a.offset<region.offset+region.text.length))
         errors.push(finding(code,'target_template_syntax_error',error.message,region.offset,'template_block_start'))
@@ -104,7 +107,8 @@ function loopEdits(source, code, require) {
         e.key === expr[1] && e.path === context.ancestors.map(a => a.tag).join('/') &&
         (e.model ? new RegExp('^\\{=\\s*'+e.model.replace(/[$]/g,'\\$')+'\\s*=\\}$').test(value ?? '') : value === undefined))
       if (matches.length !== 1 || context.ancestors.at(-1)?.tag !== 'select' ||
-          context.ancestors.some(a => a.props.some(p => p.name === 's-for' || p.name === 's-if'))) continue
+          context.ancestors.some((a,index) => a.props.some(p => p.name === 's-for' || p.name === 's-if'
+            &&!(index===0&&p.value?.content.trim()==='true')))) continue
       edits.push({start: template.loc.start.offset + match.index, end: template.loc.start.offset + match.index + match[0].length,
         replacement: `<option s-for=${match[1]}${match[2]}${match[1]} value="{{${expr[1]}}}">${match[3]}</option>`,
         rule: 'source_proven_missing_option_leaf_v1'})
@@ -170,8 +174,17 @@ function sourceOptions(source, require) {
 }
 
 function canonicalAst(node) {
-  return JSON.stringify(node,(key,value) =>
-    ['start','end','loc','extra','leadingComments','trailingComments','innerComments'].includes(key) ? undefined : value)
+  return JSON.stringify(node,(key,value) => {
+    if(['start','end','loc','extra','leadingComments','trailingComments','innerComments'].includes(key))return undefined
+    if(value?.type==='ObjectExpression')return {...value,properties:value.properties.map(p=>{
+      if(p.type!=='ObjectProperty'||p.computed||!['Identifier','StringLiteral'].includes(p.key.type))return p
+      const name=p.key.type==='Identifier'?p.key.name:p.key.value
+      // Do not collapse prototype setters with own shorthand properties.
+      if(name==='__proto__')return p
+      return {...p,key:{type:'StringLiteral',value:name},shorthand:false}
+    })}
+    return value
+  })
 }
 
 // No translation for complex bodies: only an unchanged source method may get
@@ -330,7 +343,8 @@ function sourceLeafClosingEdits(source, code, require) {
 
 // A second syntax witness covers a complete multi-statement source method.
 // It is a REFERENCE for AST equality, never a generated replacement body: the
-// only edits emitted are at most three missing closing delimiters. Full-script
+// only edits emitted are at most three closing delimiters / source-matched
+// quoted-shorthand values. Full-script
 // parent ownership and unshadowed native globals are checked before commit.
 function sourceCompleteMethodClosingEdits(source,code,require) {
   const babel=require('@babel/parser'),t=require('@babel/types'),traverse=require('@babel/traverse').default
@@ -349,12 +363,30 @@ function sourceCompleteMethodClosingEdits(source,code,require) {
   }
   for(const option of ['props','computed'])for(const p of one(options,option)?.value?.properties??[])if(typeof key(p)==='string')reads.add(key(p))
   const names=new Set(methods.properties.map(key)),globals=new Set(['Math','Number','String','Boolean','JSON','Object','Array','Date','undefined','NaN','Infinity'])
+  const reservedWrites=new Set(['initData','inited','compiled','created','attached','updated','detached','disposed',
+    'watch','fire','ref','slot','attach','detach','dispose','data','el','constructor','prototype','__proto__',
+    'template','components','computed','dataTypes','filters','messages','tagName'])
+  const setters=new Set(methods.properties.filter(m=>{
+    if(!t.isObjectMethod(m)||m.async||m.generator||m.params.length!==2||m.params.some(p=>!t.isIdentifier(p))
+        ||m.params[0].name===m.params[1].name||m.body.directives?.length||m.body.body.length!==1)return false
+    const e=m.body.body[0].expression
+    return t.isExpressionStatement(m.body.body[0])&&t.isAssignmentExpression(e,{operator:'='})
+      &&t.isMemberExpression(e.left)&&e.left.computed&&t.isThisExpression(e.left.object)
+      &&t.isIdentifier(e.left.property,{name:m.params[0].name})&&t.isIdentifier(e.right,{name:m.params[1].name})
+      &&methods.properties.filter(p=>key(p)===key(m)).length===1
+  }).map(key))
+  const ordinaryField=f=>typeof f==='string'&&/^[A-Za-z][A-Za-z0-9_]*$/.test(f)&&fields.has(f)
+    &&!reservedWrites.has(f)&&!names.has(f)&&!one(one(options,'props')?.value,f)&&!one(one(options,'computed')?.value,f)
   const script=b.descriptor.script.content,edits=[]
   for(const method of methods.properties){
     const name=key(method)
     if(!t.isObjectMethod(method)||method.kind!=='method'||method.computed||method.async||method.generator
         ||typeof name!=='string'||method.params.some(p=>!t.isIdentifier(p))
         ||methods.properties.filter(p=>key(p)===name).length!==1)continue
+    let hasSetter=false
+    walk(method.body,n=>{if(t.isCallExpression(n)&&t.isMemberExpression(n.callee)&&!n.callee.computed
+      &&t.isThisExpression(n.callee.object)&&setters.has(n.callee.property.name))hasSetter=true})
+    for(const inlineSetters of hasSetter?[false,true]:[false]){
     const natives=new Set();let closed=true
     traverse(sourceAst,{ReferencedIdentifier(p){
       if(p.node.start<method.start||p.node.end>method.end)return
@@ -367,6 +399,12 @@ function sourceCompleteMethodClosingEdits(source,code,require) {
       if(!n||typeof n!=='object')return n
       if(Array.isArray(n))return n.map(x=>lower(x,lexical,parent))
       if(t.isFunction(n)&&!t.isArrowFunctionExpression(n))lexical=false
+      if(inlineSetters&&lexical&&t.isCallExpression(n)&&!n.optional&&t.isMemberExpression(n.callee)&&!n.callee.computed
+          &&t.isThisExpression(n.callee.object)&&setters.has(n.callee.property.name)){
+        if(!t.isExpressionStatement(parent)||n.arguments.length!==2||!t.isStringLiteral(n.arguments[0])
+            ||!ordinaryField(n.arguments[0].value))throw Error('unproven_source_internal_setter_operand')
+        return t.callExpression(babel.parseExpression('this.data.set'),n.arguments.map(x=>lower(x,lexical,n)))
+      }
       if(lexical&&t.isAssignmentExpression(n)&&t.isMemberExpression(n.left)&&t.isThisExpression(n.left.object)){
         if(n.operator!=='='||n.left.computed||!fields.has(n.left.property.name)||!t.isExpressionStatement(parent))throw Error('unproven_assignment_value')
         return t.callExpression(babel.parseExpression('this.data.set'),[t.stringLiteral(n.left.property.name),lower(n.right,lexical,n)])
@@ -407,8 +445,12 @@ function sourceCompleteMethodClosingEdits(source,code,require) {
       }catch(e){
         const at=e.pos-2
         if(item.insertions.length>=3||at<0||at>item.text.length)continue
-        for(const token of [')',']','}'])queue.push({text:item.text.slice(0,at)+token+item.text.slice(at),
-          mapping:[...item.mapping.slice(0,at),item.mapping[at],...item.mapping.slice(at)],
+        const tokens=[')',']','}']
+        const shorthand=/[,{]\s*(['"])([A-Za-z_$][\w$]*)\1\s*$/.exec(item.text.slice(0,at))
+        if(shorthand&&['}',','].includes(item.text[at])&&!['__proto__','constructor','prototype'].includes(shorthand[2]))
+          tokens.push(':'+shorthand[2])
+        for(const token of tokens)queue.push({text:item.text.slice(0,at)+token+item.text.slice(at),
+          mapping:[...item.mapping.slice(0,at),...Array(token.length).fill(item.mapping[at]),...item.mapping.slice(at)],
           insertions:[...item.insertions,{at:item.mapping[at],token}]})
       }
     }
@@ -416,7 +458,9 @@ function sourceCompleteMethodClosingEdits(source,code,require) {
     const insertions=[...matches.values()][0];if(!insertions.length)continue
     for(const insertion of insertions)edits.push({start:b.descriptor.script.loc.start.offset+start+insertion.at,
       end:b.descriptor.script.loc.start.offset+start+insertion.at,replacement:insertion.token,
-      method:name,reference,native_globals:[...natives],rule:'source_complete_method_closing_tokens_v1'})
+      method:name,reference,native_globals:[...natives],rule:insertion.token.startsWith(':')
+        ?'source_complete_method_quoted_shorthand_v17':'source_complete_method_closing_tokens_v1'})
+    }
   }
   return edits
 }
@@ -579,6 +623,17 @@ function scriptEdits(source, code, require) {
 
 export function normalizeTarget(source, code, require) {
   const before = inspectTarget(code, require), edits = []
+  const registries=duplicateRegistryEdits(code,require)
+  code=applyEdits(code,registries);edits.push(...registries)
+  const methods=sourceOptionMethodEdits(source,code,require)
+  code=applyEdits(code,methods);edits.push(...methods)
+  const startup=sourceReservedStartupEdits(source,code,require)
+  code=applyEdits(code,startup);edits.push(...startup)
+  const regions=templateRegions(code,require),closes=mapRegionPlans(rootClassCloseEdits(code,
+    templateRegions(source,require,true),regions,require),regions)
+  code=applyEdits(code,closes);edits.push(...closes)
+  const quoted=templateRegions(code,require),quotes=mapRegionPlans(interpolationQuoteEdits(code,quoted,require),quoted)
+  code=applyEdits(code,quotes);edits.push(...quotes)
   // San accepts some prefixes (for example this.data.get in render bindings)
   // that are semantically wrong. Source-matched attribute repairs must also
   // run on parseable templates, rather than only after a fatal parse error.
@@ -599,6 +654,12 @@ export function normalizeTarget(source, code, require) {
     if(!following.length)break
     code=applyEdits(code,following);edits.push(...following)
   }
+  const initial=inlineInitialStateEdits(source,code,require)
+  code=applyEdits(code,initial);edits.push(...initial)
+  // Separate byte-relative phase: never apply attribute offsets across a move.
+  const reparent=sourceSingleReparentEdits(source,code,require)
+  code=applyEdits(code,reparent);edits.push(...reparent)
   const after = inspectTarget(code, require)
   return {code, changes: edits.map(({rule,start,end,replacement}) => ({rule,start,end,replacement})), before, after}
 }
+

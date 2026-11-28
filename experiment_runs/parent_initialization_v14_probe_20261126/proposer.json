@@ -1,0 +1,379 @@
+{
+  "changes": [
+    "restored_source_pure_prop_data_initialization_phase"
+  ],
+  "computed_collection_contracts": [],
+  "filter_method_contracts": [],
+  "findings": [
+    {
+      "code": "source_data_initialization_phase_not_landed",
+      "details": {
+        "contract": "pure_prop_data_initialization_phase_v1",
+        "fields": [
+          "nodes",
+          "edges",
+          "nextNodeNumber"
+        ],
+        "source_matched_pure_getters": true
+      },
+      "location": "script.data",
+      "message": "Restore ordered source prop-derived data initialization before observing/rendering; San computed evaluates before inited. Null bootstrap values and aliasing source JSON/shallow clones are not equivalent."
+    }
+  ],
+  "init_data_analysis_errors": [],
+  "init_data_store_access": [],
+  "method_contracts": [
+    {
+      "legacy_wrapper": false,
+      "name": "selectNode",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "beginConnection",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "completeConnection",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "addNode",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "removeSelected",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "renameSelected",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "nudge",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 4,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 4,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "changeZoom",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 2,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 2,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "zoomPercent",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "toggleSimulation",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "simulateTick",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "addLog",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 5,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 5,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "nodeStyle",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "statusLabel",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 2,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 2,
+        "uncertain": false
+      }
+    }
+  ],
+  "parent_initialization_contracts": [],
+  "parent_methods": {
+    "contract": "exported_parent_method_metadata_v1",
+    "methods": {
+      "addLog": {
+        "async": false,
+        "body": "this.data.set(\"eventLog\",[...[{id:Date.now()+Math.random(),time:new Date().toLocaleTimeString(\"zh-CN\",{hour12:false}),message}],...this.data.get(\"eventLog\")].slice(0,6))",
+        "end": 4483,
+        "kind": "ObjectMethod",
+        "parameters": 1,
+        "start": 4297
+      },
+      "addNode": {
+        "async": false,
+        "body": "const id=Date.now();this.data.set(\"nodes\",[...this.data.get(\"nodes\"),{id,name:\"新服务 \"+this.data.get(\"nextNodeNumber\"),type:\"service\",x:180+(this.data.get(\"nextNodeNumber\")*47)%420,y:90+(this.data.get(\"nextNodeNumber\")*61)%300,status:\"healthy\"}]);this.data.set(\"nextNodeNumber\",this.data.get(\"nextNodeNumber\")+1);this.data.set(\"selectedId\",id);this.addLog(\"已添加新服务节点\")",
+        "end": 2548,
+        "kind": "ObjectMethod",
+        "parameters": 0,
+        "start": 2172
+      },
+      "attached": {
+        "async": false,
+        "body": "this.timer=setInterval(()=>this.simulateTick(),1800)",
+        "end": 1337,
+        "kind": "ObjectMethod",
+        "parameters": 0,
+        "start": 1273
+      },
+      "beginConnection": {
+        "async": false,
+        "body": "if(this.data.get(\"selectedId\")===null)return;this.data.set(\"connectFromId\",this.data.get(\"connectFromId\")===null?this.data.get(\"selectedId\"):null)",
+        "end": 1702,
+        "kind": "ObjectMethod",
+        "parameters": 0,
+        "start": 1537
+      },
+      "changeZoom": {
+        "async": false,
+        "body": "this.data.set(\"zoom\",Math.max(0.7,Math.min(1.3,Number((this.data.get(\"zoom\")+delta).toFixed(1)))))",
+        "end": 3485,
+        "kind": "ObjectMethod",
+        "parameters": 1,
+        "start": 3368
+      },
+      "completeConnection": {
+        "async": false,
+        "body": "const exists=this.data.get(\"edges\").some((edge)=>edge.from===this.data.get(\"connectFromId\")&&edge.to===targetId);if(!exists){this.data.set(\"edges\",[...this.data.get(\"edges\"),{id:Date.now(),from:this.data.get(\"connectFromId\"),to:targetId,active:true}]);this.addLog(\"已创建一条节点连接\");this.fire(\"topology-change\",{nodes:this.data.get(\"nodes\"),edges:this.data.get(\"edges\")})}this.data.set(\"selectedId\",targetId);this.data.set(\"connectFromId\",null)",
+        "end": 2171,
+        "kind": "ObjectMethod",
+        "parameters": 1,
+        "start": 1703
+      },
+      "disposed": {
+        "async": false,
+        "body": "clearInterval(this.timer)",
+        "end": 1375,
+        "kind": "ObjectMethod",
+        "parameters": 0,
+        "start": 1338
+      },
+      "initData": {
+        "async": false,
+        "body": "return {\ntitle: '边缘服务部署图',\ninitialNodes: [{\n  id: 1,\n  name: '入口网关',\n  type: 'gateway',\n  x: 110,\n  y: 220,\n  status: 'healthy'\n}, {\n  id: 2,\n  name: '订单服务',\n  type: 'service',\n  x: 360,\n  y: 110,\n  status: 'healthy'\n}, {\n  id: 3,\n  name: '库存服务',\n  type: 'service',\n  x: 360,\n  y: 330,\n  status: 'warning'\n}, {\n  id: 4,\n  name: '业务数据库',\n  type: 'database',\n  x: 640,\n  y: 220,\n  status: 'healthy'\n}],\ninitialEdges: [{\n  id: 1,\n  from: 1,\n  to: 2,\n  active: true\n}, {\n  id: 2,\n  from: 1,\n  to: 3,\n  active: true\n}, {\n  id: 3,\n  from: 2,\n  to: 4,\n  active: true\n}, {\n  id: 4,\n  from: 3,\n  to: 4,\n  active: false\n}],\nnodes:[],edges:[],selectedId:null,connectFromId:null,zoom:1,isSimulating:false,eventLog:[],nextNodeNumber:null,timer:null,statuses:[\"healthy\",\"warning\",\"offline\"]}",
+        "end": 995,
+        "kind": "ObjectMethod",
+        "parameters": 0,
+        "start": 206
+      },
+      "inited": {
+        "async": false,
+        "body": "\n  this.data.set(\"nodes\", this.data.get(\"initialNodes\").map(node => Object.assign({}, node)));\n  this.data.set(\"edges\", this.data.get(\"initialEdges\").map(edge => Object.assign({}, edge)));\n  this.data.set(\"nextNodeNumber\", this.data.get(\"initialNodes\").length + 1);\n",
+        "end": 1272,
+        "kind": "ObjectMethod",
+        "parameters": 0,
+        "start": 996
+      },
+      "nodeStyle": {
+        "async": false,
+        "body": "return {left:node.x+\"px\",top:node.y+\"px\"}",
+        "end": 4542,
+        "kind": "ObjectMethod",
+        "parameters": 1,
+        "start": 4484
+      },
+      "nudge": {
+        "async": false,
+        "body": "if(!this.data.get(\"selectedNode\"))return;this.data.get(\"selectedNode\").x=Math.max(50,Math.min(710,this.data.get(\"selectedNode\").x+deltaX));this.data.get(\"selectedNode\").y=Math.max(50,Math.min(420,this.data.get(\"selectedNode\").y+deltaY))",
+        "end": 3367,
+        "kind": "ObjectMethod",
+        "parameters": 2,
+        "start": 3109
+      },
+      "removeSelected": {
+        "async": false,
+        "body": "if(this.data.get(\"selectedId\")===null)return;const id=this.data.get(\"selectedId\");this.data.set(\"nodes\",this.data.get(\"nodes\").filter((node)=>node.id!==id));this.data.set(\"edges\",this.data.get(\"edges\").filter((edge)=>edge.from!==id&&edge.to!==id));this.data.set(\"selectedId\",null);this.data.set(\"connectFromId\",null);this.addLog(\"节点及关联连线已删除\");this.fire(\"topology-change\",{nodes:this.data.get(\"nodes\"),edges:this.data.get(\"edges\")})",
+        "end": 2998,
+        "kind": "ObjectMethod",
+        "parameters": 0,
+        "start": 2549
+      },
+      "renameSelected": {
+        "async": false,
+        "body": "if(this.data.get(\"selectedNode\"))this.data.get(\"selectedNode\").name=event.target.value",
+        "end": 3108,
+        "kind": "ObjectMethod",
+        "parameters": 1,
+        "start": 2999
+      },
+      "selectNode": {
+        "async": false,
+        "body": "if(this.data.get(\"connectFromId\")!==null&&this.data.get(\"connectFromId\")!==id){this.completeConnection(id);return}this.data.set(\"selectedId\",id)",
+        "end": 1536,
+        "kind": "ObjectMethod",
+        "parameters": 1,
+        "start": 1376
+      },
+      "simulateTick": {
+        "async": false,
+        "body": "if(!this.data.get(\"isSimulating\")||this.data.get(\"nodes\").length===0)return;const index=Math.floor(Date.now()/1800)%this.data.get(\"nodes\").length;const node=this.data.get(\"nodes\")[index];const statusIndex=this.data.get(\"statuses\").indexOf(node.status);node.status=this.data.get(\"statuses\")[(statusIndex+1)%this.data.get(\"statuses\").length];this.data.set(\"edges\",this.data.get(\"edges\").map((edge)=>Object.assign({},edge,{active:this.data.get(\"nodes\").some((item)=>(item.id===edge.from||item.id===edge.to)&&item.status!==\"offline\")})));this.addLog(node.name+\" 切换为\"+this.statusLabel(node.status))",
+        "end": 4296,
+        "kind": "ObjectMethod",
+        "parameters": 0,
+        "start": 3687
+      },
+      "statusLabel": {
+        "async": false,
+        "body": "return {healthy:\"正常\",warning:\"告警\",offline:\"离线\"}[status]||\"未知\"",
+        "end": 4625,
+        "kind": "ObjectMethod",
+        "parameters": 1,
+        "start": 4543
+      },
+      "toggleSimulation": {
+        "async": false,
+        "body": "this.data.set(\"isSimulating\",!this.data.get(\"isSimulating\"));this.addLog(this.data.get(\"isSimulating\")?\"状态模拟已启动\":\"状态模拟已停止\")",
+        "end": 3686,
+        "kind": "ObjectMethod",
+        "parameters": 0,
+        "start": 3543
+      },
+      "zoomPercent": {
+        "async": false,
+        "body": "return Math.round(Number(value)*100)",
+        "end": 3542,
+        "kind": "ObjectMethod",
+        "parameters": 1,
+        "start": 3486
+      }
+    },
+    "status": "complete"
+  },
+  "record_update_contracts": [],
+  "shared_record_contracts": [],
+  "startup_contracts": [],
+  "watcher_contracts": [],
+  "wrappers": {}
+}

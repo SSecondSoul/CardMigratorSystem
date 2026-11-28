@@ -1,0 +1,19 @@
+{
+  "scope": "local_regression_of_batch_observation_not_database_incident_root_cause_proof",
+  "runner": "experiment_runs/run_experiment.py",
+  "runner_sha256": "4eb14d90049b45edf50b5f9883ae1793962e3b8181d9370ba26062ea3a82e24c",
+  "test": "experiment_runs/test_experiment_worker_health.py",
+  "test_sha256": "7a5530d582a6244387a63db5e0ef73277a7cbf48f62efdd3d96659c7802a907f",
+  "command": "migration_system/.venv/Scripts/python.exe -m unittest discover -s experiment_runs -p test_experiment_worker_health.py -v",
+  "exit_code": 0,
+  "tests": 2,
+  "checks": [
+    "only_recent_matching_real_worker_counts; stale_and_development_workers_refused",
+    "observation_issues_one_SELECT_without_business_transaction_GET_LOCK_or_FOR_UPDATE"
+  ],
+  "database": "in_memory_sqlite_engine_only",
+  "actual_mysql_regression": false,
+  "cloud_writes": false,
+  "model_calls": 0,
+  "historical_infrastructure_incidents_reclassified": false
+}

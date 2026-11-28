@@ -1,0 +1,1188 @@
+[
+  {
+    "codes": [
+      "hidden_template_reactive_dependency",
+      "invalid_san_template_data_store_access",
+      "rendered_dom_mismatch",
+      "source_class_binding_not_landed",
+      "source_render_dependency_not_landed",
+      "watch_registration_not_in_lifecycle"
+    ],
+    "component": "ExpenseTracker",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "fail",
+      "visual": "pass"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "span|class=balance-value negative",
+          "expected": "span|class=balance-value positive",
+          "path": "root.0.1.2.1"
+        },
+        {
+          "actual": "div|class=bar|style=",
+          "expected": "div|class=bar|style=width: 100%;",
+          "path": "root.0.4.1.0.1.0"
+        },
+        {
+          "actual": "div|class=bar|style=",
+          "expected": "div|class=bar|style=width: 40.1338%;",
+          "path": "root.0.4.1.1.1.0"
+        },
+        {
+          "actual": "div|class=bar|style=",
+          "expected": "div|class=bar|style=width: 22.7425%;",
+          "path": "root.0.4.1.2.1.0"
+        },
+        {
+          "actual": null,
+          "expected": "#text:今天 23:24",
+          "path": "root.0.5.0.0.1.0"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "ExpenseTracker",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "rendered_control_state_mismatch",
+      "rendered_dom_mismatch"
+    ],
+    "component": "TodoList",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "pass",
+      "structure": "fail",
+      "visual": "fail"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "#text:0",
+          "expected": "#text:3",
+          "path": "root.0.1.0.0.0"
+        },
+        {
+          "actual": "#text:0",
+          "expected": "#text:2",
+          "path": "root.0.1.1.0.0"
+        },
+        {
+          "actual": "#text:0",
+          "expected": "#text:1",
+          "path": "root.0.1.2.0.0"
+        },
+        {
+          "actual": "div|class=empty-state",
+          "expected": "div|class=todo-item high",
+          "path": "root.0.3.0"
+        },
+        {
+          "actual": "#text:暂无任务",
+          "expected": "input|type=checkbox",
+          "path": "root.0.3.0.0"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "TodoList",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "missing_prop_defaults",
+      "rendered_control_state_mismatch",
+      "rendered_dom_mismatch",
+      "template_structure_mismatch"
+    ],
+    "component": "FormRulePlayground",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "fail",
+      "visual": "fail"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": null,
+          "expected": "#text:账号规则测试",
+          "path": "root.0.0.0"
+        },
+        {
+          "actual": "form|",
+          "expected": "div|class=rule-strip",
+          "path": "root.0.1"
+        },
+        {
+          "actual": "input|placeholder=用户名",
+          "expected": "label|",
+          "path": "root.0.1.0"
+        },
+        {
+          "actual": null,
+          "expected": "input|checked=|type=checkbox",
+          "path": "root.0.1.0.0"
+        },
+        {
+          "actual": null,
+          "expected": "#text:邮箱格式",
+          "path": "root.0.1.0.1"
+        }
+      ]
+    ],
+    "gate_decisions": [
+      {
+        "accepted": false,
+        "added_errors": [
+          "rendered_control_position_mismatch"
+        ],
+        "dimensions": [],
+        "reason": "candidate_regression"
+      }
+    ],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "form_rule_playground",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "rendered_dom_mismatch"
+    ],
+    "component": "HabitWeekTracker",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "pass",
+      "structure": "fail",
+      "visual": "pass"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "button|",
+          "expected": "button|class=",
+          "path": "root.0.2.1"
+        },
+        {
+          "actual": "button|",
+          "expected": "button|class=",
+          "path": "root.0.2.2"
+        },
+        {
+          "actual": "button|",
+          "expected": "button|class=",
+          "path": "root.0.2.3"
+        },
+        {
+          "actual": "button|",
+          "expected": "button|class=",
+          "path": "root.0.2.4"
+        },
+        {
+          "actual": "button|",
+          "expected": "button|class=",
+          "path": "root.0.2.5"
+        }
+      ]
+    ],
+    "gate_decisions": [
+      {
+        "accepted": false,
+        "added_errors": [
+          "event_arguments_not_landed",
+          "missing_event_bindings"
+        ],
+        "dimensions": [
+          "static"
+        ],
+        "reason": "candidate_regression"
+      }
+    ],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "habit_week_tracker",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "rendered_dom_mismatch",
+      "source_dynamic_assignment_unproven",
+      "template_structure_mismatch"
+    ],
+    "component": "ImageCropControls",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "fail",
+      "visual": "fail"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "input|type=number",
+          "expected": "#text:x",
+          "path": "root.0.1.1.0.0"
+        },
+        {
+          "actual": "span|",
+          "expected": "input|type=number|value=10",
+          "path": "root.0.1.1.0.1"
+        },
+        {
+          "actual": "#text:x",
+          "expected": null,
+          "path": "root.0.1.1.0.1.0"
+        },
+        {
+          "actual": "input|type=number",
+          "expected": "#text:y",
+          "path": "root.0.1.1.1.0"
+        },
+        {
+          "actual": "span|",
+          "expected": "input|type=number|value=10",
+          "path": "root.0.1.1.1.1"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "image_crop_controls",
+    "source_contract_refusals": [
+      {
+        "code": "source_dynamic_assignment_unproven",
+        "location": "script.methods.setValue",
+        "refusals": [
+          "caller_body_not_source_matched:inited",
+          "caller_body_not_source_matched:update",
+          "caller_key_multiplicity_mismatch",
+          "source:unknown_this_owner"
+        ]
+      }
+    ],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "rendered_control_state_mismatch",
+      "rendered_dom_mismatch",
+      "template_structure_mismatch"
+    ],
+    "component": "KanbanColumnBoard",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "pass",
+      "structure": "fail",
+      "visual": "fail"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "form|",
+          "expected": "div|class=board",
+          "path": "root.0.1"
+        },
+        {
+          "actual": "input|placeholder=新增待处理任务|value=",
+          "expected": "article|",
+          "path": "root.0.1.0"
+        },
+        {
+          "actual": null,
+          "expected": "h3|",
+          "path": "root.0.1.0.0"
+        },
+        {
+          "actual": null,
+          "expected": "button|class=",
+          "path": "root.0.1.0.1"
+        },
+        {
+          "actual": "button|class=primary|type=submit",
+          "expected": "article|",
+          "path": "root.0.1.1"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "kanban_column_board",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "source_dynamic_assignment_unproven"
+    ],
+    "component": "ShippingEstimator",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "pass",
+      "visual": "pass"
+    },
+    "dom_examples": [],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "shipping_estimator",
+    "source_contract_refusals": [
+      {
+        "code": "source_dynamic_assignment_unproven",
+        "location": "script.methods.setValue",
+        "refusals": [
+          "caller_body_not_source_matched:estimate",
+          "caller_key_multiplicity_mismatch"
+        ]
+      }
+    ],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "dom_child_order_mismatch",
+      "invalid_san_event_handler_syntax",
+      "invalid_san_inline_style_object_binding",
+      "lifecycle_behavior_not_landed",
+      "missing_self_click_guard",
+      "missing_watch_migration",
+      "nested_state_mutation",
+      "rendered_control_state_mismatch",
+      "rendered_dom_mismatch",
+      "template_structure_mismatch",
+      "unsupported_san_inline_template_member_call"
+    ],
+    "component": "MonitoringDashboard",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "fail",
+      "visual": "fail"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "span|class=status-indicatorhealthy",
+          "expected": "span|class=status-indicator healthy",
+          "path": "root.0.0.0.0"
+        },
+        {
+          "actual": "#text:健康",
+          "expected": "#text:系统状态：健康",
+          "path": "root.0.0.0.1.0"
+        },
+        {
+          "actual": "#text:📅",
+          "expected": "#text:📅 2026/11/26",
+          "path": "root.0.0.1.0.0"
+        },
+        {
+          "actual": "#text:2026/11/26",
+          "expected": "#text:⏰ 23:37:08",
+          "path": "root.0.0.1.1.0"
+        },
+        {
+          "actual": "span|",
+          "expected": null,
+          "path": "root.0.0.1.2"
+        }
+      ]
+    ],
+    "gate_decisions": [
+      {
+        "accepted": true,
+        "reason": "strict_improvement"
+      }
+    ],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "MonitoringDashboard",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "classification": "unknown_model_outcome_without_complete_accepted_code_not_retried",
+    "component": "TaskManager",
+    "status": "no_accepted_code_unknown_model_outcome_not_retried"
+  },
+  {
+    "codes": [
+      "rendered_control_position_mismatch",
+      "rendered_dom_mismatch"
+    ],
+    "component": "AccessMatrix",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "pass",
+      "structure": "fail",
+      "visual": "fail"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": null,
+          "expected": "tr|",
+          "path": "root.0.3.0.1.1"
+        },
+        {
+          "actual": null,
+          "expected": "tr|",
+          "path": "root.0.3.0.1.2"
+        },
+        {
+          "actual": null,
+          "expected": "tr|",
+          "path": "root.0.3.0.1.3"
+        },
+        {
+          "actual": null,
+          "expected": "tr|",
+          "path": "root.0.3.0.1.4"
+        },
+        {
+          "actual": "tbody|",
+          "expected": null,
+          "path": "root.0.3.0.2"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "access_matrix",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "duplicate_class_attribute",
+      "invalid_san_computed_instance_method_call",
+      "missing_event_handlers",
+      "missing_init_data",
+      "missing_lifecycle_mapping",
+      "missing_prop_defaults",
+      "nested_state_mutation",
+      "rendered_dom_mismatch",
+      "unsupported_san_inline_template_math_global",
+      "watch_registration_not_in_lifecycle"
+    ],
+    "component": "AnalyticsDashboard",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "fail",
+      "visual": "fail"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": null,
+          "expected": "div|class=stat-card loading",
+          "path": "root.0.1.0"
+        },
+        {
+          "actual": null,
+          "expected": "div|class=stat-card loading",
+          "path": "root.0.1.1"
+        },
+        {
+          "actual": null,
+          "expected": "div|class=stat-card loading",
+          "path": "root.0.1.2"
+        },
+        {
+          "actual": null,
+          "expected": "div|class=stat-card loading",
+          "path": "root.0.1.3"
+        },
+        {
+          "actual": null,
+          "expected": "div|class=trend-chart chart-loading",
+          "path": "root.0.2.0.1"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "analytics_dashboard",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "event_arguments_not_landed",
+      "missing_event_bindings",
+      "rendered_dom_mismatch",
+      "template_structure_mismatch"
+    ],
+    "component": "CapacityPlanningBoard",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "fail",
+      "visual": "pass"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "div|class=muted",
+          "expected": "div|",
+          "path": "root.0.0.0"
+        },
+        {
+          "actual": "p|",
+          "expected": "p|class=muted",
+          "path": "root.0.0.0.0"
+        },
+        {
+          "actual": "option|value=前端",
+          "expected": "option|",
+          "path": "root.0.1.1.1"
+        },
+        {
+          "actual": "option|value=后端",
+          "expected": "option|",
+          "path": "root.0.1.1.2"
+        },
+        {
+          "actual": "option|value=测试",
+          "expected": "option|",
+          "path": "root.0.1.1.3"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "capacity_planning_board",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "hidden_template_reactive_dependency",
+      "source_render_dependency_not_landed"
+    ],
+    "component": "ExperimentRolloutConsole",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "pass",
+      "visual": "pass"
+    },
+    "dom_examples": [],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "experiment_rollout_console",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "rendered_control_position_mismatch",
+      "rendered_dom_mismatch",
+      "source_dynamic_assignment_unproven"
+    ],
+    "component": "GradebookMatrix",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "fail",
+      "visual": "fail"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "input|type=number",
+          "expected": "#text:实验",
+          "path": "root.0.3.0.0.0.1.0"
+        },
+        {
+          "actual": "#text:实验%",
+          "expected": "input|type=number|value=40",
+          "path": "root.0.3.0.0.0.1.1"
+        },
+        {
+          "actual": null,
+          "expected": "#text:%",
+          "path": "root.0.3.0.0.0.1.2"
+        },
+        {
+          "actual": "input|type=number",
+          "expected": "#text:考试",
+          "path": "root.0.3.0.0.0.2.0"
+        },
+        {
+          "actual": "#text:考试%",
+          "expected": "input|type=number|value=60",
+          "path": "root.0.3.0.0.0.2.1"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "gradebook_matrix",
+    "source_contract_refusals": [
+      {
+        "code": "source_dynamic_assignment_unproven",
+        "location": "script.methods.setValue",
+        "refusals": [
+          "caller_body_not_source_matched:inited",
+          "caller_body_not_source_matched:publish",
+          "caller_body_not_source_matched:resetWeights",
+          "caller_body_not_source_matched:updateGrade",
+          "caller_body_not_source_matched:updateWeight",
+          "caller_key_multiplicity_mismatch",
+          "source:unknown_this_owner"
+        ]
+      }
+    ],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "rendered_dom_mismatch",
+      "source_dynamic_assignment_unproven"
+    ],
+    "component": "IncidentResponseBoard",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "fail",
+      "visual": "pass"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "div|",
+          "expected": "div|class=",
+          "path": "root.0.1.1"
+        },
+        {
+          "actual": "div|",
+          "expected": "div|class=",
+          "path": "root.0.1.2"
+        },
+        {
+          "actual": "div|",
+          "expected": "div|class=",
+          "path": "root.0.1.3"
+        },
+        {
+          "actual": "input|type=checkbox",
+          "expected": "input|checked=|type=checkbox",
+          "path": "root.0.2.0.1.1.0"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "incident_response_board",
+    "source_contract_refusals": [
+      {
+        "code": "source_dynamic_assignment_unproven",
+        "location": "script.methods.setValue",
+        "refusals": [
+          "caller_body_not_source_matched:attached"
+        ]
+      }
+    ],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "missing_watch_migration",
+      "rendered_dom_mismatch",
+      "source_dynamic_assignment_unproven"
+    ],
+    "component": "InventoryBatchManager",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "fail",
+      "visual": "pass"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "#text:最后同步 23:42:06",
+          "expected": "#text:最后同步 23:42:05",
+          "path": "root.0.0.0.0.0"
+        },
+        {
+          "actual": "select|",
+          "expected": "select|value=all",
+          "path": "root.0.2.0"
+        },
+        {
+          "actual": "div|class=stock-bar|style=width: 48%;",
+          "expected": "div|class=stock-bar",
+          "path": "root.0.3.0.0.1.0.3.0"
+        },
+        {
+          "actual": "span|",
+          "expected": "span|style=width: 48%;",
+          "path": "root.0.3.0.0.1.0.3.0.0"
+        },
+        {
+          "actual": "tr|",
+          "expected": "tr|class=",
+          "path": "root.0.3.0.0.1.1"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "inventory_batch_manager",
+    "source_contract_refusals": [
+      {
+        "code": "source_dynamic_assignment_unproven",
+        "location": "script.methods.setValue",
+        "refusals": [
+          "caller_body_not_source_matched:updateWarehouse",
+          "caller_key_multiplicity_mismatch",
+          "source:unknown_this_owner"
+        ]
+      }
+    ],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "dom_child_order_mismatch"
+    ],
+    "component": "LocalizationWorkspace",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "pass",
+      "visual": "fail"
+    },
+    "dom_examples": [],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "localization_workspace",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "nested_state_mutation",
+      "rendered_dom_mismatch",
+      "source_class_binding_not_landed",
+      "source_dom_event_not_landed",
+      "template_structure_mismatch"
+    ],
+    "component": "MediaReviewStudio",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "fail",
+      "visual": "pass"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "button|class=active |type=button",
+          "expected": "button|class=asset-item active|type=button",
+          "path": "root.0.1.0.1"
+        },
+        {
+          "actual": "button|type=button",
+          "expected": "button|class=asset-item|type=button",
+          "path": "root.0.1.0.2"
+        },
+        {
+          "actual": "button|class=approved|type=button",
+          "expected": "button|class=asset-item approved|type=button",
+          "path": "root.0.1.0.3"
+        },
+        {
+          "actual": "div|class= media-frame",
+          "expected": "div|class=media-frame",
+          "path": "root.0.1.1.0"
+        },
+        {
+          "actual": "input|max=96|min=0|type=range",
+          "expected": "input|max=96|min=0|type=range|value=0",
+          "path": "root.0.1.1.1.1"
+        }
+      ]
+    ],
+    "gate_decisions": [
+      {
+        "accepted": false,
+        "added_errors": [
+          "missing_event_bindings"
+        ],
+        "dimensions": [],
+        "reason": "candidate_regression"
+      }
+    ],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "media_review_studio",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "rendered_dom_mismatch"
+    ],
+    "component": "RuleBuilder",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "pass",
+      "structure": "fail",
+      "visual": "pass"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "button|class=group-tab |type=button",
+          "expected": "button|class=group-tab|type=button",
+          "path": "root.0.2.0.2"
+        },
+        {
+          "actual": "input|",
+          "expected": "input|value=基础条件",
+          "path": "root.0.2.1.0.0"
+        },
+        {
+          "actual": "select|",
+          "expected": "select|value=all",
+          "path": "root.0.2.1.0.1"
+        },
+        {
+          "actual": "article|class=rule-row ",
+          "expected": "article|class=rule-row",
+          "path": "root.0.2.1.1.0"
+        },
+        {
+          "actual": "select|",
+          "expected": "select|value=region",
+          "path": "root.0.2.1.1.0.1"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "rule_builder",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "rendered_control_state_mismatch",
+      "rendered_dom_mismatch",
+      "target_browser_error"
+    ],
+    "component": "SchemaMappingWorkbench",
+    "dimensions": {
+      "compile_runtime": "fail",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "pass",
+      "structure": "fail",
+      "visual": "fail"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": null,
+          "expected": "section|class=schema-mapping-workbench",
+          "path": "root.0"
+        }
+      ]
+    ],
+    "gate_decisions": [
+      {
+        "accepted": false,
+        "reason": "no_strict_improvement"
+      }
+    ],
+    "runtime_errors": [
+      "san_render_failed:Cannot read properties of undefined (reading 'undefined')"
+    ],
+    "runtime_warnings": [],
+    "sample_id": "schema_mapping_workbench",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "source_dynamic_assignment_unproven"
+    ],
+    "component": "SupportTicketConsole",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "pass",
+      "visual": "pass"
+    },
+    "dom_examples": [],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "support_ticket_console",
+    "source_contract_refusals": [
+      {
+        "code": "source_dynamic_assignment_unproven",
+        "location": "script.methods.setValue",
+        "refusals": [
+          "caller_body_not_source_matched:attached"
+        ]
+      }
+    ],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "dom_child_order_mismatch",
+      "lifecycle_behavior_not_landed",
+      "nested_state_mutation",
+      "rendered_control_position_mismatch",
+      "rendered_dom_mismatch",
+      "template_structure_mismatch",
+      "vue_this_state"
+    ],
+    "component": "TopologyEditor",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "fail",
+      "visual": "fail"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "div|class=eyebrow",
+          "expected": "div|",
+          "path": "root.0.0.0"
+        },
+        {
+          "actual": "#text:网络拓扑",
+          "expected": "p|class=eyebrow",
+          "path": "root.0.0.0.0"
+        },
+        {
+          "actual": null,
+          "expected": "#text:网络拓扑",
+          "path": "root.0.0.0.0.0"
+        },
+        {
+          "actual": null,
+          "expected": "h2|",
+          "path": "root.0.0.0.1"
+        },
+        {
+          "actual": "h2|",
+          "expected": "div|class=toolbar-actions",
+          "path": "root.0.0.1"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "topology_editor",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "nested_state_mutation",
+      "rendered_dom_mismatch",
+      "source_computed_collection_not_landed",
+      "source_filter_method_not_landed",
+      "source_record_update_not_landed",
+      "source_shared_record_projection_not_landed"
+    ],
+    "component": "TripItineraryPlanner",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "fail",
+      "visual": "pass"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "input|type=time",
+          "expected": "input|type=time|value=09:00",
+          "path": "root.0.1.1.2.0"
+        },
+        {
+          "actual": "input|type=time",
+          "expected": "input|type=time|value=10:00",
+          "path": "root.0.1.1.2.1"
+        },
+        {
+          "actual": "input|placeholder=地点",
+          "expected": "input|placeholder=地点|value=",
+          "path": "root.0.1.1.2.2"
+        },
+        {
+          "actual": "input|placeholder=费用|type=number",
+          "expected": "input|placeholder=费用|type=number|value=0",
+          "path": "root.0.1.1.2.3"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "trip_itinerary_planner",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "rendered_dom_mismatch",
+      "source_computed_option_not_landed"
+    ],
+    "component": "WarehousePickingWave",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "fail",
+      "structure": "fail",
+      "visual": "pass"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "select|",
+          "expected": "select|value=刘佳",
+          "path": "root.0.0.1.0"
+        },
+        {
+          "actual": "#text:组建波次（/5行）",
+          "expected": "#text:组建波次（0/5行）",
+          "path": "root.0.0.1.1.0"
+        },
+        {
+          "actual": "#text:拣选路径 · %",
+          "expected": "#text:拣选路径 · 0%",
+          "path": "root.0.1.1.0.0"
+        },
+        {
+          "actual": "button|class=primary complete",
+          "expected": "button|class=primary complete|disabled=",
+          "path": "root.0.1.1.2"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "warehouse_picking_wave",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  },
+  {
+    "codes": [
+      "rendered_dom_mismatch"
+    ],
+    "component": "WorkflowDiagramEditor",
+    "dimensions": {
+      "compile_runtime": "pass",
+      "interaction": "not_run",
+      "source_baseline": "pass",
+      "static": "pass",
+      "structure": "fail",
+      "visual": "pass"
+    },
+    "dom_examples": [
+      [
+        {
+          "actual": "article|style=left: 8%; top: 18%;",
+          "expected": "article|class=|style=left: 8%; top: 18%;",
+          "path": "root.0.2.0.0"
+        },
+        {
+          "actual": "article|style=left: 38%; top: 48%;",
+          "expected": "article|class=|style=left: 38%; top: 48%;",
+          "path": "root.0.2.0.1"
+        },
+        {
+          "actual": "article|style=left: 70%; top: 20%;",
+          "expected": "article|class=|style=left: 70%; top: 20%;",
+          "path": "root.0.2.0.2"
+        }
+      ]
+    ],
+    "gate_decisions": [],
+    "runtime_errors": [],
+    "runtime_warnings": [],
+    "sample_id": "workflow_diagram_editor",
+    "source_contract_refusals": [],
+    "status": "replayed"
+  }
+]

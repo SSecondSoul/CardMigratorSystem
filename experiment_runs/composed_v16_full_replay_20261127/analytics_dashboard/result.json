@@ -1,0 +1,305 @@
+{
+  "baseline_codes": [
+    "duplicate_class_attribute",
+    "invalid_san_computed_instance_method_call",
+    "missing_event_handlers",
+    "missing_init_data",
+    "missing_lifecycle_mapping",
+    "missing_prop_defaults",
+    "nested_state_mutation",
+    "rendered_dom_mismatch",
+    "unsupported_san_inline_template_math_global",
+    "watch_registration_not_in_lifecycle"
+  ],
+  "baseline_dimensions": {
+    "compile_runtime": "pass",
+    "interaction": "not_run",
+    "source_baseline": "pass",
+    "static": "fail",
+    "structure": "fail",
+    "visual": "fail"
+  },
+  "complexity": "complex",
+  "component": "AnalyticsDashboard",
+  "effective_codes": [
+    "duplicate_class_attribute",
+    "invalid_san_computed_instance_method_call",
+    "missing_event_handlers",
+    "missing_init_data",
+    "missing_lifecycle_mapping",
+    "missing_prop_defaults",
+    "nested_state_mutation",
+    "rendered_dom_mismatch",
+    "unsupported_san_inline_template_math_global",
+    "watch_registration_not_in_lifecycle"
+  ],
+  "effective_dimensions": {
+    "compile_runtime": "pass",
+    "interaction": "not_run",
+    "source_baseline": "pass",
+    "static": "fail",
+    "structure": "fail",
+    "visual": "fail"
+  },
+  "effective_passed": false,
+  "effective_sha256": "65d53986ba43e31e2f91d9eb6a6b9fa0ce8e9c315497b3cb701216fde455538b",
+  "fresh_baseline_passed": false,
+  "historical_real_model_passed": false,
+  "model_calls": 0,
+  "parent_origin": "v8_gate_effective_code_never_rejected_candidate",
+  "parent_sha256": "65d53986ba43e31e2f91d9eb6a6b9fa0ce8e9c315497b3cb701216fde455538b",
+  "sample_id": "analytics_dashboard",
+  "scope": "offline_sequential_development_replay_NOT_fresh_generation",
+  "source_report": "real_system_experiment70_v3_general_repairs_20261119/samples/051_analytics_dashboard/report.json",
+  "status": "replayed",
+  "steps": [
+    {
+      "candidate_sha256": "1ce326aa0fa9ccee00483690daeb61fe95fb6a9d7d761c26f3e079e1cbcfb06c",
+      "changes": [
+        {
+          "end": 9148,
+          "replacement": "{\"stat-card\":StatCard,\"trend-chart\":TrendChart,\"insight-list\":InsightList,\"activity-table\":ActivityTable}",
+          "rule": "pure_duplicate_component_registry_v16",
+          "start": 9020
+        },
+        {
+          "end": 9818,
+          "replacement": "",
+          "rule": "pure_duplicate_component_registry_v16",
+          "start": 9701
+        },
+        {
+          "end": 10627,
+          "replacement": "async initializeDashboard() {\n  this.data.set(\"isLoading\", true);\n  try {\n    await Promise.all([this.loadChartData(), this.loadInsights(), this.loadActivities()]);\n    this.addEventToHistory(\"success\", \"所有数据加载成功\");\n  } catch (error) {\n    this.addEventToHistory(\"error\", `数据加载失败: ${error.message}`);\n    this.fire(\"error\", {\n      message: error.message,\n      timestamp: Date.now()\n    });\n  } finally {\n    this.data.set(\"isLoading\", false);\n  }\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 10247
+        },
+        {
+          "end": 11542,
+          "replacement": "async loadChartData() {\n  const selectedPeriod = this.data.get(\"selectedPeriod\");\n  const dataCache = this.data.get(\"dataCache\");\n  if (dataCache[selectedPeriod]) {\n    this.data.set(\"chartData\", dataCache[selectedPeriod]);\n    this.addEventToHistory(\"cache\", `使用缓存的 ${selectedPeriod} 图表数据`);\n    return;\n  }\n  await new Promise(resolve => setTimeout(resolve, 800));\n  const days = selectedPeriod === \"7d\" ? 7 : selectedPeriod === \"30d\" ? 30 : 90;\n  const data = [];\n  let baseValue = 1000;\n  for (let i = 0; i < days; i++) {\n    const variance = Math.sin(i * 0.2) * 200;\n    const trend = i * 2;\n    baseValue += Math.random() * 30 - 15;\n    const value = Math.max(100, Math.floor(baseValue + variance + trend));\n    const date = new Date();\n    date.setDate(date.getDate() - (days - i));\n    data.push({\n      date: date.toISOString().split(\"T\")[0],\n      label: this.formatDateLabel(date, days),\n      value: value\n    });\n  }\n  this.data.set(\"chartData\", data);\n  dataCache[selectedPeriod] = data;\n  this.data.set(\"dataCache\", dataCache);\n  this.addEventToHistory(\"fetch\", `加载了 ${days} 天的图表数据`);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 10628
+        },
+        {
+          "end": 12125,
+          "replacement": "async loadInsights() {\n  await new Promise(resolve => setTimeout(resolve, 600));\n  const insightsData = [{\n    id: 1,\n    title: \"用户活跃度提升\",\n    description: \"过去7天用户访问时长增加了23%，主要集中在移动端\",\n    icon: \"🚀\",\n    color: \"#10b981\",\n    trend: 23,\n    timestamp: \"2分钟前\"\n  }, {\n    id: 2,\n    title: \"转化率优化建议\",\n    description: \"购物车放弃率较高，建议优化结账流程\",\n    icon: \"🛒\",\n    color: \"#f59e0b\",\n    trend: -5,\n    timestamp: \"15分钟前\"\n  }, {\n    id: 3,\n    title: \"新用户增长高峰\",\n    description: \"社交媒体渠道带来大量新用户，增长42%\",\n    icon: \"📱\",\n    color: \"#3b82f6\",\n    trend: 42,\n    timestamp: \"1小时前\"\n  }, {\n    id: 4,\n    title: \"服务器响应优化\",\n    description: \"API响应时间降低15%，用户体验改善\",\n    icon: \"⚡\",\n    color: \"#8b5cf6\",\n    trend: 15,\n    timestamp: \"3小时前\"\n  }];\n  this.data.set(\"insights\", insightsData);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 11543
+        },
+        {
+          "end": 12946,
+          "replacement": "async loadActivities() {\n  await new Promise(resolve => setTimeout(resolve, 500));\n  const activities = [];\n  const users = [\"张三\", \"李四\", \"王五\", \"赵六\", \"钱七\"];\n  const types = [\"login\", \"purchase\", \"view\", \"share\"];\n  const details = {\n    \"login\": [\"登录成功\", \"登录失败\", \"异地登录\"],\n    \"purchase\": [\"购买商品A\", \"购买商品B\", \"订阅会员\"],\n    \"view\": [\"浏览首页\", \"查看详情页\", \"搜索关键词\"],\n    \"share\": [\"分享链接\", \"邀请好友\", \"发布评论\"]\n  };\n  for (let i = 0; i < 15; i++) {\n    const type = types[Math.floor(Math.random() * types.length)];\n    const status = Math.random() > 0.8 ? \"failed\" : Math.random() > 0.9 ? \"pending\" : \"success\";\n    activities.push({\n      id: Date.now() + i,\n      timestamp: Date.now() - Math.random() * 3600000,\n      user: users[Math.floor(Math.random() * users.length)],\n      type: type,\n      detail: details[type][Math.floor(Math.random() * details[type].length)],\n      status: status\n    });\n  }\n  activities.sort(function (a, b) {\n    return b.timestamp - a.timestamp;\n  });\n  this.data.set(\"activities\", activities);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 12126
+        },
+        {
+          "end": 13653,
+          "replacement": "async manualRefresh() {\n  if (this.data.get(\"isLoading\")) return;\n  this.data.set(\"isLoading\", true);\n  this.addEventToHistory(\"action\", \"用户手动刷新数据\");\n  try {\n    const selectedPeriod = this.data.get(\"selectedPeriod\");\n    const dataCache = this.data.get(\"dataCache\");\n    dataCache[selectedPeriod] = null;\n    this.data.set(\"dataCache\", dataCache);\n    await Promise.all([this.loadChartData(), this.loadInsights(), this.loadActivities()]);\n    this.addEventToHistory(\"success\", \"数据刷新完成\");\n    this.fire(\"data-refreshed\", {\n      timestamp: Date.now(),\n      period: selectedPeriod,\n      statistics: this.data.get(\"statistics\")\n    });\n  } catch (error) {\n    this.addEventToHistory(\"error\", `刷新失败: ${error.message}`);\n    this.fire(\"error\", {\n      message: error.message\n    });\n  } finally {\n    this.data.set(\"isLoading\", false);\n  }\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 12947
+        },
+        {
+          "end": 13830,
+          "replacement": "startAutoRefresh() {\n  const refreshInterval = setInterval(() => {\n    if (!this.data.get(\"isLoading\")) {\n      this.autoRefresh();\n    }\n  }, 30000);\n  this.data.set(\"refreshInterval\", refreshInterval);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 13654
+        },
+        {
+          "end": 14269,
+          "replacement": "async autoRefresh() {\n  this.addEventToHistory(\"system\", \"自动刷新数据\");\n  try {\n    const selectedPeriod = this.data.get(\"selectedPeriod\");\n    const dataCache = this.data.get(\"dataCache\");\n    dataCache[selectedPeriod] = null;\n    this.data.set(\"dataCache\", dataCache);\n    await this.loadChartData();\n    await this.loadInsights();\n    await this.loadActivities();\n    this.addEventToHistory(\"success\", \"自动数据同步完成\");\n  } catch (error) {\n    this.addEventToHistory(\"error\", `自动刷新失败: ${error.message}`);\n  }\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 13831
+        },
+        {
+          "end": 14350,
+          "replacement": "toggleTheme() {\n  this.data.set(\"isDarkMode\", !this.data.get(\"isDarkMode\"));\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 14270
+        },
+        {
+          "end": 14436,
+          "replacement": "toggleView() {\n  this.data.set(\"isCompactView\", !this.data.get(\"isCompactView\"));\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 14351
+        },
+        {
+          "end": 14562,
+          "replacement": "onPeriodChange() {\n  this.addEventToHistory(\"filter\", `切换时间段为: ${this.data.get(\"selectedPeriod\")}`);\n  this.loadChartData();\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 14437
+        },
+        {
+          "end": 14669,
+          "replacement": "onSearchChange() {\n  this.addEventToHistory(\"filter\", `搜索关键词: ${this.data.get(\"searchQuery\") || \"清空\"}`);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 14563
+        },
+        {
+          "end": 14774,
+          "replacement": "onFilterChange() {\n  this.addEventToHistory(\"filter\", `活动类型过滤: ${this.data.get(\"activityFilter\")}`);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 14670
+        },
+        {
+          "end": 14931,
+          "replacement": "onStatClick(stat) {\n  this.addEventToHistory(\"click\", `点击统计卡片: ${stat.title} (${stat.value})`);\n  this.fire(\"stat-click\", {\n    stat: stat,\n    timestamp: Date.now()\n  });\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 14775
+        },
+        {
+          "end": 15074,
+          "replacement": "onDataPointClick(data) {\n  this.addEventToHistory(\"chart\", `点击数据点: 日期 ${data.date}, 值 ${data.value}`);\n  this.fire(\"chart-point-click\", data);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 14932
+        },
+        {
+          "end": 15202,
+          "replacement": "onInsightClick(insight) {\n  this.addEventToHistory(\"insight\", `查看洞察: ${insight.title}`);\n  this.fire(\"insight-click\", insight);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 15075
+        },
+        {
+          "end": 15354,
+          "replacement": "onActivityClick(activity) {\n  this.addEventToHistory(\"activity\", `查看活动: ${activity.user} - ${activity.type}`);\n  this.fire(\"activity-click\", activity);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 15203
+        },
+        {
+          "end": 15491,
+          "replacement": "formatDateLabel(date, totalDays) {\n  if (totalDays <= 30) {\n    return `${date.getMonth() + 1}/${date.getDate()}`;\n  }\n  return `${date.getMonth() + 1}月`;\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 15355
+        },
+        {
+          "end": 15879,
+          "replacement": "addEventToHistory(type, message) {\n  const event = {\n    type: type,\n    message: message,\n    timestamp: Date.now(),\n    timeStr: new Date().toLocaleTimeString()\n  };\n  const eventHistory = this.data.get(\"eventHistory\");\n  eventHistory.unshift(event);\n  if (eventHistory.length > 50) {\n    eventHistory.pop();\n  }\n  this.data.set(\"eventHistory\", eventHistory);\n  if (typeof console !== \"undefined\") {\n    console.log(`[${event.timeStr}] ${message}`);\n  }\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 15492
+        },
+        {
+          "end": 9678,
+          "replacement": "initData() {\n  return {\n    isDarkMode: false,\n    isCompactView: false,\n    isLoading: false,\n    selectedPeriod: \"30d\",\n    searchQuery: \"\",\n    activityFilter: \"all\",\n    statistics: [{\n      id: 1,\n      title: \"总访问量\",\n      value: 28450,\n      change: 12.5,\n      icon: \"👥\"\n    }, {\n      id: 2,\n      title: \"新增用户\",\n      value: 3240,\n      change: -2.3,\n      icon: \"🆕\"\n    }, {\n      id: 3,\n      title: \"转化率\",\n      value: 3.8,\n      change: 0.7,\n      icon: \"🎯\"\n    }, {\n      id: 4,\n      title: \"总收入\",\n      value: 187500,\n      change: 18.9,\n      icon: \"💰\"\n    }],\n    chartData: [],\n    insights: [],\n    activities: [],\n    dataCache: {\n      \"7d\": null,\n      \"30d\": null,\n      \"90d\": null\n    },\n    eventHistory: []\n  };\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 9217
+        },
+        {
+          "end": 9794,
+          "replacement": "attached() {\n  this.initializeDashboard();\n  this.startAutoRefresh();\n  this.addEventToHistory(\"system\", \"仪表盘初始化完成\");\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 9679
+        },
+        {
+          "end": 9945,
+          "replacement": "disposed() {\n  if (this.data.get(\"refreshInterval\")) {\n    clearInterval(this.data.get(\"refreshInterval\"));\n  }\n  this.addEventToHistory(\"system\", \"仪表盘组件即将销毁\");\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 9795
+        },
+        {
+          "end": 3221,
+          "replacement": "formatValue(value) {\n  if (value >= 1000000) return (value / 1000000).toFixed(1) + \"M\";\n  if (value >= 1000) return (value / 1000).toFixed(1) + \"K\";\n  return value.toString();\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 3065
+        },
+        {
+          "end": 5491,
+          "replacement": "getX(index) {\n  const data = this.data.get(\"data\");\n  if (!Array.isArray(data) || data.length <= 1) return 400;\n  return index / (data.length - 1) * 800;\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 5352
+        },
+        {
+          "end": 5689,
+          "replacement": "getY(value) {\n  const maxValue = this.data.get(\"maxValue\");\n  const minValue = this.data.get(\"minValue\");\n  const range = maxValue - minValue;\n  if (range === 0) return 150;\n  return 300 - (value - minValue) / range * 280;\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 5492
+        },
+        {
+          "end": 5821,
+          "replacement": "onPointClick(index, point) {\n  this.fire(\"data-point-click\", {\n    index: index,\n    value: point.value,\n    date: point.date,\n    label: point.label\n  });\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 5690
+        },
+        {
+          "end": 4584,
+          "replacement": "initData() {\n  return {\n    hoveredIndex: null\n  };\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 4538
+        },
+        {
+          "end": 4762,
+          "replacement": "maxValue() {\n  const data = this.data.get(\"data\");\n  if (!Array.isArray(data) || data.length === 0) return 100;\n  return Math.max(...data.map(function (d) {\n    return d.value;\n  }), 100);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 4595
+        },
+        {
+          "end": 4926,
+          "replacement": "minValue() {\n  const data = this.data.get(\"data\");\n  if (!Array.isArray(data) || data.length === 0) return 0;\n  return Math.min(...data.map(function (d) {\n    return d.value;\n  }), 0);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 4763
+        },
+        {
+          "end": 5112,
+          "replacement": "linePoints() {\n  const data = this.data.get(\"data\");\n  if (!Array.isArray(data)) return \"\";\n  return data.map(function (point, idx) {\n    return this.getX(idx) + \",\" + this.getY(point.value);\n  }).join(\" \");\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 4927
+        },
+        {
+          "end": 5350,
+          "replacement": "areaPoints() {\n  const data = this.data.get(\"data\");\n  if (!Array.isArray(data)) return \"0,300 800,300\";\n  const points = data.map(function (point, idx) {\n    return this.getX(idx) + \",\" + this.getY(point.value);\n  });\n  return \"0,300 \" + points.join(\" \") + \" 800,300\";\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 5113
+        },
+        {
+          "end": 8662,
+          "replacement": "formatTime(timestamp) {\n  const date = new Date(timestamp);\n  return date.toLocaleTimeString();\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 8567
+        },
+        {
+          "end": 8786,
+          "replacement": "getTypeLabel(type) {\n  const labels = {\n    \"login\": \"登录\",\n    \"purchase\": \"购买\",\n    \"view\": \"浏览\",\n    \"share\": \"分享\"\n  };\n  return labels[type] || type;\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 8663
+        },
+        {
+          "end": 8909,
+          "replacement": "getStatusLabel(status) {\n  const labels = {\n    \"success\": \"成功\",\n    \"pending\": \"处理中\",\n    \"failed\": \"失败\"\n  };\n  return labels[status] || status;\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 8787
+        },
+        [
+          "source_parent_prop_contracts",
+          "restored_source_parent_prop_defaults"
+        ],
+        [
+          "san_component_registration_normalizer",
+          "registered_defined_inline_components"
+        ]
+      ],
+      "codes": [
+        "duplicate_class_attribute",
+        "hidden_template_reactive_dependency",
+        "invalid_san_computed_instance_method_call",
+        "nested_state_mutation",
+        "rendered_dom_mismatch",
+        "source_computed_option_not_landed",
+        "unsupported_san_inline_template_math_global",
+        "watch_registration_not_in_lifecycle"
+      ],
+      "gate": {
+        "accepted": false,
+        "added_errors": [
+          "hidden_template_reactive_dependency",
+          "source_computed_option_not_landed"
+        ],
+        "dimensions": [],
+        "reason": "candidate_regression"
+      },
+      "normalization_stop": "fixed_point",
+      "number": 1,
+      "parent_sha256": "65d53986ba43e31e2f91d9eb6a6b9fa0ce8e9c315497b3cb701216fde455538b",
+      "passed": false
+    }
+  ],
+  "stop": "repeated_rejected_candidate_not_retried",
+  "v8_effective_passed": false
+}

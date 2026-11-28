@@ -387,7 +387,11 @@ function sourceDataPhase(code,vue,repair) {
       traverse(file,{
         ReferencedIdentifier(p){if(!p.scope.getBinding(p.node.name)&&!env.has(p.node.name)&&!['JSON','Math','Object','String','Number','Boolean','undefined'].includes(p.node.name))valid=false},
         ThisExpression(p){if(!t.isMemberExpression(p.parent)||p.parent.object!==p.node||p.parent.computed)valid=false},
-        MemberExpression(p){if(t.isThisExpression(p.node.object)&&!['data',...usedMethods].includes(p.node.property.name))valid=false},
+        // A generated raw this.prop is a broken San read, not an unknown
+        // business operation, only when the source declares that exact prop.
+        // The hook is still initialization-only and is REPLACED by the proven
+        // ordered source factory below, not allowed to keep the raw read.
+        MemberExpression(p){if(t.isThisExpression(p.node.object)&&!['data',...usedMethods].includes(p.node.property.name)&&!(propNames.has(p.node.property.name)&&!['constructor','prototype','__proto__','watch','fire'].includes(p.node.property.name)))valid=false},
         AssignmentExpression(){valid=false},UpdateExpression(){valid=false},NewExpression(){valid=false},
         UnaryExpression(p){if(p.node.operator==='delete')valid=false},
         CallExpression(p){const c=p.node.callee;

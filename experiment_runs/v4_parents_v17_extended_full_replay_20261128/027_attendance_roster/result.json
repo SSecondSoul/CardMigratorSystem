@@ -1,0 +1,91 @@
+{
+  "baseline_codes": [
+    "missing_prop_defaults",
+    "rendered_control_state_mismatch",
+    "rendered_dom_mismatch",
+    "source_dynamic_assignment_unproven",
+    "target_browser_error"
+  ],
+  "blocked": null,
+  "complexity": "medium",
+  "component": "AttendanceRoster",
+  "effective_codes": [],
+  "effective_dimensions": {
+    "compile_runtime": "pass",
+    "interaction": "not_run",
+    "source_baseline": "pass",
+    "static": "pass",
+    "structure": "pass",
+    "visual": "pass"
+  },
+  "effective_passed": true,
+  "effective_sha256": "71b397a6db062c3c603ac09a19495edb2d4bd178cb8c96f2cc23ec7678144dc9",
+  "fresh_baseline_passed": false,
+  "historical_passed": false,
+  "historical_stop_reason": "ValueError",
+  "model_calls": 0,
+  "parent_sha256": "d16ca2b179e11101e337f77043813238cbe2e8bed28cc26dc4827201ed317e0d",
+  "sample_id": "attendance_roster",
+  "status": "replayed",
+  "steps": [
+    {
+      "candidate_sha256": "160d975a9d8c7df88e1878eb6413489f067b86ced9309fd5fb55a5c5a221e8f8",
+      "changes": [
+        "restored_source_parent_prop_defaults"
+      ],
+      "codes": [
+        "source_dynamic_assignment_unproven"
+      ],
+      "gate": {
+        "accepted": true,
+        "reason": "strict_improvement"
+      },
+      "normalization_stop": "source_defaults_runtime_recovery_first",
+      "number": 1,
+      "parent_sha256": "d16ca2b179e11101e337f77043813238cbe2e8bed28cc26dc4827201ed317e0d",
+      "passed": false
+    },
+    {
+      "candidate_sha256": "71b397a6db062c3c603ac09a19495edb2d4bd178cb8c96f2cc23ec7678144dc9",
+      "changes": [
+        {
+          "end": 858,
+          "replacement": "__migrationSyncSelectValues() {\n  const node0 = this.ref(\"__migrationNativeSelect0\");\n  if (node0) node0.value = this.data.get(\"filter\") == null ? \"\" : this.data.get(\"filter\");\n},\n",
+          "rule": "source_native_select_post_option_value_v1",
+          "start": 858
+        },
+        {
+          "end": 858,
+          "replacement": "attached(){this.__migrationSyncSelectValues();},\n",
+          "rule": "source_native_select_post_option_value_v1",
+          "start": 858
+        },
+        {
+          "end": 858,
+          "replacement": "updated(){this.__migrationSyncSelectValues();},\n",
+          "rule": "source_native_select_post_option_value_v1",
+          "start": 858
+        },
+        {
+          "end": 272,
+          "replacement": " s-ref=\"__migrationNativeSelect0\" VALUE=\"{{filter}}\"",
+          "rule": "source_native_select_post_option_value_v1",
+          "start": 272
+        },
+        [
+          "bounded_ast_semantics",
+          "restored_source_internal_setter_caller_bodies"
+        ]
+      ],
+      "codes": [],
+      "gate": {
+        "accepted": true,
+        "reason": "strict_improvement"
+      },
+      "normalization_stop": "fixed_point",
+      "number": 2,
+      "parent_sha256": "160d975a9d8c7df88e1878eb6413489f067b86ced9309fd5fb55a5c5a221e8f8",
+      "passed": true
+    }
+  ]
+}

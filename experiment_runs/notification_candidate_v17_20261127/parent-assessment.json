@@ -1,0 +1,290 @@
+{
+  "control_gate_evidence": {
+    "complete": true,
+    "contract": "control_diagnostic_refinement_v1",
+    "source": [],
+    "source_snapshot": "e8a4bdd2d42827c4b493258d7b56dea72c6f206b133e8d4d131a5a63c67514db",
+    "target": []
+  },
+  "coverage": "configured_props_and_representative_actions_only",
+  "default_recovery_binding": {
+    "changes": [],
+    "code_sha256": "ff20cd5e65022d4ad20601458c08aad9e3f473ebb3ba1aac6a1ae957c204e69d",
+    "complete": true,
+    "contract": "source_prop_defaults_runtime_recovery_v1",
+    "input_sha256": "09cfb2873400046ce926024161871d802fca782f147c3814f29c60c48beb107f",
+    "normalized_sha256": "ff20cd5e65022d4ad20601458c08aad9e3f473ebb3ba1aac6a1ae957c204e69d",
+    "runtime_sha256": "8b15e322507e6a03ed03a1f1b1e1dbf4eb7dc04f704259fe096f93d76326b3e4"
+  },
+  "diagnostics": [
+    {
+      "code": "missing_prop_defaults",
+      "details": {
+        "affected_fields": [
+          "icon",
+          "time"
+        ],
+        "contract": "prop_defaults_v1"
+      },
+      "location": "script",
+      "message": "以下带默认值的 Vue props 未在 San initData 中落地：time, icon。",
+      "severity": "error",
+      "suggestion": "将 SSM props.default 的等价值作为同名字段加入 initData 返回对象。"
+    },
+    {
+      "code": "template_structure_mismatch",
+      "differences": [
+        {
+          "actual": "div|binding:class|class=notification-card|event:click|text:",
+          "expected": "div|class=notification-card|event:click|text:",
+          "path": "root.0"
+        }
+      ],
+      "message": "SSM/target template projection differs."
+    },
+    {
+      "code": "rendered_dom_mismatch",
+      "comparison_policy": {
+        "approved": false,
+        "limitations": [
+          "raw_DOM_and_attribute_presence_retained",
+          "unknown_dependencies_keep_strict_comparison",
+          "not_arbitrary_external_DOM_observer_equivalence"
+        ],
+        "operations": [
+          "empty_class_presence",
+          "html_class_token_whitespace_order_duplicates"
+        ],
+        "reasons": [
+          "source:constructor_call",
+          "source:unknown_member_call",
+          "source:unknown_or_dom_global",
+          "target:constructor_call",
+          "target:unknown_or_dom_global"
+        ],
+        "scope": "comparison_only_self_contained_data_components_without_detected_DOM_or_CSS_attribute_observation",
+        "version": "class_serialization_v2"
+      },
+      "differences": [
+        {
+          "actual": "div|class=notification-card unread",
+          "expected": "div|class=notification-card",
+          "path": "root.0"
+        },
+        {
+          "actual": null,
+          "expected": "#text:🔔",
+          "path": "root.0.0.0"
+        },
+        {
+          "actual": "#text:NaN天前",
+          "expected": "#text:刚刚",
+          "path": "root.0.1.2.0"
+        }
+      ],
+      "interpretation": "Equal live values do not prove HTML attribute presence equivalent; keep strict comparison unless an explicit policy is approved.",
+      "live_control_state": {
+        "differences": [],
+        "equal": true,
+        "paths_equal": true,
+        "scope": "captured_live_control_properties_not_attribute_equivalence",
+        "source_count": 0,
+        "target_count": 0,
+        "values_equal_in_order": true
+      },
+      "message": "Rendered DOM differs; preserve source structure and observable attributes.",
+      "raw_differences": [
+        {
+          "actual": "div|class=notification-card unread",
+          "expected": "div|class=notification-card",
+          "path": "root.0"
+        },
+        {
+          "actual": null,
+          "expected": "#text:🔔",
+          "path": "root.0.0.0"
+        },
+        {
+          "actual": "#text:NaN天前",
+          "expected": "#text:刚刚",
+          "path": "root.0.1.2.0"
+        }
+      ],
+      "representation_differences": []
+    }
+  ],
+  "different_pixel_ratio": 0.0008342013888888889,
+  "dimensions": {
+    "compile_runtime": "pass",
+    "interaction": "not_run",
+    "source_baseline": "pass",
+    "static": "fail",
+    "structure": "fail",
+    "visual": "pass"
+  },
+  "dom_comparison_policy": {
+    "approved": false,
+    "limitations": [
+      "raw_DOM_and_attribute_presence_retained",
+      "unknown_dependencies_keep_strict_comparison",
+      "not_arbitrary_external_DOM_observer_equivalence"
+    ],
+    "operations": [
+      "empty_class_presence",
+      "html_class_token_whitespace_order_duplicates"
+    ],
+    "reasons": [
+      "source:constructor_call",
+      "source:unknown_member_call",
+      "source:unknown_or_dom_global",
+      "target:constructor_call",
+      "target:unknown_or_dom_global"
+    ],
+    "scope": "comparison_only_self_contained_data_components_without_detected_DOM_or_CSS_attribute_observation",
+    "version": "class_serialization_v2"
+  },
+  "dom_differences": [
+    {
+      "actual": "div|class=notification-card unread",
+      "expected": "div|class=notification-card",
+      "path": "root.0"
+    },
+    {
+      "actual": null,
+      "expected": "#text:🔔",
+      "path": "root.0.0.0"
+    },
+    {
+      "actual": "#text:NaN天前",
+      "expected": "#text:刚刚",
+      "path": "root.0.1.2.0"
+    }
+  ],
+  "dom_normalization_changes": [],
+  "dom_representation_differences": [],
+  "dom_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 3,
+    "similarity": 0.7,
+    "source_nodes": 10,
+    "target_nodes": 9
+  },
+  "embedding_similarity": null,
+  "functional_equivalence": "not_proven",
+  "initial_control_state": {
+    "differences": [],
+    "equal": true,
+    "paths_equal": true,
+    "scope": "captured_live_control_properties_not_attribute_equivalence",
+    "source_count": 0,
+    "target_count": 0,
+    "values_equal_in_order": true
+  },
+  "initialization_recovery_binding": null,
+  "interaction": [],
+  "passed": false,
+  "projection_limitations": [
+    "mixed_text_child_order_checked_by_legacy_static_and_rendered_dom_not_ssm_ted",
+    "key_identity_not_proven_by_ted",
+    "script_binding_event_style_dimensions_checked_by_legacy_validator"
+  ],
+  "raw_dom_differences": [
+    {
+      "actual": "div|class=notification-card unread",
+      "expected": "div|class=notification-card",
+      "path": "root.0"
+    },
+    {
+      "actual": null,
+      "expected": "#text:🔔",
+      "path": "root.0.0.0"
+    },
+    {
+      "actual": "#text:NaN天前",
+      "expected": "#text:刚刚",
+      "path": "root.0.1.2.0"
+    }
+  ],
+  "raw_dom_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 3,
+    "similarity": 0.7,
+    "source_nodes": 10,
+    "target_nodes": 9
+  },
+  "required": [
+    "static",
+    "compile_runtime",
+    "structure",
+    "visual",
+    "source_baseline"
+  ],
+  "revision_sha256": "ff20cd5e65022d4ad20601458c08aad9e3f473ebb3ba1aac6a1ae957c204e69d",
+  "source_ast_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 1,
+    "similarity": 0.9166666666666666,
+    "source_nodes": 12,
+    "target_nodes": 12
+  },
+  "source_blocked": false,
+  "source_diagnostics": [],
+  "source_method_contracts": [
+    {
+      "legacy_wrapper": false,
+      "name": "markAsRead",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    }
+  ],
+  "ssim": 0.9989731185237505,
+  "structure_differences": [
+    {
+      "actual": "div|binding:class|class=notification-card|event:click|text:",
+      "expected": "div|class=notification-card|event:click|text:",
+      "path": "root.0"
+    }
+  ],
+  "structure_projection": "ssm_v3_symmetric_class_tokens_ordered_conditional_siblings_v4",
+  "structure_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 1,
+    "similarity": 0.875,
+    "source_nodes": 8,
+    "target_nodes": 8
+  },
+  "styles": {
+    "compared_properties": 104,
+    "differences": [],
+    "matching": "child_index_path",
+    "similarity": 1.0,
+    "truncated": false
+  },
+  "syntax": {
+    "diagnostic_count": 0,
+    "diagnostic_limit": 128,
+    "diagnostics": [],
+    "overflow": false,
+    "policy": "target_syntax_first_v1",
+    "status": "pass"
+  },
+  "target_warnings": [],
+  "thresholds": {
+    "pixel_difference": 0.05,
+    "structure": 0.95,
+    "ui": 0.95
+  },
+  "timing_ms": {
+    "source": 925.4314999999997,
+    "target": 820.1064000000006
+  },
+  "ui_restoration": 99.92362988452086
+}

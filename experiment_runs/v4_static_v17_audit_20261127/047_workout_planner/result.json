@@ -1,0 +1,32 @@
+{
+  "diagnostics": [
+    {
+      "code": "invalid_san_template_data_store_access",
+      "location": "template/section[0]@class",
+      "message": "San render expression calls the script Data-store API; bind fields directly: isCompact.",
+      "severity": "error",
+      "suggestion": "Use source-matched reactive fields in San render bindings; keep this.data.get(...) in script methods, not the template."
+    },
+    {
+      "code": "vue_this_state",
+      "location": "script",
+      "message": "San script 中检测到 3 处 Vue 写法残留。",
+      "severity": "error",
+      "suggestion": "San 状态读写应使用 this.data.get()/this.data.set()。"
+    },
+    {
+      "code": "missing_prop_dependent_initialization",
+      "location": "script",
+      "message": "以下 prop 派生 data 未在 inited() 中完整初始化：items <- initialItems。",
+      "severity": "error",
+      "suggestion": "initData() 先返回稳定占位值，再在 inited() 中使用 this.data.get('propName') 读取 prop、创建独立副本，并通过 this.data.set('field', value) 写入派生 data。"
+    }
+  ],
+  "historical_passed": false,
+  "sample_id": "workout_planner",
+  "scope": "syntax_static_only",
+  "static_passed": false,
+  "syntax_after": "pass",
+  "syntax_before": "pass",
+  "syntax_changes": []
+}

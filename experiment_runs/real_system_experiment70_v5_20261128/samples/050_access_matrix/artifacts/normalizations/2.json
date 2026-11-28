@@ -1,0 +1,115 @@
+{
+  "changes": [
+    {
+      "end": 6986,
+      "replacement": "async save() {\n  if (this.data.get(\"locked\") || !this.data.get(\"dirty\")) return;\n  this.data.set(\"saveState\", \"saving\");\n  await Promise.resolve();\n  this.data.set(\"dirty\", false);\n  this.data.set(\"saveState\", \"saved\");\n  this.data.set(\"lastSaved\", new Date().toLocaleTimeString(\"zh-CN\", {\n    hour: \"2-digit\",\n    minute: \"2-digit\"\n  }));\n  this.fire(\"save\", JSON.parse(JSON.stringify(this.data.get(\"grants\"))));\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 6611
+    },
+    {
+      "end": 970,
+      "replacement": " className=\"{{selectedRoleId === role.id ? 'active' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 970
+    },
+    {
+      "end": 714,
+      "replacement": "",
+      "rule": "source_text_only_span_unwrap_v1",
+      "start": 708
+    },
+    {
+      "end": 725,
+      "replacement": "",
+      "rule": "source_text_only_span_unwrap_v1",
+      "start": 718
+    },
+    {
+      "end": 2453,
+      "replacement": "",
+      "rule": "source_text_only_span_unwrap_v1",
+      "start": 2447
+    },
+    {
+      "end": 2483,
+      "replacement": "",
+      "rule": "source_text_only_span_unwrap_v1",
+      "start": 2476
+    },
+    {
+      "end": 756,
+      "replacement": " VALUE=\"{{query}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 756
+    },
+    [
+      "source_scoped_dom_contracts",
+      "restored_source_loop_syntax"
+    ]
+  ],
+  "model_calls": 0,
+  "passes": [
+    {
+      "after_sha256": "5600ca49c0a0456d28845848979d1ed1bf25c432adebe99df3d841d3246b3dd6",
+      "before_sha256": "a16bdec521ffcb3fb1cb8ea2d7dac25e3d8faa74ef71a89162558443b441a2e0",
+      "changes": [
+        {
+          "end": 6986,
+          "replacement": "async save() {\n  if (this.data.get(\"locked\") || !this.data.get(\"dirty\")) return;\n  this.data.set(\"saveState\", \"saving\");\n  await Promise.resolve();\n  this.data.set(\"dirty\", false);\n  this.data.set(\"saveState\", \"saved\");\n  this.data.set(\"lastSaved\", new Date().toLocaleTimeString(\"zh-CN\", {\n    hour: \"2-digit\",\n    minute: \"2-digit\"\n  }));\n  this.fire(\"save\", JSON.parse(JSON.stringify(this.data.get(\"grants\"))));\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 6611
+        },
+        {
+          "end": 970,
+          "replacement": " className=\"{{selectedRoleId === role.id ? 'active' : ''}}\"",
+          "rule": "source_string_class_native_attribute_reflection_v1",
+          "start": 970
+        },
+        {
+          "end": 714,
+          "replacement": "",
+          "rule": "source_text_only_span_unwrap_v1",
+          "start": 708
+        },
+        {
+          "end": 725,
+          "replacement": "",
+          "rule": "source_text_only_span_unwrap_v1",
+          "start": 718
+        },
+        {
+          "end": 2453,
+          "replacement": "",
+          "rule": "source_text_only_span_unwrap_v1",
+          "start": 2447
+        },
+        {
+          "end": 2483,
+          "replacement": "",
+          "rule": "source_text_only_span_unwrap_v1",
+          "start": 2476
+        },
+        {
+          "end": 756,
+          "replacement": " VALUE=\"{{query}}\"",
+          "rule": "source_native_nullable_value_attribute_reflection_v2",
+          "start": 756
+        },
+        [
+          "source_scoped_dom_contracts",
+          "restored_source_loop_syntax"
+        ]
+      ],
+      "pass": 1,
+      "semantic_checks_ran": true
+    },
+    {
+      "after_sha256": "5600ca49c0a0456d28845848979d1ed1bf25c432adebe99df3d841d3246b3dd6",
+      "before_sha256": "5600ca49c0a0456d28845848979d1ed1bf25c432adebe99df3d841d3246b3dd6",
+      "changes": [],
+      "pass": 2,
+      "semantic_checks_ran": true
+    }
+  ],
+  "stop": "fixed_point"
+}

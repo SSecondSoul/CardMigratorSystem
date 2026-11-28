@@ -154,6 +154,7 @@ def prepare(folder, *, sample_ids=None):
         'old_jobs_reused': False, 'reference_san_used_as_input': False,
         'validation_and_test_executed': False,
         'input_manifest_sha256': file_hash(ROOT / 'experiment_dataset/experiment/manifest.json'),
+        'runner_sha256': file_hash(Path(__file__)),
         'dataset_evidence_class': read_json(ROOT / 'experiment_dataset/manifest.json').get('evidence_class'),
         'source_group_policy': 'component_name; all 70 names and IDs excluded from few-shot selection',
         'model_temperature': 0, 'manual_status': 'not_performed',
@@ -187,6 +188,7 @@ def prepare(folder, *, sample_ids=None):
         write_once(folder / relative, path.read_bytes())
         snapshot[relative] = file_hash(path)
     write_once(folder / 'dataset_manifest.json', (ROOT / 'experiment_dataset/experiment/manifest.json').read_bytes())
+    write_once(folder / 'runner.py', Path(__file__).read_bytes())
     write_once(folder / 'protocol.json', encode(protocol))
     write_once(folder / 'samples.json', encode(planned))
     write_once(folder / 'implementation_sha256.json', encode(snapshot))
@@ -268,6 +270,8 @@ def summary(folder):
 def assert_frozen(folder, settings):
     _, _, _, binding, profile, digest = imports()
     protocol = read_json(folder / 'protocol.json')
+    if protocol.get('runner_sha256') and protocol['runner_sha256'] != file_hash(Path(__file__)):
+        raise ValueError('experiment_runner_changed_stop_batch_create_new_version')
     if binding(settings) != protocol['binding'] or profile(settings) != protocol['runtime_profile']:
         raise ValueError('system_or_profile_changed_stop_batch_create_new_version')
     for sample in read_json(folder / 'samples.json'):
@@ -278,12 +282,14 @@ def assert_frozen(folder, settings):
 
 def worker_available(base, expected):
     from sqlalchemy import select
-    from card_migration_system.persistence.database import transaction
-    from card_migration_system.persistence.worker_health import WorkerHealth
-    with transaction(base.engine) as session:
-        workers = session.scalars(select(WorkerHealth).where(WorkerHealth.state == 'migration_worker',
-                                                           WorkerHealth.last_seen > time.time() - 35)).all()
-    return any(worker.binding_sha256 == expected for worker in workers)
+    from card_migration_system.persistence.worker_health import workers
+    # Presence is a read-only observation, not a business mutation. In MySQL,
+    # transaction() takes the shared quota/job GET_LOCK and can interfere with
+    # the Worker being observed. Do not acquire it for a heartbeat SELECT.
+    with base.engine.connect() as connection:
+        bindings = connection.execute(select(workers.c.binding_sha256).where(
+            workers.c.state == 'migration_worker', workers.c.last_seen > time.time() - 35)).scalars()
+        return any(value == expected for value in bindings)
 
 
 def export_sample(folder, sample, service, key):

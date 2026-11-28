@@ -1,0 +1,462 @@
+Repair context policy:
+{"error_counts":{"rendered_dom_mismatch":1},"notice":"Evidence is a repair-only projection, not a complete source specification or a pass. Preserve all unlisted correct code and source contracts. Omitted observations and SSM fields are not absent features or resolved errors. Full source-bound evidence remains local. Never delete behavior or change thresholds to satisfy this prompt.","policy":"repair-evidence-projection-v2","required_quality_dimensions":["static","compile_runtime","structure","visual","source_baseline"],"ssm_selection":{"omitted_sections":["event_model","migration_hints","style_model","styles","sub_components"],"selected_sections":["binding_graph","metadata","san_generation_contract","schema_name","schema_version","script","template"],"selection":"error_related_sections","source_methods_defaults_and_selected_sections_not_truncated":true,"unknown_codes":[]},"thresholds":{"pixel_difference":0.05,"structure":0.95,"ui":0.95}}
+
+San data access rule: never destructure this.data or treat it as a plain object. Read fields separately, for example const initialGroups = this.data.get('initialGroups'), then write state with this.data.set(...). This also applies inside every inline child: if a Vue prop is named data, use this.data.get('data').map(...) and this.data.get('data').length, never this.data.map(...) or this.data.length. San initData runs before this.data exists, including in inline children: never read this.data or prop values there; return defaults and copy props into derived state in inited(), watching the prop if it can change. Computed values must be read with this.data.get('computedName'), not this.computedName. San computed callbacks do not receive the full component instance: never call this.getX() or any other component method inside computed; use pure helper functions with explicit data arguments. In every inline child template, on-* handlers must call component methods, not assign state directly: use on-mouseenter="setHoveredIndex(index)" with a method that calls this.data.set('hoveredIndex', index), never on-mouseenter="hoveredIndex = index". San this.fire(name, payload) carries one payload: do not pass separate key and value arguments. Fire {key, value} and unpack $event.key/$event.value in the parent binding. San event attributes must have a nonempty method handler. Put modifiers in the event value, for example on-submit="prevent:handleSubmit" and on-click="stop:handleClick", never on-submit.prevent or on-click.stop. For loop item and index aliases use s-for="item, index in items trackby item.id", never Vue's parenthesized (item, index) tuple. Preserve source-scoped native DOM modifiers: self must check event.target === event.currentTarget before the original action, even for a boolean assignment; a modifier-only dragover.prevent requires a real no-op handler with prevent, not an empty event. Native drop/dragend names must not be confused with custom drag-start/drag-end events. Restore loop alias/key syntax only with matching source element and loop/conditional scopes; do not invent identities or drop conflicting keys. Binding restoration alone does not prove the drag method's dataTransfer effects. San parses unknown enter modifiers but does not enforce Enter-only filtering: use an explicit keyboard guard with $event instead of trusting enter:handler. Computed entries are values, not callable formatters: when an inline child template uses formatDate(task.dueDate) or formatTrend(trend), define a top-level child method accepting that argument, not computed: { formatDate() { ... } }. For source-backed callable formatters, retain literal lookup tables, empty-value fallbacks and date/locale formatting exactly as in the registered Vue child. Preserve all call arguments and review script-side computed consumers before changing the contract. Do not call Math.abs(...) directly inside inline San template interpolation; call a component method such as formatChange(change). Avoid member calls in inline child render expressions: move collection checks and string formatting into top-level child methods, passing every reactive receiver and argument explicitly. Convert Vue object-style bindings to CSS strings, for example style="{{ 'background-color: ' + insight.color + ';' }}".
+Object-style Vue :class bindings must be converted to a San string expression. Each template element must have exactly one class attribute; merge static and dynamic classes. Class binding contract (parent AND every inline child): use one class attribute per element. Convert every literal-key Vue :class object entry to its complete conditional string, preserving all keys, conditions, dependencies and static classes. For example class="task-manager {{ isDarkMode ? 'dark-theme' : '' }} {{ isCompactMode ? 'compact-mode' : '' }}". Never emit class="base {{ 'dark-theme': isDarkMode, 'compact-mode': isCompactMode }}" or class="{{ { active: flag } }}" or class="{{{ selected: condition }}}" triple-brace object syntax. San may accept only a literal prefix without reporting a compile error; compile success is not full-expression or behavior proof. Do not replace conditions with always-on class tokens. Do not guess dynamic keys, spreads or unmapped source scopes; keep unsupported cases explicit for review.
+San s-if/s-else-if/s-for directive values use raw expressions: s-if="showSettings" and s-for="item in items trackby item.id". Never use s-if="{{showSettings}}", s-if="{= showSettings =}", or s-for="{{item in items}}".
+Define every JavaScript identifier used in the San components registry. For each SSM component whose definition_location is inline, migrate inline_definition.source_code to a complete local san.defineComponent definition before the parent component; never replace a source identifier with an undefined placeholder. Custom-element tag names with hyphens are STRING KEYS, never JavaScript variables: use const StatCard = san.defineComponent({...}) and components: {'stat-card': StatCard}, not const stat-card or components: {'stat-card': stat-card}. Verify every registry value names a declared identifier. For child custom events, explicitly forward the single payload with on-save="saveSettings($event)" when the parent handler needs it. Preserve modal backdrop-only close behavior: clicks inside modal content must not close it. This is a standalone San file: never use require('./Child') or another external require for an inline child.
+San this.watch(path, listener) requires a callable second argument. Never pass a Vue watch descriptor such as {handler() {}, immediate: true, deep: true} directly; extract a function callback and preserve immediate/deep behavior deliberately. An object listener may compile but fails at runtime with listener.call is not a function.
+If Vue defines a business method named initData, rename that business method in San, update all calls, and preserve mounted calls in attached(). San initData must remain only the state factory that returns defaults.
+你是一个 Vue 到 San 迁移修复专家。请根据 SSM、当前 San 代码和校验报告，修复 San 单文件组件。
+修复目标：输出必须满足下面列出的 San 结构、语法和渲染一致性规则；不要只生成语义上看起来像 San 的代码。
+
+输出要求：
+1. 只输出完整 .san 文件内容，不要输出解释、标题或 Markdown 代码围栏。
+2. 必须包含 <template>、<script>、<style> 三段。
+3. <script> 中必须使用 const san = require('san')、const DataTypes = san.DataTypes、module.exports = san.defineComponent(...)。
+4. Vue props 必须迁移为 San dataTypes，禁止在 san.defineComponent 中输出 props: {...}。
+5. initData() 只能返回稳定默认数据对象；Vue props 的 default（包括数组/对象工厂默认值）必须作为同名字段落入 initData；Vue data() 的全部初始值必须精确等价地保留，包括嵌套对象、数组、数字和启用项集合，不得用空字符串、空数组或删减后的集合替代；如果内部 data 依赖 props，必须在 inited() 中用 this.data.get('propName') 读取并 this.data.set(...) 同步。
+6. 组件状态读写必须使用 this.data.get('field') 和 this.data.set('field', value)；禁止直接修改 this.data.get(...) 或 computed 返回的对象/数组及其子对象，例如 selectedAsset.decision = value、note.resolved = true、nodes.push(node)、edges.splice(...)、node.status = status；必须用 map、filter、concat、Object.assign({}, ...) 或对象展开创建新的对象/数组，再通过 this.data.set('assets', nextAssets)、this.data.set('nodes', nextNodes) 等方式写回根字段；San computed 的结果也在 data store 中，computed 之间的依赖以及普通方法读取 computed 时必须使用 this.data.get('computedName')，禁止 this.computed.foo()；Vue 的 this.$emit(...) 或 emitEvent 包装方法必须迁移为 this.fire(...)，禁止 this.props、this.xxx 状态读写、this.$emit 和用 this.dispatch(...) 代替自定义事件。
+7. 父组件以及每一个内联子组件的方法都必须直接定义在各自 san.defineComponent 顶层；逐个检查所有组件对象，任何位置都禁止保留 Vue 的 methods: {...} 包裹。
+8. template 必须使用 San 语法：on-click、s-if、s-for；保留事件调用的全部参数，例如 on-click="move(-1)"、on-click="select(task.id)"；Vue v-for 的循环项和索引别名必须完整迁移，如果模板表达式使用 index，就必须显式写成 s-for="phase, index in phases trackby phase.key"，禁止只声明 phase 却继续引用未绑定的 index；Vue v-for 的 :key 必须写入 s-for 的 trackby 子句，例如 s-for="task in tasks trackby task.id"，禁止输出独立 key="{{ task.id }}"、key="{= task.id =}" 或 trackby="task.id" 属性；所有 {{ ... }} 和 {= ... =} 插值必须完整闭合；双向绑定 {= assignable.path =} 只用于源 Vue v-model 对应的原生 input/select/textarea 可赋值路径；Vue :prop 和普通自定义组件 props 必须保持单向 {{ ... }}，例如 value="{{ stat.value }}"，禁止写成 value="{= stat.value =}"；方法调用、computed、disabled、checked、selected 等派生表达式也必须使用单向插值，例如 checked="{{ isEnabled(rule.id, enabled) }}" 和 disabled="{{ expression }}"，禁止 disabled="{= expression =}"；class、style、checked、selected、disabled 等属性、s-if/s-for 指令以及文本插值调用普通方法时，不得把响应式依赖只隐藏在方法内部的 this.data.get(...) 中；必须保留 Vue 模板表达式中的完整参数，或将依赖字段显式传入，例如 class="{{ rowClass(row, winnerId, leaderId) }}"、class="{{ slotClass(device.id, hour, schedule) }}"、s-if="isOpen(module.id, openIds)"、s-for="lesson in visibleLessons(module.lessons, completedIds, unfinishedOnly) trackby lesson.id"、checked="{{ isSelected(row.id, selectedIds) }}"；禁止丢失参数、使用 data-args/getAttribute 绕行，或保留 @click、v-if、v-for、v-model、:class 等 Vue 模板语法。
+9. style 标签必须写成 <style>，禁止输出 <style scoped>；必须保留原有 class 名和样式内容。
+10. 不要重新设计组件，不要引入外部依赖，不要删除已有 DOM 节点、文本、class 或样式。
+11. Vue 生命周期必须完整迁移：created 中的 prop 派生状态初始化放入 inited，mounted 中的初始方法调用和副作用放入 attached，beforeDestroy/destroyed 中的定时器或监听清理放入 disposed；不能只保留空钩子或只保留钩子名称。依赖 prop 的 data 不得在 initData() 中使用 this.propName 初始化，必须先返回稳定占位值，再在 inited() 中用 this.data.get('propName') 读取、复制并通过 this.data.set(...) 写入。Vue watch: {...} 不会被 San 自动注册，必须把 this.watch('field', handler) 调用直接放在 inited() 或 attached() 内；禁止定义未被生命周期调用的普通 watch() 方法来包裹 this.watch(...)。
+12. 如果 DOM 对比报告指出缺失/新增/变化节点，优先修复 template 结构。
+13. 必须保留 Vue template 的 DOM 子节点顺序；元素和文本都存在但顺序改变仍属于错误。特别检查 label/th/footer 中 input 或 checkbox 与相邻文字、百分号、按钮的先后关系，不要用 CSS order 或 flex 排序掩盖模板顺序差异。
+14. value、checked、selected、disabled 等关键属性必须逐元素保留 Vue 原表达式，禁止把相邻或同级元素的条件合并进来。例如 select 的 :disabled="previewMode" 必须迁移为 disabled="{{ previewMode }}"，不能误用旁边按钮的 !canConnect || previewMode。
+15. 补充要求：优先修复 validate 与 visual_eval 报告中指出的问题，保持原有 DOM 结构、文本、class 和样式。
+
+修复前请按下面清单自检，但最终不要输出清单：
+- 父组件和每一个内联子组件中是否存在 props:、methods:、this.props、this.$emit、this.dispatch、<style scoped>、@click、v-if、v-for、v-model、:class？如果存在，必须改掉。
+- SSM props 是否全部出现在 dataTypes 中？
+- 带 default 的 Vue props 是否以同名字段和等价默认值出现在 initData 中？
+- Vue data() 中每个初始值是否精确保留了原始类型、嵌套内容、数组元素和数值，而不是空值或删减值？
+- computed 之间以及普通方法中是否只通过 this.data.get('computedName') 读取 computed，且完全不存在 this.computed.foo()？
+- 是否直接修改了 this.data.get(...) 或 computed 返回的对象、数组、数组元素及嵌套属性，或对其调用 push/splice/sort？所有此类更新是否改为创建新值并通过 this.data.set(...) 写回根字段？
+- created/mounted/beforeDestroy/destroyed 是否分别完整迁移到 inited/attached/disposed，且源钩子中的初始化、方法调用、定时器创建和清理均已保留？
+- 依赖 prop 的 data 是否在 inited() 中通过 this.data.get('propName') 初始化；所有 Vue watch 是否直接在 inited()/attached() 内使用 this.watch(...) 实际注册，而不是保留 watch: {...} 或未调用的普通 watch() 方法？
+- DOM 子节点顺序是否与 Vue 完全一致，尤其是 input/checkbox 与文字、百分号、按钮的相邻顺序？
+- 所有 {= ... =} 是否都来自源 Vue v-model 的原生表单可赋值路径；Vue :prop 和普通自定义组件 props 是否保持 {{ ... }} 单向绑定；disabled、checked、selected、方法调用和 computed 等派生表达式是否使用 {{ ... }}？
+- value、checked、selected、disabled 是否逐元素保留了 Vue 原表达式，而没有合并相邻元素的条件？
+- class、style、checked、selected、disabled、s-if、s-for 和文本插值中调用的普通方法是否隐藏读取了响应式字段？Vue 原表达式中的 openIds、completedIds、unfinishedOnly 等参数是否完整保留并显式传入？
+- Vue v-for 的循环项和索引别名是否完整迁移；模板中使用的 index/idx/$index 是否已在对应 s-for 中显式声明？所有 {{ ... }} 和 {= ... =} 是否完整闭合；Vue v-for 的 :key 是否迁移为 s-for 内联 trackby，且不存在独立 key 或 trackby 属性？
+- 事件绑定中的参数是否完整保留，且没有 data-args/getAttribute 绕行？
+- SSM data 字段是否全部在 initData 或 this.data.set 中有对应？
+- SSM 事件 handler 是否同时在 template 的 on-* 和 script 顶层方法中存在？
+
+--- Source File ---
+unknown
+
+--- Expected San Contract From SSM ---
+{
+  "component_name": "IncidentResponseBoard",
+  "props_must_be_dataTypes": [
+    "incidentId",
+    "initialSeverity",
+    "serviceName"
+  ],
+  "data_fields_to_preserve": [
+    "checklist",
+    "elapsed",
+    "note",
+    "owner",
+    "severity",
+    "stages",
+    "status",
+    "timeline",
+    "timer"
+  ],
+  "data_initial_values_to_preserve": [
+    {
+      "name": "status",
+      "expression": "\"detected\"",
+      "statically_evaluated": true,
+      "value": "detected"
+    },
+    {
+      "name": "severity",
+      "expression": "\"P1\"",
+      "statically_evaluated": true,
+      "value": "P1"
+    },
+    {
+      "name": "owner",
+      "expression": "\"\"",
+      "statically_evaluated": true,
+      "value": ""
+    },
+    {
+      "name": "elapsed",
+      "expression": "0",
+      "statically_evaluated": true,
+      "value": 0
+    },
+    {
+      "name": "checklist",
+      "expression": "[\n          {\n            \"id\": 1,\n            \"text\": \"确认监控告警\",\n            \"done\": true\n          },\n          {\n            \"id\": 2,\n            \"text\": \"隔离异常节点\",\n            \"done\": false\n          },\n          {\n            \"id\": 3,\n            \"text\": \"通知业务负责人\",\n            \"done\": false\n          }\n        ]",
+      "statically_evaluated": true,
+      "value": [
+        {
+          "done": true,
+          "id": 1,
+          "text": "确认监控告警"
+        },
+        {
+          "done": false,
+          "id": 2,
+          "text": "隔离异常节点"
+        },
+        {
+          "done": false,
+          "id": 3,
+          "text": "通知业务负责人"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "expression": "[\n          {\n            \"id\": 1,\n            \"time\": \"09:20\",\n            \"text\": \"监控触发错误率告警\"\n          }\n        ]",
+      "statically_evaluated": true,
+      "value": [
+        {
+          "id": 1,
+          "text": "监控触发错误率告警",
+          "time": "09:20"
+        }
+      ]
+    },
+    {
+      "name": "note",
+      "expression": "\"\"",
+      "statically_evaluated": true,
+      "value": ""
+    },
+    {
+      "name": "timer",
+      "expression": "null",
+      "statically_evaluated": true,
+      "value": null
+    },
+    {
+      "name": "stages",
+      "expression": "[\n          \"detected\",\n          \"triage\",\n          \"mitigation\",\n          \"resolved\"\n        ]",
+      "statically_evaluated": true,
+      "value": [
+        "detected",
+        "triage",
+        "mitigation",
+        "resolved"
+      ]
+    }
+  ],
+  "computed_logic_to_preserve": [
+    {
+      "name": "stageIndex",
+      "source": "{\n      return this.stages.indexOf(this.status);\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "completedChecks",
+      "source": "{\n      return this.checklist.filter(item => item.done).length;\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "canResolve",
+      "source": "{\n      return !!this.owner && this.completedChecks === this.checklist.length;\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "elapsedLabel",
+      "source": "{\n      return Math.floor(this.elapsed / 60) + 'h ' + (this.elapsed % 60) + 'm';\n    }",
+      "source_is_complete": true
+    }
+  ],
+  "method_logic_to_preserve": [
+    {
+      "name": "setValue",
+      "source": "{ this[key] = value; }",
+      "source_is_complete": true
+    },
+    {
+      "name": "emitEvent",
+      "source": "{ this.$emit(name, payload); }",
+      "source_is_complete": true
+    },
+    {
+      "name": "claim",
+      "source": "{\n      this.setValue('owner', this.owner ? '' : '当前值班员'); this.addTimeline(this.owner ? '事件已认领' : '已取消认领');\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "advance",
+      "source": "{\n      const index = this.stageIndex; if (index >= this.stages.length - 1) return; const next = this.stages[index + 1]; this.setValue('status', next); this.addTimeline('推进至' + this.statusText(next)); this.emitEvent('status-change', next);\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "toggleCheck",
+      "source": "{\n      this.setValue('checklist', this.checklist.map(item => item.id === id ? Object.assign({}, item, { done: !item.done }) : item));\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "updateNote",
+      "source": "{\n      this.setValue('note', event.target.value);\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "addNote",
+      "source": "{\n      event.preventDefault(); const text = this.note.trim(); if (!text) return; this.addTimeline(text); this.setValue('note', '');\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "escalate",
+      "source": "{\n      const next = this.severity === 'P2' ? 'P1' : 'P0'; this.setValue('severity', next); this.addTimeline('严重度升级为 ' + next); this.emitEvent('escalate', next);\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "resolve",
+      "source": "{\n      if (!this.canResolve) return; this.setValue('status', 'resolved'); this.addTimeline('事件已关闭'); this.emitEvent('resolve', { id: this.incidentId, elapsed: this.elapsed });\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "addTimeline",
+      "source": "{\n      const now = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }); this.setValue('timeline', [{ id: Date.now(), time: now, text }].concat(this.timeline));\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "statusText",
+      "source": "{\n      return { detected: '已发现', triage: '排查中', mitigation: '处置中', resolved: '已恢复' }[status];\n    }",
+      "source_is_complete": true
+    }
+  ],
+  "computed_to_preserve": [
+    "canResolve",
+    "completedChecks",
+    "elapsedLabel",
+    "stageIndex"
+  ],
+  "watch_to_preserve": [],
+  "components_to_define_and_register": [],
+  "reserved_san_method_collisions": [],
+  "event_handlers_to_define_and_bind": [
+    "addNote",
+    "advance",
+    "claim",
+    "escalate",
+    "resolve",
+    "toggleCheck",
+    "updateNote"
+  ],
+  "required_san_patterns": [
+    "dataTypes: { ... } for props",
+    "initData() { return { ... } } for defaults",
+    "never destructure this.data; read each field with this.data.get('field')",
+    "all Vue data() initial values preserved exactly, including nested objects, arrays, numbers, and enabled-item collections",
+    "inited() with this.data.get('propName') and this.data.set(...) when data depends on props",
+    "created/mounted/beforeDestroy/destroyed lifecycle behavior preserved in inited/attached/disposed, including initialization, method calls, and timer cleanup",
+    "Vue watchers registered by calling this.watch(...) directly inside San inited() or attached()",
+    "every inline Vue subcomponent migrated from inline_definition.source_code to a defined local san.defineComponent identifier and registered under its source tag",
+    "standalone San output imports only require('san'); no require('./Child') or other external module",
+    "Vue business method initData renamed to avoid collision with San initData, with mounted call sites preserved in attached",
+    "DOM child order preserved exactly, especially input/checkbox relative to adjacent text, percent signs, and buttons",
+    "computed values must be read with this.data.get('computedName') from methods and other computed functions",
+    "nested objects and arrays from this.data.get(...) or computed values are updated immutably and written back with this.data.set(...) instead of property assignment or push/splice",
+    "two-way binding only for native form assignable paths originating from Vue v-model; Vue :prop and ordinary custom-component props remain one-way {{ ... }} bindings",
+    "disabled/checked/selected use one-way {{ ... }} interpolation, never {= ... =}",
+    "Vue object-style :class bindings are converted to San string expressions using ternaries and concatenation",
+    "each template element has exactly one class attribute, with static and dynamic classes merged",
+    "critical value/checked/selected/disabled expressions remain attached to the same source element and never absorb conditions from adjacent elements",
+    "reactive values used by class/style/checked/selected/disabled/s-if/s-for/text method calls must appear in the template expression or be passed explicitly as method arguments",
+    "inline child render expressions call top-level child methods with explicit reactive receiver and arguments instead of member methods",
+    "every loop item/index alias referenced by a loop element is declared in s-for, for example phase, index in phases",
+    "all interpolation delimiters are balanced and Vue v-for :key is migrated as an inline s-for trackby clause, never a separate key or trackby attribute",
+    "San s-if/s-else-if/s-for directive values use raw expressions without {{ ... }} or {= ... =} wrappers",
+    "top-level handler methods in the parent and every inline child san.defineComponent",
+    "template events as on-click/on-input/etc.",
+    "style tag without scoped"
+  ],
+  "forbidden_patterns": [
+    "props:",
+    "methods:",
+    "this.props",
+    "this.$emit",
+    "this.computed.foo or this.computed.foo(); computed values live in this.data.get('foo'), not an instance computed namespace",
+    "this.<stateField>",
+    "const { field } = this.data or any other direct destructuring of the San data store",
+    "this.data.map(...), this.data.length, or other array operations directly on the San data store, including inline children",
+    "this.getX(...) or any other component instance method call inside a San computed callback",
+    "on-mouseenter=\"hoveredIndex = index\" or other state assignments in inline child event bindings",
+    "Math.abs(...) directly in an inline San template, or style=\"{{ { backgroundColor: color } }}\" Vue object style binding",
+    "member calls such as collection.includes(item) or entry.label.toUpperCase() inside inline child render interpolation",
+    "direct property assignment or mutating array methods on values returned by this.data.get(...) or computed state",
+    "empty lifecycle hooks that omit source initialization, method calls, or timer cleanup",
+    "Vue watch: {...} option or an uncalled top-level watch() method that hides this.watch(...) outside inited()/attached()",
+    "undefined identifiers in the components registry",
+    "require('./Child') or any other external require in the standalone San output",
+    "a Vue business initData method overwriting or being confused with San's initData state factory",
+    "reordered DOM children hidden by CSS order or flex layout",
+    "{= methodCall(...) =} or other two-way binding to a derived expression",
+    "disabled=\"{= expression =}\", checked=\"{= expression =}\", or selected=\"{= expression =}\"",
+    "class=\"{{{ selected: condition }}}\" or any other Vue object literal inside a San class interpolation",
+    "duplicate class attributes on the same template element",
+    "template presentation methods that hide reactive this.data.get(...) dependencies",
+    "references to index, idx, $index, or a Vue v-for index alias that is not declared by the corresponding s-for",
+    "unbalanced interpolation delimiters or a separate key attribute on an s-for element",
+    "s-if=\"{{showSettings}}\", s-if=\"{= showSettings =}\", or s-for=\"{{item in items}}\"",
+    "<style scoped>",
+    "@click or other Vue event shorthand",
+    "v-if/v-for/v-model",
+    ":class or other Vue binding shorthand"
+  ]
+}
+
+--- Relevant SSM Evidence ---
+{"binding_graph":{"data_fields_usage":[{"field_name":"status","initialized_from_external":null,"initialized_from_props":false,"read_in_computed":[],"read_in_methods":[],"read_in_template_nodes":["template.root_section_0_header_0_div_1_button_1","template.root_section_0_header_0_div_1_button_1"],"watched_by":[],"written_in_methods":[]},{"field_name":"severity","initialized_from_external":null,"initialized_from_props":true,"read_in_computed":[],"read_in_methods":["escalate"],"read_in_template_nodes":["template.root_section_0_header_0_div_0_span_0","template.root_section_0_header_0_div_0_span_0","template.root_section_0_header_0_div_0_span_0"],"watched_by":[],"written_in_methods":[]},{"field_name":"owner","initialized_from_external":null,"initialized_from_props":true,"read_in_computed":[],"read_in_methods":["claim"],"read_in_template_nodes":["template.root_section_0_div_2_main_0_div_0_div_0_strong_1","template.root_section_0_div_2_main_0_div_0_button_1"],"watched_by":[],"written_in_methods":[]},{"field_name":"elapsed","initialized_from_external":null,"initialized_from_props":true,"read_in_computed":[],"read_in_methods":["resolve"],"read_in_template_nodes":[],"watched_by":[],"written_in_methods":[]},{"field_name":"checklist","initialized_from_external":null,"initialized_from_props":true,"read_in_computed":[],"read_in_methods":["toggleCheck"],"read_in_template_nodes":["template.root_section_0_div_2_main_0_section_1_h3_0","template.root_section_0_div_2_main_0_section_1_label_1"],"watched_by":[],"written_in_methods":[]},{"field_name":"timeline","initialized_from_external":null,"initialized_from_props":true,"read_in_computed":[],"read_in_methods":["addTimeline"],"read_in_template_nodes":["template.root_section_0_div_2_aside_1_ol_2_li_0"],"watched_by":[],"written_in_methods":[]},{"field_name":"note","initialized_from_external":null,"initialized_from_props":true,"read_in_computed":[],"read_in_methods":["addNote"],"read_in_template_nodes":["template.root_section_0_div_2_aside_1_form_1_textarea_0","template.root_section_0_div_2_aside_1_form_1_textarea_0"],"watched_by":[],"written_in_methods":[]},{"field_name":"timer","initialized_from_external":null,"initialized_from_props":false,"read_in_computed":[],"read_in_methods":[],"read_in_template_nodes":[],"watched_by":[],"written_in_methods":[]},{"field_name":"stages","initialized_from_external":null,"initialized_from_props":true,"read_in_computed":[],"read_in_methods":["advance"],"read_in_template_nodes":["template.root_section_0_div_1_div_0"],"watched_by":[],"written_in_methods":[]}],"edges":[{"edge_type":"binds_to","expression":"'severity ' + severity","from":"template.root_section_0_header_0_div_0_span_0","san_access":"this.data.get('severity')","to":"data.severity"},{"edge_type":"binds_to","expression":"'severity ' + severity","from":"template.root_section_0_header_0_div_0_span_0","san_access":"this.data.get('severity')","to":"data.severity"},{"edge_type":"binds_to","expression":"{{severity}}","from":"template.root_section_0_header_0_div_0_span_0","san_access":"this.data.get('severity')","to":"data.severity"},{"edge_type":"binds_to","expression":"{{incidentId}}","from":"template.root_section_0_header_0_div_0_small_1","san_access":"this.data.get('incidentId')","to":"prop.incidentId"},{"edge_type":"binds_to","expression":"{{serviceName}}","from":"template.root_section_0_header_0_div_0_h2_2","san_access":"this.data.get('serviceName')","to":"prop.serviceName"},{"edge_type":"binds_to","expression":"{{elapsedLabel}}","from":"template.root_section_0_header_0_div_1_strong_0","san_access":"this.data.get('elapsedLabel')","to":"computed.elapsedLabel"},{"edge_type":"binds_to","expression":"status === 'resolved'","from":"template.root_section_0_header_0_div_1_button_1","san_access":"this.data.get('status')","to":"data.status"},{"edge_type":"binds_to","expression":"status === 'resolved'","from":"template.root_section_0_header_0_div_1_button_1","san_access":"this.data.get('status')","to":"data.status"},{"edge_type":"binds_to","expression":"stage, index in stages","from":"template.root_section_0_div_1_div_0","san_access":"this.data.get('stages')","to":"data.stages"},{"edge_type":"binds_to","expression":"{ active: index === stageIndex, done: index < stageIndex }","from":"template.root_section_0_div_1_div_0","san_access":"this.data.get('stageIndex')","to":"computed.stageIndex"},{"edge_type":"binds_to","expression":"{ active: index === stageIndex, done: index < stageIndex }","from":"template.root_section_0_div_1_div_0","san_access":"this.data.get('stageIndex')","to":"computed.stageIndex"},{"edge_type":"binds_to","expression":"{{owner || '尚未认领'}}","from":"template.root_section_0_div_2_main_0_div_0_div_0_strong_1","san_access":"this.data.get('owner')","to":"data.owner"},{"edge_type":"binds_to","expression":"{{owner ? '释放' : '认领'}}","from":"template.root_section_0_div_2_main_0_div_0_button_1","san_access":"this.data.get('owner')","to":"data.owner"},{"edge_type":"binds_to","expression":"{{completedChecks}}","from":"template.root_section_0_div_2_main_0_section_1_h3_0","san_access":"this.data.get('completedChecks')","to":"computed.completedChecks"},{"edge_type":"binds_to","expression":"{{checklist.length}}","from":"template.root_section_0_div_2_main_0_section_1_h3_0","san_access":"this.data.get('checklist.length')","to":"data.checklist"},{"edge_type":"binds_to","expression":"item in checklist","from":"template.root_section_0_div_2_main_0_section_1_label_1","san_access":"this.data.get('checklist')","to":"data.checklist"},{"edge_type":"binds_to","expression":"!canResolve","from":"template.root_section_0_div_2_main_0_div_2_button_1","san_access":"this.data.get('canResolve')","to":"computed.canResolve"},{"edge_type":"binds_to","expression":"!canResolve","from":"template.root_section_0_div_2_main_0_div_2_button_1","san_access":"this.data.get('canResolve')","to":"computed.canResolve"},{"edge_type":"binds_to","expression":"note","from":"template.root_section_0_div_2_aside_1_form_1_textarea_0","san_access":"this.data.get('note')","to":"data.note"},{"edge_type":"binds_to","expression":"note","from":"template.root_section_0_div_2_aside_1_form_1_textarea_0","san_access":"this.data.get('note')","to":"data.note"},{"edge_type":"binds_to","expression":"entry in timeline","from":"template.root_section_0_div_2_aside_1_ol_2_li_0","san_access":"this.data.get('timeline')","to":"data.timeline"},{"edge_type":"reads","expression":"owner","from":"method.claim","san_access":"this.data.get('owner')","to":"data.owner"},{"edge_type":"reads","expression":"stages","from":"method.advance","san_access":"this.data.get('stages')","to":"data.stages"},{"edge_type":"reads","expression":"checklist","from":"method.toggleCheck","san_access":"this.data.get('checklist')","to":"data.checklist"},{"edge_type":"reads","expression":"note","from":"method.addNote","san_access":"this.data.get('note')","to":"data.note"},{"edge_type":"reads","expression":"severity","from":"method.escalate","san_access":"this.data.get('severity')","to":"data.severity"},{"edge_type":"reads","expression":"elapsed","from":"method.resolve","san_access":"this.data.get('elapsed')","to":"data.elapsed"},{"edge_type":"reads","expression":"timeline","from":"method.addTimeline","san_access":"this.data.get('timeline')","to":"data.timeline"}],"nodes":[{"kind":"data","name":"status","node_id":"data.status","source_location":"script.data"},{"kind":"data","name":"severity","node_id":"data.severity","source_location":"script.data"},{"kind":"data","name":"owner","node_id":"data.owner","source_location":"script.data"},{"kind":"data","name":"elapsed","node_id":"data.elapsed","source_location":"script.data"},{"kind":"data","name":"checklist","node_id":"data.checklist","source_location":"script.data"},{"kind":"data","name":"timeline","node_id":"data.timeline","source_location":"script.data"},{"kind":"data","name":"note","node_id":"data.note","source_location":"script.data"},{"kind":"data","name":"timer","node_id":"data.timer","source_location":"script.data"},{"kind":"data","name":"stages","node_id":"data.stages","source_location":"script.data"},{"kind":"prop","name":"incidentId","node_id":"prop.incidentId","source_location":"script.props"},{"kind":"prop","name":"serviceName","node_id":"prop.serviceName","source_location":"script.props"},{"kind":"prop","name":"initialSeverity","node_id":"prop.initialSeverity","source_location":"script.props"},{"kind":"computed","name":"stageIndex","node_id":"computed.stageIndex","source_location":"script.computed"},{"kind":"computed","name":"completedChecks","node_id":"computed.completedChecks","source_location":"script.computed"},{"kind":"computed","name":"canResolve","node_id":"computed.canResolve","source_location":"script.computed"},{"kind":"computed","name":"elapsedLabel","node_id":"computed.elapsedLabel","source_location":"script.computed"},{"kind":"method","name":"setValue","node_id":"method.setValue","source_location":"script.methods"},{"kind":"method","name":"emitEvent","node_id":"method.emitEvent","source_location":"script.methods"},{"kind":"method","name":"claim","node_id":"method.claim","source_location":"script.methods"},{"kind":"method","name":"advance","node_id":"method.advance","source_location":"script.methods"},{"kind":"method","name":"toggleCheck","node_id":"method.toggleCheck","source_location":"script.methods"},{"kind":"method","name":"updateNote","node_id":"method.updateNote","source_location":"script.methods"},{"kind":"method","name":"addNote","node_id":"method.addNote","source_location":"script.methods"},{"kind":"method","name":"escalate","node_id":"method.escalate","source_location":"script.methods"},{"kind":"method","name":"resolve","node_id":"method.resolve","source_location":"script.methods"},{"kind":"method","name":"addTimeline","node_id":"method.addTimeline","source_location":"script.methods"},{"kind":"method","name":"statusText","node_id":"method.statusText","source_location":"script.methods"},{"kind":"template_node","name":"root_section_0","node_id":"template.root_section_0","source_location":"template.section"},{"kind":"template_node","name":"root_section_0_header_0","node_id":"template.root_section_0_header_0","source_location":"template.header"},{"kind":"template_node","name":"root_section_0_header_0_div_0","node_id":"template.root_section_0_header_0_div_0","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_header_0_div_0_span_0","node_id":"template.root_section_0_header_0_div_0_span_0","source_location":"template.span"},{"kind":"template_node","name":"root_section_0_header_0_div_0_small_1","node_id":"template.root_section_0_header_0_div_0_small_1","source_location":"template.small"},{"kind":"template_node","name":"root_section_0_header_0_div_0_h2_2","node_id":"template.root_section_0_header_0_div_0_h2_2","source_location":"template.h2"},{"kind":"template_node","name":"root_section_0_header_0_div_1","node_id":"template.root_section_0_header_0_div_1","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_header_0_div_1_strong_0","node_id":"template.root_section_0_header_0_div_1_strong_0","source_location":"template.strong"},{"kind":"template_node","name":"root_section_0_header_0_div_1_button_1","node_id":"template.root_section_0_header_0_div_1_button_1","source_location":"template.button"},{"kind":"template_node","name":"root_section_0_div_1","node_id":"template.root_section_0_div_1","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_div_1_div_0","node_id":"template.root_section_0_div_1_div_0","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_div_1_div_0_i_0","node_id":"template.root_section_0_div_1_div_0_i_0","source_location":"template.i"},{"kind":"template_node","name":"root_section_0_div_1_div_0_span_1","node_id":"template.root_section_0_div_1_div_0_span_1","source_location":"template.span"},{"kind":"template_node","name":"root_section_0_div_2","node_id":"template.root_section_0_div_2","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_div_2_main_0","node_id":"template.root_section_0_div_2_main_0","source_location":"template.main"},{"kind":"template_node","name":"root_section_0_div_2_main_0_div_0","node_id":"template.root_section_0_div_2_main_0_div_0","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_div_2_main_0_div_0_div_0","node_id":"template.root_section_0_div_2_main_0_div_0_div_0","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_div_2_main_0_div_0_div_0_span_0","node_id":"template.root_section_0_div_2_main_0_div_0_div_0_span_0","source_location":"template.span"},{"kind":"template_node","name":"root_section_0_div_2_main_0_div_0_div_0_strong_1","node_id":"template.root_section_0_div_2_main_0_div_0_div_0_strong_1","source_location":"template.strong"},{"kind":"template_node","name":"root_section_0_div_2_main_0_div_0_button_1","node_id":"template.root_section_0_div_2_main_0_div_0_button_1","source_location":"template.button"},{"kind":"template_node","name":"root_section_0_div_2_main_0_section_1","node_id":"template.root_section_0_div_2_main_0_section_1","source_location":"template.section"},{"kind":"template_node","name":"root_section_0_div_2_main_0_section_1_h3_0","node_id":"template.root_section_0_div_2_main_0_section_1_h3_0","source_location":"template.h3"},{"kind":"template_node","name":"root_section_0_div_2_main_0_section_1_label_1","node_id":"template.root_section_0_div_2_main_0_section_1_label_1","source_location":"template.label"},{"kind":"template_node","name":"root_section_0_div_2_main_0_section_1_label_1_input_0","node_id":"template.root_section_0_div_2_main_0_section_1_label_1_input_0","source_location":"template.input"},{"kind":"template_node","name":"root_section_0_div_2_main_0_div_2","node_id":"template.root_section_0_div_2_main_0_div_2","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_div_2_main_0_div_2_button_0","node_id":"template.root_section_0_div_2_main_0_div_2_button_0","source_location":"template.button"},{"kind":"template_node","name":"root_section_0_div_2_main_0_div_2_button_1","node_id":"template.root_section_0_div_2_main_0_div_2_button_1","source_location":"template.button"},{"kind":"template_node","name":"root_section_0_div_2_aside_1","node_id":"template.root_section_0_div_2_aside_1","source_location":"template.aside"},{"kind":"template_node","name":"root_section_0_div_2_aside_1_h3_0","node_id":"template.root_section_0_div_2_aside_1_h3_0","source_location":"template.h3"},{"kind":"template_node","name":"root_section_0_div_2_aside_1_form_1","node_id":"template.root_section_0_div_2_aside_1_form_1","source_location":"template.form"},{"kind":"template_node","name":"root_section_0_div_2_aside_1_form_1_textarea_0","node_id":"template.root_section_0_div_2_aside_1_form_1_textarea_0","source_location":"template.textarea"},{"kind":"template_node","name":"root_section_0_div_2_aside_1_form_1_button_1","node_id":"template.root_section_0_div_2_aside_1_form_1_button_1","source_location":"template.button"},{"kind":"template_node","name":"root_section_0_div_2_aside_1_ol_2","node_id":"template.root_section_0_div_2_aside_1_ol_2","source_location":"template.ol"},{"kind":"template_node","name":"root_section_0_div_2_aside_1_ol_2_li_0","node_id":"template.root_section_0_div_2_aside_1_ol_2_li_0","source_location":"template.li"},{"kind":"template_node","name":"root_section_0_div_2_aside_1_ol_2_li_0_time_0","node_id":"template.root_section_0_div_2_aside_1_ol_2_li_0_time_0","source_location":"template.time"},{"kind":"template_node","name":"root_section_0_div_2_aside_1_ol_2_li_0_span_1","node_id":"template.root_section_0_div_2_aside_1_ol_2_li_0_span_1","source_location":"template.span"}]},"metadata":{"component_name":"IncidentResponseBoard","sfc_blocks":{"has_script":true,"has_style":true,"has_template":true,"style_lang":"css","style_scoped":true},"source_file":"IncidentResponseBoard.vue","source_framework":"Vue","target_framework":"San"},"san_generation_contract":{"description":"约束大模型基于本 schema 生成 San 组件时必须满足的条件。","must_preserve":["metadata.component_name 和根节点语义","template.dom_tree 的层级结构、节点顺序与语义角色","template.component_refs 中每个子组件的注册名和父子通信事件","binding_graph 中 data/props/computed 到模板节点的可见绑定","event_model 中每个 DOM 事件和自定义事件的触发时机与 payload","style_model 中动态类名、动态样式、scoped CSS 和关键视觉状态","script.options.lifecycle_hooks 中的副作用初始化与清理逻辑","script.options.data 中所有字段的默认值和外部初始化来源"],"quality_checks":["template.component_refs 中每个子组件都在 script.components 或 san_registration 中有定义","binding_graph.edges 中每条 template 依赖都能在 script.options 中找到来源","event_model.dom_events 中每个 handler_name 都存在于 script.options.methods","event_model.custom_events 中每个 emit_points 都对应 method 中的 $emit 调用","style_model.dynamic_class_bindings 的 dependencies 都存在于 binding_graph.nodes","script.options.watch 中的 deep watcher 在 migration_hints 中被标记并给出替代策略"],"san_syntax_requirements":["输出完整的 .san 单文件组件，包含 <template>、<script>、<style> 三个代码块；若无样式也保留空 style 或显式说明无样式","脚本块显式引入 san：const san = require('san')，并使用 module.exports = san.defineComponent(...) 导出组件","props 使用 san.DataTypes 声明，与 script.options.props 一一对应；优先输出 DataTypes.number / string / bool / array / object","组件定义使用 san.defineComponent","组件名来自 metadata.component_name，并显式输出 name 字段","data 使用 initData 返回默认值，与 script.options.data 一一对应；不要在 initData 中直接依赖复杂运行时读取","当 data 字段来源于 props 或外部初始化时，优先在 inited/attached 中用 this.data.set 完成同步","模板中使用 s-if、s-for、on-event、value={= =}、checked={= =} 等 San 语法","状态访问统一使用 this.data.get() / this.data.set()","优先将 methods 直接定义在组件对象顶层，避免保留 Vue 风格的 methods: {} 包裹","子组件标签使用短横线命名","子组件在 components 中显式注册","样式块需尽量完整输出，优先复用 styles/style_model 中已有 class 与 css_rules 信息","定时器、timeout、外部监听等副作用在 attached/disposed 中管理"]},"schema_name":"San Source Model (Generic)","schema_version":"3.0","script":{"export_info":{"export_type":"module_exports","has_export":true},"imports":[],"options":{"components":[],"computed":[{"dependencies_inferred":["this.stages","indexOf","this.status"],"getter_body":"{\n      return this.stages.indexOf(this.status);\n    }","getter_body_full":"{\n      return this.stages.indexOf(this.status);\n    }","has_setter":false,"name":"stageIndex","return_type_inferred":null},{"dependencies_inferred":["this.checklist","filter","item","item.done","length"],"getter_body":"{\n      return this.checklist.filter(item => item.done).length;\n    }","getter_body_full":"{\n      return this.checklist.filter(item => item.done).length;\n    }","has_setter":false,"name":"completedChecks","return_type_inferred":null},{"dependencies_inferred":["this.owner","this.completedChecks","this.checklist","length"],"getter_body":"{\n      return !!this.owner && this.completedChecks === this.checklist.length;\n    }","getter_body_full":"{\n      return !!this.owner && this.completedChecks === this.checklist.length;\n    }","has_setter":false,"name":"canResolve","return_type_inferred":null},{"dependencies_inferred":["Math.floor","this.elapsed","h","m"],"getter_body":"{\n      return Math.floor(this.elapsed / 60) + 'h ' + (this.elapsed % 60) + 'm';\n    }","getter_body_full":"{\n      return Math.floor(this.elapsed / 60) + 'h ' + (this.elapsed % 60) + 'm';\n    }","has_setter":false,"name":"elapsedLabel","return_type_inferred":null}],"data":[{"default_value":"detected","default_value_expression":"\"detected\"","default_value_static":true,"default_value_summary":"\"detected\"","name":"status","value_type_inferred":"string"},{"default_value":"P1","default_value_expression":"\"P1\"","default_value_static":true,"default_value_summary":"\"P1\"","name":"severity","value_type_inferred":"string"},{"default_value":"","default_value_expression":"\"\"","default_value_static":true,"default_value_summary":"\"\"","name":"owner","value_type_inferred":"string"},{"default_value":0,"default_value_expression":"0","default_value_static":true,"default_value_summary":"0","name":"elapsed","value_type_inferred":"number"},{"default_value":[{"done":true,"id":1,"text":"确认监控告警"},{"done":false,"id":2,"text":"隔离异常节点"},{"done":false,"id":3,"text":"通知业务负责人"}],"default_value_expression":"[\n          {\n            \"id\": 1,\n            \"text\": \"确认监控告警\",\n            \"done\": true\n          },\n          {\n            \"id\": 2,\n            \"text\": \"隔离异常节点\",\n            \"done\": false\n          },\n          {\n            \"id\": 3,\n            \"text\": \"通知业务负责人\",\n            \"done\": false\n          }\n        ]","default_value_static":true,"default_value_summary":"[\n          {\n            \"id\": 1,\n            \"te","name":"checklist","value_type_inferred":"array"},{"default_value":[{"id":1,"text":"监控触发错误率告警","time":"09:20"}],"default_value_expression":"[\n          {\n            \"id\": 1,\n            \"time\": \"09:20\",\n            \"text\": \"监控触发错误率告警\"\n          }\n        ]","default_value_static":true,"default_value_summary":"[\n          {\n            \"id\": 1,\n            \"ti","name":"timeline","value_type_inferred":"array"},{"default_value":"","default_value_expression":"\"\"","default_value_static":true,"default_value_summary":"\"\"","name":"note","value_type_inferred":"string"},{"default_value":null,"default_value_expression":"null","default_value_static":true,"default_value_summary":"null","name":"timer","value_type_inferred":"null"},{"default_value":["detected","triage","mitigation","resolved"],"default_value_expression":"[\n          \"detected\",\n          \"triage\",\n          \"mitigation\",\n          \"resolved\"\n        ]","default_value_static":true,"default_value_summary":"[\n          \"detected\",\n          \"triage\",\n      ","name":"stages","value_type_inferred":"array"}],"emits":[],"extends":[],"filters":[],"inject_keys":[],"lifecycle_hooks":[{"body":"{\n    this.setValue('severity', this.initialSeverity);\n  }","cleanup_required":false,"responsibilities_inferred":["init_state"],"san_hook":"inited","state_reads":["setValue","initialSeverity"],"state_writes":[],"vue_hook":"created"},{"body":"{\n    this._timer = setInterval(() => this.setValue('elapsed', this.elapsed + 1), 60000);\n  }","cleanup_required":true,"responsibilities_inferred":["init_state","start_timer"],"san_hook":"attached","state_reads":["setValue","elapsed"],"state_writes":["_timer"],"vue_hook":"mounted"},{"body":"{\n    clearInterval(this._timer);\n  }","cleanup_required":true,"responsibilities_inferred":["init_state","cleanup"],"san_hook":null,"state_reads":["_timer"],"state_writes":[],"vue_hook":"beforeDestroy"}],"methods":[{"body":"{ this[key] = value; }","body_full":"{ this[key] = value; }","calls_inferred":[],"emits_inferred":[],"is_async":false,"name":"setValue","params":["key","value"],"reads_inferred":[],"side_effects_inferred":[],"writes_inferred":["key"]},{"body":"{ this.$emit(name, payload); }","body_full":"{ this.$emit(name, payload); }","calls_inferred":["$emit"],"emits_inferred":[],"is_async":false,"name":"emitEvent","params":["name","payload"],"reads_inferred":["$emit"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      this.setValue('owner', this.owner ? '' : '当前值班员'); this.addTimeline(this.owner ? '事件已认领' : '已取消认领');\n    }","body_full":"{\n      this.setValue('owner', this.owner ? '' : '当前值班员'); this.addTimeline(this.owner ? '事件已认领' : '已取消认领');\n    }","calls_inferred":["setValue","addTimeline"],"emits_inferred":[],"is_async":false,"name":"claim","params":[],"reads_inferred":["setValue","owner","addTimeline"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      const index = this.stageIndex; if (index >= this.stages.length - 1) return; const next = this.stages[index + 1]; this.setValue('status', next); this.addTimeline('推进至' + this.statusText(next)); this.emitEvent('status-change', next);\n    }","body_full":"{\n      const index = this.stageIndex; if (index >= this.stages.length - 1) return; const next = this.stages[index + 1]; this.setValue('status', next); this.addTimeline('推进至' + this.statusText(next)); this.emitEvent('status-change', next);\n    }","calls_inferred":["setValue","addTimeline","statusText","emitEvent"],"emits_inferred":[],"is_async":false,"name":"advance","params":[],"reads_inferred":["stageIndex","stages","setValue","addTimeline","statusText","emitEvent"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      this.setValue('checklist', this.checklist.map(item => item.id === id ? Object.assign({}, item, { done: !item.done }) : item));\n    }","body_full":"{\n      this.setValue('checklist', this.checklist.map(item => item.id === id ? Object.assign({}, item, { done: !item.done }) : item));\n    }","calls_inferred":["setValue"],"emits_inferred":[],"is_async":false,"name":"toggleCheck","params":["id"],"reads_inferred":["setValue","checklist"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      this.setValue('note', event.target.value);\n    }","body_full":"{\n      this.setValue('note', event.target.value);\n    }","calls_inferred":["setValue"],"emits_inferred":[],"is_async":false,"name":"updateNote","params":["event"],"reads_inferred":["setValue"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      event.preventDefault(); const text = this.note.trim(); if (!text) return; this.addTimeline(text); this.setValue('note', '');\n    }","body_full":"{\n      event.preventDefault(); const text = this.note.trim(); if (!text) return; this.addTimeline(text); this.setValue('note', '');\n    }","calls_inferred":["addTimeline","setValue"],"emits_inferred":[],"is_async":false,"name":"addNote","params":["event"],"reads_inferred":["note","addTimeline","setValue"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      const next = this.severity === 'P2' ? 'P1' : 'P0'; this.setValue('severity', next); this.addTimeline('严重度升级为 ' + next); this.emitEvent('escalate', next);\n    }","body_full":"{\n      const next = this.severity === 'P2' ? 'P1' : 'P0'; this.setValue('severity', next); this.addTimeline('严重度升级为 ' + next); this.emitEvent('escalate', next);\n    }","calls_inferred":["setValue","addTimeline","emitEvent"],"emits_inferred":[],"is_async":false,"name":"escalate","params":[],"reads_inferred":["severity","setValue","addTimeline","emitEvent"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      if (!this.canResolve) return; this.setValue('status', 'resolved'); this.addTimeline('事件已关闭'); this.emitEvent('resolve', { id: this.incidentId, elapsed: this.elapsed });\n    }","body_full":"{\n      if (!this.canResolve) return; this.setValue('status', 'resolved'); this.addTimeline('事件已关闭'); this.emitEvent('resolve', { id: this.incidentId, elapsed: this.elapsed });\n    }","calls_inferred":["setValue","addTimeline","emitEvent"],"emits_inferred":[],"is_async":false,"name":"resolve","params":[],"reads_inferred":["canResolve","setValue","addTimeline","emitEvent","incidentId","elapsed"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      const now = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }); this.setValue('timeline', [{ id: Date.now(), time: now, text }].concat(this.timeline));\n    }","body_full":"{\n      const now = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }); this.setValue('timeline', [{ id: Date.now(), time: now, text }].concat(this.timeline));\n    }","calls_inferred":["setValue"],"emits_inferred":[],"is_async":false,"name":"addTimeline","params":["text"],"reads_inferred":["setValue","timeline"],"side_effects_inferred":["Date"],"writes_inferred":[]},{"body":"{\n      return { detected: '已发现', triage: '排查中', mitigation: '处置中', resolved: '已恢复' }[status];\n    }","body_full":"{\n      return { detected: '已发现', triage: '排查中', mitigation: '处置中', resolved: '已恢复' }[status];\n    }","calls_inferred":[],"emits_inferred":[],"is_async":false,"name":"statusText","params":["status"],"reads_inferred":[],"side_effects_inferred":[],"writes_inferred":[]}],"mixins":[],"name":"IncidentResponseBoard","props":[{"default":"\"INC-2048\"","name":"incidentId","required":false,"type":"String","validator":false},{"default":"\"支付网关\"","name":"serviceName","required":false,"type":"String","validator":false},{"default":"\"P1\"","name":"initialSeverity","required":false,"type":"String","validator":false}],"provide_keys":[],"watch":[]},"top_level_declarations":[]},"template":{"component_refs":[],"directives_registry":[{"count":10,"directive_name":"v-bind","example_nodes":["root_section_0_header_0_div_0_span_0","root_section_0_header_0_div_1_button_1","root_section_0_div_1_div_0"]},{"count":7,"directive_name":"v-on","example_nodes":["root_section_0_header_0_div_1_button_1","root_section_0_div_2_main_0_div_0_button_1","root_section_0_div_2_main_0_section_1_label_1_input_0"]},{"count":3,"directive_name":"v-for","example_nodes":["root_section_0_div_1_div_0","root_section_0_div_2_main_0_section_1_label_1","root_section_0_div_2_aside_1_ol_2_li_0"]}],"dom_tree":{"children":[{"children":[{"children":[{"children":[],"depth":3,"directives":[{"argument":"class","dependencies":["severity"],"directive_name":"v-bind","expression":"'severity ' + severity","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"}],"dynamic_attrs":[{"dependencies":["severity"],"expression":"'severity ' + severity","san_strategy":"attr 绑定","source_attr":":class","target_attr":"class"}],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_header_0_div_0_span_0","node_type":"element","parent_id":"root_section_0_header_0_div_0","path":"/section[0]/header[0]/div[0]/span[0]","san_tag":"span","semantic_role":"","source_tag":"span","static_attrs":{},"text_bindings":[{"dependencies":["severity"],"expression":"severity","is_interpolation":true,"raw_text":"{{severity}}","san_text":"{{severity}}"}]},{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_header_0_div_0_small_1","node_type":"element","parent_id":"root_section_0_header_0_div_0","path":"/section[0]/header[0]/div[0]/small[1]","san_tag":"small","semantic_role":"","source_tag":"small","static_attrs":{},"text_bindings":[{"dependencies":["incidentId"],"expression":"incidentId","is_interpolation":true,"raw_text":"{{incidentId}}","san_text":"{{incidentId}}"}]},{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_header_0_div_0_h2_2","node_type":"element","parent_id":"root_section_0_header_0_div_0","path":"/section[0]/header[0]/div[0]/h2[2]","san_tag":"h2","semantic_role":"","source_tag":"h2","static_attrs":{},"text_bindings":[{"dependencies":["serviceName"],"expression":"serviceName","is_interpolation":true,"raw_text":"{{serviceName}}","san_text":"{{serviceName}}"},{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"异常","san_text":"异常"}]}],"depth":2,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_header_0_div_0","node_type":"element","parent_id":"root_section_0_header_0","path":"/section[0]/header[0]/div[0]","san_tag":"div","semantic_role":"","source_tag":"div","static_attrs":{},"text_bindings":[]},{"children":[{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_header_0_div_1_strong_0","node_type":"element","parent_id":"root_section_0_header_0_div_1","path":"/section[0]/header[0]/div[1]/strong[0]","san_tag":"strong","semantic_role":"","source_tag":"strong","static_attrs":{},"text_bindings":[{"dependencies":["elapsedLabel"],"expression":"elapsedLabel","is_interpolation":true,"raw_text":"{{elapsedLabel}}","san_text":"{{elapsedLabel}}"}]},{"children":[],"depth":3,"directives":[{"argument":"click","dependencies":["escalate"],"directive_name":"v-on","expression":"escalate","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"},{"argument":"disabled","dependencies":["status","resolved"],"directive_name":"v-bind","expression":"status === 'resolved'","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"}],"dynamic_attrs":[{"dependencies":["status","resolved"],"expression":"status === 'resolved'","san_strategy":"attr 绑定","source_attr":":disabled","target_attr":"disabled"}],"event_bindings":[{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"escalate","handler_name":"escalate","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_header_0_div_1_button_1","san_event_syntax":"on-click=\"escalate\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_header_0_div_1_button_1","node_type":"element","parent_id":"root_section_0_header_0_div_1","path":"/section[0]/header[0]/div[1]/button[1]","san_tag":"button","semantic_role":"","source_tag":"button","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"升级","san_text":"升级"}]}],"depth":2,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_header_0_div_1","node_type":"element","parent_id":"root_section_0_header_0","path":"/section[0]/header[0]/div[1]","san_tag":"div","semantic_role":"","source_tag":"div","static_attrs":{},"text_bindings":[]}],"depth":1,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_header_0","node_type":"element","parent_id":"root_section_0","path":"/section[0]/header[0]","san_tag":"header","semantic_role":"incident-head","source_tag":"header","static_attrs":{"class":"incident-head"},"text_bindings":[]},{"children":[{"children":[{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_div_0_i_0","node_type":"element","parent_id":"root_section_0_div_1_div_0","path":"/section[0]/div[1]/div[0]/i[0]","san_tag":"i","semantic_role":"","source_tag":"i","static_attrs":{},"text_bindings":[]},{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_div_0_span_1","node_type":"element","parent_id":"root_section_0_div_1_div_0","path":"/section[0]/div[1]/div[0]/span[1]","san_tag":"span","semantic_role":"","source_tag":"span","static_attrs":{},"text_bindings":[{"dependencies":["statusText","stage"],"expression":"statusText(stage)","is_interpolation":true,"raw_text":"{{statusText(stage)}}","san_text":"{{statusText(stage)}}"}]}],"depth":2,"directives":[{"argument":"","dependencies":["stage","index","stages"],"directive_name":"v-for","expression":"stage, index in stages","migration_note":"v-for 需要迁移到 San","modifiers":[],"san_equivalent":"s-for"},{"argument":"key","dependencies":["stage"],"directive_name":"v-bind","expression":"stage","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"class","dependencies":["active","index","stageIndex","done"],"directive_name":"v-bind","expression":"{ active: index === stageIndex, done: index < stageIndex }","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"}],"dynamic_attrs":[{"dependencies":["stage"],"expression":"stage","san_strategy":"attr 绑定","source_attr":":key","target_attr":"key"},{"dependencies":["active","index","stageIndex","done"],"expression":"{ active: index === stageIndex, done: index < stageIndex }","san_strategy":"attr 绑定","source_attr":":class","target_attr":"class"}],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_div_0","node_type":"element","parent_id":"root_section_0_div_1","path":"/section[0]/div[1]/div[0]","san_tag":"div","semantic_role":"","source_tag":"div","static_attrs":{},"text_bindings":[]}],"depth":1,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1","node_type":"element","parent_id":"root_section_0","path":"/section[0]/div[1]","san_tag":"div","semantic_role":"stage-track","source_tag":"div","static_attrs":{"class":"stage-track"},"text_bindings":[]},{"children":[{"children":[{"children":[{"children":[{"children":[],"depth":5,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_main_0_div_0_div_0_span_0","node_type":"element","parent_id":"root_section_0_div_2_main_0_div_0_div_0","path":"/section[0]/div[2]/main[0]/div[0]/div[0]/span[0]","san_tag":"span","semantic_role":"","source_tag":"span","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"事件负责人","san_text":"事件负责人"}]},{"children":[],"depth":5,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_main_0_div_0_div_0_strong_1","node_type":"element","parent_id":"root_section_0_div_2_main_0_div_0_div_0","path":"/section[0]/div[2]/main[0]/div[0]/div[0]/strong[1]","san_tag":"strong","semantic_role":"","source_tag":"strong","static_attrs":{},"text_bindings":[{"dependencies":["owner"],"expression":"owner || '尚未认领'","is_interpolation":true,"raw_text":"{{owner || '尚未认领'}}","san_text":"{{owner || '尚未认领'}}"}]}],"depth":4,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_main_0_div_0_div_0","node_type":"element","parent_id":"root_section_0_div_2_main_0_div_0","path":"/section[0]/div[2]/main[0]/div[0]/div[0]","san_tag":"div","semantic_role":"","source_tag":"div","static_attrs":{},"text_bindings":[]},{"children":[],"depth":4,"directives":[{"argument":"click","dependencies":["claim"],"directive_name":"v-on","expression":"claim","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[],"event_bindings":[{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"claim","handler_name":"claim","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_main_0_div_0_button_1","san_event_syntax":"on-click=\"claim\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_main_0_div_0_button_1","node_type":"element","parent_id":"root_section_0_div_2_main_0_div_0","path":"/section[0]/div[2]/main[0]/div[0]/button[1]","san_tag":"button","semantic_role":"","source_tag":"button","static_attrs":{},"text_bindings":[{"dependencies":["owner"],"expression":"owner ? '释放' : '认领'","is_interpolation":true,"raw_text":"{{owner ? '释放' : '认领'}}","san_text":"{{owner ? '释放' : '认领'}}"}]}],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_main_0_div_0","node_type":"element","parent_id":"root_section_0_div_2_main_0","path":"/section[0]/div[2]/main[0]/div[0]","san_tag":"div","semantic_role":"owner-card","source_tag":"div","static_attrs":{"class":"owner-card"},"text_bindings":[]},{"children":[{"children":[],"depth":4,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_main_0_section_1_h3_0","node_type":"element","parent_id":"root_section_0_div_2_main_0_section_1","path":"/section[0]/div[2]/main[0]/section[1]/h3[0]","san_tag":"h3","semantic_role":"","source_tag":"h3","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"处置检查项 ","san_text":"处置检查项 "},{"dependencies":["completedChecks"],"expression":"completedChecks","is_interpolation":true,"raw_text":"{{completedChecks}}","san_text":"{{completedChecks}}"},{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"/","san_text":"/"},{"dependencies":["checklist.length"],"expression":"checklist.length","is_interpolation":true,"raw_text":"{{checklist.length}}","san_text":"{{checklist.length}}"}]},{"children":[{"children":[],"depth":5,"directives":[{"argument":"checked","dependencies":["item.done"],"directive_name":"v-bind","expression":"item.done","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"change","dependencies":["toggleCheck","item.id"],"directive_name":"v-on","expression":"toggleCheck(item.id)","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[{"dependencies":["item.done"],"expression":"item.done","san_strategy":"attr 绑定","source_attr":":checked","target_attr":"checked"}],"event_bindings":[{"arguments":["item.id"],"element_tag":"input","event_name":"change","handler_expression":"toggleCheck(item.id)","handler_name":"toggleCheck","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_main_0_section_1_label_1_input_0","san_event_syntax":"on-change=\"toggleCheck\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_main_0_section_1_label_1_input_0","node_type":"element","parent_id":"root_section_0_div_2_main_0_section_1_label_1","path":"/section[0]/div[2]/main[0]/section[1]/label[1]/input[0]","san_tag":"input","semantic_role":"","source_tag":"input","static_attrs":{"type":"checkbox"},"text_bindings":[]}],"depth":4,"directives":[{"argument":"","dependencies":["item","checklist"],"directive_name":"v-for","expression":"item in checklist","migration_note":"v-for 需要迁移到 San","modifiers":[],"san_equivalent":"s-for"},{"argument":"key","dependencies":["item.id"],"directive_name":"v-bind","expression":"item.id","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"class","dependencies":["item.done","done"],"directive_name":"v-bind","expression":"item.done ? 'done' : ''","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"}],"dynamic_attrs":[{"dependencies":["item.id"],"expression":"item.id","san_strategy":"attr 绑定","source_attr":":key","target_attr":"key"},{"dependencies":["item.done","done"],"expression":"item.done ? 'done' : ''","san_strategy":"attr 绑定","source_attr":":class","target_attr":"class"}],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_main_0_section_1_label_1","node_type":"element","parent_id":"root_section_0_div_2_main_0_section_1","path":"/section[0]/div[2]/main[0]/section[1]/label[1]","san_tag":"label","semantic_role":"","source_tag":"label","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":" ","san_text":" "},{"dependencies":["item.text"],"expression":"item.text","is_interpolation":true,"raw_text":"{{item.text}}","san_text":"{{item.text}}"}]}],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_main_0_section_1","node_type":"element","parent_id":"root_section_0_div_2_main_0","path":"/section[0]/div[2]/main[0]/section[1]","san_tag":"section","semantic_role":"check-panel","source_tag":"section","static_attrs":{"class":"check-panel"},"text_bindings":[]},{"children":[{"children":[],"depth":4,"directives":[{"argument":"click","dependencies":["advance"],"directive_name":"v-on","expression":"advance","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[],"event_bindings":[{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"advance","handler_name":"advance","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_main_0_div_2_button_0","san_event_syntax":"on-click=\"advance\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_main_0_div_2_button_0","node_type":"element","parent_id":"root_section_0_div_2_main_0_div_2","path":"/section[0]/div[2]/main[0]/div[2]/button[0]","san_tag":"button","semantic_role":"","source_tag":"button","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"推进阶段","san_text":"推进阶段"}]},{"children":[],"depth":4,"directives":[{"argument":"click","dependencies":["resolve"],"directive_name":"v-on","expression":"resolve","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"},{"argument":"disabled","dependencies":["canResolve"],"directive_name":"v-bind","expression":"!canResolve","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"}],"dynamic_attrs":[{"dependencies":["canResolve"],"expression":"!canResolve","san_strategy":"attr 绑定","source_attr":":disabled","target_attr":"disabled"}],"event_bindings":[{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"resolve","handler_name":"resolve","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_main_0_div_2_button_1","san_event_syntax":"on-click=\"resolve\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_main_0_div_2_button_1","node_type":"element","parent_id":"root_section_0_div_2_main_0_div_2","path":"/section[0]/div[2]/main[0]/div[2]/button[1]","san_tag":"button","semantic_role":"primary","source_tag":"button","static_attrs":{"class":"primary"},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"关闭事件","san_text":"关闭事件"}]}],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_main_0_div_2","node_type":"element","parent_id":"root_section_0_div_2_main_0","path":"/section[0]/div[2]/main[0]/div[2]","san_tag":"div","semantic_role":"actions","source_tag":"div","static_attrs":{"class":"actions"},"text_bindings":[]}],"depth":2,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_main_0","node_type":"element","parent_id":"root_section_0_div_2","path":"/section[0]/div[2]/main[0]","san_tag":"main","semantic_role":"","source_tag":"main","static_attrs":{},"text_bindings":[]},{"children":[{"children":[],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_aside_1_h3_0","node_type":"element","parent_id":"root_section_0_div_2_aside_1","path":"/section[0]/div[2]/aside[1]/h3[0]","san_tag":"h3","semantic_role":"","source_tag":"h3","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"响应时间线","san_text":"响应时间线"}]},{"children":[{"children":[],"depth":4,"directives":[{"argument":"value","dependencies":["note"],"directive_name":"v-bind","expression":"note","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"input","dependencies":["updateNote"],"directive_name":"v-on","expression":"updateNote","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[{"dependencies":["note"],"expression":"note","san_strategy":"attr 绑定","source_attr":":value","target_attr":"value"}],"event_bindings":[{"arguments":[],"element_tag":"textarea","event_name":"input","handler_expression":"updateNote","handler_name":"updateNote","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_aside_1_form_1_textarea_0","san_event_syntax":"on-input=\"updateNote\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_aside_1_form_1_textarea_0","node_type":"element","parent_id":"root_section_0_div_2_aside_1_form_1","path":"/section[0]/div[2]/aside[1]/form[1]/textarea[0]","san_tag":"textarea","semantic_role":"","source_tag":"textarea","static_attrs":{"placeholder":"记录处置进展"},"text_bindings":[]},{"children":[],"depth":4,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_aside_1_form_1_button_1","node_type":"element","parent_id":"root_section_0_div_2_aside_1_form_1","path":"/section[0]/div[2]/aside[1]/form[1]/button[1]","san_tag":"button","semantic_role":"","source_tag":"button","static_attrs":{"type":"submit"},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"添加","san_text":"添加"}]}],"depth":3,"directives":[{"argument":"submit","dependencies":["addNote"],"directive_name":"v-on","expression":"addNote","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[],"event_bindings":[{"arguments":[],"element_tag":"form","event_name":"submit","handler_expression":"addNote","handler_name":"addNote","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_aside_1_form_1","san_event_syntax":"on-submit=\"addNote\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_aside_1_form_1","node_type":"element","parent_id":"root_section_0_div_2_aside_1","path":"/section[0]/div[2]/aside[1]/form[1]","san_tag":"form","semantic_role":"","source_tag":"form","static_attrs":{},"text_bindings":[]},{"children":[{"children":[{"children":[],"depth":5,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_aside_1_ol_2_li_0_time_0","node_type":"element","parent_id":"root_section_0_div_2_aside_1_ol_2_li_0","path":"/section[0]/div[2]/aside[1]/ol[2]/li[0]/time[0]","san_tag":"time","semantic_role":"","source_tag":"time","static_attrs":{},"text_bindings":[{"dependencies":["entry.time"],"expression":"entry.time","is_interpolation":true,"raw_text":"{{entry.time}}","san_text":"{{entry.time}}"}]},{"children":[],"depth":5,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_aside_1_ol_2_li_0_span_1","node_type":"element","parent_id":"root_section_0_div_2_aside_1_ol_2_li_0","path":"/section[0]/div[2]/aside[1]/ol[2]/li[0]/span[1]","san_tag":"span","semantic_role":"","source_tag":"span","static_attrs":{},"text_bindings":[{"dependencies":["entry.text"],"expression":"entry.text","is_interpolation":true,"raw_text":"{{entry.text}}","san_text":"{{entry.text}}"}]}],"depth":4,"directives":[{"argument":"","dependencies":["entry","timeline"],"directive_name":"v-for","expression":"entry in timeline","migration_note":"v-for 需要迁移到 San","modifiers":[],"san_equivalent":"s-for"},{"argument":"key","dependencies":["entry.id"],"directive_name":"v-bind","expression":"entry.id","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"}],"dynamic_attrs":[{"dependencies":["entry.id"],"expression":"entry.id","san_strategy":"attr 绑定","source_attr":":key","target_attr":"key"}],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_aside_1_ol_2_li_0","node_type":"element","parent_id":"root_section_0_div_2_aside_1_ol_2","path":"/section[0]/div[2]/aside[1]/ol[2]/li[0]","san_tag":"li","semantic_role":"","source_tag":"li","static_attrs":{},"text_bindings":[]}],"depth":3,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_aside_1_ol_2","node_type":"element","parent_id":"root_section_0_div_2_aside_1","path":"/section[0]/div[2]/aside[1]/ol[2]","san_tag":"ol","semantic_role":"","source_tag":"ol","static_attrs":{},"text_bindings":[]}],"depth":2,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2_aside_1","node_type":"element","parent_id":"root_section_0_div_2","path":"/section[0]/div[2]/aside[1]","san_tag":"aside","semantic_role":"","source_tag":"aside","static_attrs":{},"text_bindings":[]}],"depth":1,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_2","node_type":"element","parent_id":"root_section_0","path":"/section[0]/div[2]","san_tag":"div","semantic_role":"response-grid","source_tag":"div","static_attrs":{"class":"response-grid"},"text_bindings":[]}],"depth":0,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":true,"is_void":false,"node_id":"root_section_0","node_type":"element","parent_id":null,"path":"/section[0]","san_tag":"section","semantic_role":"incident-response-board","source_tag":"section","static_attrs":{"class":"incident-response-board"},"text_bindings":[]},"event_bindings":[{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"escalate","handler_name":"escalate","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_header_0_div_1_button_1","san_event_syntax":"on-click=\"escalate\""},{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"claim","handler_name":"claim","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_main_0_div_0_button_1","san_event_syntax":"on-click=\"claim\""},{"arguments":["item.id"],"element_tag":"input","event_name":"change","handler_expression":"toggleCheck(item.id)","handler_name":"toggleCheck","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_main_0_section_1_label_1_input_0","san_event_syntax":"on-change=\"toggleCheck\""},{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"advance","handler_name":"advance","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_main_0_div_2_button_0","san_event_syntax":"on-click=\"advance\""},{"arguments":[],"element_tag":"button","event_name":"click","handler_expression":"resolve","handler_name":"resolve","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_main_0_div_2_button_1","san_event_syntax":"on-click=\"resolve\""},{"arguments":[],"element_tag":"form","event_name":"submit","handler_expression":"addNote","handler_name":"addNote","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_aside_1_form_1","san_event_syntax":"on-submit=\"addNote\""},{"arguments":[],"element_tag":"textarea","event_name":"input","handler_expression":"updateNote","handler_name":"updateNote","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_2_aside_1_form_1_textarea_0","san_event_syntax":"on-input=\"updateNote\""}],"slot_distribution":[]}}
+
+--- Current San Code ---
+<template><section class="incident-response-board"><header class="incident-head"><div><span class="{{'severity ' + severity}}">{{severity}}</span><small>{{incidentId}}</small><h2>{{serviceName}}异常</h2></div><div><strong>{{elapsedLabel}}</strong><button on-click="escalate" disabled="{{status === 'resolved'}}">升级</button></div></header><div class="stage-track"><div s-for="stage, index in stages trackby stage" class="{{index === stageIndex ? 'active' : ''}}{{index < stageIndex ? ' done' : ''}}"><i></i><span>{{statusText(stage)}}</span></div></div><div class="response-grid"><main><div class="owner-card"><div><span>事件负责人</span><strong>{{owner || '尚未认领'}}</strong></div><button on-click="claim">{{owner ? '释放' : '认领'}}</button></div><section class="check-panel"><h3>处置检查项 {{completedChecks}}/{{checklist.length}}</h3><label s-for="item in checklist trackby item.id" class="{{item.done ? 'done' : ''}}" className="{{item.done ? 'done' : ''}}"><input type="checkbox" on-change="toggleCheck(item.id)" checked="{{item.done}}"> {{item.text}}</label></section><div class="actions"><button on-click="advance">推进阶段</button><button class="primary" on-click="resolve" disabled="{{!canResolve}}">关闭事件</button></div></main><aside><h3>响应时间线</h3><form on-submit="addNote"><textarea placeholder="记录处置进展" on-input="updateNote" value="{{note}}" VALUE="{{note}}"></textarea><button type="submit">添加</button></form><ol><li s-for="entry in timeline trackby entry.id"><time>{{entry.time}}</time><span>{{entry.text}}</span></li></ol></aside></div></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({name: "IncidentResponseBoard",dataTypes: {incidentId: DataTypes.string,serviceName: DataTypes.string,initialSeverity: DataTypes.string},initData() {return {incidentId: "INC-2048",serviceName: "支付网关",initialSeverity: "P1",status: "detected",severity: "P1",owner: "",elapsed: 0,checklist: [{id: 1,text: "确认监控告警",done: true},{id: 2,text: "隔离异常节点",done: false},{id: 3,text: "通知业务负责人",done: false}],timeline: [{id: 1,time: "09:20",text: "监控触发错误率告警"}],note: "",timer: null,stages: ["detected","triage","mitigation","resolved"]}},computed: {stageIndex() {return this.data.get("stages").indexOf(this.data.get("status"))},completedChecks() {return this.data.get("checklist").filter(item => item.done).length},canResolve() {return !!this.data.get("owner") && this.data.get("completedChecks") === this.data.get("checklist").length},elapsedLabel() {return Math.floor(this.data.get("elapsed") / 60) + 'h ' + (this.data.get("elapsed") % 60) + 'm'}},inited() {this.data.set("severity", this.data.get("initialSeverity"))},attached() {this._timer = setInterval(() => this.data.set("elapsed", this.data.get("elapsed") + 1), 60000)},disposed() {clearInterval(this._timer)},setValue(key, value) {this.data.set(key, value)},emitEvent(name, payload) {this.fire(name, payload)},claim() {this.data.set("owner", this.data.get("owner") ? "" : "当前值班员");this.addTimeline(this.data.get("owner") ? "事件已认领" : "已取消认领")},advance() {const index = this.data.get("stageIndex");if (index >= this.data.get("stages").length - 1) return;const next = this.data.get("stages")[index + 1];this.data.set("status", next);this.addTimeline("推进至" + this.statusText(next));this.emitEvent("status-change", next)},toggleCheck(id) {this.data.set("checklist", this.data.get("checklist").map(item => item.id === id ? Object.assign({}, item, {done: !item.done}) : item))},updateNote(event) {this.data.set("note", event.target.value)},addNote(event) {event.preventDefault();const text = this.data.get("note").trim();if (!text) return;this.addTimeline(text);this.data.set("note", "")},escalate() {const next = this.data.get("severity") === "P2" ? "P1" : "P0";this.data.set("severity", next);this.addTimeline("严重度升级为 " + next);this.emitEvent("escalate", next)},resolve() {if (!this.data.get("canResolve")) return;this.data.set("status", "resolved");this.addTimeline("事件已关闭");this.emitEvent("resolve", {id: this.data.get("incidentId"), elapsed: this.data.get("elapsed")})},addTimeline(text) {const now = new Date().toLocaleTimeString("zh-CN", {hour: "2-digit", minute: "2-digit"});this.data.set("timeline", [{id: Date.now(), time: now, text}].concat(this.data.get("timeline")))},statusText(status) {return {detected: "已发现", triage: "排查中", mitigation: "处置中", resolved: "已恢复"}[status]}});</script><style>.incident-response-board { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box; }
+.incident-response-board * { box-sizing: border-box; }
+.incident-response-board h2, .incident-response-board h3, .incident-response-board p { margin-top: 0; }
+.incident-response-board h2 { margin-bottom: 14px; font-size: 21px; }
+.incident-response-board button { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer; }
+.incident-response-board button.primary { border-color: #b91c1c; background: #b91c1c; color: #fff; }
+.incident-response-board button:disabled { opacity: .45; cursor: not-allowed; }
+.incident-response-board input, .incident-response-board select, .incident-response-board textarea { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit; }
+.incident-response-board .toolbar, .incident-response-board .summary, .incident-response-board .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.incident-response-board .muted { color: #71808e; font-size: 12px; }
+.incident-response-board .empty { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8; }
+.incident-head{display:flex;justify-content:space-between}.severity{padding:4px 7px;background:#fee2e2;color:#991b1b}.severity.P0{background:#991b1b;color:#fff}.stage-track{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0}.stage-track div{display:grid;gap:5px;text-align:center}.stage-track i{height:6px;background:#d9dee3}.stage-track .active i,.stage-track .done i{background:#b91c1c}.response-grid{display:grid;grid-template-columns:1fr 280px;gap:14px}.owner-card{display:flex;justify-content:space-between;padding:14px;background:#f8fafc}.check-panel{margin:12px 0;padding:14px;border:1px solid #e2e5e9}.check-panel label{display:block;padding:7px}.check-panel label.done{text-decoration:line-through;color:#77818b}aside{padding:12px;background:#f8fafc}aside textarea{width:100%}aside ol{padding:0;list-style:none}aside li{display:grid;grid-template-columns:48px 1fr;gap:7px;padding:8px 0}</style>
+
+--- Repair Report ---
+{
+  "validation": {
+    "errors": [
+      {
+        "code": "rendered_dom_mismatch",
+        "message": "Rendered DOM differs; preserve source structure and observable attributes.",
+        "severity": "",
+        "location": "",
+        "suggestion": "",
+        "details": {
+          "duplicate_count": 1,
+          "differences": {
+            "recorded_count": 4,
+            "unique_count": 4,
+            "examples": [
+              {
+                "actual": "div|",
+                "expected": "div|class=",
+                "path": "root.0.1.1"
+              },
+              {
+                "actual": "div|",
+                "expected": "div|class=",
+                "path": "root.0.1.2"
+              },
+              {
+                "actual": "div|",
+                "expected": "div|class=",
+                "path": "root.0.1.3"
+              },
+              {
+                "actual": "input|type=checkbox",
+                "expected": "input|checked=|type=checkbox",
+                "path": "root.0.2.0.1.1.0"
+              }
+            ],
+            "omitted_unique_count": 0
+          },
+          "representation_differences": {
+            "recorded_count": 3,
+            "unique_count": 3,
+            "examples": [
+              {
+                "attribute": "class",
+                "kind": "empty_class_presence",
+                "normalized": false,
+                "path": "root.0.1.1",
+                "source": "",
+                "target": null
+              },
+              {
+                "attribute": "class",
+                "kind": "empty_class_presence",
+                "normalized": false,
+                "path": "root.0.1.2",
+                "source": "",
+                "target": null
+              },
+              {
+                "attribute": "class",
+                "kind": "empty_class_presence",
+                "normalized": false,
+                "path": "root.0.1.3",
+                "source": "",
+                "target": null
+              }
+            ],
+            "omitted_unique_count": 0
+          },
+          "comparison_policy": {
+            "approved": false,
+            "limitations": [
+              "raw_DOM_and_attribute_presence_retained",
+              "unknown_dependencies_keep_strict_comparison",
+              "not_arbitrary_external_DOM_observer_equivalence"
+            ],
+            "operations": [
+              "empty_class_presence",
+              "html_class_token_whitespace_order_duplicates"
+            ],
+            "reasons": [
+              "source:constructor_call",
+              "source:dom_or_reflective_member",
+              "source:dynamic_member",
+              "source:unknown_call",
+              "source:unknown_member_call",
+              "source:unknown_or_dom_global",
+              "target:constructor_call",
+              "target:dom_or_reflective_member",
+              "target:dynamic_member",
+              "target:unknown_call",
+              "target:unknown_member_call",
+              "target:unknown_or_dom_global"
+            ],
+            "scope": "comparison_only_self_contained_data_components_without_detected_DOM_or_CSS_attribute_observation",
+            "version": "class_serialization_v2"
+          },
+          "live_control_state": {
+            "differences": [],
+            "equal": true,
+            "paths_equal": true,
+            "scope": "captured_live_control_properties_not_attribute_equivalence",
+            "source_count": 9,
+            "target_count": 9,
+            "values_equal_in_order": true
+          }
+        }
+      }
+    ],
+    "warnings": []
+  },
+  "visual_eval": {
+    "errors": [],
+    "warnings": [],
+    "dom_compare": {}
+  }
+}
+
+Source method interface preservation: retain callable parent methods even when unused by the current template or lifecycle. A renamed body alone does not prove the original public interface is retained; preserve a callable wrapper where appropriate. San reserved-name collisions require a proven mapping, never overwrite the San initData factory. Do not add UI/lifecycle calls to previously unreferenced methods, including permission requests.
+Source method names: [
+  "setValue",
+  "emitEvent",
+  "claim",
+  "advance",
+  "toggleCheck",
+  "updateNote",
+  "addNote",
+  "escalate",
+  "resolve",
+  "addTimeline",
+  "statusText"
+]

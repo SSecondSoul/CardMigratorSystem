@@ -30,20 +30,35 @@ function normalize(m,source,fields,ids){
 }
 const arrayCall=(n,field,name)=>t.isCallExpression(n)&&!n.optional&&t.isMemberExpression(n.callee)&&!n.callee.computed
  &&t.isIdentifier(n.callee.object,{name:field})&&t.isIdentifier(n.callee.property,{name});
+function sourceArrayField(original,field){
+ if(arrayPath(original,[field]))return true;
+ // Type evidence only: a direct native map over an already declared Array.
+ // Do not translate/execute the initializer or infer types from unknown helpers.
+ const data=method(original,'data'),body=data?.body?.body;
+ if(!body||body.length!==1||!t.isReturnStatement(body[0])||!safe(body[0].argument))return false;
+ const value=one(body[0].argument,field)?.value;
+ return t.isCallExpression(value)&&!value.optional&&value.arguments.length===1
+  &&t.isMemberExpression(value.callee)&&!value.callee.computed&&t.isIdentifier(value.callee.property,{name:'map'})
+  &&own(value.callee.object)&&arrayPath(original,[value.callee.object.property.name]);
+}
 function transaction(m,field){
  const body=m.body.body,success=body.at(-1);
- if(!t.isIfStatement(success)||success.alternate||!t.isBlockStatement(success.consequent))return null;
- const statements=success.consequent.body,calls=[];
+ const conditional=t.isIfStatement(success)&&!success.alternate&&t.isBlockStatement(success.consequent);
+ const statements=conditional?success.consequent.body:body,calls=[];
  walk(m.body,n=>{if(arrayCall(n,field,'splice'))calls.push(n);});
  if(calls.length!==2)return null;
  const first=statements.findIndex(s=>t.isVariableDeclaration(s,{kind:'const'})&&s.declarations.length===1
-  &&s.declarations[0].init===calls[0]);
+  &&(s.declarations[0].init===calls[0]||t.isMemberExpression(s.declarations[0].init)
+   &&s.declarations[0].init.computed&&s.declarations[0].init.object===calls[0]
+   &&t.isNumericLiteral(s.declarations[0].init.property,{value:0})));
  const last=statements.findIndex(s=>t.isExpressionStatement(s)&&s.expression===calls[1]);
- if(first!==0||last<=first)return null;
- const removed=statements[first].declarations[0].id,a=calls[0].arguments,b=calls[1].arguments;
- if(!t.isArrayPattern(removed)||removed.elements.length!==1||!t.isIdentifier(removed.elements[0])
+ if(first<0||conditional&&first!==0||last<=first)return null;
+ const declaration=statements[first].declarations[0],removed=declaration.id,a=calls[0].arguments,b=calls[1].arguments;
+ const removedName=t.isArrayPattern(removed)&&removed.elements.length===1&&t.isIdentifier(removed.elements[0])
+  ?removed.elements[0].name:t.isIdentifier(removed)&&t.isMemberExpression(declaration.init)?removed.name:null;
+ if(!removedName
   ||a.length!==2||!t.isIdentifier(a[0])||!t.isNumericLiteral(a[1],{value:1})
-  ||b.length!==3||!t.isIdentifier(b[0])||!t.isNumericLiteral(b[1],{value:0})||!t.isIdentifier(b[2],{name:removed.elements[0].name}))return null;
+  ||b.length!==3||!t.isNumericLiteral(b[1],{value:0})||!t.isIdentifier(b[2],{name:removedName}))return null;
  // Between removal and insertion, only local numeric index adjustments and pure guards.
  const locals=new Set();walk(m.body,n=>{if(t.isVariableDeclarator(n)&&t.isIdentifier(n.id))locals.add(n.id.name);});
  const params=new Set(m.params.map(p=>t.isIdentifier(p)?p.name:p.left.name));
@@ -56,7 +71,12 @@ function transaction(m,field){
   :t.isExpressionStatement(n)&&t.isAssignmentExpression(n.expression)&&['+=','-=','='].includes(n.expression.operator)
    &&t.isIdentifier(n.expression.left)&&locals.has(n.expression.left.name)&&pure(n.expression.right);
  if(!statements.slice(first+1,last).every(adjustment))return null;
- return {success,first:statements[first],last:statements[last],field};
+ const earlyGuard=n=>t.isIfStatement(n)&&!n.alternate&&pure(n.test)
+  &&(t.isReturnStatement(n.consequent)&&!n.consequent.argument||t.isBlockStatement(n.consequent)
+   &&n.consequent.body.length===1&&t.isReturnStatement(n.consequent.body[0])&&!n.consequent.body[0].argument);
+ if(!conditional&&!statements.slice(0,first).every(earlyGuard))return null;
+ if(!pure(b[0]))return null;
+ return {success,first:statements[first],last:statements[last],field,mode:conditional?'conditional':'linear'};
 }
 function run(input){
  const result={code:input.code,findings:[],changes:[],proofs:[],reviews:[],mapped_contracts:[]};
@@ -84,17 +104,19 @@ function run(input){
  const ids=new Map([...fields].map(f=>{let name='__sourceArrayField_'+f;while(used.has(name))name+='_';used.add(name);return [f,name];}));
  const edits=[];
  for(const s of methods.properties){const name=key(s);if(!method(methods,name))continue;
-  const normalizedSource=normalize(s,true,fields,ids),candidates=[...fields].filter(f=>arrayPath(original,[f])&&transaction(normalizedSource,ids.get(f)));
+  const normalizedSource=normalize(s,true,fields,ids),candidates=[...fields].filter(f=>sourceArrayField(original,f)&&transaction(normalizedSource,ids.get(f)));
   if(candidates.length!==1)continue;
-  const field=candidates[0],contract='script.methods.'+name+'@'+field;
+  const field=candidates[0],sourceTransaction=transaction(normalizedSource,ids.get(field)),contract='script.methods.'+name+'@'+field;
   result.mapped_contracts.push(contract);
   const issue=message=>result.findings.push({code:'source_array_transaction_not_landed',location:contract,message});
   const target=method(parent,name);
   if(!target){issue('Source array transaction method or signature is missing.');continue;}
   // Locate one root alias and one optional existing root commit; no fallback/escape guessing.
   const aliases=[];for(const statement of target.body.body){if(!t.isVariableDeclaration(statement,{kind:'const'})||statement.declarations.length!==1)continue;
-   const d=statement.declarations[0],copy=t.isArrayExpression(d.init)&&d.init.elements.length===1&&t.isSpreadElement(d.init.elements[0]);
-   const read=copy?d.init.elements[0].argument:d.init;
+   const d=statement.declarations[0],spread=t.isArrayExpression(d.init)&&d.init.elements.length===1&&t.isSpreadElement(d.init.elements[0]);
+   const slice=t.isCallExpression(d.init)&&!d.init.optional&&!d.init.arguments.length&&t.isMemberExpression(d.init.callee)
+    &&!d.init.callee.computed&&t.isIdentifier(d.init.callee.property,{name:'slice'});
+   const copy=spread||slice,read=spread?d.init.elements[0].argument:slice?d.init.callee.object:d.init;
    if(t.isIdentifier(d.id)&&get(read)===field)aliases.push({statement,declaration:d,read,copy});
   }
   if(aliases.length!==1){issue('A unique local source-array alias is unproven.');continue;}
@@ -103,15 +125,17 @@ function run(input){
   if(reads.length!==1||reads[0]!==alias.read){issue('Additional live array reads could observe stale pre-commit state.');continue;}
   walk(target.body,n=>{if(set(n)===field)commits.push(n);});
   const tail=target.body.body.at(-1);
-  if(commits.length>1||!t.isIfStatement(tail)||tail.alternate||!t.isBlockStatement(tail.consequent)){
+  const linear=sourceTransaction.mode==='linear';
+  if(commits.length>1||!linear&&(!t.isIfStatement(tail)||tail.alternate||!t.isBlockStatement(tail.consequent))){
    issue('A unique single-success-block array commit is unproven.');continue;
   }
-  const commit=commits[0],commitStatement=commit&&tail.consequent.body.find(s=>t.isExpressionStatement(s)&&s.expression===commit);
+  const region=linear?target.body:tail.consequent;
+  const commit=commits[0],commitStatement=commit&&region.body.find(s=>t.isExpressionStatement(s)&&s.expression===commit);
   const value=commit?.arguments[1],commitAlias=t.isIdentifier(value,{name:aliasName})
    ||(t.isArrayExpression(value)&&value.elements.length===1&&t.isSpreadElement(value.elements[0])&&t.isIdentifier(value.elements[0].argument,{name:aliasName}));
   if(commit&&(!commitStatement||!commitAlias)){issue('Existing array commit value or control flow is unproven.');continue;}
   const stripped=t.cloneNode(target,true);
-  if(commit)stripped.body.body.at(-1).consequent.body.splice(tail.consequent.body.indexOf(commitStatement),1);
+  if(commit)(linear?stripped.body:stripped.body.body.at(-1).consequent).body.splice(region.body.indexOf(commitStatement),1);
   const strippedAlias=stripped.body.body[target.body.body.indexOf(alias.statement)];
   strippedAlias.declarations[0].init=t.cloneNode(alias.read,true);
   const normalizedTarget=normalize(stripped,false,fields,ids),shape=transaction(normalizedTarget,ids.get(field));
@@ -129,24 +153,26 @@ function run(input){
    }
   }
   // No side effects between alias capture and removal: only index lookups/declarations.
-  const start=target.body.body.indexOf(alias.statement),end=target.body.body.indexOf(tail);
+  const start=target.body.body.indexOf(alias.statement),end=linear?target.body.body.findIndex(s=>t.isVariableDeclaration(s)
+   &&s.declarations.some(d=>{const n=t.isMemberExpression(d.init)?d.init.object:d.init;return arrayCall(n,aliasName,'splice');})):target.body.body.indexOf(tail);
   for(const stmt of target.body.body.slice(start+1,end)){
    if(!t.isVariableDeclaration(stmt)||stmt.declarations.some(d=>!t.isCallExpression(d.init)||!t.isMemberExpression(d.init.callee)
     ||!t.isIdentifier(d.init.callee.object,{name:aliasName})||!t.isIdentifier(d.init.callee.property,{name:'findIndex'})))closed=false;
   }
   if(!closed){issue('Array alias escapes, is reassigned, or crosses unknown effects.');continue;}
-  const actualLast=tail.consequent.body.find(s=>t.isExpressionStatement(s)&&arrayCall(s.expression,aliasName,'splice'));
+  const actualLast=region.body.find(s=>t.isExpressionStatement(s)&&arrayCall(s.expression,aliasName,'splice'));
   // first splice is destructured; this is the unique standalone final insertion.
   if(!actualLast){issue('Final insertion statement is missing.');continue;}
-  const committed=!!commit&&tail.consequent.body.indexOf(commitStatement)===tail.consequent.body.indexOf(actualLast)+1;
+  const committed=!!commit&&t.isIdentifier(value,{name:aliasName})&&region.body.indexOf(commitStatement)===region.body.indexOf(actualLast)+1;
   const proof={contract,method:name,field,alias:aliasName,splice_count:2,copied_before_mutation:!!alias.copy,
-    commit_immediately_after_last_splice:committed,proof:'exact_source_method_and_closed_two_splice_transaction'};
+    commit_immediately_after_last_splice:committed,mode:sourceTransaction.mode,
+    proof:'exact_source_method_and_closed_two_splice_transaction'};
   result.proofs.push(proof);
   if(alias.copy&&committed)continue;
   issue('Detach the array before local splices and commit immediately after insertion, before following source effects.');
-  if(!alias.copy)edits.push({start:offset+alias.declaration.init.start,end:offset+alias.declaration.init.end,text:'[...'+script.slice(alias.read.start,alias.read.end)+']'});
+  if(!alias.copy)edits.push({start:offset+alias.declaration.init.start,end:offset+alias.declaration.init.end,text:script.slice(alias.read.start,alias.read.end)+'.slice()'});
   if(commit)edits.push({start:offset+commitStatement.start,end:offset+commitStatement.end,text:''});
-  edits.push({start:offset+actualLast.end,end:offset+actualLast.end,text:'\n      this.data.set('+JSON.stringify(field)+', [...'+aliasName+']);'});
+  edits.push({start:offset+actualLast.end,end:offset+actualLast.end,text:'\n      this.data.set('+JSON.stringify(field)+', '+aliasName+');'});
  }
  edits.sort((a,b)=>b.start-a.start);for(let i=1;i<edits.length;i++)if(edits[i].end>edits[i-1].start)throw Error('Overlapping transaction edits');
  if(input.repair&&edits.length){for(const e of edits)result.code=result.code.slice(0,e.start)+e.text+result.code.slice(e.end);

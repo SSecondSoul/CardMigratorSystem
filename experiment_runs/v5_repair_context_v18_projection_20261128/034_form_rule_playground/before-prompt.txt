@@ -1,0 +1,934 @@
+Repair context policy:
+{"error_counts":{"rendered_control_position_mismatch":1,"rendered_dom_mismatch":1,"template_structure_mismatch":1},"notice":"Evidence is a repair-only projection, not a complete source specification or a pass. Preserve all unlisted correct code and source contracts. Omitted observations and SSM fields are not absent features or resolved errors. Full source-bound evidence remains local. Never delete behavior or change thresholds to satisfy this prompt.","policy":"repair-evidence-projection-v2","required_quality_dimensions":["static","compile_runtime","structure","visual","source_baseline"],"ssm_selection":{"omitted_sections":["event_model","migration_hints","style_model","sub_components"],"selected_sections":["binding_graph","metadata","san_generation_contract","schema_name","schema_version","script","styles","template"],"selection":"error_related_sections","source_methods_defaults_and_selected_sections_not_truncated":true,"unknown_codes":[]},"thresholds":{"pixel_difference":0.05,"structure":0.95,"ui":0.95}}
+
+San data access rule: never destructure this.data or treat it as a plain object. Read fields separately, for example const initialGroups = this.data.get('initialGroups'), then write state with this.data.set(...). This also applies inside every inline child: if a Vue prop is named data, use this.data.get('data').map(...) and this.data.get('data').length, never this.data.map(...) or this.data.length. San initData runs before this.data exists, including in inline children: never read this.data or prop values there; return defaults and copy props into derived state in inited(), watching the prop if it can change. Computed values must be read with this.data.get('computedName'), not this.computedName. San computed callbacks do not receive the full component instance: never call this.getX() or any other component method inside computed; use pure helper functions with explicit data arguments. In every inline child template, on-* handlers must call component methods, not assign state directly: use on-mouseenter="setHoveredIndex(index)" with a method that calls this.data.set('hoveredIndex', index), never on-mouseenter="hoveredIndex = index". San this.fire(name, payload) carries one payload: do not pass separate key and value arguments. Fire {key, value} and unpack $event.key/$event.value in the parent binding. San event attributes must have a nonempty method handler. Put modifiers in the event value, for example on-submit="prevent:handleSubmit" and on-click="stop:handleClick", never on-submit.prevent or on-click.stop. For loop item and index aliases use s-for="item, index in items trackby item.id", never Vue's parenthesized (item, index) tuple. Preserve source-scoped native DOM modifiers: self must check event.target === event.currentTarget before the original action, even for a boolean assignment; a modifier-only dragover.prevent requires a real no-op handler with prevent, not an empty event. Native drop/dragend names must not be confused with custom drag-start/drag-end events. Restore loop alias/key syntax only with matching source element and loop/conditional scopes; do not invent identities or drop conflicting keys. Binding restoration alone does not prove the drag method's dataTransfer effects. San parses unknown enter modifiers but does not enforce Enter-only filtering: use an explicit keyboard guard with $event instead of trusting enter:handler. Computed entries are values, not callable formatters: when an inline child template uses formatDate(task.dueDate) or formatTrend(trend), define a top-level child method accepting that argument, not computed: { formatDate() { ... } }. For source-backed callable formatters, retain literal lookup tables, empty-value fallbacks and date/locale formatting exactly as in the registered Vue child. Preserve all call arguments and review script-side computed consumers before changing the contract. Do not call Math.abs(...) directly inside inline San template interpolation; call a component method such as formatChange(change). Avoid member calls in inline child render expressions: move collection checks and string formatting into top-level child methods, passing every reactive receiver and argument explicitly. Convert Vue object-style bindings to CSS strings, for example style="{{ 'background-color: ' + insight.color + ';' }}".
+Object-style Vue :class bindings must be converted to a San string expression. Each template element must have exactly one class attribute; merge static and dynamic classes. Class binding contract (parent AND every inline child): use one class attribute per element. Convert every literal-key Vue :class object entry to its complete conditional string, preserving all keys, conditions, dependencies and static classes. For example class="task-manager {{ isDarkMode ? 'dark-theme' : '' }} {{ isCompactMode ? 'compact-mode' : '' }}". Never emit class="base {{ 'dark-theme': isDarkMode, 'compact-mode': isCompactMode }}" or class="{{ { active: flag } }}" or class="{{{ selected: condition }}}" triple-brace object syntax. San may accept only a literal prefix without reporting a compile error; compile success is not full-expression or behavior proof. Do not replace conditions with always-on class tokens. Do not guess dynamic keys, spreads or unmapped source scopes; keep unsupported cases explicit for review.
+San s-if/s-else-if/s-for directive values use raw expressions: s-if="showSettings" and s-for="item in items trackby item.id". Never use s-if="{{showSettings}}", s-if="{= showSettings =}", or s-for="{{item in items}}".
+Define every JavaScript identifier used in the San components registry. For each SSM component whose definition_location is inline, migrate inline_definition.source_code to a complete local san.defineComponent definition before the parent component; never replace a source identifier with an undefined placeholder. Custom-element tag names with hyphens are STRING KEYS, never JavaScript variables: use const StatCard = san.defineComponent({...}) and components: {'stat-card': StatCard}, not const stat-card or components: {'stat-card': stat-card}. Verify every registry value names a declared identifier. For child custom events, explicitly forward the single payload with on-save="saveSettings($event)" when the parent handler needs it. Preserve modal backdrop-only close behavior: clicks inside modal content must not close it. This is a standalone San file: never use require('./Child') or another external require for an inline child.
+San this.watch(path, listener) requires a callable second argument. Never pass a Vue watch descriptor such as {handler() {}, immediate: true, deep: true} directly; extract a function callback and preserve immediate/deep behavior deliberately. An object listener may compile but fails at runtime with listener.call is not a function.
+If Vue defines a business method named initData, rename that business method in San, update all calls, and preserve mounted calls in attached(). San initData must remain only the state factory that returns defaults.
+你是一个 Vue 到 San 迁移修复专家。请根据 SSM、当前 San 代码和校验报告，修复 San 单文件组件。
+修复目标：输出必须满足下面列出的 San 结构、语法和渲染一致性规则；不要只生成语义上看起来像 San 的代码。
+
+输出要求：
+1. 只输出完整 .san 文件内容，不要输出解释、标题或 Markdown 代码围栏。
+2. 必须包含 <template>、<script>、<style> 三段。
+3. <script> 中必须使用 const san = require('san')、const DataTypes = san.DataTypes、module.exports = san.defineComponent(...)。
+4. Vue props 必须迁移为 San dataTypes，禁止在 san.defineComponent 中输出 props: {...}。
+5. initData() 只能返回稳定默认数据对象；Vue props 的 default（包括数组/对象工厂默认值）必须作为同名字段落入 initData；Vue data() 的全部初始值必须精确等价地保留，包括嵌套对象、数组、数字和启用项集合，不得用空字符串、空数组或删减后的集合替代；如果内部 data 依赖 props，必须在 inited() 中用 this.data.get('propName') 读取并 this.data.set(...) 同步。
+6. 组件状态读写必须使用 this.data.get('field') 和 this.data.set('field', value)；禁止直接修改 this.data.get(...) 或 computed 返回的对象/数组及其子对象，例如 selectedAsset.decision = value、note.resolved = true、nodes.push(node)、edges.splice(...)、node.status = status；必须用 map、filter、concat、Object.assign({}, ...) 或对象展开创建新的对象/数组，再通过 this.data.set('assets', nextAssets)、this.data.set('nodes', nextNodes) 等方式写回根字段；San computed 的结果也在 data store 中，computed 之间的依赖以及普通方法读取 computed 时必须使用 this.data.get('computedName')，禁止 this.computed.foo()；Vue 的 this.$emit(...) 或 emitEvent 包装方法必须迁移为 this.fire(...)，禁止 this.props、this.xxx 状态读写、this.$emit 和用 this.dispatch(...) 代替自定义事件。
+7. 父组件以及每一个内联子组件的方法都必须直接定义在各自 san.defineComponent 顶层；逐个检查所有组件对象，任何位置都禁止保留 Vue 的 methods: {...} 包裹。
+8. template 必须使用 San 语法：on-click、s-if、s-for；保留事件调用的全部参数，例如 on-click="move(-1)"、on-click="select(task.id)"；Vue v-for 的循环项和索引别名必须完整迁移，如果模板表达式使用 index，就必须显式写成 s-for="phase, index in phases trackby phase.key"，禁止只声明 phase 却继续引用未绑定的 index；Vue v-for 的 :key 必须写入 s-for 的 trackby 子句，例如 s-for="task in tasks trackby task.id"，禁止输出独立 key="{{ task.id }}"、key="{= task.id =}" 或 trackby="task.id" 属性；所有 {{ ... }} 和 {= ... =} 插值必须完整闭合；双向绑定 {= assignable.path =} 只用于源 Vue v-model 对应的原生 input/select/textarea 可赋值路径；Vue :prop 和普通自定义组件 props 必须保持单向 {{ ... }}，例如 value="{{ stat.value }}"，禁止写成 value="{= stat.value =}"；方法调用、computed、disabled、checked、selected 等派生表达式也必须使用单向插值，例如 checked="{{ isEnabled(rule.id, enabled) }}" 和 disabled="{{ expression }}"，禁止 disabled="{= expression =}"；class、style、checked、selected、disabled 等属性、s-if/s-for 指令以及文本插值调用普通方法时，不得把响应式依赖只隐藏在方法内部的 this.data.get(...) 中；必须保留 Vue 模板表达式中的完整参数，或将依赖字段显式传入，例如 class="{{ rowClass(row, winnerId, leaderId) }}"、class="{{ slotClass(device.id, hour, schedule) }}"、s-if="isOpen(module.id, openIds)"、s-for="lesson in visibleLessons(module.lessons, completedIds, unfinishedOnly) trackby lesson.id"、checked="{{ isSelected(row.id, selectedIds) }}"；禁止丢失参数、使用 data-args/getAttribute 绕行，或保留 @click、v-if、v-for、v-model、:class 等 Vue 模板语法。
+9. style 标签必须写成 <style>，禁止输出 <style scoped>；必须保留原有 class 名和样式内容。
+10. 不要重新设计组件，不要引入外部依赖，不要删除已有 DOM 节点、文本、class 或样式。
+11. Vue 生命周期必须完整迁移：created 中的 prop 派生状态初始化放入 inited，mounted 中的初始方法调用和副作用放入 attached，beforeDestroy/destroyed 中的定时器或监听清理放入 disposed；不能只保留空钩子或只保留钩子名称。依赖 prop 的 data 不得在 initData() 中使用 this.propName 初始化，必须先返回稳定占位值，再在 inited() 中用 this.data.get('propName') 读取、复制并通过 this.data.set(...) 写入。Vue watch: {...} 不会被 San 自动注册，必须把 this.watch('field', handler) 调用直接放在 inited() 或 attached() 内；禁止定义未被生命周期调用的普通 watch() 方法来包裹 this.watch(...)。
+12. 如果 DOM 对比报告指出缺失/新增/变化节点，优先修复 template 结构。
+13. 必须保留 Vue template 的 DOM 子节点顺序；元素和文本都存在但顺序改变仍属于错误。特别检查 label/th/footer 中 input 或 checkbox 与相邻文字、百分号、按钮的先后关系，不要用 CSS order 或 flex 排序掩盖模板顺序差异。
+14. value、checked、selected、disabled 等关键属性必须逐元素保留 Vue 原表达式，禁止把相邻或同级元素的条件合并进来。例如 select 的 :disabled="previewMode" 必须迁移为 disabled="{{ previewMode }}"，不能误用旁边按钮的 !canConnect || previewMode。
+15. 补充要求：优先修复 validate 与 visual_eval 报告中指出的问题，保持原有 DOM 结构、文本、class 和样式。
+
+修复前请按下面清单自检，但最终不要输出清单：
+- 父组件和每一个内联子组件中是否存在 props:、methods:、this.props、this.$emit、this.dispatch、<style scoped>、@click、v-if、v-for、v-model、:class？如果存在，必须改掉。
+- SSM props 是否全部出现在 dataTypes 中？
+- 带 default 的 Vue props 是否以同名字段和等价默认值出现在 initData 中？
+- Vue data() 中每个初始值是否精确保留了原始类型、嵌套内容、数组元素和数值，而不是空值或删减值？
+- computed 之间以及普通方法中是否只通过 this.data.get('computedName') 读取 computed，且完全不存在 this.computed.foo()？
+- 是否直接修改了 this.data.get(...) 或 computed 返回的对象、数组、数组元素及嵌套属性，或对其调用 push/splice/sort？所有此类更新是否改为创建新值并通过 this.data.set(...) 写回根字段？
+- created/mounted/beforeDestroy/destroyed 是否分别完整迁移到 inited/attached/disposed，且源钩子中的初始化、方法调用、定时器创建和清理均已保留？
+- 依赖 prop 的 data 是否在 inited() 中通过 this.data.get('propName') 初始化；所有 Vue watch 是否直接在 inited()/attached() 内使用 this.watch(...) 实际注册，而不是保留 watch: {...} 或未调用的普通 watch() 方法？
+- DOM 子节点顺序是否与 Vue 完全一致，尤其是 input/checkbox 与文字、百分号、按钮的相邻顺序？
+- 所有 {= ... =} 是否都来自源 Vue v-model 的原生表单可赋值路径；Vue :prop 和普通自定义组件 props 是否保持 {{ ... }} 单向绑定；disabled、checked、selected、方法调用和 computed 等派生表达式是否使用 {{ ... }}？
+- value、checked、selected、disabled 是否逐元素保留了 Vue 原表达式，而没有合并相邻元素的条件？
+- class、style、checked、selected、disabled、s-if、s-for 和文本插值中调用的普通方法是否隐藏读取了响应式字段？Vue 原表达式中的 openIds、completedIds、unfinishedOnly 等参数是否完整保留并显式传入？
+- Vue v-for 的循环项和索引别名是否完整迁移；模板中使用的 index/idx/$index 是否已在对应 s-for 中显式声明？所有 {{ ... }} 和 {= ... =} 是否完整闭合；Vue v-for 的 :key 是否迁移为 s-for 内联 trackby，且不存在独立 key 或 trackby 属性？
+- 事件绑定中的参数是否完整保留，且没有 data-args/getAttribute 绕行？
+- SSM data 字段是否全部在 initData 或 this.data.set 中有对应？
+- SSM 事件 handler 是否同时在 template 的 on-* 和 script 顶层方法中存在？
+
+--- Source File ---
+unknown
+
+--- Expected San Contract From SSM ---
+{
+  "component_name": "FormRulePlayground",
+  "props_must_be_dataTypes": [
+    "rules",
+    "title"
+  ],
+  "data_fields_to_preserve": [
+    "enabled",
+    "form",
+    "submitted"
+  ],
+  "data_initial_values_to_preserve": [
+    {
+      "name": "form",
+      "expression": "{\n          \"name\": \"\",\n          \"email\": \"\",\n          \"age\": 18\n        }",
+      "statically_evaluated": true,
+      "value": {
+        "age": 18,
+        "email": "",
+        "name": ""
+      }
+    },
+    {
+      "name": "enabled",
+      "expression": "[\n          \"email\",\n          \"adult\",\n          \"name\"\n        ]",
+      "statically_evaluated": true,
+      "value": [
+        "email",
+        "adult",
+        "name"
+      ]
+    },
+    {
+      "name": "submitted",
+      "expression": "false",
+      "statically_evaluated": true,
+      "value": false
+    }
+  ],
+  "computed_logic_to_preserve": [
+    {
+      "name": "errors",
+      "source": "{\n      const errors = []; if (this.enabled.indexOf('name') >= 0 && this.form.name.trim().length < 3) errors.push('用户名至少 3 位'); if (this.enabled.indexOf('email') >= 0 && this.form.email.indexOf('@') < 0) errors.push('邮箱格式无效'); if (this.enabled.indexOf('adult') >= 0 && Number(this.form.age) < 18) errors.push('年龄必须不少于 18'); return errors;\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "valid",
+      "source": "{\n      return this.errors.length === 0;\n    }",
+      "source_is_complete": true
+    }
+  ],
+  "method_logic_to_preserve": [
+    {
+      "name": "setValue",
+      "source": "{ this[key] = value; }",
+      "source_is_complete": true
+    },
+    {
+      "name": "emitEvent",
+      "source": "{ this.$emit(name, payload); }",
+      "source_is_complete": true
+    },
+    {
+      "name": "updateField",
+      "source": "{\n      this.setValue('form', Object.assign({}, this.form, { [field]: event.target.value })); this.setValue('submitted', false);\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "toggleRule",
+      "source": "{\n      const list = this.enabled; this.setValue('enabled', list.indexOf(id) >= 0 ? list.filter(item => item !== id) : list.concat(id));\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "isEnabled",
+      "source": "{\n      return enabled.indexOf(id) >= 0;\n    }",
+      "source_is_complete": true
+    },
+    {
+      "name": "submit",
+      "source": "{\n      event.preventDefault(); this.setValue('submitted', true); if (this.valid) this.emitEvent('submit', Object.assign({}, this.form));\n    }",
+      "source_is_complete": true
+    }
+  ],
+  "computed_to_preserve": [
+    "errors",
+    "valid"
+  ],
+  "watch_to_preserve": [],
+  "components_to_define_and_register": [],
+  "reserved_san_method_collisions": [],
+  "event_handlers_to_define_and_bind": [
+    "submit",
+    "toggleRule",
+    "updateField"
+  ],
+  "required_san_patterns": [
+    "dataTypes: { ... } for props",
+    "initData() { return { ... } } for defaults",
+    "never destructure this.data; read each field with this.data.get('field')",
+    "all Vue data() initial values preserved exactly, including nested objects, arrays, numbers, and enabled-item collections",
+    "inited() with this.data.get('propName') and this.data.set(...) when data depends on props",
+    "created/mounted/beforeDestroy/destroyed lifecycle behavior preserved in inited/attached/disposed, including initialization, method calls, and timer cleanup",
+    "Vue watchers registered by calling this.watch(...) directly inside San inited() or attached()",
+    "every inline Vue subcomponent migrated from inline_definition.source_code to a defined local san.defineComponent identifier and registered under its source tag",
+    "standalone San output imports only require('san'); no require('./Child') or other external module",
+    "Vue business method initData renamed to avoid collision with San initData, with mounted call sites preserved in attached",
+    "DOM child order preserved exactly, especially input/checkbox relative to adjacent text, percent signs, and buttons",
+    "computed values must be read with this.data.get('computedName') from methods and other computed functions",
+    "nested objects and arrays from this.data.get(...) or computed values are updated immutably and written back with this.data.set(...) instead of property assignment or push/splice",
+    "two-way binding only for native form assignable paths originating from Vue v-model; Vue :prop and ordinary custom-component props remain one-way {{ ... }} bindings",
+    "disabled/checked/selected use one-way {{ ... }} interpolation, never {= ... =}",
+    "Vue object-style :class bindings are converted to San string expressions using ternaries and concatenation",
+    "each template element has exactly one class attribute, with static and dynamic classes merged",
+    "critical value/checked/selected/disabled expressions remain attached to the same source element and never absorb conditions from adjacent elements",
+    "reactive values used by class/style/checked/selected/disabled/s-if/s-for/text method calls must appear in the template expression or be passed explicitly as method arguments",
+    "inline child render expressions call top-level child methods with explicit reactive receiver and arguments instead of member methods",
+    "every loop item/index alias referenced by a loop element is declared in s-for, for example phase, index in phases",
+    "all interpolation delimiters are balanced and Vue v-for :key is migrated as an inline s-for trackby clause, never a separate key or trackby attribute",
+    "San s-if/s-else-if/s-for directive values use raw expressions without {{ ... }} or {= ... =} wrappers",
+    "top-level handler methods in the parent and every inline child san.defineComponent",
+    "template events as on-click/on-input/etc.",
+    "style tag without scoped"
+  ],
+  "forbidden_patterns": [
+    "props:",
+    "methods:",
+    "this.props",
+    "this.$emit",
+    "this.computed.foo or this.computed.foo(); computed values live in this.data.get('foo'), not an instance computed namespace",
+    "this.<stateField>",
+    "const { field } = this.data or any other direct destructuring of the San data store",
+    "this.data.map(...), this.data.length, or other array operations directly on the San data store, including inline children",
+    "this.getX(...) or any other component instance method call inside a San computed callback",
+    "on-mouseenter=\"hoveredIndex = index\" or other state assignments in inline child event bindings",
+    "Math.abs(...) directly in an inline San template, or style=\"{{ { backgroundColor: color } }}\" Vue object style binding",
+    "member calls such as collection.includes(item) or entry.label.toUpperCase() inside inline child render interpolation",
+    "direct property assignment or mutating array methods on values returned by this.data.get(...) or computed state",
+    "empty lifecycle hooks that omit source initialization, method calls, or timer cleanup",
+    "Vue watch: {...} option or an uncalled top-level watch() method that hides this.watch(...) outside inited()/attached()",
+    "undefined identifiers in the components registry",
+    "require('./Child') or any other external require in the standalone San output",
+    "a Vue business initData method overwriting or being confused with San's initData state factory",
+    "reordered DOM children hidden by CSS order or flex layout",
+    "{= methodCall(...) =} or other two-way binding to a derived expression",
+    "disabled=\"{= expression =}\", checked=\"{= expression =}\", or selected=\"{= expression =}\"",
+    "class=\"{{{ selected: condition }}}\" or any other Vue object literal inside a San class interpolation",
+    "duplicate class attributes on the same template element",
+    "template presentation methods that hide reactive this.data.get(...) dependencies",
+    "references to index, idx, $index, or a Vue v-for index alias that is not declared by the corresponding s-for",
+    "unbalanced interpolation delimiters or a separate key attribute on an s-for element",
+    "s-if=\"{{showSettings}}\", s-if=\"{= showSettings =}\", or s-for=\"{{item in items}}\"",
+    "<style scoped>",
+    "@click or other Vue event shorthand",
+    "v-if/v-for/v-model",
+    ":class or other Vue binding shorthand"
+  ]
+}
+
+--- Relevant SSM Evidence ---
+{"binding_graph":{"data_fields_usage":[{"field_name":"form","initialized_from_external":null,"initialized_from_props":false,"read_in_computed":[],"read_in_methods":["updateField","submit"],"read_in_template_nodes":["template.root_section_0_form_2_input_0","template.root_section_0_form_2_input_0","template.root_section_0_form_2_input_1","template.root_section_0_form_2_input_1","template.root_section_0_form_2_input_2","template.root_section_0_form_2_input_2"],"watched_by":[],"written_in_methods":[]},{"field_name":"enabled","initialized_from_external":null,"initialized_from_props":false,"read_in_computed":[],"read_in_methods":["toggleRule"],"read_in_template_nodes":["template.root_section_0_div_1_label_0_input_0","template.root_section_0_div_1_label_0_input_0"],"watched_by":[],"written_in_methods":[]},{"field_name":"submitted","initialized_from_external":null,"initialized_from_props":false,"read_in_computed":[],"read_in_methods":[],"read_in_template_nodes":["template.root_section_0_ul_3","template.root_section_0_p_4"],"watched_by":[],"written_in_methods":[]}],"edges":[{"edge_type":"binds_to","expression":"{{title}}","from":"template.root_section_0_h2_0","san_access":"this.data.get('title')","to":"prop.title"},{"edge_type":"binds_to","expression":"rule in rules","from":"template.root_section_0_div_1_label_0","san_access":"this.data.get('rules')","to":"prop.rules"},{"edge_type":"binds_to","expression":"isEnabled(rule.id, enabled)","from":"template.root_section_0_div_1_label_0_input_0","san_access":"this.data.get('enabled')","to":"data.enabled"},{"edge_type":"binds_to","expression":"isEnabled(rule.id, enabled)","from":"template.root_section_0_div_1_label_0_input_0","san_access":"this.data.get('enabled')","to":"data.enabled"},{"edge_type":"binds_to","expression":"form.name","from":"template.root_section_0_form_2_input_0","san_access":"this.data.get('form.name')","to":"data.form"},{"edge_type":"binds_to","expression":"form.name","from":"template.root_section_0_form_2_input_0","san_access":"this.data.get('form.name')","to":"data.form"},{"edge_type":"binds_to","expression":"form.email","from":"template.root_section_0_form_2_input_1","san_access":"this.data.get('form.email')","to":"data.form"},{"edge_type":"binds_to","expression":"form.email","from":"template.root_section_0_form_2_input_1","san_access":"this.data.get('form.email')","to":"data.form"},{"edge_type":"binds_to","expression":"form.age","from":"template.root_section_0_form_2_input_2","san_access":"this.data.get('form.age')","to":"data.form"},{"edge_type":"binds_to","expression":"form.age","from":"template.root_section_0_form_2_input_2","san_access":"this.data.get('form.age')","to":"data.form"},{"edge_type":"binds_to","expression":"submitted && errors.length","from":"template.root_section_0_ul_3","san_access":"this.data.get('submitted')","to":"data.submitted"},{"edge_type":"binds_to","expression":"error in errors","from":"template.root_section_0_ul_3_li_0","san_access":"this.data.get('errors')","to":"computed.errors"},{"edge_type":"binds_to","expression":"submitted && valid","from":"template.root_section_0_p_4","san_access":"this.data.get('submitted')","to":"data.submitted"},{"edge_type":"binds_to","expression":"submitted && valid","from":"template.root_section_0_p_4","san_access":"this.data.get('valid')","to":"computed.valid"},{"edge_type":"reads","expression":"form","from":"method.updateField","san_access":"this.data.get('form')","to":"data.form"},{"edge_type":"reads","expression":"enabled","from":"method.toggleRule","san_access":"this.data.get('enabled')","to":"data.enabled"},{"edge_type":"reads","expression":"form","from":"method.submit","san_access":"this.data.get('form')","to":"data.form"}],"nodes":[{"kind":"data","name":"form","node_id":"data.form","source_location":"script.data"},{"kind":"data","name":"enabled","node_id":"data.enabled","source_location":"script.data"},{"kind":"data","name":"submitted","node_id":"data.submitted","source_location":"script.data"},{"kind":"prop","name":"rules","node_id":"prop.rules","source_location":"script.props"},{"kind":"prop","name":"title","node_id":"prop.title","source_location":"script.props"},{"kind":"computed","name":"errors","node_id":"computed.errors","source_location":"script.computed"},{"kind":"computed","name":"valid","node_id":"computed.valid","source_location":"script.computed"},{"kind":"method","name":"setValue","node_id":"method.setValue","source_location":"script.methods"},{"kind":"method","name":"emitEvent","node_id":"method.emitEvent","source_location":"script.methods"},{"kind":"method","name":"updateField","node_id":"method.updateField","source_location":"script.methods"},{"kind":"method","name":"toggleRule","node_id":"method.toggleRule","source_location":"script.methods"},{"kind":"method","name":"isEnabled","node_id":"method.isEnabled","source_location":"script.methods"},{"kind":"method","name":"submit","node_id":"method.submit","source_location":"script.methods"},{"kind":"template_node","name":"root_section_0","node_id":"template.root_section_0","source_location":"template.section"},{"kind":"template_node","name":"root_section_0_h2_0","node_id":"template.root_section_0_h2_0","source_location":"template.h2"},{"kind":"template_node","name":"root_section_0_div_1","node_id":"template.root_section_0_div_1","source_location":"template.div"},{"kind":"template_node","name":"root_section_0_div_1_label_0","node_id":"template.root_section_0_div_1_label_0","source_location":"template.label"},{"kind":"template_node","name":"root_section_0_div_1_label_0_input_0","node_id":"template.root_section_0_div_1_label_0_input_0","source_location":"template.input"},{"kind":"template_node","name":"root_section_0_form_2","node_id":"template.root_section_0_form_2","source_location":"template.form"},{"kind":"template_node","name":"root_section_0_form_2_input_0","node_id":"template.root_section_0_form_2_input_0","source_location":"template.input"},{"kind":"template_node","name":"root_section_0_form_2_input_1","node_id":"template.root_section_0_form_2_input_1","source_location":"template.input"},{"kind":"template_node","name":"root_section_0_form_2_input_2","node_id":"template.root_section_0_form_2_input_2","source_location":"template.input"},{"kind":"template_node","name":"root_section_0_form_2_button_3","node_id":"template.root_section_0_form_2_button_3","source_location":"template.button"},{"kind":"template_node","name":"root_section_0_ul_3","node_id":"template.root_section_0_ul_3","source_location":"template.ul"},{"kind":"template_node","name":"root_section_0_ul_3_li_0","node_id":"template.root_section_0_ul_3_li_0","source_location":"template.li"},{"kind":"template_node","name":"root_section_0_p_4","node_id":"template.root_section_0_p_4","source_location":"template.p"}]},"metadata":{"component_name":"FormRulePlayground","sfc_blocks":{"has_script":true,"has_style":true,"has_template":true,"style_lang":"css","style_scoped":true},"source_file":"FormRulePlayground.vue","source_framework":"Vue","target_framework":"San"},"san_generation_contract":{"description":"约束大模型基于本 schema 生成 San 组件时必须满足的条件。","must_preserve":["metadata.component_name 和根节点语义","template.dom_tree 的层级结构、节点顺序与语义角色","template.component_refs 中每个子组件的注册名和父子通信事件","binding_graph 中 data/props/computed 到模板节点的可见绑定","event_model 中每个 DOM 事件和自定义事件的触发时机与 payload","style_model 中动态类名、动态样式、scoped CSS 和关键视觉状态","script.options.lifecycle_hooks 中的副作用初始化与清理逻辑","script.options.data 中所有字段的默认值和外部初始化来源"],"quality_checks":["template.component_refs 中每个子组件都在 script.components 或 san_registration 中有定义","binding_graph.edges 中每条 template 依赖都能在 script.options 中找到来源","event_model.dom_events 中每个 handler_name 都存在于 script.options.methods","event_model.custom_events 中每个 emit_points 都对应 method 中的 $emit 调用","style_model.dynamic_class_bindings 的 dependencies 都存在于 binding_graph.nodes","script.options.watch 中的 deep watcher 在 migration_hints 中被标记并给出替代策略"],"san_syntax_requirements":["输出完整的 .san 单文件组件，包含 <template>、<script>、<style> 三个代码块；若无样式也保留空 style 或显式说明无样式","脚本块显式引入 san：const san = require('san')，并使用 module.exports = san.defineComponent(...) 导出组件","props 使用 san.DataTypes 声明，与 script.options.props 一一对应；优先输出 DataTypes.number / string / bool / array / object","组件定义使用 san.defineComponent","组件名来自 metadata.component_name，并显式输出 name 字段","data 使用 initData 返回默认值，与 script.options.data 一一对应；不要在 initData 中直接依赖复杂运行时读取","当 data 字段来源于 props 或外部初始化时，优先在 inited/attached 中用 this.data.set 完成同步","模板中使用 s-if、s-for、on-event、value={= =}、checked={= =} 等 San 语法","状态访问统一使用 this.data.get() / this.data.set()","优先将 methods 直接定义在组件对象顶层，避免保留 Vue 风格的 methods: {} 包裹","子组件标签使用短横线命名","子组件在 components 中显式注册","样式块需尽量完整输出，优先复用 styles/style_model 中已有 class 与 css_rules 信息","定时器、timeout、外部监听等副作用在 attached/disposed 中管理"]},"schema_name":"San Source Model (Generic)","schema_version":"3.0","script":{"export_info":{"export_type":"module_exports","has_export":true},"imports":[],"options":{"components":[],"computed":[{"dependencies_inferred":["const","errors","this.enabled","indexOf","name","this.form","name.trim","length","errors.push","email","email.indexOf","adult","age"],"getter_body":"{\n      const errors = []; if (this.enabled.indexOf('name') >= 0 && this.form.name.trim().length < 3) errors.push('用户名至少 3 位'); if (this.enabled.indexOf('email') >= 0 && this.form.email.indexOf('@') <","getter_body_full":"{\n      const errors = []; if (this.enabled.indexOf('name') >= 0 && this.form.name.trim().length < 3) errors.push('用户名至少 3 位'); if (this.enabled.indexOf('email') >= 0 && this.form.email.indexOf('@') < 0) errors.push('邮箱格式无效'); if (this.enabled.indexOf('adult') >= 0 && Number(this.form.age) < 18) errors.push('年龄必须不少于 18'); return errors;\n    }","has_setter":false,"name":"errors","return_type_inferred":null},{"dependencies_inferred":["this.errors","length"],"getter_body":"{\n      return this.errors.length === 0;\n    }","getter_body_full":"{\n      return this.errors.length === 0;\n    }","has_setter":false,"name":"valid","return_type_inferred":null}],"data":[{"default_value":{"age":18,"email":"","name":""},"default_value_expression":"{\n          \"name\": \"\",\n          \"email\": \"\",\n          \"age\": 18\n        }","default_value_static":true,"default_value_summary":"{\n          \"name\": \"\",\n          \"email\": \"\",\n   ","name":"form","value_type_inferred":"object"},{"default_value":["email","adult","name"],"default_value_expression":"[\n          \"email\",\n          \"adult\",\n          \"name\"\n        ]","default_value_static":true,"default_value_summary":"[\n          \"email\",\n          \"adult\",\n          ","name":"enabled","value_type_inferred":"array"},{"default_value":false,"default_value_expression":"false","default_value_static":true,"default_value_summary":"false","name":"submitted","value_type_inferred":"boolean"}],"emits":[],"extends":[],"filters":[],"inject_keys":[],"lifecycle_hooks":[],"methods":[{"body":"{ this[key] = value; }","body_full":"{ this[key] = value; }","calls_inferred":[],"emits_inferred":[],"is_async":false,"name":"setValue","params":["key","value"],"reads_inferred":[],"side_effects_inferred":[],"writes_inferred":["key"]},{"body":"{ this.$emit(name, payload); }","body_full":"{ this.$emit(name, payload); }","calls_inferred":["$emit"],"emits_inferred":[],"is_async":false,"name":"emitEvent","params":["name","payload"],"reads_inferred":["$emit"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      this.setValue('form', Object.assign({}, this.form, { [field]: event.target.value })); this.setValue('submitted', false);\n    }","body_full":"{\n      this.setValue('form', Object.assign({}, this.form, { [field]: event.target.value })); this.setValue('submitted', false);\n    }","calls_inferred":["setValue"],"emits_inferred":[],"is_async":false,"name":"updateField","params":["field","event"],"reads_inferred":["setValue","form"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      const list = this.enabled; this.setValue('enabled', list.indexOf(id) >= 0 ? list.filter(item => item !== id) : list.concat(id));\n    }","body_full":"{\n      const list = this.enabled; this.setValue('enabled', list.indexOf(id) >= 0 ? list.filter(item => item !== id) : list.concat(id));\n    }","calls_inferred":["setValue"],"emits_inferred":[],"is_async":false,"name":"toggleRule","params":["id"],"reads_inferred":["enabled","setValue"],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      return enabled.indexOf(id) >= 0;\n    }","body_full":"{\n      return enabled.indexOf(id) >= 0;\n    }","calls_inferred":[],"emits_inferred":[],"is_async":false,"name":"isEnabled","params":["id","enabled"],"reads_inferred":[],"side_effects_inferred":[],"writes_inferred":[]},{"body":"{\n      event.preventDefault(); this.setValue('submitted', true); if (this.valid) this.emitEvent('submit', Object.assign({}, this.form));\n    }","body_full":"{\n      event.preventDefault(); this.setValue('submitted', true); if (this.valid) this.emitEvent('submit', Object.assign({}, this.form));\n    }","calls_inferred":["setValue","emitEvent"],"emits_inferred":[],"is_async":false,"name":"submit","params":["event"],"reads_inferred":["setValue","valid","emitEvent","form"],"side_effects_inferred":[],"writes_inferred":[]}],"mixins":[],"name":"FormRulePlayground","props":[{"default":"() => ([\n          {\n            \"id\": \"email\",\n            \"label\": \"邮箱格式\"\n          },\n          {\n            \"id\": \"adult\",\n            \"label\": \"年龄不少于 18\"\n          },\n          {\n            \"id\": \"name\",\n            \"label\": \"用户名不少于 3 位\"\n          }\n        ])","name":"rules","required":false,"type":"Array","validator":false},{"default":"\"账号规则测试\"","name":"title","required":false,"type":"String","validator":false}],"provide_keys":[],"watch":[]},"top_level_declarations":[]},"styles":{"css_variables":[],"dynamic_class_bindings":[],"dynamic_style_bindings":[],"layout_features_inferred":[{"evidence":"匹配模式: display\\s*:\\s*flex","feature":"flex"},{"evidence":"匹配模式: display\\s*:\\s*grid","feature":"grid"}],"static_classes":[{"class_name":"form-rule-playground","node_ids":[],"semantic_role":"form"},{"class_name":"rule-strip","node_ids":[],"semantic_role":"generic"},{"class_name":"primary","node_ids":[],"semantic_role":"generic"},{"class_name":"success","node_ids":[],"semantic_role":"success"}],"style_blocks":[{"attrs":{"scoped":true},"content":"\n\n.form-rule-playground{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.form-rule-playground *{box-sizing:border-box}\n.form-rule-playground h2,.form-rule-playground h3,.form-rule-playground p{margin-top:0}\n.form-rule-playground button{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.form-rule-playground button.primary{border-color:#dc2626;background:#dc2626;color:#fff}\n.form-rule-playground button:disabled{opacity:.45;cursor:not-allowed}\n.form-rule-playground input,.form-rule-playground select,.form-rule-playground textarea{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.form-rule-playground .muted{color:#71808e;font-size:12px}\n.form-rule-playground .toolbar,.form-rule-playground .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.rule-strip{display:flex;gap:10px;flex-wrap:wrap;padding:10px;background:#f8fafc}form{display:grid;grid-template-columns:1fr 1fr 100px auto;gap:8px;margin-top:12px}ul{color:#b91c1c}.success{color:#15803d}\n","lang":"css","module":false,"scoped":true}]},"template":{"component_refs":[],"directives_registry":[{"count":2,"directive_name":"v-for","example_nodes":["root_section_0_div_1_label_0","root_section_0_ul_3_li_0"]},{"count":6,"directive_name":"v-bind","example_nodes":["root_section_0_div_1_label_0","root_section_0_div_1_label_0_input_0","root_section_0_form_2_input_0"]},{"count":5,"directive_name":"v-on","example_nodes":["root_section_0_div_1_label_0_input_0","root_section_0_form_2","root_section_0_form_2_input_0"]},{"count":2,"directive_name":"v-if","example_nodes":["root_section_0_ul_3","root_section_0_p_4"]}],"dom_tree":{"children":[{"children":[],"depth":1,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_h2_0","node_type":"element","parent_id":"root_section_0","path":"/section[0]/h2[0]","san_tag":"h2","semantic_role":"","source_tag":"h2","static_attrs":{},"text_bindings":[{"dependencies":["title"],"expression":"title","is_interpolation":true,"raw_text":"{{title}}","san_text":"{{title}}"}]},{"children":[{"children":[{"children":[],"depth":3,"directives":[{"argument":"checked","dependencies":["isEnabled","rule.id","enabled"],"directive_name":"v-bind","expression":"isEnabled(rule.id, enabled)","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"change","dependencies":["toggleRule","rule.id"],"directive_name":"v-on","expression":"toggleRule(rule.id)","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[{"dependencies":["isEnabled","rule.id","enabled"],"expression":"isEnabled(rule.id, enabled)","san_strategy":"attr 绑定","source_attr":":checked","target_attr":"checked"}],"event_bindings":[{"arguments":["rule.id"],"element_tag":"input","event_name":"change","handler_expression":"toggleRule(rule.id)","handler_name":"toggleRule","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_1_label_0_input_0","san_event_syntax":"on-change=\"toggleRule\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_label_0_input_0","node_type":"element","parent_id":"root_section_0_div_1_label_0","path":"/section[0]/div[1]/label[0]/input[0]","san_tag":"input","semantic_role":"","source_tag":"input","static_attrs":{"type":"checkbox"},"text_bindings":[]}],"depth":2,"directives":[{"argument":"","dependencies":["rule","rules"],"directive_name":"v-for","expression":"rule in rules","migration_note":"v-for 需要迁移到 San","modifiers":[],"san_equivalent":"s-for"},{"argument":"key","dependencies":["rule.id"],"directive_name":"v-bind","expression":"rule.id","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"}],"dynamic_attrs":[{"dependencies":["rule.id"],"expression":"rule.id","san_strategy":"attr 绑定","source_attr":":key","target_attr":"key"}],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1_label_0","node_type":"element","parent_id":"root_section_0_div_1","path":"/section[0]/div[1]/label[0]","san_tag":"label","semantic_role":"","source_tag":"label","static_attrs":{},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":" ","san_text":" "},{"dependencies":["rule.label"],"expression":"rule.label","is_interpolation":true,"raw_text":"{{rule.label}}","san_text":"{{rule.label}}"}]}],"depth":1,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_div_1","node_type":"element","parent_id":"root_section_0","path":"/section[0]/div[1]","san_tag":"div","semantic_role":"rule-strip","source_tag":"div","static_attrs":{"class":"rule-strip"},"text_bindings":[]},{"children":[{"children":[],"depth":2,"directives":[{"argument":"value","dependencies":["form.name"],"directive_name":"v-bind","expression":"form.name","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"input","dependencies":["updateField","name","event"],"directive_name":"v-on","expression":"updateField('name', $event)","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[{"dependencies":["form.name"],"expression":"form.name","san_strategy":"attr 绑定","source_attr":":value","target_attr":"value"}],"event_bindings":[{"arguments":["'name'","$event"],"element_tag":"input","event_name":"input","handler_expression":"updateField('name', $event)","handler_name":"updateField","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_form_2_input_0","san_event_syntax":"on-input=\"updateField\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_form_2_input_0","node_type":"element","parent_id":"root_section_0_form_2","path":"/section[0]/form[2]/input[0]","san_tag":"input","semantic_role":"","source_tag":"input","static_attrs":{"placeholder":"用户名"},"text_bindings":[]},{"children":[],"depth":2,"directives":[{"argument":"value","dependencies":["form.email"],"directive_name":"v-bind","expression":"form.email","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"input","dependencies":["updateField","email","event"],"directive_name":"v-on","expression":"updateField('email', $event)","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[{"dependencies":["form.email"],"expression":"form.email","san_strategy":"attr 绑定","source_attr":":value","target_attr":"value"}],"event_bindings":[{"arguments":["'email'","$event"],"element_tag":"input","event_name":"input","handler_expression":"updateField('email', $event)","handler_name":"updateField","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_form_2_input_1","san_event_syntax":"on-input=\"updateField\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_form_2_input_1","node_type":"element","parent_id":"root_section_0_form_2","path":"/section[0]/form[2]/input[1]","san_tag":"input","semantic_role":"","source_tag":"input","static_attrs":{"placeholder":"邮箱"},"text_bindings":[]},{"children":[],"depth":2,"directives":[{"argument":"value","dependencies":["form.age"],"directive_name":"v-bind","expression":"form.age","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"},{"argument":"input","dependencies":["updateField","age","event"],"directive_name":"v-on","expression":"updateField('age', $event)","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[{"dependencies":["form.age"],"expression":"form.age","san_strategy":"attr 绑定","source_attr":":value","target_attr":"value"}],"event_bindings":[{"arguments":["'age'","$event"],"element_tag":"input","event_name":"input","handler_expression":"updateField('age', $event)","handler_name":"updateField","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_form_2_input_2","san_event_syntax":"on-input=\"updateField\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_form_2_input_2","node_type":"element","parent_id":"root_section_0_form_2","path":"/section[0]/form[2]/input[2]","san_tag":"input","semantic_role":"","source_tag":"input","static_attrs":{"placeholder":"年龄","type":"number"},"text_bindings":[]},{"children":[],"depth":2,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_form_2_button_3","node_type":"element","parent_id":"root_section_0_form_2","path":"/section[0]/form[2]/button[3]","san_tag":"button","semantic_role":"primary","source_tag":"button","static_attrs":{"class":"primary","type":"submit"},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"验证并提交","san_text":"验证并提交"}]}],"depth":1,"directives":[{"argument":"submit","dependencies":["submit"],"directive_name":"v-on","expression":"submit","migration_note":"v-on 需要迁移到 San","modifiers":[],"san_equivalent":"on-event"}],"dynamic_attrs":[],"event_bindings":[{"arguments":[],"element_tag":"form","event_name":"submit","handler_expression":"submit","handler_name":"submit","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_form_2","san_event_syntax":"on-submit=\"submit\""}],"is_root":false,"is_void":false,"node_id":"root_section_0_form_2","node_type":"element","parent_id":"root_section_0","path":"/section[0]/form[2]","san_tag":"form","semantic_role":"","source_tag":"form","static_attrs":{},"text_bindings":[]},{"children":[{"children":[],"depth":2,"directives":[{"argument":"","dependencies":["error","errors"],"directive_name":"v-for","expression":"error in errors","migration_note":"v-for 需要迁移到 San","modifiers":[],"san_equivalent":"s-for"},{"argument":"key","dependencies":["error"],"directive_name":"v-bind","expression":"error","migration_note":"v-bind 需要迁移到 San","modifiers":[],"san_equivalent":"attr 绑定"}],"dynamic_attrs":[{"dependencies":["error"],"expression":"error","san_strategy":"attr 绑定","source_attr":":key","target_attr":"key"}],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_ul_3_li_0","node_type":"element","parent_id":"root_section_0_ul_3","path":"/section[0]/ul[3]/li[0]","san_tag":"li","semantic_role":"","source_tag":"li","static_attrs":{},"text_bindings":[{"dependencies":["error"],"expression":"error","is_interpolation":true,"raw_text":"{{error}}","san_text":"{{error}}"}]}],"depth":1,"directives":[{"argument":"","dependencies":["submitted","errors.length"],"directive_name":"v-if","expression":"submitted && errors.length","migration_note":"v-if 需要迁移到 San","modifiers":[],"san_equivalent":"s-if"}],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_ul_3","node_type":"element","parent_id":"root_section_0","path":"/section[0]/ul[3]","san_tag":"ul","semantic_role":"","source_tag":"ul","static_attrs":{},"text_bindings":[]},{"children":[],"depth":1,"directives":[{"argument":"","dependencies":["submitted","valid"],"directive_name":"v-if","expression":"submitted && valid","migration_note":"v-if 需要迁移到 San","modifiers":[],"san_equivalent":"s-if"}],"dynamic_attrs":[],"event_bindings":[],"is_root":false,"is_void":false,"node_id":"root_section_0_p_4","node_type":"element","parent_id":"root_section_0","path":"/section[0]/p[4]","san_tag":"p","semantic_role":"success","source_tag":"p","static_attrs":{"class":"success"},"text_bindings":[{"dependencies":[],"expression":null,"is_interpolation":false,"raw_text":"表单通过全部启用规则","san_text":"表单通过全部启用规则"}]}],"depth":0,"directives":[],"dynamic_attrs":[],"event_bindings":[],"is_root":true,"is_void":false,"node_id":"root_section_0","node_type":"element","parent_id":null,"path":"/section[0]","san_tag":"section","semantic_role":"form-rule-playground","source_tag":"section","static_attrs":{"class":"form-rule-playground"},"text_bindings":[]},"event_bindings":[{"arguments":["rule.id"],"element_tag":"input","event_name":"change","handler_expression":"toggleRule(rule.id)","handler_name":"toggleRule","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_div_1_label_0_input_0","san_event_syntax":"on-change=\"toggleRule\""},{"arguments":[],"element_tag":"form","event_name":"submit","handler_expression":"submit","handler_name":"submit","handler_type":"identifier","is_component_event":false,"modifiers":[],"node_id":"root_section_0_form_2","san_event_syntax":"on-submit=\"submit\""},{"arguments":["'name'","$event"],"element_tag":"input","event_name":"input","handler_expression":"updateField('name', $event)","handler_name":"updateField","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_form_2_input_0","san_event_syntax":"on-input=\"updateField\""},{"arguments":["'email'","$event"],"element_tag":"input","event_name":"input","handler_expression":"updateField('email', $event)","handler_name":"updateField","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_form_2_input_1","san_event_syntax":"on-input=\"updateField\""},{"arguments":["'age'","$event"],"element_tag":"input","event_name":"input","handler_expression":"updateField('age', $event)","handler_name":"updateField","handler_type":"method_call","is_component_event":false,"modifiers":[],"node_id":"root_section_0_form_2_input_2","san_event_syntax":"on-input=\"updateField\""}],"slot_distribution":[]}}
+
+--- Current San Code ---
+<template><section class="form-rule-playground"><h2>{{title}}</h2><div class="rule-strip" s-for="rule in rules trackby rule.id"><label><input type="checkbox" checked="{{isEnabled(rule.id, enabled)}}" on-change="toggleRule(rule.id)"/> {{rule.label}}</label></div><form on-submit="submit"><input placeholder="用户名" value="{{form.name}}" on-input="updateField('name', $event)"/><input placeholder="邮箱" value="{{form.email}}" on-input="updateField('email', $event)"/><input placeholder="年龄" type="number" value="{{form.age}}" on-input="updateField('age', $event)"/><button class="primary" type="submit">验证并提交</button></form><ul s-if="submitted && errors.length"><li s-for="error in errors trackby error">{{error}}</li></ul><p class="success" s-if="submitted && valid">表单通过全部启用规则</p></section></template><script>const san=require("san");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:"FormRulePlayground",dataTypes:{rules:DataTypes.array,title:DataTypes.string},initData(){return {
+rules: [{
+  "id": "email",
+  "label": "邮箱格式"
+}, {
+  "id": "adult",
+  "label": "年龄不少于 18"
+}, {
+  "id": "name",
+  "label": "用户名不少于 3 位"
+}],
+title: "账号规则测试",
+form:{name:"",email:"",age:18},enabled:["email","adult","name"],submitted:false}},computed:{errors(){const errors=[];if(this.data.get("enabled").indexOf("name")>=0&&this.data.get("form").name.trim().length<3)errors.push("用户名至少 3 位");if(this.data.get("enabled").indexOf("email")>=0&&this.data.get("form").email.indexOf("@")<0)errors.push("邮箱格式无效");if(this.data.get("enabled").indexOf("adult")>=0&&Number(this.data.get("form").age)<18)errors.push("年龄必须不少于 18");return errors;},valid(){return this.data.get("errors").length===0;}},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},updateField(field,event){this.data.set("form",Object.assign({},this.data.get("form"),{[field]:event.target.value}));this.data.set("submitted",false)},toggleRule(id){const list=this.data.get("enabled");this.data.set("enabled",list.indexOf(id)>=0?list.filter(item=>item!==id):list.concat(id))},isEnabled(id,enabled){return enabled.indexOf(id)>=0},submit(event){event.preventDefault();this.data.set("submitted",true);if(this.data.get("valid"))this.fire("submit",Object.assign({},this.data.get("form")));}});</script><style>.form-rule-playground{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}.form-rule-playground *{box-sizing:border-box}.form-rule-playground h2,.form-rule-playground h3,.form-rule-playground p{margin-top:0}.form-rule-playground button{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}.form-rule-playground button.primary{border-color:#dc2626;background:#dc2626;color:#fff}.form-rule-playground button:disabled{opacity:.45;cursor:not-allowed}.form-rule-playground input,.form-rule-playground select,.form-rule-playground textarea{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}.form-rule-playground .muted{color:#71808e;font-size:12px}.form-rule-playground .toolbar,.form-rule-playground .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rule-strip{display:flex;gap:10px;flex-wrap:wrap;padding:10px;background:#f8fafc}form{display:grid;grid-template-columns:1fr 1fr 100px auto;gap:8px;margin-top:12px}ul{color:#b91c1c}.success{color:#15803d}</style>
+
+--- Repair Report ---
+{
+  "validation": {
+    "errors": [
+      {
+        "code": "template_structure_mismatch",
+        "message": "SSM/target template projection differs.",
+        "severity": "",
+        "location": "",
+        "suggestion": "",
+        "details": {
+          "duplicate_count": 1,
+          "differences": {
+            "recorded_count": 2,
+            "unique_count": 2,
+            "examples": [
+              {
+                "actual": "div|class=rule-strip|directive:for|text:",
+                "expected": "div|class=rule-strip|text:",
+                "path": "root.0.1"
+              },
+              {
+                "actual": "label||text:@binding",
+                "expected": "label|directive:for|text:@binding",
+                "path": "root.0.1.0"
+              }
+            ],
+            "omitted_unique_count": 0
+          }
+        }
+      },
+      {
+        "code": "rendered_dom_mismatch",
+        "message": "Rendered DOM differs; preserve source structure and observable attributes.",
+        "severity": "",
+        "location": "",
+        "suggestion": "",
+        "details": {
+          "duplicate_count": 1,
+          "differences": {
+            "recorded_count": 12,
+            "unique_count": 12,
+            "examples": [
+              {
+                "actual": "input|type=checkbox",
+                "expected": "input|checked=|type=checkbox",
+                "path": "root.0.1.0.0"
+              },
+              {
+                "actual": null,
+                "expected": "label|",
+                "path": "root.0.1.1"
+              },
+              {
+                "actual": null,
+                "expected": "label|",
+                "path": "root.0.1.2"
+              },
+              {
+                "actual": "div|class=rule-strip",
+                "expected": "form|",
+                "path": "root.0.2"
+              },
+              {
+                "actual": "label|",
+                "expected": "input|placeholder=用户名|value=",
+                "path": "root.0.2.0"
+              },
+              {
+                "actual": "input|type=checkbox",
+                "expected": null,
+                "path": "root.0.2.0.0"
+              },
+              {
+                "actual": "#text:年龄不少于 18",
+                "expected": null,
+                "path": "root.0.2.0.1"
+              },
+              {
+                "actual": null,
+                "expected": "input|placeholder=邮箱|value=",
+                "path": "root.0.2.1"
+              },
+              {
+                "actual": null,
+                "expected": "input|placeholder=年龄|type=number|value=18",
+                "path": "root.0.2.2"
+              },
+              {
+                "actual": null,
+                "expected": "button|class=primary|type=submit",
+                "path": "root.0.2.3"
+              },
+              {
+                "actual": "div|class=rule-strip",
+                "expected": null,
+                "path": "root.0.3"
+              },
+              {
+                "actual": "form|",
+                "expected": null,
+                "path": "root.0.4"
+              }
+            ],
+            "omitted_unique_count": 0
+          },
+          "representation_differences": {
+            "recorded_count": 0,
+            "unique_count": 0,
+            "examples": [],
+            "omitted_unique_count": 0
+          },
+          "comparison_policy": {
+            "approved": false,
+            "limitations": [
+              "raw_DOM_and_attribute_presence_retained",
+              "unknown_dependencies_keep_strict_comparison",
+              "not_arbitrary_external_DOM_observer_equivalence"
+            ],
+            "operations": [
+              "empty_class_presence",
+              "html_class_token_whitespace_order_duplicates"
+            ],
+            "reasons": [
+              "source:dom_or_reflective_member",
+              "source:dynamic_member",
+              "source:reflective_property",
+              "source:unknown_member_call",
+              "target:dom_or_reflective_member",
+              "target:reflective_property",
+              "target:unknown_member_call"
+            ],
+            "scope": "comparison_only_self_contained_data_components_without_detected_DOM_or_CSS_attribute_observation",
+            "version": "class_serialization_v2"
+          },
+          "live_control_state": {
+            "differences": [
+              {
+                "actual": [
+                  "root.0.2.0.0",
+                  "input",
+                  "on",
+                  true,
+                  null
+                ],
+                "expected": [
+                  "root.0.1.1.0",
+                  "input",
+                  "on",
+                  true,
+                  null
+                ],
+                "kind": "control_path_changed"
+              },
+              {
+                "actual": [
+                  "root.0.3.0.0",
+                  "input",
+                  "on",
+                  true,
+                  null
+                ],
+                "expected": [
+                  "root.0.1.2.0",
+                  "input",
+                  "on",
+                  true,
+                  null
+                ],
+                "kind": "control_path_changed"
+              },
+              {
+                "actual": [
+                  "root.0.4.0",
+                  "input",
+                  "",
+                  false,
+                  null
+                ],
+                "expected": [
+                  "root.0.2.0",
+                  "input",
+                  "",
+                  false,
+                  null
+                ],
+                "kind": "control_path_changed"
+              },
+              {
+                "actual": [
+                  "root.0.4.1",
+                  "input",
+                  "",
+                  false,
+                  null
+                ],
+                "expected": [
+                  "root.0.2.1",
+                  "input",
+                  "",
+                  false,
+                  null
+                ],
+                "kind": "control_path_changed"
+              },
+              {
+                "actual": [
+                  "root.0.4.2",
+                  "input",
+                  "18",
+                  false,
+                  null
+                ],
+                "expected": [
+                  "root.0.2.2",
+                  "input",
+                  "18",
+                  false,
+                  null
+                ],
+                "kind": "control_path_changed"
+              },
+              {
+                "actual": [
+                  "root.0.4.3",
+                  "button",
+                  "",
+                  null,
+                  null
+                ],
+                "expected": [
+                  "root.0.2.3",
+                  "button",
+                  "",
+                  null,
+                  null
+                ],
+                "kind": "control_path_changed"
+              }
+            ],
+            "equal": false,
+            "paths_equal": false,
+            "scope": "captured_live_control_properties_not_attribute_equivalence",
+            "source_count": 7,
+            "target_count": 7,
+            "values_equal_in_order": true
+          }
+        }
+      },
+      {
+        "code": "rendered_control_position_mismatch",
+        "message": "Control paths differ; captured live values match in order. Inspect actual wrapper/structure changes.",
+        "severity": "",
+        "location": "",
+        "suggestion": "",
+        "details": {
+          "duplicate_count": 1,
+          "differences": {
+            "recorded_count": 6,
+            "unique_count": 6,
+            "examples": [
+              {
+                "actual": [
+                  "root.0.2.0.0",
+                  "input",
+                  "on",
+                  true,
+                  null
+                ],
+                "expected": [
+                  "root.0.1.1.0",
+                  "input",
+                  "on",
+                  true,
+                  null
+                ],
+                "kind": "control_path_changed"
+              },
+              {
+                "actual": [
+                  "root.0.3.0.0",
+                  "input",
+                  "on",
+                  true,
+                  null
+                ],
+                "expected": [
+                  "root.0.1.2.0",
+                  "input",
+                  "on",
+                  true,
+                  null
+                ],
+                "kind": "control_path_changed"
+              },
+              {
+                "actual": [
+                  "root.0.4.0",
+                  "input",
+                  "",
+                  false,
+                  null
+                ],
+                "expected": [
+                  "root.0.2.0",
+                  "input",
+                  "",
+                  false,
+                  null
+                ],
+                "kind": "control_path_changed"
+              },
+              {
+                "actual": [
+                  "root.0.4.1",
+                  "input",
+                  "",
+                  false,
+                  null
+                ],
+                "expected": [
+                  "root.0.2.1",
+                  "input",
+                  "",
+                  false,
+                  null
+                ],
+                "kind": "control_path_changed"
+              },
+              {
+                "actual": [
+                  "root.0.4.2",
+                  "input",
+                  "18",
+                  false,
+                  null
+                ],
+                "expected": [
+                  "root.0.2.2",
+                  "input",
+                  "18",
+                  false,
+                  null
+                ],
+                "kind": "control_path_changed"
+              },
+              {
+                "actual": [
+                  "root.0.4.3",
+                  "button",
+                  "",
+                  null,
+                  null
+                ],
+                "expected": [
+                  "root.0.2.3",
+                  "button",
+                  "",
+                  null,
+                  null
+                ],
+                "kind": "control_path_changed"
+              }
+            ],
+            "omitted_unique_count": 0
+          }
+        }
+      }
+    ],
+    "warnings": []
+  },
+  "visual_eval": {
+    "errors": [
+      {
+        "code": "visual_mismatch",
+        "message": "Repair observed visual differences; original thresholds still apply.",
+        "severity": "",
+        "location": "",
+        "suggestion": "",
+        "details": {
+          "ui_restoration": 83.08653130487606,
+          "different_pixel_ratio": 0.014077256944444444,
+          "ssim": 0.9547923648795724,
+          "styles": {
+            "similarity": 0.28846153846153844,
+            "compared_properties": 312,
+            "matching": "child_index_path",
+            "upstream_truncated": false,
+            "recorded_difference_count": 222,
+            "property_group_count": 13,
+            "groups": [
+              {
+                "property": "backgroundColor",
+                "count": 18,
+                "kinds": {
+                  "target_missing": 7,
+                  "changed": 2,
+                  "source_missing": 9
+                },
+                "examples": [
+                  {
+                    "path": "root.0.1.1",
+                    "property": "backgroundColor",
+                    "source": "rgba(0, 0, 0, 0)",
+                    "target": null
+                  },
+                  {
+                    "path": "root.0.1.1.0",
+                    "property": "backgroundColor",
+                    "source": "rgba(0, 0, 0, 0)",
+                    "target": null
+                  }
+                ]
+              },
+              {
+                "property": "color",
+                "count": 17,
+                "kinds": {
+                  "target_missing": 7,
+                  "changed": 1,
+                  "source_missing": 9
+                },
+                "examples": [
+                  {
+                    "path": "root.0.1.1",
+                    "property": "color",
+                    "source": "rgb(36, 49, 61)",
+                    "target": null
+                  },
+                  {
+                    "path": "root.0.1.1.0",
+                    "property": "color",
+                    "source": "rgb(0, 0, 0)",
+                    "target": null
+                  }
+                ]
+              },
+              {
+                "property": "display",
+                "count": 17,
+                "kinds": {
+                  "target_missing": 7,
+                  "changed": 1,
+                  "source_missing": 9
+                },
+                "examples": [
+                  {
+                    "path": "root.0.1.1",
+                    "property": "display",
+                    "source": "block",
+                    "target": null
+                  },
+                  {
+                    "path": "root.0.1.1.0",
+                    "property": "display",
+                    "source": "inline-block",
+                    "target": null
+                  }
+                ]
+              },
+              {
+                "property": "fontFamily",
+                "count": 16,
+                "kinds": {
+                  "target_missing": 7,
+                  "source_missing": 9
+                },
+                "examples": [
+                  {
+                    "path": "root.0.1.1",
+                    "property": "fontFamily",
+                    "source": "Arial, sans-serif",
+                    "target": null
+                  },
+                  {
+                    "path": "root.0.1.1.0",
+                    "property": "fontFamily",
+                    "source": "Arial, sans-serif",
+                    "target": null
+                  }
+                ]
+              },
+              {
+                "property": "fontSize",
+                "count": 16,
+                "kinds": {
+                  "target_missing": 7,
+                  "source_missing": 9
+                },
+                "examples": [
+                  {
+                    "path": "root.0.1.1",
+                    "property": "fontSize",
+                    "source": "16px",
+                    "target": null
+                  },
+                  {
+                    "path": "root.0.1.1.0",
+                    "property": "fontSize",
+                    "source": "16px",
+                    "target": null
+                  }
+                ]
+              },
+              {
+                "property": "fontWeight",
+                "count": 16,
+                "kinds": {
+                  "target_missing": 7,
+                  "source_missing": 9
+                },
+                "examples": [
+                  {
+                    "path": "root.0.1.1",
+                    "property": "fontWeight",
+                    "source": "400",
+                    "target": null
+                  },
+                  {
+                    "path": "root.0.1.1.0",
+                    "property": "fontWeight",
+                    "source": "400",
+                    "target": null
+                  }
+                ]
+              },
+              {
+                "property": "height",
+                "count": 20,
+                "kinds": {
+                  "changed": 4,
+                  "target_missing": 7,
+                  "source_missing": 9
+                },
+                "examples": [
+                  {
+                    "path": "root",
+                    "property": "height",
+                    "source": "188.906px",
+                    "target": "276.906px"
+                  },
+                  {
+                    "path": "root.0",
+                    "property": "height",
+                    "source": "188.906px",
+                    "target": "276.906px"
+                  }
+                ]
+              },
+              {
+                "property": "marginLeft",
+                "count": 16,
+                "kinds": {
+                  "target_missing": 7,
+                  "source_missing": 9
+                },
+                "examples": [
+                  {
+                    "path": "root.0.1.1",
+                    "property": "marginLeft",
+                    "source": "0px",
+                    "target": null
+                  },
+                  {
+                    "path": "root.0.1.1.0",
+                    "property": "marginLeft",
+                    "source": "4px",
+                    "target": null
+                  }
+                ]
+              },
+              {
+                "property": "marginTop",
+                "count": 17,
+                "kinds": {
+                  "target_missing": 7,
+                  "changed": 1,
+                  "source_missing": 9
+                },
+                "examples": [
+                  {
+                    "path": "root.0.1.1",
+                    "property": "marginTop",
+                    "source": "0px",
+                    "target": null
+                  },
+                  {
+                    "path": "root.0.1.1.0",
+                    "property": "marginTop",
+                    "source": "3px",
+                    "target": null
+                  }
+                ]
+              },
+              {
+                "property": "paddingLeft",
+                "count": 18,
+                "kinds": {
+                  "target_missing": 7,
+                  "changed": 2,
+                  "source_missing": 9
+                },
+                "examples": [
+                  {
+                    "path": "root.0.1.1",
+                    "property": "paddingLeft",
+                    "source": "0px",
+                    "target": null
+                  },
+                  {
+                    "path": "root.0.1.1.0",
+                    "property": "paddingLeft",
+                    "source": "0px",
+                    "target": null
+                  }
+                ]
+              },
+              {
+                "property": "paddingTop",
+                "count": 18,
+                "kinds": {
+                  "target_missing": 7,
+                  "changed": 2,
+                  "source_missing": 9
+                },
+                "examples": [
+                  {
+                    "path": "root.0.1.1",
+                    "property": "paddingTop",
+                    "source": "0px",
+                    "target": null
+                  },
+                  {
+                    "path": "root.0.1.1.0",
+                    "property": "paddingTop",
+                    "source": "0px",
+                    "target": null
+                  }
+                ]
+              },
+              {
+                "property": "position",
+                "count": 16,
+                "kinds": {
+                  "target_missing": 7,
+                  "source_missing": 9
+                },
+                "examples": [
+                  {
+                    "path": "root.0.1.1",
+                    "property": "position",
+                    "source": "static",
+                    "target": null
+                  },
+                  {
+                    "path": "root.0.1.1.0",
+                    "property": "position",
+                    "source": "static",
+                    "target": null
+                  }
+                ]
+              },
+              {
+                "property": "width",
+                "count": 17,
+                "kinds": {
+                  "target_missing": 7,
+                  "changed": 1,
+                  "source_missing": 9
+                },
+                "examples": [
+                  {
+                    "path": "root.0.1.1",
+                    "property": "width",
+                    "source": "126.688px",
+                    "target": null
+                  },
+                  {
+                    "path": "root.0.1.1.0",
+                    "property": "width",
+                    "source": "13px",
+                    "target": null
+                  }
+                ]
+              }
+            ],
+            "omitted_property_groups": [],
+            "sampling_policy": "at_most_two_recorded_paths_per_property_not_a_quality_verdict"
+          },
+          "interaction_counts": {}
+        }
+      }
+    ],
+    "warnings": [],
+    "dom_compare": {}
+  }
+}
+
+Source method interface preservation: retain callable parent methods even when unused by the current template or lifecycle. A renamed body alone does not prove the original public interface is retained; preserve a callable wrapper where appropriate. San reserved-name collisions require a proven mapping, never overwrite the San initData factory. Do not add UI/lifecycle calls to previously unreferenced methods, including permission requests.
+Source method names: [
+  "setValue",
+  "emitEvent",
+  "updateField",
+  "toggleRule",
+  "isEnabled",
+  "submit"
+]

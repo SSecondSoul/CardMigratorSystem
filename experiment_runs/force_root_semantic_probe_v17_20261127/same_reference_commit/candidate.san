@@ -1,0 +1,4 @@
+<template><main><button on-click="change">change</button><span>{{rows[0].active}}</span><b>{{count}}</b><small>{{notices}}</small></main></template>
+<script>const san=require('san');module.exports=san.defineComponent({initData(){return {rows:[{id:1,active:false}],notices:0}},
+computed:{count(){return this.data.get('rows').filter(row=>row.active).length}},
+change(){const rows=this.data.get('rows');const row=rows.find(row=>row.id===1);row.active=!row.active;this.data.set('rows',rows)}})</script><style></style>

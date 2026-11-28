@@ -1,0 +1,28 @@
+{
+  "code": "<template><label class=\"text-length-gauge\"><span class=\"gauge-title\">{{label}}</span><textarea maxlength=\"{{maxLength}}\" value=\"{{text}}\" VALUE=\"{{text}}\" on-input=\"updateText\"></textarea><span class=\"gauge-meta\">\u8fd8\u53ef\u8f93\u5165 {{remaining}} \u5b57</span><span class=\"gauge-track\"><span class=\"gauge-fill\" style=\"{{'width: ' + progress + '%'}}\"></span></span></label></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"TextLengthGauge\",dataTypes:{label:DataTypes.string,initialText:DataTypes.string,maxLength:DataTypes.number},initData(){return {\nlabel: '\u6458\u8981',\ninitialText: '',\nmaxLength: 80,\ntext:\"\"}},inited(){\n  this.data.set(\"text\", this.data.get(\"initialText\").slice(0, this.data.get(\"maxLength\")));\n},computed:{remaining(){return Math.max(0,this.data.get(\"maxLength\")-this.data.get(\"text\").length)},progress(){return Math.round((this.data.get(\"text\").length/this.data.get(\"maxLength\"))*100)}},updateText(event){this.data.set(\"text\",event.target.value)}});</script><style>.text-length-gauge { width: 320px; display: grid; gap: 9px; padding: 18px; border: 1px solid #d7dce2; border-radius: 5px; background: #ffffff; color: #1f2937; font-family: Arial, sans-serif; }\n.gauge-title { font-weight: 700; }\n.text-length-gauge textarea { min-height: 72px; resize: vertical; padding: 10px; border: 1px solid #9ca3af; border-radius: 4px; font: inherit; }\n.gauge-meta { text-align: right; color: #64748b; font-size: 12px; }\n.gauge-track { height: 6px; overflow: hidden; background: #e5e7eb; }\n.gauge-fill { display: block; height: 100%; background: #0369a1; transition: width 0.2s ease; }\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/10ccee8965384fd5abcc8cf8bbfb5d97/revisions/1.san",
+    "sha256": "41fd8ed881151988ce25369b6f5b44d29ec4ff6de55089598ee56d026f720be1"
+  },
+  "number": 1,
+  "origin": "rule_repair",
+  "parent": "4fd2ceaaff0c5b6ec3429d9e0e686af57342d3236f7db0e1811f3375cdd412cf",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 137,
+      "replacement": " VALUE=\"{{text}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 137
+    },
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    [
+      "bounded_ast_semantics",
+      "restored_source_pure_prop_data_initialization_phase"
+    ]
+  ]
+}

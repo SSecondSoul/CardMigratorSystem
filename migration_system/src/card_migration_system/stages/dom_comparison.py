@@ -80,7 +80,25 @@ def proven_initialization_runtime_recovery(previous,candidate):
         'source_pure_data_initialization_runtime_recovery_v1','restored_source_pure_prop_data_initialization_phase')
 
 
-def _proven_source_runtime_recovery(previous,candidate,field,contract,change):
+def proven_default_render_recovery(previous,candidate):
+    """Only the entire pure default proposal can reveal an old control path issue.
+
+    No runtime exception is necessary: an absent array default can simply render
+    no controls. Do not certify the wrapper/position, erase its diagnostic or
+    permit any other template/script/style edit through this refinement.
+    """
+    x=previous.get('default_recovery_binding') or {}
+    a,b=previous.get('initial_control_state',{}),candidate.get('initial_control_state',{})
+    return bool(_proven_source_runtime_recovery(previous,candidate,'default_recovery_binding',
+        'source_prop_defaults_runtime_recovery_v1','restored_source_parent_prop_defaults',compile_before='pass')
+        and set(x.get('changes',[])) <= {'restored_source_parent_prop_defaults','restored_source_parent_prop_schema'}
+        and previous.get('control_gate_evidence',{}).get('complete') is True
+        and 'missing_prop_defaults' in {d.get('code') for d in previous.get('diagnostics',[])}
+        and a.get('source_count')==b.get('source_count')==b.get('target_count')
+        and type(a.get('target_count')) is int and a['target_count']<b['target_count'])
+
+
+def _proven_source_runtime_recovery(previous,candidate,field,contract,change,*,compile_before='fail'):
     x,y=previous.get(field) or {},candidate.get(field) or {}
     a,b=previous.get('control_gate_evidence',{}),candidate.get('control_gate_evidence',{})
     controls=candidate.get('initial_control_state',{})
@@ -91,7 +109,7 @@ def _proven_source_runtime_recovery(previous,candidate,field,contract,change):
         and change in x.get('changes',[])
         and y.get('changes')==[] and x.get('normalized_sha256')==y.get('code_sha256')==y.get('normalized_sha256')
         and x.get('code_sha256')!=y.get('code_sha256')
-        and previous['dimensions'].get('compile_runtime')=='fail' and candidate['dimensions'].get('compile_runtime')=='pass'
+        and previous['dimensions'].get('compile_runtime')==compile_before and candidate['dimensions'].get('compile_runtime')=='pass'
         and previous['dimensions'].get('source_baseline')==candidate['dimensions'].get('source_baseline')=='pass'
         and a.get('source_snapshot') and a['source_snapshot']==b.get('source_snapshot') and b.get('complete') is True
         and controls.get('equal') is False and controls.get('values_equal_in_order') is True

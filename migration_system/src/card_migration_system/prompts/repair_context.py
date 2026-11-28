@@ -11,7 +11,7 @@ import json
 
 from ..application.service import ServiceError
 
-POLICY='repair-evidence-projection-v1'
+POLICY='repair-evidence-projection-v3'
 
 
 def encoded(value):
@@ -126,10 +126,52 @@ SCRIPT_CODES={'source_semantic_analysis_unavailable','source_data_initialization
 REACTIVE_CODES={'source_data_initialization_phase_not_landed','hidden_template_reactive_dependency','source_render_dependency_not_landed',
     'invalid_san_computed_instance_method_call','nested_state_mutation'}
 
+# A missing rendered branch/text/control can come from initialization or a
+# computed value, not merely markup. Keep those source causes available to the
+# model without mechanically resending styles or unrelated SSM sections.
+STATE_RENDER_CODES={'rendered_dom_mismatch','rendered_control_state_mismatch',
+    'rendered_control_position_mismatch','representative_interaction_mismatch'}
+SCRIPT_CODES |= STATE_RENDER_CODES
+REACTIVE_CODES |= STATE_RENDER_CODES | {'source_dynamic_assignment_unproven'}
+TEMPLATE_CODES |= {'source_dynamic_assignment_unproven'}
+
+# Explicit detector vocabulary, not component names or arbitrary prefix matches.
+# These findings were already emitted by the production validators, but v2
+# treated them as future/unknown errors and mechanically resent every SSM table.
+TEMPLATE_RUNTIME_CODES={
+    'invalid_component_prop_two_way_binding','invalid_dynamic_attribute_binding',
+    'invalid_san_event_handler_syntax','missing_self_click_guard',
+    'unsupported_san_inline_template_member_call','invalid_san_template_data_store_access',
+    'invalid_san_inline_event_payload',
+    'invalid_san_inline_event_assignment','unsupported_san_inline_template_math_global',
+    'missing_component_registration','unresolved_component_registration',
+}
+SOURCE_BEHAVIOR_CODES={
+    'source_filter_method_not_landed','source_record_update_not_landed',
+    'source_shared_record_projection_not_landed','source_render_call_not_landed',
+    'source_computed_collection_not_landed','source_array_transaction_not_landed',
+    'source_child_factory_not_landed','source_child_watch_not_landed',
+    'source_parent_watch_not_landed','source_parent_watch_dynamic_key_unproven',
+    'source_parent_watch_exception_policy_unproven','source_native_drag_not_landed',
+    'source_computed_option_not_landed',
+}
+INITIALIZATION_CODES={
+    'missing_prop_dependent_initialization','missing_watch_migration',
+    'watch_registration_not_in_lifecycle','vue_methods_wrapper','vue_this_state',
+    'invalid_san_computed_direct_access','target_browser_error',
+    'reserved_init_data_method_collision',
+}
+SYNTAX_CODES={'target_sfc_syntax_error','target_template_syntax_error',
+              'target_script_syntax_error','target_sfc_shape_error'}
+STYLE_CODES={'san_style_scoped'}
+TEMPLATE_CODES |= TEMPLATE_RUNTIME_CODES | SOURCE_BEHAVIOR_CODES | INITIALIZATION_CODES | SYNTAX_CODES
+SCRIPT_CODES |= TEMPLATE_RUNTIME_CODES | SOURCE_BEHAVIOR_CODES | INITIALIZATION_CODES | SYNTAX_CODES
+REACTIVE_CODES |= TEMPLATE_RUNTIME_CODES | SOURCE_BEHAVIOR_CODES | INITIALIZATION_CODES
+
 
 def relevant_ssm(ssm,evaluation):
     codes={item.get('code','') for item in evaluation.get('diagnostics',[])}
-    known=TEMPLATE_CODES|SCRIPT_CODES|{'visual_mismatch'}
+    known=TEMPLATE_CODES|SCRIPT_CODES|STYLE_CODES|{'visual_mismatch'}
     unknown=sorted(codes-known)
     if not codes or unknown:
         return deepcopy(ssm),{'selection':'full_ssm_fallback','reason':'unknown_or_absent_error_codes',

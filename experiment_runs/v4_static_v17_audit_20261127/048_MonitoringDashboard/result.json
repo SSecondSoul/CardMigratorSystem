@@ -1,0 +1,81 @@
+{
+  "diagnostics": [
+    {
+      "code": "invalid_san_event_handler_syntax",
+      "location": "template",
+      "message": "San templates contain 1 invalid event binding(s).",
+      "severity": "error",
+      "suggestion": "Replace empty on-* handlers with named methods; use San value modifiers such as on-click=\"stop:handleClick\", not on-click.stop; move direct state assignments into handlers using this.data.set(...)."
+    },
+    {
+      "code": "missing_inline_prop_dependent_initialization",
+      "location": "script",
+      "message": "以下内联子组件缺少初始 prop 派生状态：SettingsForm.localSettings <- settings",
+      "severity": "error",
+      "suggestion": "San initData 返回稳定默认值；在子组件 inited() 注册 this.watch 之前，用 this.data.get('prop') 读取初始 prop，调用原有拷贝逻辑，再 this.data.set('field', value)。保留 watcher 处理后续 prop 变化。"
+    },
+    {
+      "code": "missing_self_click_guard",
+      "location": "template",
+      "message": "San click handlers on source @click.self overlays are unguarded: [('modal-overlay', 49)]",
+      "severity": "error",
+      "suggestion": "Guard with event.target === event.currentTarget; inner clicks must not close the overlay."
+    },
+    {
+      "code": "invalid_san_computed_instance_method_call",
+      "location": "script",
+      "message": "San computed callbacks call component methods unavailable in their computed context: getX, getY",
+      "severity": "error",
+      "suggestion": "Move reusable calculations to pure functions and pass this.data.get(...) values explicitly; do not call this.method(...) inside computed."
+    },
+    {
+      "code": "reserved_init_data_method_collision",
+      "location": "script",
+      "message": "The source defines a business method named initData, but the San component calls this.initData(), which resolves to San's state factory rather than that business method.",
+      "severity": "error",
+      "suggestion": "Rename the Vue business method, update its calls, and keep mounted behavior in attached()."
+    },
+    {
+      "code": "nested_state_mutation",
+      "location": "script",
+      "message": "方法 acknowledgeAlert(...) 直接修改了来自 San data 的对象或数组引用：activeAlerts。原地修改可能绕过响应式更新。",
+      "severity": "error",
+      "suggestion": "使用 map、filter、concat、Object.assign({}, ...) 或对象展开创建新对象/数组，然后通过 this.data.set(...) 写回 activeAlerts；不要直接修改其属性或调用 push/splice。"
+    },
+    {
+      "code": "nested_state_mutation",
+      "location": "script",
+      "message": "方法 resolveAlert(...) 直接修改了来自 San data 的对象或数组引用：activeAlerts。原地修改可能绕过响应式更新。",
+      "severity": "error",
+      "suggestion": "使用 map、filter、concat、Object.assign({}, ...) 或对象展开创建新对象/数组，然后通过 this.data.set(...) 写回 activeAlerts；不要直接修改其属性或调用 push/splice。"
+    },
+    {
+      "code": "dom_child_order_mismatch",
+      "location": "template",
+      "message": "San 模板改变了 Vue 节点的直接子节点顺序：/div[2]/div[1]/div[0]/: Vue h3 / San div; /div[3]/div[1]/div[1]/: Vue log-list / San div。",
+      "severity": "error",
+      "suggestion": "保持 Vue 原始 DOM 子节点顺序，尤其是 input/checkbox 与相邻文字、百分号、label 文本的先后关系；不要依赖 CSS 排序替代 DOM 顺序。"
+    },
+    {
+      "code": "lifecycle_behavior_not_landed",
+      "location": "script",
+      "message": "以下生命周期行为未完整迁移：mounted -> attached: 调用方法 initData()。",
+      "severity": "error",
+      "suggestion": "在对应 San 生命周期中保留源钩子的状态初始化、方法调用和定时器创建/清理；不要只保留空的 inited/attached/disposed 方法。"
+    },
+    {
+      "code": "missing_watch_migration",
+      "location": "script",
+      "message": "以下 watch 未在 San script 中找到 this.watch 对应：settings。",
+      "severity": "error",
+      "suggestion": "在 San inited/attached 中使用 this.watch 迁移 Vue watch，或确认逻辑已等价处理。"
+    }
+  ],
+  "historical_passed": false,
+  "sample_id": "MonitoringDashboard",
+  "scope": "syntax_static_only",
+  "static_passed": false,
+  "syntax_after": "pass",
+  "syntax_before": "pass",
+  "syntax_changes": []
+}

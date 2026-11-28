@@ -1,0 +1,208 @@
+{
+  "entityTests": [
+    {
+      "status": "parsed",
+      "template": "<div title=\"{{'a&quot;b'}}\"></div>",
+      "tree": {
+        "children": [
+          {
+            "children": [],
+            "directives": {},
+            "events": [],
+            "props": [
+              {
+                "expr": {
+                  "type": 1,
+                  "value": "a&quot;b"
+                },
+                "name": "title"
+              }
+            ],
+            "tagName": "div"
+          }
+        ],
+        "directives": {},
+        "events": [],
+        "props": []
+      }
+    },
+    {
+      "error": "[SAN FATAL] expect an ident: &#39;a&quot;b&#39;",
+      "status": "fail",
+      "template": "<div title=\"{{&#39;a&quot;b&#39;}}\"></div>"
+    }
+  ],
+  "observations": [
+    {
+      "after": {
+        "script": "pass",
+        "templates": [
+          {
+            "cooked": "<div title=\"{{'a\"b'}}\"></div>",
+            "error": "[SAN ERROR] ROOT is closed with div",
+            "status": "fail"
+          }
+        ]
+      },
+      "after_code": "<template><section/></template><script>const san=require(\"san\");const Child=san.defineComponent({template:`<div title=\"{{'a\\x22b'}}\"></div>`});module.exports=san.defineComponent({})</script>",
+      "before": {
+        "script": "pass",
+        "templates": [
+          {
+            "cooked": "<div title=\"{{'a\"b'}}\"></div>",
+            "error": "[SAN ERROR] ROOT is closed with div",
+            "status": "fail"
+          }
+        ]
+      },
+      "before_code": "<template><section/></template><script>const san=require(\"san\");const Child=san.defineComponent({template:`<div title=\"{{'a\"b'}}\"></div>`});module.exports=san.defineComponent({})</script>",
+      "current_inspector_after": {
+        "diagnostic_count": 0,
+        "diagnostic_limit": 128,
+        "diagnostics": [],
+        "overflow": false,
+        "policy": "target_syntax_first_v1",
+        "status": "pass"
+      },
+      "current_inspector_before": {
+        "diagnostic_count": 1,
+        "diagnostic_limit": 128,
+        "diagnostics": [
+          {
+            "code": "target_template_syntax_error",
+            "excerpt": "te><section/></template><script>const san=require(\"san\");const Child=san.defineComponent({template:`<div title=\"{{'a\"b'}}\"></div>`});module.exports=san.defineComponent({})</script>",
+            "location": {
+              "column": 108,
+              "line": 1,
+              "offset": 107
+            },
+            "location_precision": "template_block_start",
+            "message": "[SAN ERROR] ROOT is closed with div"
+          }
+        ],
+        "overflow": false,
+        "policy": "target_syntax_first_v1",
+        "status": "fail"
+      },
+      "name": "backtick_value_quote",
+      "plans": [
+        {
+          "end": 126,
+          "replacement": "'a\\x22b'",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 121
+        }
+      ]
+    },
+    {
+      "after": {
+        "error": "Unexpected token, expected \",\" (1:83)",
+        "script": "fail",
+        "templates": []
+      },
+      "after_code": "<template><section/></template><script>const san=require(\"san\");const Child=san.defineComponent({template:'<div title=\"{{'yes'}}\"></div>'});module.exports=san.defineComponent({})</script>",
+      "before": {
+        "script": "pass",
+        "templates": [
+          {
+            "cooked": "<div title=\"{{\"yes\"}}\"></div>",
+            "error": "[SAN ERROR] ROOT is closed with div",
+            "status": "fail"
+          }
+        ]
+      },
+      "before_code": "<template><section/></template><script>const san=require(\"san\");const Child=san.defineComponent({template:'<div title=\"{{\"yes\"}}\"></div>'});module.exports=san.defineComponent({})</script>",
+      "current_inspector_after": {
+        "diagnostic_count": 1,
+        "diagnostic_limit": 128,
+        "diagnostics": [
+          {
+            "code": "target_script_syntax_error",
+            "excerpt": "template><script>const san=require(\"san\");const Child=san.defineComponent({template:'<div title=\"{{'yes'}}\"></div>'});module.exports=san.defineComponent({})</script>",
+            "location": {
+              "column": 123,
+              "line": 1,
+              "offset": 122
+            },
+            "location_precision": "exact",
+            "message": "Unexpected token, expected \",\" (1:83)"
+          }
+        ],
+        "overflow": false,
+        "policy": "target_syntax_first_v1",
+        "status": "fail"
+      },
+      "current_inspector_before": {
+        "diagnostic_count": 1,
+        "diagnostic_limit": 128,
+        "diagnostics": [
+          {
+            "code": "target_template_syntax_error",
+            "excerpt": "te><section/></template><script>const san=require(\"san\");const Child=san.defineComponent({template:'<div title=\"{{\"yes\"}}\"></div>'});module.exports=san.defineComponent({})</script>",
+            "location": {
+              "column": 108,
+              "line": 1,
+              "offset": 107
+            },
+            "location_precision": "template_block_start",
+            "message": "[SAN ERROR] ROOT is closed with div"
+          }
+        ],
+        "overflow": false,
+        "policy": "target_syntax_first_v1",
+        "status": "fail"
+      },
+      "name": "single_js_literal",
+      "plans": [
+        {
+          "end": 126,
+          "replacement": "'yes'",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 121
+        }
+      ]
+    },
+    {
+      "after": {
+        "script": "pass",
+        "templates": [
+          {
+            "cooked": "<div>\n<span>broken</div>",
+            "error": "[SAN ERROR] ROOT>div>span is closed with div",
+            "status": "fail"
+          }
+        ]
+      },
+      "after_code": "<template><section/></template><script>const san=require(\"san\");const Child=san.defineComponent({template:`<div>\\n<span>broken</div>`});module.exports=san.defineComponent({})</script>",
+      "before": {
+        "script": "pass",
+        "templates": [
+          {
+            "cooked": "<div>\n<span>broken</div>",
+            "error": "[SAN ERROR] ROOT>div>span is closed with div",
+            "status": "fail"
+          }
+        ]
+      },
+      "before_code": "<template><section/></template><script>const san=require(\"san\");const Child=san.defineComponent({template:`<div>\\n<span>broken</div>`});module.exports=san.defineComponent({})</script>",
+      "current_inspector_after": {
+        "diagnostic_count": 0,
+        "diagnostic_limit": 128,
+        "diagnostics": [],
+        "overflow": false,
+        "policy": "target_syntax_first_v1",
+        "status": "pass"
+      },
+      "current_inspector_before": {
+        "diagnostic_count": 0,
+        "diagnostic_limit": 128,
+        "diagnostics": [],
+        "overflow": false,
+        "policy": "target_syntax_first_v1",
+        "status": "pass"
+      },
+      "name": "escaped_invalid_child",
+      "plans": []
+    }
+  ]
+}

@@ -1336,7 +1336,7 @@ class RepairStage:
         for item in component_items:
             if not isinstance(item, dict):
                 continue
-            tag = item.get("registered_name") or item.get("name") or ""
+            tag = item.get("registered_tag") or item.get("registered_name") or item.get("name") or ""
             source_name = item.get("source_name") or ""
             if not tag or not source_name:
                 return code

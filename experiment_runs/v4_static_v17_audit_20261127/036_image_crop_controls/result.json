@@ -1,0 +1,109 @@
+{
+  "diagnostics": [
+    {
+      "code": "source_dynamic_assignment_unproven",
+      "details": {
+        "arbitrary_key_semantics_proven": false,
+        "caller_mappings": [
+          {
+            "caller": "inited",
+            "status": "unproven"
+          },
+          {
+            "caller": "update",
+            "status": "unproven"
+          },
+          {
+            "caller": "toggleLock",
+            "status": "complete_caller_with_preserved_helper"
+          },
+          {
+            "caller": "reset",
+            "status": "complete_caller_with_preserved_helper"
+          }
+        ],
+        "calls": {
+          "source": [
+            {
+              "caller": "inited",
+              "key": "crop",
+              "line": 33
+            },
+            {
+              "caller": "update",
+              "key": "crop",
+              "line": 39
+            },
+            {
+              "caller": "toggleLock",
+              "key": "locked",
+              "line": 42
+            },
+            {
+              "caller": "reset",
+              "key": "crop",
+              "line": 45
+            }
+          ],
+          "target": [
+            {
+              "caller": "inited",
+              "form": "inlined_data_set",
+              "key": "crop",
+              "line": 1
+            },
+            {
+              "caller": "inited",
+              "form": "inlined_data_set",
+              "key": "crop",
+              "line": 1
+            },
+            {
+              "caller": "update",
+              "key": "crop",
+              "line": 1
+            },
+            {
+              "caller": "toggleLock",
+              "key": "locked",
+              "line": 1
+            },
+            {
+              "caller": "reset",
+              "key": "crop",
+              "line": 1
+            }
+          ]
+        },
+        "contract": "source_internal_declared_state_assignment_v1",
+        "limitations": [
+          "not_arbitrary_external_public_key_equivalence",
+          "surrounding_call_timing_values_and_other_methods_checked_separately"
+        ],
+        "parameter_flows": [],
+        "refusals": [
+          "caller_body_not_source_matched:inited",
+          "caller_body_not_source_matched:update",
+          "caller_key_multiplicity_mismatch",
+          "source:unknown_this_owner"
+        ],
+        "source_keys": [
+          "crop",
+          "locked"
+        ],
+        "status": "unproven"
+      },
+      "location": "script.methods.setValue",
+      "message": "Dynamic setter is unproven even under the source-internal declared-state contract: caller_body_not_source_matched:inited, caller_body_not_source_matched:update, caller_key_multiplicity_mismatch, source:unknown_this_owner. Do not waive unknown calls or claim arbitrary public-key equivalence.",
+      "severity": "error",
+      "suggestion": "Preserve proven source lifecycle, watcher and method interface contracts; do not invent triggers or duplicate startup calls."
+    }
+  ],
+  "historical_passed": false,
+  "sample_id": "image_crop_controls",
+  "scope": "syntax_static_only",
+  "static_passed": false,
+  "syntax_after": "pass",
+  "syntax_before": "pass",
+  "syntax_changes": []
+}

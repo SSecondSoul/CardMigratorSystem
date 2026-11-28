@@ -66,9 +66,11 @@ class InitializationPhaseTests(unittest.TestCase):
         self.assertIn('script',selected);self.assertIn('binding_graph',selected);self.assertNotIn('styles',selected)
 
     def test_shared_generation_and_repair_contract_explains_eager_order_not_empty_final_state(self):
-        self.assertEqual(POLICY,'san-shared-generation-repair-v6')
+        self.assertEqual(POLICY,'san-shared-generation-repair-v8')
         self.assertIn('computed BEFORE inited',CONSTRAINTS)
         self.assertIn('not the final source initialization',CONSTRAINTS)
+        self.assertIn('Quote every dynamic or two-way HTML attribute',CONSTRAINTS)
+        self.assertIn('A watchers object is not a registered San watcher',CONSTRAINTS)
 
     def test_unavailable_source_analyzer_is_failure_not_silent_empty_findings(self):
         script='''import json,sys,tempfile

@@ -1,0 +1,44 @@
+test_complete_source_method_proves_parameter_value_and_property_order (test_quoted_shorthand_v17.QuotedShorthandTests.test_complete_source_method_proves_parameter_value_and_property_order) ... FAIL
+test_different_body_payload_capture_native_shadow_and_valid_strings_are_not_guessed (test_quoted_shorthand_v17.QuotedShorthandTests.test_different_body_payload_capture_native_shadow_and_valid_strings_are_not_guessed) ... ok
+test_different_method_field_and_parameter_names_do_not_change_the_rule (test_quoted_shorthand_v17.QuotedShorthandTests.test_different_method_field_and_parameter_names_do_not_change_the_rule) ... FAIL
+test_real_browser_click_keeps_record_text_and_count (test_quoted_shorthand_v17.QuotedShorthandTests.test_real_browser_click_keeps_record_text_and_count) ... FAIL
+
+======================================================================
+FAIL: test_complete_source_method_proves_parameter_value_and_property_order (test_quoted_shorthand_v17.QuotedShorthandTests.test_complete_source_method_proves_parameter_value_and_property_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_quoted_shorthand_v17.py", line 22, in test_complete_source_method_proves_parameter_value_and_property_order
+    r=self.norm();self.assertEqual(r['after']['status'],'pass',r)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': '<template><main><button on-click="append(\'hello\')">add</button><b>{{entries.length}}</b><ul><li s-for="entry in entries trackby entry.id">{{entry.message}}</li></ul></main></template>\n<script>const san=require(\'san\');module.exports=san.defineComponent({initData(){return {entries:[]}},append(message){this.data.set(\'entries\',[{"id":Date.now(),"message"}].concat(this.data.get(\'entries\')).slice(0,4))},clear(){this.data.set(\'entries\',[])}})</script><style></style>', 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token (1:160)', 'location': {'offset': 352, 'line': 2, 'column': 169}, 'location_precision': 'exact', 'excerpt': '{initData(){return {entries:[]}},append(message){this.data.set(\'entries\',[{"id":Date.now(),"message"}].concat(this.data.get(\'entries\')).slice(0,4))},clear(){this.data.set(\'entries\',[])}})</script><style></style>'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token (1:160)', 'location': {'offset': 352, 'line': 2, 'column': 169}, 'location_precision': 'exact', 'excerpt': '{initData(){return {entries:[]}},append(message){this.data.set(\'entries\',[{"id":Date.now(),"message"}].concat(this.data.get(\'entries\')).slice(0,4))},clear(){this.data.set(\'entries\',[])}})</script><style></style>'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+======================================================================
+FAIL: test_different_method_field_and_parameter_names_do_not_change_the_rule (test_quoted_shorthand_v17.QuotedShorthandTests.test_different_method_field_and_parameter_names_do_not_change_the_rule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_quoted_shorthand_v17.py", line 30, in test_different_method_field_and_parameter_names_do_not_change_the_rule
+    self.assertEqual(self.norm(source,code)['after']['status'],'pass')
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+
+
+======================================================================
+FAIL: test_real_browser_click_keeps_record_text_and_count (test_quoted_shorthand_v17.QuotedShorthandTests.test_real_browser_click_keeps_record_text_and_count)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_quoted_shorthand_v17.py", line 45, in test_real_browser_click_keeps_record_text_and_count
+    r=self.norm();self.assertEqual(r['after']['status'],'pass',r)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': '<template><main><button on-click="append(\'hello\')">add</button><b>{{entries.length}}</b><ul><li s-for="entry in entries trackby entry.id">{{entry.message}}</li></ul></main></template>\n<script>const san=require(\'san\');module.exports=san.defineComponent({initData(){return {entries:[]}},append(message){this.data.set(\'entries\',[{"id":Date.now(),"message"}].concat(this.data.get(\'entries\')).slice(0,4))},clear(){this.data.set(\'entries\',[])}})</script><style></style>', 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token (1:160)', 'location': {'offset': 352, 'line': 2, 'column': 169}, 'location_precision': 'exact', 'excerpt': '{initData(){return {entries:[]}},append(message){this.data.set(\'entries\',[{"id":Date.now(),"message"}].concat(this.data.get(\'entries\')).slice(0,4))},clear(){this.data.set(\'entries\',[])}})</script><style></style>'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token (1:160)', 'location': {'offset': 352, 'line': 2, 'column': 169}, 'location_precision': 'exact', 'excerpt': '{initData(){return {entries:[]}},append(message){this.data.set(\'entries\',[{"id":Date.now(),"message"}].concat(this.data.get(\'entries\')).slice(0,4))},clear(){this.data.set(\'entries\',[])}})</script><style></style>'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+----------------------------------------------------------------------
+Ran 4 tests in 10.436s
+
+FAILED (failures=3)

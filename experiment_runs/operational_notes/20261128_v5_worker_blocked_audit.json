@@ -1,0 +1,54 @@
+{
+  "observed_at_utc": "2026-11-27T18:50:35Z",
+  "client_date": "2026-11-28",
+  "goal_completion_audit": {
+    "full_goal_achieved": false,
+    "general_repair_checkpoint_validated": true,
+    "all_component_failures_resolved_claim": false,
+    "same_version_test_evidence": "migration_system/docs/verification/2026-11-28_full_v17_scoped/test-results.json",
+    "supplemental_test_evidence": "experiment_runs/reused_source_contracts_v17_verified_20261128/test-results.json",
+    "tests_passed": 375,
+    "modules": 60,
+    "offline_review": "experiment_runs/v4_parents_v17_scoped_review_20261128",
+    "offline_samples": 70,
+    "offline_passed": 50,
+    "offline_remaining": 20,
+    "next_real70_prepared_and_verified": true,
+    "next_real70_started": false,
+    "next_real70_completed": false,
+    "missing_requirement": "Execute and collect the actual next70 through the real model Worker"
+  },
+  "same_blocker_three_consecutive_goal_turns": [
+    {
+      "evidence": "experiment_runs/operational_notes/20261128_v17_reused_contracts_and_observation.json",
+      "observation": "database connected, no recent or matching Worker; startup question pending",
+      "other_progress_in_that_turn": "generic reused contract witnesses and read-only heartbeat protection"
+    },
+    {
+      "evidence": "experiment_runs/operational_notes/20261128_v17_v5_prepared_worker_pending.json",
+      "observation": "database connected, no recent or matching Worker",
+      "other_progress_in_that_turn": "terminal regressions, terminal70 replay, sealed review and Notebook, next70 preparation"
+    },
+    {
+      "evidence": "current live read-only database and OS process observations",
+      "observation": "database connected; recent_workers0; matching_migration_workers0; OS migration_worker_processes0",
+      "model_key_environment_presence": {"process":false,"user":false,"machine":false},
+      "safe_alternatives_exhausted": true
+    }
+  ],
+  "current_batch": {
+    "id": "real_system_experiment70_v5_20261128",
+    "status": "prepared",
+    "completed": 0,
+    "jobs_submitted": 0,
+    "active_sample": null,
+    "expected_worker_binding_sha256": "aafe22688527ba5f41861471be46f804b5aaa2838a11137e1a03c9aeaec1bf1d"
+  },
+  "required_external_change": "User starts a matching Worker in a terminal holding the model API key; no key should be sent in chat",
+  "worker_command_from_repository_root": "migration_system/.venv/Scripts/python.exe migration_system/scripts/run_system.py migration-worker --config configs/mysql_multi_user.local.toml",
+  "after_user_resumes": "Fresh blocked audit; read heartbeat and frozen bindings, then run existing prepared v5 without re-prepare or unknown-call retry",
+  "cloud_business_writes_this_turn": false,
+  "model_calls_this_turn": 0,
+  "old_unknown_calls_retried": false,
+  "goal_status_to_set": "blocked"
+}

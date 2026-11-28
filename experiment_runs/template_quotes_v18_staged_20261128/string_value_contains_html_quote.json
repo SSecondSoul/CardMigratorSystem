@@ -1,0 +1,19 @@
+{
+  "code": "<template><div title=\"{{'a\\x22b'}}\"></div></template><script>const san=require(\"san\");module.exports=san.defineComponent({})</script>",
+  "expected_edit": true,
+  "passed": true,
+  "plans": [
+    {
+      "end": 30,
+      "replacement": "'a\\x22b'",
+      "rule": "parsed_interpolation_quote_escape_v18",
+      "start": 24
+    }
+  ],
+  "regions": [
+    {
+      "scope": "@outer",
+      "status": "pass"
+    }
+  ]
+}

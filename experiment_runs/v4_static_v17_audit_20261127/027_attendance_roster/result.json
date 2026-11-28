@@ -1,0 +1,142 @@
+{
+  "diagnostics": [
+    {
+      "code": "source_dynamic_assignment_unproven",
+      "details": {
+        "arbitrary_key_semantics_proven": false,
+        "caller_mappings": [
+          {
+            "caller": "inited",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "updateFilter",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "cycleStatus",
+            "status": "unproven"
+          },
+          {
+            "caller": "markAllPresent",
+            "status": "unproven"
+          }
+        ],
+        "calls": {
+          "source": [
+            {
+              "caller": "inited",
+              "key": "records",
+              "line": 43
+            },
+            {
+              "caller": "updateFilter",
+              "key": "filter",
+              "line": 49
+            },
+            {
+              "caller": "cycleStatus",
+              "key": "records",
+              "line": 52
+            },
+            {
+              "caller": "markAllPresent",
+              "key": "records",
+              "line": 55
+            }
+          ],
+          "target": [
+            {
+              "caller": "inited",
+              "form": "inlined_data_set",
+              "key": "records",
+              "line": 7
+            },
+            {
+              "caller": "updateFilter",
+              "form": "inlined_data_set",
+              "key": "filter",
+              "line": 7
+            },
+            {
+              "caller": "cycleStatus",
+              "form": "inlined_data_set",
+              "key": "records",
+              "line": 7
+            },
+            {
+              "caller": "markAllPresent",
+              "form": "inlined_data_set",
+              "key": "records",
+              "line": 7
+            }
+          ]
+        },
+        "contract": "source_internal_declared_state_assignment_v1",
+        "limitations": [
+          "not_arbitrary_external_public_key_equivalence",
+          "surrounding_call_timing_values_and_other_methods_checked_separately"
+        ],
+        "parameter_flows": [],
+        "refusals": [
+          "caller_body_not_source_matched:cycleStatus",
+          "caller_body_not_source_matched:markAllPresent"
+        ],
+        "source_keys": [
+          "records",
+          "filter"
+        ],
+        "status": "unproven"
+      },
+      "location": "script.methods.setValue",
+      "message": "Dynamic setter is unproven even under the source-internal declared-state contract: caller_body_not_source_matched:cycleStatus, caller_body_not_source_matched:markAllPresent. Do not waive unknown calls or claim arbitrary public-key equivalence.",
+      "severity": "error",
+      "suggestion": "Preserve proven source lifecycle, watcher and method interface contracts; do not invent triggers or duplicate startup calls."
+    },
+    {
+      "code": "missing_prop_defaults",
+      "details": {
+        "affected_fields": [
+          "students"
+        ],
+        "contract": "prop_defaults_v1"
+      },
+      "location": "script",
+      "message": "以下带默认值的 Vue props 未在 San initData 中落地：students。",
+      "severity": "error",
+      "suggestion": "将 SSM props.default 的等价值作为同名字段加入 initData 返回对象。"
+    }
+  ],
+  "historical_passed": false,
+  "sample_id": "attendance_roster",
+  "scope": "syntax_static_only",
+  "static_passed": false,
+  "syntax_after": "pass",
+  "syntax_before": "pass",
+  "syntax_changes": [
+    {
+      "end": 858,
+      "replacement": "__migrationSyncSelectValues() {\n  const node0 = this.ref(\"__migrationNativeSelect0\");\n  if (node0) node0.value = this.data.get(\"filter\") == null ? \"\" : this.data.get(\"filter\");\n},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 858
+    },
+    {
+      "end": 858,
+      "replacement": "attached(){this.__migrationSyncSelectValues();},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 858
+    },
+    {
+      "end": 858,
+      "replacement": "updated(){this.__migrationSyncSelectValues();},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 858
+    },
+    {
+      "end": 272,
+      "replacement": " s-ref=\"__migrationNativeSelect0\" VALUE=\"{{filter}}\"",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 272
+    }
+  ]
+}

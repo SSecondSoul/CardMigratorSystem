@@ -1,0 +1,256 @@
+{
+  "diagnostics": [
+    {
+      "code": "source_dynamic_assignment_unproven",
+      "details": {
+        "arbitrary_key_semantics_proven": false,
+        "caller_mappings": [
+          {
+            "caller": "inited",
+            "status": "complete_caller_with_preserved_helper"
+          },
+          {
+            "caller": "refreshClock",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "updateWarehouse",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "toggleRisk",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "toggleBatch",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "selectVisible",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "updateAdjustment",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "updateReason",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "applyAdjustment",
+            "status": "complete_caller_with_inlined_write"
+          },
+          {
+            "caller": "undo",
+            "status": "complete_caller_with_inlined_write"
+          }
+        ],
+        "calls": {
+          "source": [
+            {
+              "caller": "inited",
+              "key": "batches",
+              "line": 82
+            },
+            {
+              "caller": "refreshClock",
+              "key": "lastSynced",
+              "line": 94
+            },
+            {
+              "caller": "updateWarehouse",
+              "key": "warehouse",
+              "line": 97
+            },
+            {
+              "caller": "toggleRisk",
+              "key": "riskOnly",
+              "line": 100
+            },
+            {
+              "caller": "toggleBatch",
+              "key": "selectedIds",
+              "line": 106
+            },
+            {
+              "caller": "selectVisible",
+              "key": "selectedIds",
+              "line": 109
+            },
+            {
+              "caller": "updateAdjustment",
+              "key": "adjustment",
+              "line": 112
+            },
+            {
+              "caller": "updateReason",
+              "key": "reason",
+              "line": 115
+            },
+            {
+              "caller": "applyAdjustment",
+              "key": "batches",
+              "line": 118
+            },
+            {
+              "caller": "applyAdjustment",
+              "key": "history",
+              "line": 118
+            },
+            {
+              "caller": "applyAdjustment",
+              "key": "selectedIds",
+              "line": 118
+            },
+            {
+              "caller": "applyAdjustment",
+              "key": "adjustment",
+              "line": 118
+            },
+            {
+              "caller": "undo",
+              "key": "batches",
+              "line": 121
+            },
+            {
+              "caller": "undo",
+              "key": "history",
+              "line": 121
+            }
+          ],
+          "target": [
+            {
+              "caller": "refreshClock",
+              "form": "inlined_data_set",
+              "key": "lastSynced",
+              "line": 48
+            },
+            {
+              "caller": "updateWarehouse",
+              "form": "inlined_data_set",
+              "key": "warehouse",
+              "line": 48
+            },
+            {
+              "caller": "toggleRisk",
+              "form": "inlined_data_set",
+              "key": "riskOnly",
+              "line": 48
+            },
+            {
+              "caller": "toggleBatch",
+              "form": "inlined_data_set",
+              "key": "selectedIds",
+              "line": 48
+            },
+            {
+              "caller": "selectVisible",
+              "form": "inlined_data_set",
+              "key": "selectedIds",
+              "line": 48
+            },
+            {
+              "caller": "updateAdjustment",
+              "form": "inlined_data_set",
+              "key": "adjustment",
+              "line": 48
+            },
+            {
+              "caller": "updateReason",
+              "form": "inlined_data_set",
+              "key": "reason",
+              "line": 48
+            },
+            {
+              "caller": "applyAdjustment",
+              "form": "inlined_data_set",
+              "key": "batches",
+              "line": 48
+            },
+            {
+              "caller": "applyAdjustment",
+              "form": "inlined_data_set",
+              "key": "history",
+              "line": 48
+            },
+            {
+              "caller": "applyAdjustment",
+              "form": "inlined_data_set",
+              "key": "selectedIds",
+              "line": 48
+            },
+            {
+              "caller": "applyAdjustment",
+              "form": "inlined_data_set",
+              "key": "adjustment",
+              "line": 48
+            },
+            {
+              "caller": "undo",
+              "form": "inlined_data_set",
+              "key": "batches",
+              "line": 48
+            },
+            {
+              "caller": "undo",
+              "form": "inlined_data_set",
+              "key": "history",
+              "line": 48
+            },
+            {
+              "caller": "inited",
+              "key": "batches",
+              "line": 48
+            },
+            {
+              "caller": "disposed",
+              "form": "inlined_data_set",
+              "key": "selectedIds",
+              "line": 49
+            }
+          ]
+        },
+        "contract": "source_internal_declared_state_assignment_v1",
+        "limitations": [
+          "not_arbitrary_external_public_key_equivalence",
+          "surrounding_call_timing_values_and_other_methods_checked_separately"
+        ],
+        "parameter_flows": [],
+        "refusals": [
+          "caller_key_multiplicity_mismatch",
+          "source:unknown_this_owner"
+        ],
+        "source_keys": [
+          "batches",
+          "lastSynced",
+          "warehouse",
+          "riskOnly",
+          "selectedIds",
+          "adjustment",
+          "reason",
+          "history"
+        ],
+        "status": "unproven"
+      },
+      "location": "script.methods.setValue",
+      "message": "Dynamic setter is unproven even under the source-internal declared-state contract: caller_key_multiplicity_mismatch, source:unknown_this_owner. Do not waive unknown calls or claim arbitrary public-key equivalence.",
+      "severity": "error",
+      "suggestion": "Preserve proven source lifecycle, watcher and method interface contracts; do not invent triggers or duplicate startup calls."
+    },
+    {
+      "code": "watch_registration_not_in_lifecycle",
+      "location": "script",
+      "message": "The following watch registrations are outside San inited/attached and will not be installed automatically: warehouse.",
+      "severity": "error",
+      "suggestion": "Move each this.watch('field', handler) call directly into inited() or attached(); do not hide it in an uncalled top-level watch() method."
+    }
+  ],
+  "historical_passed": false,
+  "sample_id": "inventory_batch_manager",
+  "scope": "syntax_static_only",
+  "static_passed": false,
+  "syntax_after": "pass",
+  "syntax_before": "pass",
+  "syntax_changes": []
+}

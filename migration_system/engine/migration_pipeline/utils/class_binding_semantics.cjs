@@ -100,6 +100,22 @@ function signature(parts){
    // Check boundaries against the ORIGINAL bytes first. Whitespace inside the
    // optional string is a valid separator, but must not hide baseactive merges.
    segment(n.consequent.value,true);terms.push({name:n.consequent.value.trim().replace(/\s+/g,' '),condition:print(n.test)});return;
+  }
+  // A generated whole-string branch may repeat the same static prefix in both
+  // arms: flag ? 'tile picked' : 'tile'. Prove only the common prefix plus the
+  // exact positive source condition/token suffix. Do not rewrite the attribute,
+  // reorder classes, admit a different fallback, or hide adjacent token merges.
+  if(t.isConditionalExpression(n)&&t.isStringLiteral(n.consequent)&&t.isStringLiteral(n.alternate)){
+   const base=n.alternate.value,yes=n.consequent.value;
+   if(base&&base.trim()===base&&yes.startsWith(base)){
+    const suffix=yes.slice(base.length);
+    if(/^[\t\n\f\r ]+\S/.test(suffix)){
+     literal(base);terms.push({name:suffix.trim().replace(/\s+/g,' '),condition:print(n.test)});
+     // The fallback still ends in a token, even if the positive arm has trailing
+     // whitespace. Keep that path live when checking the following segment.
+     lastToken=/\S$/.test(yes)||/\S$/.test(base);return;
+    }
+   }
   }safe=false;
  }
  for(const p of parts||[]){if(p.text!==undefined)literal(p.text);else try{visit(expr(p.expression));}catch(_){safe=false;}}
@@ -215,14 +231,18 @@ function analyze(input){
        const maps=(parts||[]).filter(p=>p.expression!==undefined),staticText=(parts||[]).filter(p=>p.text!==undefined).map(p=>p.text).join('').trim();
        const raw=p?.value?.loc.source||'',quote=raw[0],rawValue=raw.slice(1,-1);
        const node=maps.length===1&&objectForm(maps[0].expression);
-       if(p?.value&&terms&&node&&same(node,src)&&staticText===sourceStatic.trim()&&row.editable!==false
+       const missingMap=maps.length===0,matchedMap=node&&same(node,src);
+       if(p?.value&&terms&&(missingMap||matchedMap)&&staticText===sourceStatic.trim()&&row.editable!==false
         &&['"',"'"].includes(quote)&&raw.at(-1)===quote&&rawValue===value&&!/[&]|[\\]/.test(rawValue)){
         const literalQuote=quote==='"'?"'":'"';
         const safeValue=(sourceStatic?sourceStatic+' ':'')+terms.map(v=>'{{ '+v.condition+' ? '+literalQuote+v.name+literalQuote+' : '+literalQuote+literalQuote+' }}').join(' ');
         if(!safeValue.includes(quote)){
          const start=row.offset+p.value.loc.start.offset+1;
          edits.push({start,end:start+rawValue.length,text:safeValue});
-         changes.push('restored_source_conditional_class_map');proofs.push({location:row.id+path+'@class',tokens:terms.map(v=>v.name),source_expression_matched:true});
+         changes.push(missingMap?'restored_source_missing_conditional_class_map':'restored_source_conditional_class_map');
+         proofs.push({location:row.id+path+'@class',tokens:terms.map(v=>v.name),
+          source_expression_matched:!!matchedMap,source_missing_binding_recovered:missingMap,
+          scope_fields_and_static_tokens_proven:true});
         }
        }else reviews.push({location:row.id+path+'@class',reason:'No complete source/path/scope/static/condition proof; unchanged.'});
       }

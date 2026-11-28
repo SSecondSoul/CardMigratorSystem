@@ -1,0 +1,67 @@
+test_escaped_invalid_child_is_not_silently_omitted_from_syntax_checks (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_escaped_invalid_child_is_not_silently_omitted_from_syntax_checks) ... 
+  test_escaped_invalid_child_is_not_silently_omitted_from_syntax_checks (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_escaped_invalid_child_is_not_silently_omitted_from_syntax_checks) (literal="'<div>\\n<span>broken</div>'") ... FAIL
+  test_escaped_invalid_child_is_not_silently_omitted_from_syntax_checks (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_escaped_invalid_child_is_not_silently_omitted_from_syntax_checks) (literal='`<div>\\u0061<span>broken</div>`') ... FAIL
+test_repaired_escaped_template_renders_the_source_value (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_repaired_escaped_template_renders_the_source_value) ... FAIL
+test_single_js_string_preserves_escapes_and_other_script_bytes (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_single_js_string_preserves_escapes_and_other_script_bytes) ... FAIL
+test_template_hex_unicode_escape_maps_the_complete_interpolation (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_template_hex_unicode_escape_maps_the_complete_interpolation) ... 
+  test_template_hex_unicode_escape_maps_the_complete_interpolation (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_template_hex_unicode_escape_maps_the_complete_interpolation) (literal="`<p>\\n{{this.data.get('\\u006cabel')}}\\n</p>`") ... FAIL
+  test_template_hex_unicode_escape_maps_the_complete_interpolation (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_template_hex_unicode_escape_maps_the_complete_interpolation) (literal="`<p>\\n{{this.data.get('\\x6cabel')}}\\n</p>`") ... FAIL
+
+======================================================================
+FAIL: test_escaped_invalid_child_is_not_silently_omitted_from_syntax_checks (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_escaped_invalid_child_is_not_silently_omitted_from_syntax_checks) (literal="'<div>\\n<span>broken</div>'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_static_template_offsets_v18.py", line 31, in test_escaped_invalid_child_is_not_silently_omitted_from_syntax_checks
+    self.assertEqual(result['status'], 'fail', result)
+AssertionError: 'pass' != 'fail'
+- pass
++ fail
+ : {'policy': 'target_syntax_first_v1', 'status': 'pass', 'diagnostics': [], 'diagnostic_count': 0, 'diagnostic_limit': 128, 'overflow': False}
+
+======================================================================
+FAIL: test_escaped_invalid_child_is_not_silently_omitted_from_syntax_checks (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_escaped_invalid_child_is_not_silently_omitted_from_syntax_checks) (literal='`<div>\\u0061<span>broken</div>`')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_static_template_offsets_v18.py", line 31, in test_escaped_invalid_child_is_not_silently_omitted_from_syntax_checks
+    self.assertEqual(result['status'], 'fail', result)
+AssertionError: 'pass' != 'fail'
+- pass
++ fail
+ : {'policy': 'target_syntax_first_v1', 'status': 'pass', 'diagnostics': [], 'diagnostic_count': 0, 'diagnostic_limit': 128, 'overflow': False}
+
+======================================================================
+FAIL: test_repaired_escaped_template_renders_the_source_value (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_repaired_escaped_template_renders_the_source_value)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_static_template_offsets_v18.py", line 52, in test_repaired_escaped_template_renders_the_source_value
+    self.assertNotIn('this.data.get(', result['code'])
+AssertionError: 'this.data.get(' unexpectedly found in '<template><section><child label="hello"/></section></template><script>\nconst san=require(\'san\');const Child=san.defineComponent({name:\'Child\',dataTypes:{label:san.DataTypes.string},template:\'<p>\\n{{this.data.get(\\\'label\\\')}}\\n</p>\',untouched(){return \'\\u0041\'}});\nmodule.exports=san.defineComponent({components:{child:Child},dataTypes:{},initData(){return {}}})</script><style></style>'
+
+======================================================================
+FAIL: test_single_js_string_preserves_escapes_and_other_script_bytes (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_single_js_string_preserves_escapes_and_other_script_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_static_template_offsets_v18.py", line 37, in test_single_js_string_preserves_escapes_and_other_script_bytes
+    self.assertIn("template:'<p>\\n{{label}}\\n</p>'", result['code'])
+AssertionError: "template:'<p>\\n{{label}}\\n</p>'" not found in '<template><section><child label="hello"/></section></template><script>\nconst san=require(\'san\');const Child=san.defineComponent({name:\'Child\',dataTypes:{label:san.DataTypes.string},template:\'<p>\\n{{this.data.get(\\\'label\\\')}}\\n</p>\',untouched(){return \'\\u0041\'}});\nmodule.exports=san.defineComponent({components:{child:Child},dataTypes:{},initData(){return {}}})</script><style></style>'
+
+======================================================================
+FAIL: test_template_hex_unicode_escape_maps_the_complete_interpolation (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_template_hex_unicode_escape_maps_the_complete_interpolation) (literal="`<p>\\n{{this.data.get('\\u006cabel')}}\\n</p>`")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_static_template_offsets_v18.py", line 47, in test_template_hex_unicode_escape_maps_the_complete_interpolation
+    self.assertNotIn('this.data.get(', result['code'])
+AssertionError: 'this.data.get(' unexpectedly found in '<template><section><child label="hello"/></section></template><script>\nconst san=require(\'san\');const Child=san.defineComponent({name:\'Child\',dataTypes:{label:san.DataTypes.string},template:`<p>\\n{{this.data.get(\'\\u006cabel\')}}\\n</p>`,untouched(){return \'\\u0041\'}});\nmodule.exports=san.defineComponent({components:{child:Child},dataTypes:{},initData(){return {}}})</script><style></style>'
+
+======================================================================
+FAIL: test_template_hex_unicode_escape_maps_the_complete_interpolation (test_static_template_offsets_v18.StaticTemplateOffsetTests.test_template_hex_unicode_escape_maps_the_complete_interpolation) (literal="`<p>\\n{{this.data.get('\\x6cabel')}}\\n</p>`")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_static_template_offsets_v18.py", line 47, in test_template_hex_unicode_escape_maps_the_complete_interpolation
+    self.assertNotIn('this.data.get(', result['code'])
+AssertionError: 'this.data.get(' unexpectedly found in '<template><section><child label="hello"/></section></template><script>\nconst san=require(\'san\');const Child=san.defineComponent({name:\'Child\',dataTypes:{label:san.DataTypes.string},template:`<p>\\n{{this.data.get(\'\\x6cabel\')}}\\n</p>`,untouched(){return \'\\u0041\'}});\nmodule.exports=san.defineComponent({components:{child:Child},dataTypes:{},initData(){return {}}})</script><style></style>'
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.524s
+
+FAILED (failures=6)

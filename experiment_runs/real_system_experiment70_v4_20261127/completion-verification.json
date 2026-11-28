@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "client_date": "2026-11-27",
+  "objective": "继续完成本轮所有修复，直至到跑下一批70个组件实验",
+  "verified_end_state": "current_general_repair_cycle_validated_and_next_real_70_batch_completed",
+  "not_a_claim_all_component_failures_resolved": true,
+  "requirements": [
+    {
+      "requirement": "Validate the implemented general repair cycle against same-version positive and negative regressions",
+      "status": "verified",
+      "evidence": "migration_system/docs/verification/2026-11-27_full_v16_final/test-results.json",
+      "evidence_sha256": "fa0c1d331a81bd27f630cfdf03453d1db7396b420c11491481683ed4def5376d",
+      "modules": 48,
+      "tests_passed": 313,
+      "current_core_matches_tested_core": true,
+      "manifest_payloads_verified": 312
+    },
+    {
+      "requirement": "Keep the migration system independently runnable without the old checkout",
+      "status": "verified",
+      "evidence": "migration_system/var/refactor-verification/full_v16_20261127.json",
+      "evidence_sha256": "7fc45a3f535d5cf6d85996a1013b6ec1f85c3210a9db7fbe9fa39c4ff45ce54d",
+      "isolated_outside_checkout": true,
+      "all_272_recorded_implementation_files_match_current": true,
+      "real_internal_ast_and_persistent_langgraph": true,
+      "api_frontend_download_verified": true,
+      "model_in_this_engineering_check": "explicit_recorded_response_fixture",
+      "actual_cloud_model_calls_in_this_engineering_check": 0
+    },
+    {
+      "requirement": "Run the next real 70-component experiment with frozen source, implementation, budgets and quality thresholds",
+      "status": "verified",
+      "batch_id": "real_system_experiment70_v4_20261127",
+      "checkpoint": "experiment_runs/real_system_experiment70_v4_20261127/checkpoint.json",
+      "checkpoint_sha256": "4fcaf2a5ca3472451c1b65c4c52824334043ef9b846645c52a8da675b592f4d9",
+      "summary_sha256": "529ef60c2b6f0b4aa1ee3059e041f0242b59ddda83602294a9f39e1b46b84ec7",
+      "runner_terminal_exit_code": 0,
+      "checkpoint_status": "completed",
+      "collected": 70,
+      "passed_configured_checks": 48,
+      "not_passed_or_review": 22,
+      "active_sample": null,
+      "source_and_217_frozen_file_check_passed_after_completion": true,
+      "generation": "full_ssm_and_real_model_not_whole_component_rule_generation",
+      "validation_and_test_splits_executed": false
+    },
+    {
+      "requirement": "Preserve unknown outcomes, old results and denominator while applying the user's resume decision",
+      "status": "verified",
+      "resume_decision": "operational_decisions/resume_after_monitoring_dashboard_unknown.json",
+      "unknown_calls_preserved": 1,
+      "infrastructure_incidents_preserved": 2,
+      "unknown_call_retried": false,
+      "old_result_replaced": false,
+      "denominator": 70,
+      "cloud_read_only_reconciliation": {
+        "jobs": 70,
+        "model_calls": 120,
+        "started_calls_remaining": 0,
+        "statuses_bindings_ordinals_match_preserved_reports": true,
+        "business_transaction_lock_used_by_audit": false
+      }
+    },
+    {
+      "requirement": "Analyze comparable real results, execute the Notebook and update project documentation without overstating scope",
+      "status": "verified",
+      "analysis": "experiment_runs/analysis_real_v4_vs_v3_20261127",
+      "summary_sha256": "5f443eff826c4303786c4c38589137c5286427dce43ab42a6bfb2eb17038ce12",
+      "analysis_manifest_sha256": "d781347f061481e4a879ffeab2e920adc47698c975b0194ed1fcae8e8984bca1",
+      "input_files_hash_verified": 6222,
+      "analysis_payloads_hash_verified": 5,
+      "source_identical_pairs": 70,
+      "gained_pass": 35,
+      "kept_pass": 13,
+      "lost_pass": 2,
+      "still_not_passed": 20,
+      "analysis_only_unit_tests_passed": 6,
+      "notebook_executed_code_cells": 2,
+      "notebook_execution": "local_python_ast_cells_not_jupyter_kernel",
+      "updated_docs": [
+        "migration_system/docs/REAL_EXPERIMENT_V4_20261127.md",
+        "migration_system/docs/GENERAL_REPAIRS_V16.md",
+        "migration_system/docs/REUSE_MATRIX.md",
+        "migration_system/DEVELOPMENT_20261116.md",
+        "migration_system/SYSTEM_GUIDE.md"
+      ]
+    }
+  ],
+  "result_limits": {
+    "repair_budget_exhausted": 19,
+    "infrastructure_review": 2,
+    "unknown_model_outcome": 1,
+    "representative_interaction": "not_run",
+    "manual_acceptance": "not_run",
+    "dataset_evidence_class": "post_development_repartition_internal_exploratory",
+    "independent_unseen_holdout": false,
+    "known_tokens": 2804643,
+    "usage_complete": false,
+    "known_tokens_are_a_lower_bound_not_total": true,
+    "all_70_components_passed": false,
+    "future_new_failure_repairs_must_use_new_version_not_rewrite_this_batch": true
+  },
+  "git_commit_or_push_performed": false
+}

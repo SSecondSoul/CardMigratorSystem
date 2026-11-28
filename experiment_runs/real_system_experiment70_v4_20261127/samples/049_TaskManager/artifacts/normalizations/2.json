@@ -1,0 +1,479 @@
+{
+  "changes": [
+    {
+      "end": 14538,
+      "replacement": "loadInitialData() {\n  const saved = localStorage.getItem(this.data.get(\"storageKey\"));\n  if (saved) {\n    try {\n      const data = JSON.parse(saved);\n      this.data.set(\"tasks\", data.tasks || this.getSampleTasks());\n      this.data.set(\"settings\", {\n        ...this.data.get(\"settings\"),\n        ...data.settings\n      });\n    } catch (e) {\n      this.data.set(\"tasks\", this.getSampleTasks());\n    }\n  } else {\n    this.data.set(\"tasks\", this.getSampleTasks());\n  }\n  this.updateStatistics();\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 14146
+    },
+    {
+      "end": 15222,
+      "replacement": "getSampleTasks() {\n  return [{\n    id: 1,\n    title: \"\u5b8c\u6210\u9879\u76ee\u62a5\u544a\",\n    description: \"\u7f16\u5199Q4\u5b63\u5ea6\u9879\u76ee\u603b\u7ed3\u62a5\u544a\uff0c\u5305\u542b\u6570\u636e\u5206\u6790\u548c\u6539\u8fdb\u5efa\u8bae\",\n    priority: \"high\",\n    dueDate: new Date(Date.now() + 2 * 86400000).toISOString().split(\"T\")[0],\n    tags: [\"\u5de5\u4f5c\", \"\u7d27\u6025\"],\n    completed: false,\n    comments: [],\n    assignee: \"\u5f20\u4e09\"\n  }, {\n    id: 2,\n    title: \"\u5b66\u4e60Vue\u9ad8\u7ea7\u7279\u6027\",\n    description: \"\u6df1\u5165\u5b66\u4e60Vue3\u7ec4\u5408\u5f0fAPI\u548c\u54cd\u5e94\u5f0f\u539f\u7406\",\n    priority: \"medium\",\n    dueDate: new Date(Date.now() + 5 * 86400000).toISOString().split(\"T\")[0],\n    tags: [\"\u5b66\u4e60\"],\n    completed: false,\n    comments: [],\n    assignee: \"\u674e\u56db\"\n  }, {\n    id: 3,\n    title: \"\u56e2\u961f\u4f1a\u8bae\",\n    description: \"\u5468\u4f8b\u4f1a\uff0c\u8ba8\u8bba\u9879\u76ee\u8fdb\u5c55\u548c\u4e0b\u5468\u8ba1\u5212\",\n    priority: \"medium\",\n    dueDate: new Date(Date.now() - 1 * 86400000).toISOString().split(\"T\")[0],\n    tags: [\"\u5de5\u4f5c\", \"\u4f1a\u8bae\"],\n    completed: true,\n    comments: [{\n      user: \"\u5f20\u4e09\",\n      text: \"\u4f1a\u8bae\u7eaa\u8981\u5df2\u66f4\u65b0\",\n      time: Date.now() - 86400000\n    }],\n    assignee: \"\u738b\u4e94\"\n  }];\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 14539
+    },
+    {
+      "end": 15766,
+      "replacement": "updateStatistics() {\n  const total = this.data.get(\"tasks\").length;\n  const completed = this.data.get(\"tasks\").filter(t => t.completed).length;\n  const active = this.data.get(\"tasks\").filter(t => !t.completed && !this.isOverdue(t)).length;\n  const overdue = this.data.get(\"tasks\").filter(t => this.isOverdue(t) && !t.completed).length;\n  this.data.set(\"statistics\", [{\n    ...this.data.get(\"statistics\")[0],\n    value: total\n  }, {\n    ...this.data.get(\"statistics\")[1],\n    value: completed\n  }, {\n    ...this.data.get(\"statistics\")[2],\n    value: active\n  }, {\n    ...this.data.get(\"statistics\")[3],\n    value: overdue\n  }]);\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 15223
+    },
+    {
+      "end": 15943,
+      "replacement": "isOverdue(task) {\n  if (task.completed || !task.dueDate) return false;\n  const dueDate = new Date(task.dueDate);\n  const today = new Date();\n  today.setHours(0, 0, 0, 0);\n  return dueDate < today;\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 15767
+    },
+    {
+      "end": 16037,
+      "replacement": "openTaskModal() {\n  this.data.set(\"editingTask\", null);\n  this.data.set(\"isModalOpen\", true);\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 15944
+    },
+    {
+      "end": 16135,
+      "replacement": "editTask(task) {\n  this.data.set(\"editingTask\", {\n    ...task\n  });\n  this.data.set(\"isModalOpen\", true);\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 16038
+    },
+    {
+      "end": 16197,
+      "replacement": "selectTask(task) {\n  this.data.set(\"selectedTask\", task);\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 16136
+    },
+    {
+      "end": 16803,
+      "replacement": "handleTaskSubmit(formData) {\n  if (this.data.get(\"editingTask\")) {\n    const index = this.data.get(\"tasks\").findIndex(t => t.id === this.data.get(\"editingTask\").id);\n    if (index !== -1) {\n      this.data.set(\"tasks\", [...this.data.get(\"tasks\").slice(0, index), {\n        ...this.data.get(\"tasks\")[index],\n        ...formData,\n        updatedAt: Date.now()\n      }, ...this.data.get(\"tasks\").slice(index + 1)]);\n      this.showNotification(\"\u4efb\u52a1\u66f4\u65b0\u6210\u529f\", \"success\");\n    }\n  } else {\n    const newTask = {\n      ...formData,\n      id: Date.now(),\n      completed: false,\n      comments: [],\n      createdAt: Date.now()\n    };\n    this.data.set(\"tasks\", [newTask, ...this.data.get(\"tasks\")]);\n    this.showNotification(\"\u4efb\u52a1\u521b\u5efa\u6210\u529f\", \"success\");\n  }\n  this.closeModal();\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 16198
+    },
+    {
+      "end": 16997,
+      "replacement": "toggleTaskStatus(taskId) {\n  const task = this.data.get(\"tasks\").find(t => t.id === taskId);\n  if (task) {\n    task.completed = !task.completed;\n    this.showNotification(task.completed ? \"\u4efb\u52a1\u5df2\u5b8c\u6210\" : \"\u4efb\u52a1\u5df2\u6062\u590d\", \"info\");\n  }\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 16804
+    },
+    {
+      "end": 17246,
+      "replacement": "deleteTask(taskId) {\n  if (confirm(\"\u786e\u5b9a\u5220\u9664\u6b64\u4efb\u52a1\u5417\uff1f\")) {\n    this.data.set(\"tasks\", this.data.get(\"tasks\").filter(t => t.id !== taskId));\n    if (this.data.get(\"selectedTask\")?.id === taskId) {\n      this.data.set(\"selectedTask\", null);\n    }\n    this.showNotification(\"\u4efb\u52a1\u5df2\u5220\u9664\", \"warning\");\n  }\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 16998
+    },
+    {
+      "end": 17307,
+      "replacement": "updateTask(updatedData) {\n  this.editTask(updatedData);\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 17247
+    },
+    {
+      "end": 17565,
+      "replacement": "addComment(commentData) {\n  const task = this.data.get(\"tasks\").find(t => t.id === commentData.taskId);\n  if (task) {\n    task.comments = task.comments || [];\n    task.comments.push({\n      user: \"\u5f53\u524d\u7528\u6237\",\n      text: commentData.text,\n      time: Date.now()\n    });\n    this.showNotification(\"\u8bc4\u8bba\u5df2\u6dfb\u52a0\", \"success\");\n  }\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 17308
+    },
+    {
+      "end": 17624,
+      "replacement": "closeDetail() {\n  this.data.set(\"selectedTask\", null);\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 17566
+    },
+    {
+      "end": 17691,
+      "replacement": "onDragStart(index) {\n  this.data.set(\"dragStartIndex\", index);\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 17625
+    },
+    {
+      "end": 17782,
+      "replacement": "onDropOnTask(dropIndex) {\n  this.moveTask(this.data.get(\"dragStartIndex\"), dropIndex);\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 17692
+    },
+    {
+      "end": 17898,
+      "replacement": "onDropToEnd() {\n  this.moveTask(this.data.get(\"dragStartIndex\"), this.data.get(\"filteredTasks\").length - 1, true);\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 17783
+    },
+    {
+      "end": 17957,
+      "replacement": "onDragEnd() {\n  this.data.set(\"dragStartIndex\", null);\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 17899
+    },
+    {
+      "end": 18872,
+      "replacement": "moveTask(fromFilteredIndex, toFilteredIndex, insertAfter) {\n  if (fromFilteredIndex === null || fromFilteredIndex === undefined) return;\n  const draggedTask = this.data.get(\"filteredTasks\")[fromFilteredIndex];\n  const isMovingDown = fromFilteredIndex < toFilteredIndex;\n  const targetTask = this.data.get(\"filteredTasks\")[toFilteredIndex];\n  if (!draggedTask || !targetTask || draggedTask.id === targetTask.id) return;\n  const originalIndex = this.data.get(\"tasks\").findIndex(t => t.id === draggedTask.id);\n  let targetOriginalIndex = this.data.get(\"tasks\").findIndex(t => t.id === targetTask.id);\n  if (originalIndex !== -1 && targetOriginalIndex !== -1) {\n    const [movedTask] = this.data.get(\"tasks\").splice(originalIndex, 1);\n    if (originalIndex < targetOriginalIndex) {\n      targetOriginalIndex -= 1;\n    }\n    if (insertAfter || isMovingDown) {\n      targetOriginalIndex += 1;\n    }\n    this.data.get(\"tasks\").splice(targetOriginalIndex, 0, movedTask);\n    this.data.set(\"dragStartIndex\", null);\n    this.showNotification(\"\u4efb\u52a1\u987a\u5e8f\u5df2\u66f4\u65b0\", \"info\");\n  }\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 17958
+    },
+    {
+      "end": 19034,
+      "replacement": "setFilter(filter) {\n  this.data.set(\"currentFilter\", filter);\n  this.showNotification(`\u5df2\u7b5b\u9009\uff1a${this.data.get(\"filters\").find(f => f.value === filter).label}`, \"info\");\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 18873
+    },
+    {
+      "end": 19166,
+      "replacement": "onSearchChange() {\n  if (this.data.get(\"searchKeyword\")) {\n    this.showNotification(`\u641c\u7d22\uff1a${this.data.get(\"searchKeyword\")}`, \"info\");\n  }\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 19035
+    },
+    {
+      "end": 19646,
+      "replacement": "getTaskCount(filterValue) {\n  switch (filterValue) {\n    case \"all\":\n      return this.data.get(\"tasks\").length;\n    case \"active\":\n      return this.data.get(\"tasks\").filter(t => !t.completed && !this.isOverdue(t)).length;\n    case \"completed\":\n      return this.data.get(\"tasks\").filter(t => t.completed).length;\n    case \"overdue\":\n      return this.data.get(\"tasks\").filter(t => this.isOverdue(t) && !t.completed).length;\n    case \"urgent\":\n      return this.data.get(\"tasks\").filter(t => t.priority === \"high\" && !t.completed).length;\n    default:\n      return 0;\n  }\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 19167
+    },
+    {
+      "end": 19806,
+      "replacement": "toggleTheme() {\n  this.data.set(\"isDarkMode\", !this.data.get(\"isDarkMode\"));\n  this.showNotification(`\u5df2\u5207\u6362\u5230${this.data.get(\"isDarkMode\") ? \"\u6697\u8272\" : \"\u4eae\u8272\"}\u4e3b\u9898`, \"info\");\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 19647
+    },
+    {
+      "end": 19981,
+      "replacement": "toggleCompactMode() {\n  this.data.set(\"isCompactMode\", !this.data.get(\"isCompactMode\"));\n  this.showNotification(`\u5df2\u5207\u6362\u5230${this.data.get(\"isCompactMode\") ? \"\u7d27\u51d1\" : \"\u5c55\u5f00\"}\u6a21\u5f0f`, \"info\");\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 19807
+    },
+    {
+      "end": 20073,
+      "replacement": "closeModal() {\n  this.data.set(\"isModalOpen\", false);\n  this.data.set(\"editingTask\", null);\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 19982
+    },
+    {
+      "end": 20325,
+      "replacement": "onStatClick(stat) {\n  if (stat.id === 1) this.setFilter(\"all\");else if (stat.id === 2) this.setFilter(\"completed\");else if (stat.id === 3) this.setFilter(\"active\");else if (stat.id === 4) this.setFilter(\"overdue\");\n  this.showNotification(`\u67e5\u770b${stat.label}`, \"info\");\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 20074
+    },
+    {
+      "end": 20513,
+      "replacement": "updateSettings(key, value) {\n  this.data.set(\"settings\", {\n    ...this.data.get(\"settings\"),\n    [key]: key === \"syncInterval\" ? Number(value) : value\n  });\n  this.showNotification(`\u8bbe\u7f6e\u5df2\u66f4\u65b0\uff1a${key}`, \"success\");\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 20326
+    },
+    {
+      "end": 20712,
+      "replacement": "saveToLocalStorage() {\n  const data = {\n    tasks: this.data.get(\"tasks\"),\n    settings: this.data.get(\"settings\"),\n    lastSave: Date.now()\n  };\n  localStorage.setItem(this.data.get(\"storageKey\"), JSON.stringify(data));\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 20514
+    },
+    {
+      "end": 21132,
+      "replacement": "exportData() {\n  const data = {\n    tasks: this.data.get(\"tasks\"),\n    statistics: this.data.get(\"statistics\"),\n    exportTime: new Date().toISOString()\n  };\n  const blob = new Blob([JSON.stringify(data, null, 2)], {\n    type: \"application/json\"\n  });\n  const url = URL.createObjectURL(blob);\n  const a = document.createElement(\"a\");\n  a.href = url;\n  a.download = `task_export_${Date.now()}.json`;\n  a.click();\n  URL.revokeObjectURL(url);\n  this.showNotification(\"\u6570\u636e\u5df2\u5bfc\u51fa\", \"success\");\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 20713
+    },
+    {
+      "end": 21184,
+      "replacement": "startAutoSync() {\n  this.updateSyncInterval();\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 21133
+    },
+    {
+      "end": 21440,
+      "replacement": "updateSyncInterval() {\n  if (this.data.get(\"syncTimer\")) {\n    clearInterval(this.data.get(\"syncTimer\"));\n  }\n  if (this.data.get(\"settings\").syncInterval > 0) {\n    this.data.set(\"syncTimer\", setInterval(() => {\n      this.autoSync();\n    }, this.data.get(\"settings\").syncInterval * 1000));\n  }\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 21185
+    },
+    {
+      "end": 21755,
+      "replacement": "showNotification(message, type) {\n  this.data.set(\"notification\", {\n    show: true,\n    message,\n    type\n  });\n  setTimeout(() => {\n    this.hideNotification();\n  }, 3000);\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 21613
+    },
+    {
+      "end": 21860,
+      "replacement": "hideNotification() {\n  this.data.set(\"notification\", {\n    ...this.data.get(\"notification\"),\n    show: false\n  });\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 21756
+    },
+    {
+      "end": 13112,
+      "replacement": "initData() {\n  return {\n    isDarkMode: false,\n    isCompactMode: false,\n    showSettings: false,\n    isModalOpen: false,\n    tasks: [],\n    selectedTask: null,\n    editingTask: null,\n    currentFilter: \"all\",\n    searchKeyword: \"\",\n    dragStartIndex: null,\n    users: [{\n      id: 1,\n      name: \"\u5f20\u4e09\"\n    }, {\n      id: 2,\n      name: \"\u674e\u56db\"\n    }, {\n      id: 3,\n      name: \"\u738b\u4e94\"\n    }],\n    availableTags: [\"\u5de5\u4f5c\", \"\u4e2a\u4eba\", \"\u7d27\u6025\", \"\u5b66\u4e60\", \"\u4f11\u95f2\", \"\u4f1a\u8bae\"],\n    statistics: [{\n      color: \"#3b82f6\",\n      icon: \"\ud83d\udcca\",\n      id: 1,\n      label: \"\u603b\u4efb\u52a1\",\n      trend: 12,\n      value: 0\n    }, {\n      color: \"#10b981\",\n      icon: \"\u2705\",\n      id: 2,\n      label: \"\u5df2\u5b8c\u6210\",\n      trend: 8,\n      value: 0\n    }, {\n      color: \"#f59e0b\",\n      icon: \"\ud83d\udd04\",\n      id: 3,\n      label: \"\u8fdb\u884c\u4e2d\",\n      trend: -3,\n      value: 0\n    }, {\n      color: \"#ef4444\",\n      icon: \"\u26a0\ufe0f\",\n      id: 4,\n      label: \"\u903e\u671f\u4efb\u52a1\",\n      trend: 5,\n      value: 0\n    }],\n    filters: [{\n      label: \"\u5168\u90e8\",\n      value: \"all\"\n    }, {\n      label: \"\u8fdb\u884c\u4e2d\",\n      value: \"active\"\n    }, {\n      label: \"\u5df2\u5b8c\u6210\",\n      value: \"completed\"\n    }, {\n      label: \"\u5df2\u903e\u671f\",\n      value: \"overdue\"\n    }, {\n      label: \"\u7d27\u6025\",\n      value: \"urgent\"\n    }],\n    settings: {\n      defaultView: \"list\",\n      autoSave: true,\n      notifications: true,\n      syncInterval: 60\n    },\n    notification: {\n      message: \"\",\n      show: false,\n      type: \"info\"\n    },\n    syncTimer: null,\n    storageKey: \"task_manager_data\"\n  };\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 12217
+    },
+    {
+      "end": 14025,
+      "replacement": "attached() {\n  this.loadInitialData();\n  this.startAutoSync();\n  this.showNotification(\"\u7cfb\u7edf\u521d\u59cb\u5316\u5b8c\u6210\", \"success\");\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 13918
+    },
+    {
+      "end": 14145,
+      "replacement": "disposed() {\n  if (this.data.get(\"syncTimer\")) {\n    clearInterval(this.data.get(\"syncTimer\"));\n  }\n  this.saveToLocalStorage();\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 14026
+    },
+    {
+      "end": 13916,
+      "replacement": "filteredTasks() {\n  let result = [...this.data.get(\"tasks\")];\n  if (this.data.get(\"currentFilter\") !== \"all\") {\n    result = result.filter(task => {\n      switch (this.data.get(\"currentFilter\")) {\n        case \"active\":\n          return !task.completed && !this.isOverdue(task);\n        case \"completed\":\n          return task.completed;\n        case \"overdue\":\n          return this.isOverdue(task) && !task.completed;\n        case \"urgent\":\n          return task.priority === \"high\" && !task.completed;\n        default:\n          return true;\n      }\n    });\n  }\n  if (this.data.get(\"searchKeyword\")) {\n    const keyword = this.data.get(\"searchKeyword\").toLowerCase();\n    result = result.filter(task => task.title.toLowerCase().includes(keyword) || task.description && task.description.toLowerCase().includes(keyword));\n  }\n  return result;\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 13255
+    },
+    {
+      "end": 7470,
+      "replacement": "initData() {\n  return {\n    newComment: \"\"\n  };\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 7428
+    },
+    {
+      "end": 9826,
+      "replacement": "initData() {\n  return {\n    formData: this.createFormData(this.data.get('task'))\n  };\n}",
+      "rule": "source_owned_option_method_shape_v16",
+      "start": 9746
+    }
+  ],
+  "model_calls": 0,
+  "passes": [
+    {
+      "after_sha256": "f9275ecbf975abf5d3f23e3557d712743a95deea5c0c2bd531cc86e7add863c7",
+      "before_sha256": "ef7cdf119bf514ae403626db10b7e1f0f16d0296fd2efbdc4c41e47994a9f4d8",
+      "changes": [
+        {
+          "end": 14538,
+          "replacement": "loadInitialData() {\n  const saved = localStorage.getItem(this.data.get(\"storageKey\"));\n  if (saved) {\n    try {\n      const data = JSON.parse(saved);\n      this.data.set(\"tasks\", data.tasks || this.getSampleTasks());\n      this.data.set(\"settings\", {\n        ...this.data.get(\"settings\"),\n        ...data.settings\n      });\n    } catch (e) {\n      this.data.set(\"tasks\", this.getSampleTasks());\n    }\n  } else {\n    this.data.set(\"tasks\", this.getSampleTasks());\n  }\n  this.updateStatistics();\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 14146
+        },
+        {
+          "end": 15222,
+          "replacement": "getSampleTasks() {\n  return [{\n    id: 1,\n    title: \"\u5b8c\u6210\u9879\u76ee\u62a5\u544a\",\n    description: \"\u7f16\u5199Q4\u5b63\u5ea6\u9879\u76ee\u603b\u7ed3\u62a5\u544a\uff0c\u5305\u542b\u6570\u636e\u5206\u6790\u548c\u6539\u8fdb\u5efa\u8bae\",\n    priority: \"high\",\n    dueDate: new Date(Date.now() + 2 * 86400000).toISOString().split(\"T\")[0],\n    tags: [\"\u5de5\u4f5c\", \"\u7d27\u6025\"],\n    completed: false,\n    comments: [],\n    assignee: \"\u5f20\u4e09\"\n  }, {\n    id: 2,\n    title: \"\u5b66\u4e60Vue\u9ad8\u7ea7\u7279\u6027\",\n    description: \"\u6df1\u5165\u5b66\u4e60Vue3\u7ec4\u5408\u5f0fAPI\u548c\u54cd\u5e94\u5f0f\u539f\u7406\",\n    priority: \"medium\",\n    dueDate: new Date(Date.now() + 5 * 86400000).toISOString().split(\"T\")[0],\n    tags: [\"\u5b66\u4e60\"],\n    completed: false,\n    comments: [],\n    assignee: \"\u674e\u56db\"\n  }, {\n    id: 3,\n    title: \"\u56e2\u961f\u4f1a\u8bae\",\n    description: \"\u5468\u4f8b\u4f1a\uff0c\u8ba8\u8bba\u9879\u76ee\u8fdb\u5c55\u548c\u4e0b\u5468\u8ba1\u5212\",\n    priority: \"medium\",\n    dueDate: new Date(Date.now() - 1 * 86400000).toISOString().split(\"T\")[0],\n    tags: [\"\u5de5\u4f5c\", \"\u4f1a\u8bae\"],\n    completed: true,\n    comments: [{\n      user: \"\u5f20\u4e09\",\n      text: \"\u4f1a\u8bae\u7eaa\u8981\u5df2\u66f4\u65b0\",\n      time: Date.now() - 86400000\n    }],\n    assignee: \"\u738b\u4e94\"\n  }];\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 14539
+        },
+        {
+          "end": 15766,
+          "replacement": "updateStatistics() {\n  const total = this.data.get(\"tasks\").length;\n  const completed = this.data.get(\"tasks\").filter(t => t.completed).length;\n  const active = this.data.get(\"tasks\").filter(t => !t.completed && !this.isOverdue(t)).length;\n  const overdue = this.data.get(\"tasks\").filter(t => this.isOverdue(t) && !t.completed).length;\n  this.data.set(\"statistics\", [{\n    ...this.data.get(\"statistics\")[0],\n    value: total\n  }, {\n    ...this.data.get(\"statistics\")[1],\n    value: completed\n  }, {\n    ...this.data.get(\"statistics\")[2],\n    value: active\n  }, {\n    ...this.data.get(\"statistics\")[3],\n    value: overdue\n  }]);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 15223
+        },
+        {
+          "end": 15943,
+          "replacement": "isOverdue(task) {\n  if (task.completed || !task.dueDate) return false;\n  const dueDate = new Date(task.dueDate);\n  const today = new Date();\n  today.setHours(0, 0, 0, 0);\n  return dueDate < today;\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 15767
+        },
+        {
+          "end": 16037,
+          "replacement": "openTaskModal() {\n  this.data.set(\"editingTask\", null);\n  this.data.set(\"isModalOpen\", true);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 15944
+        },
+        {
+          "end": 16135,
+          "replacement": "editTask(task) {\n  this.data.set(\"editingTask\", {\n    ...task\n  });\n  this.data.set(\"isModalOpen\", true);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 16038
+        },
+        {
+          "end": 16197,
+          "replacement": "selectTask(task) {\n  this.data.set(\"selectedTask\", task);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 16136
+        },
+        {
+          "end": 16803,
+          "replacement": "handleTaskSubmit(formData) {\n  if (this.data.get(\"editingTask\")) {\n    const index = this.data.get(\"tasks\").findIndex(t => t.id === this.data.get(\"editingTask\").id);\n    if (index !== -1) {\n      this.data.set(\"tasks\", [...this.data.get(\"tasks\").slice(0, index), {\n        ...this.data.get(\"tasks\")[index],\n        ...formData,\n        updatedAt: Date.now()\n      }, ...this.data.get(\"tasks\").slice(index + 1)]);\n      this.showNotification(\"\u4efb\u52a1\u66f4\u65b0\u6210\u529f\", \"success\");\n    }\n  } else {\n    const newTask = {\n      ...formData,\n      id: Date.now(),\n      completed: false,\n      comments: [],\n      createdAt: Date.now()\n    };\n    this.data.set(\"tasks\", [newTask, ...this.data.get(\"tasks\")]);\n    this.showNotification(\"\u4efb\u52a1\u521b\u5efa\u6210\u529f\", \"success\");\n  }\n  this.closeModal();\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 16198
+        },
+        {
+          "end": 16997,
+          "replacement": "toggleTaskStatus(taskId) {\n  const task = this.data.get(\"tasks\").find(t => t.id === taskId);\n  if (task) {\n    task.completed = !task.completed;\n    this.showNotification(task.completed ? \"\u4efb\u52a1\u5df2\u5b8c\u6210\" : \"\u4efb\u52a1\u5df2\u6062\u590d\", \"info\");\n  }\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 16804
+        },
+        {
+          "end": 17246,
+          "replacement": "deleteTask(taskId) {\n  if (confirm(\"\u786e\u5b9a\u5220\u9664\u6b64\u4efb\u52a1\u5417\uff1f\")) {\n    this.data.set(\"tasks\", this.data.get(\"tasks\").filter(t => t.id !== taskId));\n    if (this.data.get(\"selectedTask\")?.id === taskId) {\n      this.data.set(\"selectedTask\", null);\n    }\n    this.showNotification(\"\u4efb\u52a1\u5df2\u5220\u9664\", \"warning\");\n  }\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 16998
+        },
+        {
+          "end": 17307,
+          "replacement": "updateTask(updatedData) {\n  this.editTask(updatedData);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 17247
+        },
+        {
+          "end": 17565,
+          "replacement": "addComment(commentData) {\n  const task = this.data.get(\"tasks\").find(t => t.id === commentData.taskId);\n  if (task) {\n    task.comments = task.comments || [];\n    task.comments.push({\n      user: \"\u5f53\u524d\u7528\u6237\",\n      text: commentData.text,\n      time: Date.now()\n    });\n    this.showNotification(\"\u8bc4\u8bba\u5df2\u6dfb\u52a0\", \"success\");\n  }\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 17308
+        },
+        {
+          "end": 17624,
+          "replacement": "closeDetail() {\n  this.data.set(\"selectedTask\", null);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 17566
+        },
+        {
+          "end": 17691,
+          "replacement": "onDragStart(index) {\n  this.data.set(\"dragStartIndex\", index);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 17625
+        },
+        {
+          "end": 17782,
+          "replacement": "onDropOnTask(dropIndex) {\n  this.moveTask(this.data.get(\"dragStartIndex\"), dropIndex);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 17692
+        },
+        {
+          "end": 17898,
+          "replacement": "onDropToEnd() {\n  this.moveTask(this.data.get(\"dragStartIndex\"), this.data.get(\"filteredTasks\").length - 1, true);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 17783
+        },
+        {
+          "end": 17957,
+          "replacement": "onDragEnd() {\n  this.data.set(\"dragStartIndex\", null);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 17899
+        },
+        {
+          "end": 18872,
+          "replacement": "moveTask(fromFilteredIndex, toFilteredIndex, insertAfter) {\n  if (fromFilteredIndex === null || fromFilteredIndex === undefined) return;\n  const draggedTask = this.data.get(\"filteredTasks\")[fromFilteredIndex];\n  const isMovingDown = fromFilteredIndex < toFilteredIndex;\n  const targetTask = this.data.get(\"filteredTasks\")[toFilteredIndex];\n  if (!draggedTask || !targetTask || draggedTask.id === targetTask.id) return;\n  const originalIndex = this.data.get(\"tasks\").findIndex(t => t.id === draggedTask.id);\n  let targetOriginalIndex = this.data.get(\"tasks\").findIndex(t => t.id === targetTask.id);\n  if (originalIndex !== -1 && targetOriginalIndex !== -1) {\n    const [movedTask] = this.data.get(\"tasks\").splice(originalIndex, 1);\n    if (originalIndex < targetOriginalIndex) {\n      targetOriginalIndex -= 1;\n    }\n    if (insertAfter || isMovingDown) {\n      targetOriginalIndex += 1;\n    }\n    this.data.get(\"tasks\").splice(targetOriginalIndex, 0, movedTask);\n    this.data.set(\"dragStartIndex\", null);\n    this.showNotification(\"\u4efb\u52a1\u987a\u5e8f\u5df2\u66f4\u65b0\", \"info\");\n  }\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 17958
+        },
+        {
+          "end": 19034,
+          "replacement": "setFilter(filter) {\n  this.data.set(\"currentFilter\", filter);\n  this.showNotification(`\u5df2\u7b5b\u9009\uff1a${this.data.get(\"filters\").find(f => f.value === filter).label}`, \"info\");\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 18873
+        },
+        {
+          "end": 19166,
+          "replacement": "onSearchChange() {\n  if (this.data.get(\"searchKeyword\")) {\n    this.showNotification(`\u641c\u7d22\uff1a${this.data.get(\"searchKeyword\")}`, \"info\");\n  }\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 19035
+        },
+        {
+          "end": 19646,
+          "replacement": "getTaskCount(filterValue) {\n  switch (filterValue) {\n    case \"all\":\n      return this.data.get(\"tasks\").length;\n    case \"active\":\n      return this.data.get(\"tasks\").filter(t => !t.completed && !this.isOverdue(t)).length;\n    case \"completed\":\n      return this.data.get(\"tasks\").filter(t => t.completed).length;\n    case \"overdue\":\n      return this.data.get(\"tasks\").filter(t => this.isOverdue(t) && !t.completed).length;\n    case \"urgent\":\n      return this.data.get(\"tasks\").filter(t => t.priority === \"high\" && !t.completed).length;\n    default:\n      return 0;\n  }\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 19167
+        },
+        {
+          "end": 19806,
+          "replacement": "toggleTheme() {\n  this.data.set(\"isDarkMode\", !this.data.get(\"isDarkMode\"));\n  this.showNotification(`\u5df2\u5207\u6362\u5230${this.data.get(\"isDarkMode\") ? \"\u6697\u8272\" : \"\u4eae\u8272\"}\u4e3b\u9898`, \"info\");\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 19647
+        },
+        {
+          "end": 19981,
+          "replacement": "toggleCompactMode() {\n  this.data.set(\"isCompactMode\", !this.data.get(\"isCompactMode\"));\n  this.showNotification(`\u5df2\u5207\u6362\u5230${this.data.get(\"isCompactMode\") ? \"\u7d27\u51d1\" : \"\u5c55\u5f00\"}\u6a21\u5f0f`, \"info\");\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 19807
+        },
+        {
+          "end": 20073,
+          "replacement": "closeModal() {\n  this.data.set(\"isModalOpen\", false);\n  this.data.set(\"editingTask\", null);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 19982
+        },
+        {
+          "end": 20325,
+          "replacement": "onStatClick(stat) {\n  if (stat.id === 1) this.setFilter(\"all\");else if (stat.id === 2) this.setFilter(\"completed\");else if (stat.id === 3) this.setFilter(\"active\");else if (stat.id === 4) this.setFilter(\"overdue\");\n  this.showNotification(`\u67e5\u770b${stat.label}`, \"info\");\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 20074
+        },
+        {
+          "end": 20513,
+          "replacement": "updateSettings(key, value) {\n  this.data.set(\"settings\", {\n    ...this.data.get(\"settings\"),\n    [key]: key === \"syncInterval\" ? Number(value) : value\n  });\n  this.showNotification(`\u8bbe\u7f6e\u5df2\u66f4\u65b0\uff1a${key}`, \"success\");\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 20326
+        },
+        {
+          "end": 20712,
+          "replacement": "saveToLocalStorage() {\n  const data = {\n    tasks: this.data.get(\"tasks\"),\n    settings: this.data.get(\"settings\"),\n    lastSave: Date.now()\n  };\n  localStorage.setItem(this.data.get(\"storageKey\"), JSON.stringify(data));\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 20514
+        },
+        {
+          "end": 21132,
+          "replacement": "exportData() {\n  const data = {\n    tasks: this.data.get(\"tasks\"),\n    statistics: this.data.get(\"statistics\"),\n    exportTime: new Date().toISOString()\n  };\n  const blob = new Blob([JSON.stringify(data, null, 2)], {\n    type: \"application/json\"\n  });\n  const url = URL.createObjectURL(blob);\n  const a = document.createElement(\"a\");\n  a.href = url;\n  a.download = `task_export_${Date.now()}.json`;\n  a.click();\n  URL.revokeObjectURL(url);\n  this.showNotification(\"\u6570\u636e\u5df2\u5bfc\u51fa\", \"success\");\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 20713
+        },
+        {
+          "end": 21184,
+          "replacement": "startAutoSync() {\n  this.updateSyncInterval();\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 21133
+        },
+        {
+          "end": 21440,
+          "replacement": "updateSyncInterval() {\n  if (this.data.get(\"syncTimer\")) {\n    clearInterval(this.data.get(\"syncTimer\"));\n  }\n  if (this.data.get(\"settings\").syncInterval > 0) {\n    this.data.set(\"syncTimer\", setInterval(() => {\n      this.autoSync();\n    }, this.data.get(\"settings\").syncInterval * 1000));\n  }\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 21185
+        },
+        {
+          "end": 21755,
+          "replacement": "showNotification(message, type) {\n  this.data.set(\"notification\", {\n    show: true,\n    message,\n    type\n  });\n  setTimeout(() => {\n    this.hideNotification();\n  }, 3000);\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 21613
+        },
+        {
+          "end": 21860,
+          "replacement": "hideNotification() {\n  this.data.set(\"notification\", {\n    ...this.data.get(\"notification\"),\n    show: false\n  });\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 21756
+        },
+        {
+          "end": 13112,
+          "replacement": "initData() {\n  return {\n    isDarkMode: false,\n    isCompactMode: false,\n    showSettings: false,\n    isModalOpen: false,\n    tasks: [],\n    selectedTask: null,\n    editingTask: null,\n    currentFilter: \"all\",\n    searchKeyword: \"\",\n    dragStartIndex: null,\n    users: [{\n      id: 1,\n      name: \"\u5f20\u4e09\"\n    }, {\n      id: 2,\n      name: \"\u674e\u56db\"\n    }, {\n      id: 3,\n      name: \"\u738b\u4e94\"\n    }],\n    availableTags: [\"\u5de5\u4f5c\", \"\u4e2a\u4eba\", \"\u7d27\u6025\", \"\u5b66\u4e60\", \"\u4f11\u95f2\", \"\u4f1a\u8bae\"],\n    statistics: [{\n      color: \"#3b82f6\",\n      icon: \"\ud83d\udcca\",\n      id: 1,\n      label: \"\u603b\u4efb\u52a1\",\n      trend: 12,\n      value: 0\n    }, {\n      color: \"#10b981\",\n      icon: \"\u2705\",\n      id: 2,\n      label: \"\u5df2\u5b8c\u6210\",\n      trend: 8,\n      value: 0\n    }, {\n      color: \"#f59e0b\",\n      icon: \"\ud83d\udd04\",\n      id: 3,\n      label: \"\u8fdb\u884c\u4e2d\",\n      trend: -3,\n      value: 0\n    }, {\n      color: \"#ef4444\",\n      icon: \"\u26a0\ufe0f\",\n      id: 4,\n      label: \"\u903e\u671f\u4efb\u52a1\",\n      trend: 5,\n      value: 0\n    }],\n    filters: [{\n      label: \"\u5168\u90e8\",\n      value: \"all\"\n    }, {\n      label: \"\u8fdb\u884c\u4e2d\",\n      value: \"active\"\n    }, {\n      label: \"\u5df2\u5b8c\u6210\",\n      value: \"completed\"\n    }, {\n      label: \"\u5df2\u903e\u671f\",\n      value: \"overdue\"\n    }, {\n      label: \"\u7d27\u6025\",\n      value: \"urgent\"\n    }],\n    settings: {\n      defaultView: \"list\",\n      autoSave: true,\n      notifications: true,\n      syncInterval: 60\n    },\n    notification: {\n      message: \"\",\n      show: false,\n      type: \"info\"\n    },\n    syncTimer: null,\n    storageKey: \"task_manager_data\"\n  };\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 12217
+        },
+        {
+          "end": 14025,
+          "replacement": "attached() {\n  this.loadInitialData();\n  this.startAutoSync();\n  this.showNotification(\"\u7cfb\u7edf\u521d\u59cb\u5316\u5b8c\u6210\", \"success\");\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 13918
+        },
+        {
+          "end": 14145,
+          "replacement": "disposed() {\n  if (this.data.get(\"syncTimer\")) {\n    clearInterval(this.data.get(\"syncTimer\"));\n  }\n  this.saveToLocalStorage();\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 14026
+        },
+        {
+          "end": 13916,
+          "replacement": "filteredTasks() {\n  let result = [...this.data.get(\"tasks\")];\n  if (this.data.get(\"currentFilter\") !== \"all\") {\n    result = result.filter(task => {\n      switch (this.data.get(\"currentFilter\")) {\n        case \"active\":\n          return !task.completed && !this.isOverdue(task);\n        case \"completed\":\n          return task.completed;\n        case \"overdue\":\n          return this.isOverdue(task) && !task.completed;\n        case \"urgent\":\n          return task.priority === \"high\" && !task.completed;\n        default:\n          return true;\n      }\n    });\n  }\n  if (this.data.get(\"searchKeyword\")) {\n    const keyword = this.data.get(\"searchKeyword\").toLowerCase();\n    result = result.filter(task => task.title.toLowerCase().includes(keyword) || task.description && task.description.toLowerCase().includes(keyword));\n  }\n  return result;\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 13255
+        },
+        {
+          "end": 7470,
+          "replacement": "initData() {\n  return {\n    newComment: \"\"\n  };\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 7428
+        },
+        {
+          "end": 9826,
+          "replacement": "initData() {\n  return {\n    formData: this.createFormData(this.data.get('task'))\n  };\n}",
+          "rule": "source_owned_option_method_shape_v16",
+          "start": 9746
+        }
+      ],
+      "pass": 1,
+      "semantic_checks_ran": false
+    },
+    {
+      "after_sha256": "f9275ecbf975abf5d3f23e3557d712743a95deea5c0c2bd531cc86e7add863c7",
+      "before_sha256": "f9275ecbf975abf5d3f23e3557d712743a95deea5c0c2bd531cc86e7add863c7",
+      "changes": [],
+      "pass": 2,
+      "semantic_checks_ran": false
+    }
+  ],
+  "stop": "fixed_point"
+}

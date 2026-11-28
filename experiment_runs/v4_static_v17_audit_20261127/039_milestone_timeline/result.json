@@ -1,0 +1,32 @@
+{
+  "diagnostics": [
+    {
+      "code": "nested_state_mutation",
+      "location": "script",
+      "message": "方法 cycleStatus(...) 直接修改了来自 San data 的对象或数组引用：milestones。原地修改可能绕过响应式更新。",
+      "severity": "error",
+      "suggestion": "使用 map、filter、concat、Object.assign({}, ...) 或对象展开创建新对象/数组，然后通过 this.data.set(...) 写回 milestones；不要直接修改其属性或调用 push/splice。"
+    },
+    {
+      "code": "nested_state_mutation",
+      "location": "script",
+      "message": "方法 moveUp(...) 直接修改了来自 San data 的对象或数组引用：milestones。原地修改可能绕过响应式更新。",
+      "severity": "error",
+      "suggestion": "使用 map、filter、concat、Object.assign({}, ...) 或对象展开创建新对象/数组，然后通过 this.data.set(...) 写回 milestones；不要直接修改其属性或调用 push/splice。"
+    },
+    {
+      "code": "source_array_transaction_not_landed",
+      "location": "script.methods.moveUp@milestones",
+      "message": "Detach the array before local splices and commit immediately after insertion, before following source effects.",
+      "severity": "error",
+      "suggestion": "Prove the full source move method; detach one local array and commit once immediately after final insertion, before following state writes/notifications."
+    }
+  ],
+  "historical_passed": false,
+  "sample_id": "milestone_timeline",
+  "scope": "syntax_static_only",
+  "static_passed": false,
+  "syntax_after": "pass",
+  "syntax_before": "pass",
+  "syntax_changes": []
+}

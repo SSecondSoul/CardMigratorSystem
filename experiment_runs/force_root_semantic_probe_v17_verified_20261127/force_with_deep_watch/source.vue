@@ -1,0 +1,3 @@
+<template><main><button @click="change">change</button><span>{{rows[0].active}}</span><b>{{count}}</b><small>{{notices}}</small></main></template>
+<script>export default {data(){return {rows:[{id:1,active:false}],notices:0}},computed:{count(){return this.rows.filter(row=>row.active).length}},
+watch:{rows:{deep:true,handler(){this.notices++}}},methods:{change(){const row=this.rows.find(row=>row.id===1);row.active=!row.active}}}</script><style></style>

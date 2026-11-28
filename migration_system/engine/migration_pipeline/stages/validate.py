@@ -282,8 +282,8 @@ class ValidateStage:
         self._validate_dom_child_order(code, stage_input, issues, checks)
         self._validate_style_rules(blocks.get("style", ""), issues, checks, strict=stage_input.strict)
         san_compile_result = self._validate_san_compile(code, stage_input, issues, checks)
-        self._validate_ssm_consistency(code, blocks, ssm, issues, checks)
         source_check = {}
+        source_dom = {}
         if stage_input.vue_file_path and Path(stage_input.vue_file_path).is_file():
             vue = Path(stage_input.vue_file_path).read_text(encoding="utf-8")
             source_check = inspect_semantics(code, vue, ssm=ssm)
@@ -368,15 +368,21 @@ class ValidateStage:
                     if finding["code"] == "source_class_binding_not_landed":
                         issues.append(ValidationIssue(**finding,
                             suggestion="Merge or close only the class binding proven by the source expression and element/loop scope; do not guess delimiters."))
+        self._validate_ssm_consistency(code, blocks, ssm, issues, checks,
+                                       parent_metadata=source_check.get('parent_methods'))
+        if not source_dom and (self._expected_event_handlers(ssm) or self._expected_event_expressions(ssm)):
+            source_dom = source_dom_semantics(code, '', ssm)
         self._validate_prop_defaults_landing(blocks.get("script", ""), ssm, issues, checks)
         self._validate_prop_dependent_data_initialization(blocks.get("script", ""), ssm, issues, checks)
         self._validate_data_initial_values(san_compile_result, ssm, issues, checks)
-        self._validate_event_arguments_landing(blocks.get("template", ""), ssm, issues, checks)
+        self._validate_event_arguments_landing(blocks.get("template", ""), ssm, issues, checks,
+                                                event_metadata=source_dom.get('event_metadata'))
         self._validate_custom_event_migration(blocks.get("script", ""), ssm, issues, checks)
         self._validate_datatypes_accuracy(blocks.get("script", ""), ssm, issues, checks)
         self._validate_lifecycle_mapping(blocks.get("script", ""), ssm, issues, checks,
                                          parent_metadata=source_check.get('parent_methods'))
-        self._validate_event_binding_completeness(blocks.get("template", ""), ssm, issues, checks)
+        self._validate_event_binding_completeness(blocks.get("template", ""), ssm, issues, checks,
+                event_metadata=source_dom.get('event_metadata'), native_guards=source_dom.get('native_guards', []))
         self._validate_computed_watch_migration(blocks.get("script", ""), ssm, issues, checks)
         self._validate_migration_hints_landing(blocks, ssm, issues, checks)
 
@@ -707,7 +713,7 @@ class ValidateStage:
     ) -> None:
         expected_items = self._script_options(ssm).get("components", [])
         expected_names = {
-            str(item.get("registered_name") or item.get("registered_tag"))
+            str(item.get("registered_tag") or item.get("registered_name"))
             for item in expected_items if isinstance(item, dict)
             if item.get("registered_name") or item.get("registered_tag")
         }
@@ -1918,6 +1924,8 @@ class ValidateStage:
         ssm: dict[str, Any],
         issues: list[ValidationIssue],
         checks: list[ValidationCheck],
+        *,
+        parent_metadata: dict[str, Any] | None = None,
     ) -> None:
         component_name = self._expected_component_name(ssm)
         if component_name:
@@ -1975,7 +1983,14 @@ class ValidateStage:
 
         expected_handlers = self._expected_event_handlers(ssm)
         if expected_handlers:
-            missing_handlers = [handler for handler in expected_handlers if not re.search(rf"\b{re.escape(handler)}\s*\(", blocks.get("script", ""))]
+            # Reuse the same exported-owner AST proof as lifecycle checking.
+            # A comment, call, child method or unrelated free function is not a
+            # parent event handler; quoted methods/function properties are.
+            if parent_metadata is None:
+                parent_metadata = inspect_semantics(code).get('parent_methods')
+            methods = (parent_metadata.get('methods', {}) if parent_metadata
+                       and parent_metadata.get('status') == 'complete' else {})
+            missing_handlers = [handler for handler in expected_handlers if handler not in methods]
             passed = not missing_handlers
             checks.append(ValidationCheck(
                 name="event_handlers_consistency",
@@ -2172,14 +2187,20 @@ class ValidateStage:
         ssm: dict[str, Any],
         issues: list[ValidationIssue],
         checks: list[ValidationCheck],
+        *, event_metadata: dict[str, Any] | None = None,
     ) -> None:
         expected = self._expected_event_expressions(ssm)
         if not expected:
             return
         missing = []
+        if event_metadata is None:
+            event_metadata = source_dom_semantics('<template>'+template+'</template>', '', ssm).get('event_metadata', {})
+        proven = event_metadata.get('status') == 'complete'
+        actual = {(b['event'], b['expression']) for b in event_metadata.get('bindings', [])} if proven else set()
         for event_name, expression in expected:
-            pattern = rf"on-{re.escape(event_name)}\s*=\s*['\"]\s*{re.escape(expression)}\s*['\"]"
-            if not re.search(pattern, template):
+            matches = [e for e in event_metadata.get('expected', [])
+                       if e['event'] == event_name and e['source'] == expression] if proven else []
+            if not matches or not any((event_name, e['expression']) in actual for e in matches):
                 missing.append(f"{event_name}:{expression}")
         bypassed = bool(re.search(r"\bdata-args\s*=|\.getAttribute\s*\(", template))
         checks.append(ValidationCheck(
@@ -2462,12 +2483,21 @@ class ValidateStage:
         ssm: dict[str, Any],
         issues: list[ValidationIssue],
         checks: list[ValidationCheck],
+        *, event_metadata: dict[str, Any] | None = None,
+        native_guards: list[dict[str, Any]] | None = None,
     ) -> None:
         handlers = self._expected_event_handlers(ssm)
         if not handlers:
             return
 
-        bound_handlers = self._bound_event_handlers(template)
+        bound_handlers = self._bound_event_handlers(template, event_metadata=event_metadata)
+        # Only exact, source-owned self/Enter guards from the existing native
+        # event analyzer can delegate to a differently named template handler.
+        # Unknown wrappers and child guards cannot satisfy a parent binding.
+        for guard in native_guards or []:
+            if (guard.get('scope') == 'template' and guard.get('kind') in ('self', 'enter')
+                    and re.fullmatch(r'[A-Za-z_$][\w$]*', guard.get('source_handler', ''))):
+                bound_handlers.add(guard['source_handler'])
         missing = [handler for handler in handlers if handler not in bound_handlers]
         passed = not missing
         checks.append(ValidationCheck(
@@ -2483,19 +2513,13 @@ class ValidateStage:
                 suggestion="在模板中补充对应 on-click/on-input 等 San 事件绑定。",
             ))
 
-    def _bound_event_handlers(self, template: str) -> set[str]:
-        """Return handler names from on-* attributes, including calls with quoted args."""
-        handlers: set[str] = set()
-        attribute_pattern = re.compile(
-            r"\bon-[\w:-]+\s*=\s*([\"'])(.*?)\1",
-            re.DOTALL,
-        )
-        handler_pattern = re.compile(r"^\s*([A-Za-z_$][\w$]*)\s*(?:\(|$)")
-        for match in attribute_pattern.finditer(template):
-            handler_match = handler_pattern.match(match.group(2))
-            if handler_match:
-                handlers.add(handler_match.group(1))
-        return handlers
+    def _bound_event_handlers(self, template: str, *, event_metadata=None) -> set[str]:
+        """Actual parsed attributes only; modifiers do not rename the method."""
+        if event_metadata is None:
+            event_metadata = source_dom_semantics('<template>'+template+'</template>').get('event_metadata', {})
+        if event_metadata.get('status') != 'complete':
+            return set()
+        return {binding['handler'] for binding in event_metadata.get('bindings', [])}
 
     def _validate_computed_watch_migration(
         self,

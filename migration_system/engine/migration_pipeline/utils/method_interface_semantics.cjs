@@ -94,6 +94,104 @@ function dynamicAssignment(fn) {
     source_shape:'exact_this_computed_key_assignment',arbitrary_key_semantics_proven:false,
     automatic_restore:false};
 }
+let nativePrivateNames;
+function ownedTimerHandles(ctx,src,methods,setter){
+  const result={sourceAssignments:new Set(),sourceCalls:new Set(),targetCalls:new Set(),proofs:[]};
+  const method=(o,k)=>{const p=one(o,k);return t.isObjectMethod(p)&&p.kind==='method'&&!p.async&&!p.generator&&!p.params.length?p:null;};
+  const mount=method(src.object,'mounted'),attach=method(ctx.parent,'attached'),dispose=method(ctx.parent,'disposed');
+  const cleanups=['beforeDestroy','beforeUnmount'].map(k=>method(src.object,k)).filter(Boolean);
+  if(!mount||!attach||!dispose||cleanups.length!==1)return result;
+  const cleanupCode=fn=>generate(fn.body,{compact:true,comments:false}).code;
+  if(cleanupCode(cleanups[0])!==cleanupCode(dispose))return result;
+  let rootScope,qualified=true,moduleReferences=0;
+  traverse(ctx.ast,{Program(p){rootScope=p.scope;},AssignmentExpression(p){let n=p.node.left;
+    while(t.isMemberExpression(n))n=n.object;if(t.isIdentifier(n,{name:'san'}))qualified=false;
+  },UpdateExpression(p){let n=p.node.argument;while(t.isMemberExpression(n))n=n.object;
+    if(t.isIdentifier(n,{name:'san'}))qualified=false;
+  },ReferencedIdentifier(p){if(p.node.name==='module')moduleReferences++;if(p.node.name==='exports')qualified=false;
+    if(p.node.name!=='san')return;const n=p.parent;
+    if(!t.isMemberExpression(n)||n.computed||n.object!==p.node||!['defineComponent','DataTypes'].includes(n.property.name))qualified=false;
+  }});
+  const binding=rootScope?.getBinding('san'),init=binding?.path.node.init;
+  if(!qualified||moduleReferences!==1||!binding?.constant||binding.kind!=='const'||!t.isCallExpression(init)||!t.isIdentifier(init.callee,{name:'require'})
+    ||init.arguments.length!==1||!t.isStringLiteral(init.arguments[0],{value:'san'})
+    ||rootScope.getBinding('require')||rootScope.getBinding('module'))return result;
+  const own=(n,field)=>t.isMemberExpression(n)&&!n.computed&&t.isThisExpression(n.object)&&n.property.name===field;
+  const nativeCall=(n,name)=>t.isCallExpression(n)&&!n.optional&&t.isIdentifier(n.callee,{name});
+  const callback=n=>t.isArrowFunctionExpression(n)&&!n.async&&!n.generator&&!n.params.length
+    &&(!t.isBlockStatement(n.body)||!n.body.directives?.length);
+  const closed=(ast,fn)=>{let ok=true;traverse(ast,{ReferencedIdentifier(p){
+    if(p.node.start<fn.start||p.node.end>fn.end)return;const binding=p.scope.getBinding(p.node.name);
+    if(binding&&binding.path.node.start>=fn.start&&binding.path.node.end<=fn.end)return;
+    if(binding||!globals.has(p.node.name)&&!['setInterval','clearInterval'].includes(p.node.name))ok=false;
+  },AssignmentExpression(p){let left=p.node.left;
+    if(t.isIdentifier(left)&&['setInterval','clearInterval'].includes(left.name))ok=false;
+    if(t.isMemberExpression(left)&&['setInterval','clearInterval'].includes(left.computed?left.property.value:left.property.name)
+      &&t.isIdentifier(left.object)&&['window','globalThis','self','global'].includes(left.object.name))ok=false;
+  }});return ok;};
+  if(!closed(src.ast,mount)||!closed(ctx.ast,attach)||!closed(src.ast,cleanups[0])||!closed(ctx.ast,dispose))return result;
+  const initialNames=new Set([...fieldNames(src.object,true),...fieldNames(ctx.parent,false)]);
+  const candidates=[];
+  for(const statement of mount.body.body){const e=statement.expression,left=e?.left,call=e?.right,field=left?.property?.name;
+    if(!t.isExpressionStatement(statement)||!t.isAssignmentExpression(e,{operator:'='})||!/^_[A-Za-z][\w$]*$/.test(field||'')
+      ||!own(left,field)||initialNames.has(field)||one(methods,field)||one(src.object,field)||one(ctx.parent,field)
+      ||!nativeCall(call,'setInterval')||call.arguments.length!==2||!callback(call.arguments[0])
+      ||!t.isNumericLiteral(call.arguments[1])||!Number.isSafeInteger(call.arguments[1].value)||call.arguments[1].value<0)continue;
+    const body=call.arguments[0].body,oneCall=t.isBlockStatement(body)&&body.body.length===1
+      ?body.body[0].expression||body.body[0].argument:body;
+    if(!t.isCallExpression(oneCall)||oneCall.optional||!own(oneCall.callee,setter)||oneCall.arguments.length!==2)continue;
+    candidates.push({field,assignment:e,call});
+  }
+  if(!candidates.length)return result;
+  // Read the pinned runtime, never instantiate or execute source/component code.
+  // Over-approximate all static runtime names; uncertain collisions stay refused.
+  if(!nativePrivateNames)try{
+    // package.main can be only a tiny SSR/DOM dispatcher. Inspect the exact
+    // distribution loaded by the browser evaluator, not that empty wrapper.
+    const path=require('path'),fs=require('fs'),hash=b=>require('crypto').createHash('sha256').update(b).digest('hex'),
+      files={san:path.join(path.dirname(require.resolve('san/package.json')),'dist/san.dev.js'),
+        vue:path.resolve(__dirname,'../../../frontend/node_modules/vue/dist/vue.global.js')},names=new Set(),inputs={};
+    for(const [name,file] of Object.entries(files)){
+      const bytes=fs.readFileSync(file),ast=parser.parse(bytes.toString('utf8'),{sourceType:'unambiguous'});inputs[name]=hash(bytes);
+      walk(ast,n=>{
+        if((t.isMemberExpression(n)||t.isOptionalMemberExpression(n))&&(!n.computed&&t.isIdentifier(n.property)||n.computed&&t.isStringLiteral(n.property)))names.add(n.computed?n.property.value:n.property.name);
+        if(['ObjectProperty','ObjectMethod','ClassMethod','ClassProperty'].includes(n.type)&&key(n))names.add(key(n));
+        if(t.isStringLiteral(n)&&n.value.startsWith('_'))names.add(n.value);
+      });
+    }
+    nativePrivateNames={names,inputs,sha256:hash(JSON.stringify(inputs))};
+  }catch{return result;}
+  for(const candidate of candidates){const {field}=candidate;if(nativePrivateNames.names.has(field))continue;
+    const assigned=attach.body.body.filter(s=>t.isExpressionStatement(s)&&t.isAssignmentExpression(s.expression,{operator:'='})&&own(s.expression.left,field));
+    if(assigned.length!==1)continue;const targetAssignment=assigned[0].expression,targetCall=targetAssignment.right;
+    if(!nativeCall(targetCall,'setInterval')||targetCall.arguments.length!==2||!callback(targetCall.arguments[0])
+      ||!t.isNumericLiteral(targetCall.arguments[1],{value:candidate.call.arguments[1].value}))continue;
+    const cleanup=(fn)=>fn.body.body.filter(s=>t.isExpressionStatement(s)&&nativeCall(s.expression,'clearInterval')
+      &&s.expression.arguments.length===1&&own(s.expression.arguments[0],field));
+    const sourceCleanup=cleanup(cleanups[0]),targetCleanup=cleanup(dispose);
+    if(sourceCleanup.length!==1||targetCleanup.length!==1)continue;
+    let safe=true;
+    for(const [root,left,read] of [[src.object,candidate.assignment.left,sourceCleanup[0].expression.arguments[0]],
+      [ctx.parent,targetAssignment.left,targetCleanup[0].expression.arguments[0]]])walk(root,(n,parent)=>{
+      if(own(n,field)&&n!==left&&n!==read)safe=false;
+      if(t.isThisExpression(n)&&!(t.isMemberExpression(parent)&&parent.object===n))safe=false;
+    });
+    if(!safe||new RegExp('(^|[^\\w$])'+escape(field)+'(?![\\w$])').test(src.template+' '+ctx.event_forwarder_template))continue;
+    result.sourceAssignments.add(candidate.assignment);result.sourceCalls.add(candidate.call);result.targetCalls.add(targetCall);
+    result.proofs.push({field,source_hook:'mounted',target_hook:'attached',cleanup:'clearInterval',
+      runtime_static_namespace_sha256:nativePrivateNames.sha256,callback_result:'ignored_by_native_interval',
+      runtime_namespace_inputs:nativePrivateNames.inputs,
+      scope:'closed_source_internal_opaque_private_timer_handle_not_public_instance_equivalence'});
+  }
+  return result;
+}
+function ignoredIntervalCallback(fn){
+  const copy=t.cloneNode(fn,true);
+  if(!t.isBlockStatement(copy.body))copy.body=t.blockStatement([t.expressionStatement(copy.body)]);
+  else if(copy.body.body.length===1&&t.isReturnStatement(copy.body.body[0])&&copy.body.body[0].argument)
+    copy.body.body[0]=t.expressionStatement(copy.body.body[0].argument);
+  return copy;
+}
 // The supported production contract is explicitly SOURCE-INTERNAL calls, not
 // arbitrary public keys. Prove the setter transfer, not its surrounding program.
 function declaredStateAssignment(ctx,src,methods,name,target) {
@@ -128,12 +226,73 @@ function declaredStateAssignment(ctx,src,methods,name,target) {
   if(!exact)fail('target_not_exact_single_data_set_statement');
   const forwardingTemplates={source:[],target:[]},parameterProofs=[];
   const syntaxIdentity=n=>JSON.stringify(n,(k,v)=>['start','end','loc','extra','leadingComments','trailingComments','innerComments'].includes(k)?undefined:v);
+  // A watcher callback is its OWN source receiver/caller, not an unknown
+  // ObjectMethod and not the enclosing target inited method. This proves
+  // complete setter transfer WHEN called, not arbitrary watcher scheduling.
+  const sourceWatch=one(src.object,'watch')?.value,watchSources=new Map(),sourceWatchNodes=new Map(),
+    watchTargets=new Map(),targetWatchNodes=new Map(),watchRegistrations=[];
+  const watchedFields=fieldNames(src.object,true);
+  if(plain(sourceWatch))for(const entry of sourceWatch.properties){
+    const field=key(entry),label='watch:'+field;
+    if(!t.isObjectMethod(entry)||entry.kind!=='method'||entry.async||entry.generator||entry.params.length
+      ||entry.body.directives?.length||!watchedFields.has(field)||reserved.has(field))continue;
+    watchSources.set(label,{field,fn:entry});sourceWatchNodes.set(entry,label);
+  }
+  let nativeWatch=!one(ctx.parent,'watch'),targetProgram;
+  traverse(ctx.ast,{Program(p){targetProgram=p;},AssignmentExpression(p){let n=p.node.left;
+    while(t.isMemberExpression(n))n=n.object;if(t.isIdentifier(n,{name:'san'}))nativeWatch=false;
+  }});
+  const sanBinding=targetProgram?.scope.getBinding('san'),sanInit=sanBinding?.path.node.init;
+  nativeWatch=nativeWatch&&sanBinding?.constant&&sanBinding.kind==='const'
+    &&t.isCallExpression(sanInit)&&t.isIdentifier(sanInit.callee,{name:'require'})
+    &&sanInit.arguments.length===1&&t.isStringLiteral(sanInit.arguments[0],{value:'san'})
+    &&!targetProgram.scope.getBinding('require')&&!targetProgram.scope.getBinding('module');
+  let watchModuleReferences=0;
+  traverse(ctx.ast,{ReferencedIdentifier(p){
+    if(p.node.name==='module')watchModuleReferences++;
+    if(p.node.name==='exports')nativeWatch=false;
+    if(p.node.name!=='san'||p.scope.getBinding('san')!==sanBinding)return;
+    const n=p.parent;
+    if(!t.isMemberExpression(n)||n.computed||n.object!==p.node||!['defineComponent','DataTypes'].includes(n.property.name))nativeWatch=false;
+  }});
+  if(watchModuleReferences!==1)nativeWatch=false;
+  if(nativeWatch)traverse(ctx.ast,{CallExpression(p){const n=p.node,c=n.callee;
+    if(n.start<ctx.parent.start||n.end>ctx.parent.end||n.optional||!t.isMemberExpression(c)||c.computed
+      ||!t.isThisExpression(c.object)||!t.isIdentifier(c.property,{name:'watch'})||n.arguments.length!==2
+      ||!t.isStringLiteral(n.arguments[0]))return;
+    const label='watch:'+n.arguments[0].value,source=watchSources.get(label),callback=n.arguments[1];
+    const hook=p.getFunctionParent(),statement=p.parentPath;
+    if(!source||!hook?.isObjectMethod()||hook.parent!==ctx.parent||!['inited','attached'].includes(key(hook.node))
+      ||!statement.isExpressionStatement()||statement.parent!==hook.node.body
+      ||!['ArrowFunctionExpression','FunctionExpression'].includes(callback.type)||callback.async||callback.generator
+      ||callback.params.length||!t.isBlockStatement(callback.body)||callback.body.directives?.length)return;
+    watchRegistrations.push({label,field:source.field,fn:callback,statement:statement.node,hook:hook.node});
+  }});
+  for(const label of watchSources.keys()){
+    const rows=watchRegistrations.filter(r=>r.label===label);
+    if(rows.length===1){watchTargets.set(label,rows[0]);targetWatchNodes.set(rows[0].fn,label);}
+    else if(rows.length>1)fail('target:duplicate_source_watch_registration:'+watchSources.get(label).field);
+  }
+  const watchOrder=[...watchSources.keys()],init=resolvedFunction(one(ctx.parent,'inited'),ctx.target_function_bindings),
+    prefix=init?.body?.body?.slice(0,watchOrder.length)||[];
+  // Only the entire source-order, unconditional registration prefix is
+  // projected out of created-body comparison. Never erase arbitrary watch
+  // calls, late/conditional registrations, or unrelated hook effects.
+  const watchPrefix=watchOrder.length&&plain(sourceWatch)&&sourceWatch.properties.length===watchOrder.length
+    &&prefix.length===watchOrder.length&&prefix.every((s,i)=>watchTargets.get(watchOrder[i])?.statement===s);
   const callerName=(owner,side,root)=>{
+    const watched=(side==='source'?sourceWatchNodes:targetWatchNodes).get(owner?.node);
+    if(watched){if(side==='source')sourceOwners.set(watched,owner.node);return watched;}
     if(!owner?.isObjectMethod()||(owner.parent!==root&&owner.parent!==methods))return null;
     let label=key(owner.node);
     if(side==='source'&&owner.parent===root)label=({created:'inited',mounted:'attached',beforeUnmount:'detached',unmounted:'disposed'})[label]||label;
     if(side==='source')sourceOwners.set(label,owner.node);
     return label;
+  };
+  const owningFunction=(path,side)=>{
+    let owner=path.getFunctionParent(),nodes=side==='source'?sourceWatchNodes:targetWatchNodes;
+    while(owner?.isArrowFunctionExpression()&&!nodes.has(owner.node))owner=owner.getFunctionParent();
+    return owner;
   };
   // Interprocedural SOURCE-INTERNAL proof. A parameter is finite only when
   // every internal/script/template use of that helper has statically known
@@ -158,7 +317,7 @@ function declaredStateAssignment(ctx,src,methods,name,target) {
       const call=p.parentPath;
       if(!call.isCallExpression()||call.node.callee!==member||call.node.optional
           ||call.node.arguments.length!==helper.node.params.length||call.node.arguments.some(t.isSpreadElement)) {invalid=true;return;}
-      let owner=call.getFunctionParent();while(owner?.isArrowFunctionExpression())owner=owner.getFunctionParent();
+      const owner=owningFunction(call,side);
       if(!callerName(owner,side,root)){invalid=true;return;}
       const keys=constantKeys(call.get('arguments')[index],side,ast,root,template,next);
       if(!keys){invalid=true;return;}values.push(...keys);uses++;
@@ -213,13 +372,12 @@ function declaredStateAssignment(ctx,src,methods,name,target) {
         if(p.property.name!==name)return;
         const member=path.parentPath,invocation=member.parentPath;
         if(invocation.node.type!=='CallExpression'||invocation.node.callee!==p||invocation.node.optional){fail(side+':setter_reference_escape');return;}
-        let owner=invocation.getFunctionParent();
-        while(owner?.isArrowFunctionExpression())owner=owner.getFunctionParent();
-        if(!owner||!(owner.node.type==='ObjectMethod'||owner.node.type==='FunctionExpression')
-            ||(owner.node.type==='ObjectMethod'&&owner.parent!==root&&owner.parent!==methods)){
+        const owner=owningFunction(invocation,side),watched=(side==='source'?sourceWatchNodes:targetWatchNodes).get(owner?.node);
+        if(!owner||!watched&&(!(owner.node.type==='ObjectMethod'||owner.node.type==='FunctionExpression')
+            ||(owner.node.type==='ObjectMethod'&&owner.parent!==root&&owner.parent!==methods))){
           fail(side+':unknown_this_owner');return;
         }
-        let ownerName=owner.node.type==='ObjectMethod'?key(owner.node):key(owner.parent);
+        let ownerName=watched||(owner.node.type==='ObjectMethod'?key(owner.node):key(owner.parent));
         if(!ownerName){fail(side+':unknown_caller');return;}
         if(side==='source'&&(owner.parent===root||owner.parentPath.parent===root))
           ownerName=({created:'inited',mounted:'attached',beforeUnmount:'detached',unmounted:'disposed'})[ownerName]||ownerName;
@@ -238,8 +396,8 @@ function declaredStateAssignment(ctx,src,methods,name,target) {
         const fields=constantKeys(path.get('arguments.0'),side,ast,root,template);
         if(fields===null){fail('target:unresolved_state_write');return;}
         if(fields.some(field=>!allowed.has(field)))return;
-        let owner=path.getFunctionParent();while(owner?.isArrowFunctionExpression())owner=owner.getFunctionParent();
-        const caller=owner?.node.type==='ObjectMethod'?key(owner.node):key(owner?.parent);
+        const owner=owningFunction(path,side);
+        const caller=targetWatchNodes.get(owner?.node)||(owner?.node.type==='ObjectMethod'?key(owner.node):key(owner?.parent));
         if(!caller){fail('target:unknown_state_write_owner');return;}
         for(const field of fields)calls.target.push({caller,key:field,line:n.loc?.start.line,form:'inlined_data_set'});
       },
@@ -276,10 +434,22 @@ function declaredStateAssignment(ctx,src,methods,name,target) {
   // Compare COMPLETE caller bodies, not just field names/counts. The two
   // accepted forms preserve the helper or inline its one supported write.
   const forwarding=eventForwarders(ctx,src,methods), repairs=[];
+  const timers=ownedTimerHandles(ctx,src,methods,name);
+  const targetTimerBody=node=>{
+    if(!node||typeof node!=='object')return node;if(Array.isArray(node))return node.map(targetTimerBody);
+    const out={...node};for(const [k,v] of Object.entries(node))if(v&&typeof v==='object'&&!['loc','extra','comments'].includes(k))out[k]=targetTimerBody(v);
+    if(timers.targetCalls.has(node))out.arguments[0]=ignoredIntervalCallback(out.arguments[0]);
+    return out;
+  };
   function translate(node,inline,inlineEvents=false,lexicalThis=true,parent=null){
     if(!node||typeof node!=='object')return node;
     if(Array.isArray(node))return node.map(n=>translate(n,inline,inlineEvents,lexicalThis,parent));
     if(['FunctionExpression','FunctionDeclaration','ObjectMethod'].includes(node.type)&&parent)lexicalThis=false;
+    if(lexicalThis&&timers.sourceAssignments.has(node))return t.assignmentExpression('=',t.cloneNode(node.left,true),translate(node.right,inline,inlineEvents,lexicalThis,node));
+    if(lexicalThis&&timers.sourceCalls.has(node)){
+      const call=t.callExpression(t.cloneNode(node.callee,true),node.arguments.map(n=>translate(n,inline,inlineEvents,lexicalThis,node)));
+      call.arguments[0]=ignoredIntervalCallback(call.arguments[0]);return call;
+    }
     if(node.type==='CallExpression'&&node.callee.type==='MemberExpression'&&!node.callee.computed
         &&node.callee.object.type==='ThisExpression'&&node.callee.property.name===name&&inline){
       if(!lexicalThis)throw Error('unknown_this_owner');
@@ -310,14 +480,44 @@ function declaredStateAssignment(ctx,src,methods,name,target) {
     for(const [k,v] of Object.entries(node))if(v&&typeof v==='object'&&!['loc','extra','comments'].includes(k))out[k]=translate(v,inline,inlineEvents,lexicalThis,node);
     return out;
   }
-  for(const [caller,sourceFn] of sourceOwners){
-    const targetFn=resolvedFunction(one(ctx.parent,caller),ctx.target_function_bindings);
+  const watchMappings=new Map();
+  // A source watcher can call a helper which calls the setter indirectly.
+  // Comparing only direct setter owners would then silently project away an
+  // unassessed callback. Every supported source callback owns a full-body
+  // comparison, regardless of whether its write was inlined or delegated.
+  for(const [label,entry] of watchSources)sourceOwners.set(label,entry.fn);
+  const hookWatchCalls=fn=>{
+    const found=[];if(!fn)return found;
+    traverse(ctx.ast,{CallExpression(p){const n=p.node,c=n.callee;
+      if(n.start>=fn.start&&n.end<=fn.end&&t.isMemberExpression(c)&&!c.computed
+        &&t.isThisExpression(c.object)&&t.isIdentifier(c.property,{name:'watch'}))found.push(n);
+    }});return found;
+  };
+  const entries=[...sourceOwners].sort(([a],[b])=>Number(!watchSources.has(a))-Number(!watchSources.has(b)));
+  for(const [caller,sourceFn] of entries){
+    const watched=watchSources.has(caller),targetFn=watched?watchTargets.get(caller)?.fn:
+      resolvedFunction(one(ctx.parent,caller),ctx.target_function_bindings);
+    const projected=caller==='inited'&&watchPrefix&&targetFn===init;
+    const hookRegistrations=hookWatchCalls(targetFn);
+    if(hookRegistrations.length&&(!projected||hookRegistrations.length!==prefix.length
+      ||!hookRegistrations.every(n=>prefix.some(s=>s.expression===n))))
+      fail('target:source_watch_registration_prefix_unproven');
+    const targetBody=projected?{...targetFn.body,body:targetFn.body.body.slice(prefix.length)}:targetFn?.body;
+    const callbackClosed=(ast,fn)=>{let closed=true;traverse(ast,{ReferencedIdentifier(p){
+      if(p.node.start<fn.start||p.node.end>fn.end)return;
+      const b=p.scope.getBinding(p.node.name);
+      if(b&&b.path.node.start>=fn.start&&b.path.node.end<=fn.end)return;
+      if(b||!globals.has(p.node.name))closed=false;
+    }});return closed;};
     let mapping=null;
-    if(targetFn&&!sourceFn.async&&!sourceFn.generator&&!targetFn.async&&!targetFn.generator&&targetFn.type!=='ArrowFunctionExpression'
+    if(watched&&!watchPrefix)fail('target:source_watch_registration_prefix_unproven');
+    if(targetFn&&!sourceFn.async&&!sourceFn.generator&&!targetFn.async&&!targetFn.generator
+        &&(watched||targetFn.type!=='ArrowFunctionExpression')&&targetBody?.type==='BlockStatement'
         &&sourceFn.params.map(compact).join(',')===targetFn.params.map(compact).join(',')){
       for(const inline of [false,true])for(const events of [false,true])try{
         if(mapping)continue;
-        if(compact(translate(sourceFn.body,inline,events))===compact(targetFn.body))
+        if((!watched||callbackClosed(src.ast,sourceFn)&&callbackClosed(ctx.ast,targetFn))
+          &&compact(translate(sourceFn.body,inline,events))===compact(targetTimerBody(targetBody)))
           mapping=(inline?'complete_caller_with_inlined_write':'complete_caller_with_preserved_helper')+(events?'_and_verified_emit_passthrough':'');
       }catch(_){}
       if(!mapping)try{
@@ -331,18 +531,32 @@ function declaredStateAssignment(ctx,src,methods,name,target) {
           if(!globals.has(path.node.name)||binding||ctx.target_function_bindings.has(path.node.name)
               ||programBindings(ctx.ast).has(path.node.name))closed=false;
         }});
-        if(closed)repairs.push({caller,start:targetFn.body.start,end:targetFn.body.end,
-          text:generate(translate(sourceFn.body,false),{comments:false}).code});
+        if(closed){
+          const body=translate(sourceFn.body,false);
+          if(projected)body.body=[...prefix.map(p=>t.cloneNode(p,true)),...body.body];
+          repairs.push({caller,start:targetFn.body.start,end:targetFn.body.end,body});
+        }
       }catch(_){}
     }
     if(!mapping)fail('caller_body_not_source_matched:'+caller);
     callerMappings.push({caller,status:mapping||'unproven'});
+    if(watched)watchMappings.set(caller,mapping||'unproven');
   }
   // Do not repair an unknown key/owner/escape, or a mismatched write count.
   // The resulting candidate still goes through validation and rollback gates.
   if(ctx.input.repair&&repairs.length&&calls.target.every(c=>sourceOwners.has(c.caller))
       &&[...reasons].every(r=>r.startsWith('caller_body_not_source_matched:')||r==='caller_key_multiplicity_mismatch')){
-    for(const repair of repairs)ctx.edit(ctx.offset+repair.start,ctx.offset+repair.end,repair.text);
+    for(const repair of repairs){
+      // A hook-body restore owns its callback prefix too. Compose nested
+      // callback repairs into it; never emit overlapping edits or drop a
+      // source-proven registration while restoring the created body.
+      if(repair.caller==='inited'&&watchPrefix)for(const statement of repair.body.body.slice(0,prefix.length)){
+        const c=statement.expression,label='watch:'+c?.arguments?.[0]?.value,child=repairs.find(r=>r.caller===label);
+        if(child)c.arguments[1].body=t.cloneNode(child.body,true);
+      }
+      if(repairs.some(parent=>parent!==repair&&parent.start<repair.start&&parent.end>repair.end))continue;
+      ctx.edit(ctx.offset+repair.start,ctx.offset+repair.end,generate(repair.body,{comments:false}).code);
+    }
     ctx.changes.push('restored_source_internal_setter_caller_bodies');
   }
   // Deliberate exclusion: namespace mutations, literal dotted keys, Symbols,
@@ -351,6 +565,9 @@ function declaredStateAssignment(ctx,src,methods,name,target) {
     status:reasons.size?'unproven':'proven_for_source_internal_calls',
     arbitrary_key_semantics_proven:false,source_keys:[...new Set(calls.source.map(c=>c.key))],
     calls,caller_mappings:callerMappings,parameter_flows:parameterProofs,refusals:[...reasons].sort(),
+    watch_owners:[...watchMappings].map(([owner,status])=>({owner,status,registration_prefix_proven:!!watchPrefix,
+      scope:'callback_ownership_and_complete_setter_transfer_not_scheduling_or_observation_equivalence'})),
+    owned_private_timer_handles:timers.proofs,
     limitations:['not_arbitrary_external_public_key_equivalence','surrounding_call_timing_values_and_other_methods_checked_separately']};
 }
 function restore(source, ctx, src, methods) {

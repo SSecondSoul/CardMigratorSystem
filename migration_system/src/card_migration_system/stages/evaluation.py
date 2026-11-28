@@ -1,6 +1,6 @@
 """Multi-dimensional target checks. Missing coverage never becomes equivalence."""
 from .structure import tree_distance,tree_differences,compare_styles,ssm_template_tree,target_template_tree
-from .dom_comparison import compare_dom,compare_control_state,control_gate_evidence,proven_control_diagnostic_refinement,proven_default_runtime_recovery,proven_initialization_runtime_recovery
+from .dom_comparison import compare_dom,compare_control_state,control_gate_evidence,proven_control_diagnostic_refinement,proven_default_runtime_recovery,proven_initialization_runtime_recovery,proven_default_render_recovery
 
 
 def assess(static,browser,actions,thresholds,ssm=None):
@@ -98,12 +98,14 @@ def candidate_decision(previous,candidate):
             return {'accepted':improved,'reason':'syntax_diagnostics_reduced' if improved else 'no_syntax_progress'}
     refinements=[]
     default_recovered=proven_default_runtime_recovery(previous,candidate)
+    default_render_recovered=proven_default_render_recovery(previous,candidate)
     initialization_recovered=proven_initialization_runtime_recovery(previous,candidate)
     if ('rendered_control_position_mismatch' in added and 'rendered_control_state_mismatch' in old_errors
             and 'rendered_control_state_mismatch' not in new_errors
-            and (proven_control_diagnostic_refinement(previous,candidate) or default_recovered or initialization_recovered)):
+            and (proven_control_diagnostic_refinement(previous,candidate) or default_recovered or initialization_recovered or default_render_recovered)):
         added.remove('rendered_control_position_mismatch')
-        refinements.append('source_pure_initialization_runtime_recovery_revealed_position_defect' if initialization_recovered
+        refinements.append('source_default_render_recovery_revealed_position_defect' if default_render_recovered
+            else 'source_pure_initialization_runtime_recovery_revealed_position_defect' if initialization_recovered
             else 'source_default_runtime_recovery_revealed_position_defect' if default_recovered
             else 'rendered_control_state_mismatch_to_existing_position_defect')
     if candidate['source_blocked'] or regressions or added:

@@ -1,0 +1,55 @@
+test_arbitrary_component_event_field_names_are_not_special_cased (test_event_payload_v17.EventPayloadTests.test_arbitrary_component_event_field_names_are_not_special_cased) ... FAIL
+test_changed_payload_event_name_side_effects_self_or_enter_are_not_guessed (test_event_payload_v17.EventPayloadTests.test_changed_payload_event_name_side_effects_self_or_enter_are_not_guessed) ... ok
+test_real_child_event_updates_parent_identically_after_click (test_event_payload_v17.EventPayloadTests.test_real_child_event_updates_parent_identically_after_click) ... FAIL
+test_source_emit_payload_is_lowered_without_changing_script_and_is_idempotent (test_event_payload_v17.EventPayloadTests.test_source_emit_payload_is_lowered_without_changing_script_and_is_idempotent) ... FAIL
+test_static_source_strings_and_crlf_target_offsets_use_runtime_template_values (test_event_payload_v17.EventPayloadTests.test_static_source_strings_and_crlf_target_offsets_use_runtime_template_values) ... FAIL
+
+======================================================================
+FAIL: test_arbitrary_component_event_field_names_are_not_special_cased (test_event_payload_v17.EventPayloadTests.test_arbitrary_component_event_field_names_are_not_special_cased)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_event_payload_v17.py", line 36, in test_arbitrary_component_event_field_names_are_not_special_cased
+    self.assertEqual(r['after']['status'],'pass',r)
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': '<template><section><row-view row="{{record}}" on-activate="select"/><output>{{chosen}}</output></section></template>\n<script>const san=require(\'san\');const Entry=san.defineComponent({name:\'SignalTile\',dataTypes:{row:san.DataTypes.object},\ntemplate:`<button on-click.stop="fire(\'activate\', this.data.get(\'row\').id)">{{row.id}}</button>`});\nmodule.exports=san.defineComponent({components:{\'row-view\':Entry},initData(){return {record:{id:7},chosen:0}},select(id){this.data.set(\'chosen\',id)}})</script><style></style>', 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_template_syntax_error', 'message': "Cannot read properties of undefined (reading 'indexOf')", 'location': {'offset': 257, 'line': 3, 'column': 19}, 'location_precision': 'exact', 'excerpt': 'ntry=san.defineComponent({name:\'SignalTile\',dataTypes:{row:san.DataTypes.object},\ntemplate:`<button on-click.stop="fire(\'activate\', this.data.get(\'row\').id)">{{row.id}}</button>`});\nmodule.exports=san.defineComponent({components:{\'row-view\'', 'attribute': 'on-click.stop'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_template_syntax_error', 'message': "Cannot read properties of undefined (reading 'indexOf')", 'location': {'offset': 257, 'line': 3, 'column': 19}, 'location_precision': 'exact', 'excerpt': 'ntry=san.defineComponent({name:\'SignalTile\',dataTypes:{row:san.DataTypes.object},\ntemplate:`<button on-click.stop="fire(\'activate\', this.data.get(\'row\').id)">{{row.id}}</button>`});\nmodule.exports=san.defineComponent({components:{\'row-view\'', 'attribute': 'on-click.stop'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+======================================================================
+FAIL: test_real_child_event_updates_parent_identically_after_click (test_event_payload_v17.EventPayloadTests.test_real_child_event_updates_parent_identically_after_click)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_event_payload_v17.py", line 62, in test_real_child_event_updates_parent_identically_after_click
+    r=self.norm();self.assertEqual(r['after']['status'],'pass',r)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': '<template><section><entry-view entry="{{record}}" on-pick="select"/><output>{{chosen}}</output></section></template>\n<script>const san=require(\'san\');const Entry=san.defineComponent({name:\'EntryView\',dataTypes:{entry:san.DataTypes.object},\ntemplate:`<button on-click.stop="fire(\'pick\', this.data.get(\'entry\').id)">{{entry.id}}</button>`});\nmodule.exports=san.defineComponent({components:{\'entry-view\':Entry},initData(){return {record:{id:7},chosen:0}},select(id){this.data.set(\'chosen\',id)}})</script><style></style>', 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_template_syntax_error', 'message': "Cannot read properties of undefined (reading 'indexOf')", 'location': {'offset': 258, 'line': 3, 'column': 19}, 'location_precision': 'exact', 'excerpt': 'try=san.defineComponent({name:\'EntryView\',dataTypes:{entry:san.DataTypes.object},\ntemplate:`<button on-click.stop="fire(\'pick\', this.data.get(\'entry\').id)">{{entry.id}}</button>`});\nmodule.exports=san.defineComponent({components:{\'entry-vie', 'attribute': 'on-click.stop'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_template_syntax_error', 'message': "Cannot read properties of undefined (reading 'indexOf')", 'location': {'offset': 258, 'line': 3, 'column': 19}, 'location_precision': 'exact', 'excerpt': 'try=san.defineComponent({name:\'EntryView\',dataTypes:{entry:san.DataTypes.object},\ntemplate:`<button on-click.stop="fire(\'pick\', this.data.get(\'entry\').id)">{{entry.id}}</button>`});\nmodule.exports=san.defineComponent({components:{\'entry-vie', 'attribute': 'on-click.stop'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+======================================================================
+FAIL: test_source_emit_payload_is_lowered_without_changing_script_and_is_idempotent (test_event_payload_v17.EventPayloadTests.test_source_emit_payload_is_lowered_without_changing_script_and_is_idempotent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_event_payload_v17.py", line 27, in test_source_emit_payload_is_lowered_without_changing_script_and_is_idempotent
+    self.assertEqual(r['after']['status'],'pass',r)
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': '<template><section><entry-view entry="{{record}}" on-pick="select"/><output>{{chosen}}</output></section></template>\n<script>const san=require(\'san\');const Entry=san.defineComponent({name:\'EntryView\',dataTypes:{entry:san.DataTypes.object},\ntemplate:`<button on-click.stop="fire(\'pick\', this.data.get(\'entry\').id)">{{entry.id}}</button>`});\nmodule.exports=san.defineComponent({components:{\'entry-view\':Entry},initData(){return {record:{id:7},chosen:0}},select(id){this.data.set(\'chosen\',id)}})</script><style></style>', 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_template_syntax_error', 'message': "Cannot read properties of undefined (reading 'indexOf')", 'location': {'offset': 258, 'line': 3, 'column': 19}, 'location_precision': 'exact', 'excerpt': 'try=san.defineComponent({name:\'EntryView\',dataTypes:{entry:san.DataTypes.object},\ntemplate:`<button on-click.stop="fire(\'pick\', this.data.get(\'entry\').id)">{{entry.id}}</button>`});\nmodule.exports=san.defineComponent({components:{\'entry-vie', 'attribute': 'on-click.stop'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_template_syntax_error', 'message': "Cannot read properties of undefined (reading 'indexOf')", 'location': {'offset': 258, 'line': 3, 'column': 19}, 'location_precision': 'exact', 'excerpt': 'try=san.defineComponent({name:\'EntryView\',dataTypes:{entry:san.DataTypes.object},\ntemplate:`<button on-click.stop="fire(\'pick\', this.data.get(\'entry\').id)">{{entry.id}}</button>`});\nmodule.exports=san.defineComponent({components:{\'entry-vie', 'attribute': 'on-click.stop'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+======================================================================
+FAIL: test_static_source_strings_and_crlf_target_offsets_use_runtime_template_values (test_event_payload_v17.EventPayloadTests.test_static_source_strings_and_crlf_target_offsets_use_runtime_template_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_event_payload_v17.py", line 43, in test_static_source_strings_and_crlf_target_offsets_use_runtime_template_values
+    self.assertEqual(r['after']['status'],'pass',r)
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': '<template><section><entry-view entry="{{record}}" on-pick="select"/><output>{{chosen}}</output></section></template>\n<script>const san=require(\'san\');const Entry=san.defineComponent({name:\'EntryView\',dataTypes:{entry:san.DataTypes.object},\ntemplate:`\r\n<button on-click.stop="fire(\'pick\', this.data.get(\'entry\').id)">{{entry.id}}</button>\r\n`});\nmodule.exports=san.defineComponent({components:{\'entry-view\':Entry},initData(){return {record:{id:7},chosen:0}},select(id){this.data.set(\'chosen\',id)}})</script><style></style>', 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_template_syntax_error', 'message': "Cannot read properties of undefined (reading 'indexOf')", 'location': {'offset': 259, 'line': 4, 'column': 8}, 'location_precision': 'exact', 'excerpt': 'ry=san.defineComponent({name:\'EntryView\',dataTypes:{entry:san.DataTypes.object},\ntemplate:`\r\n<button on-click.stop="fire(\'pick\', this.data.get(\'entry\').id)">{{entry.id}}</button>\r\n`});\nmodule.exports=san.defineComponent({components:{\'entry-', 'attribute': 'on-click.stop'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_template_syntax_error', 'message': "Cannot read properties of undefined (reading 'indexOf')", 'location': {'offset': 259, 'line': 4, 'column': 8}, 'location_precision': 'exact', 'excerpt': 'ry=san.defineComponent({name:\'EntryView\',dataTypes:{entry:san.DataTypes.object},\ntemplate:`\r\n<button on-click.stop="fire(\'pick\', this.data.get(\'entry\').id)">{{entry.id}}</button>\r\n`});\nmodule.exports=san.defineComponent({components:{\'entry-', 'attribute': 'on-click.stop'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+----------------------------------------------------------------------
+Ran 5 tests in 10.096s
+
+FAILED (failures=4)

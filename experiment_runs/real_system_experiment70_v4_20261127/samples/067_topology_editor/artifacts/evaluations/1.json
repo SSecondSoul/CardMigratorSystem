@@ -1,0 +1,3881 @@
+{
+  "control_gate_evidence": {
+    "complete": false,
+    "contract": "control_diagnostic_refinement_v1",
+    "source": [
+      {
+        "identity": "b5f74f830f0737c36f44a423141d89a158dee09fe25d02515f8ad01f060d906e",
+        "parent_shape": "9ded6d5cf2e80fe14b57f5cca06978c2c36f4642d0ed7e556395226547dd52b3",
+        "path": "root.0.0.1.0"
+      },
+      {
+        "identity": "48c024cd1792dc09b8abe863f81f48362b973bd374fa4c41213a12cc39aa2653",
+        "parent_shape": "9ded6d5cf2e80fe14b57f5cca06978c2c36f4642d0ed7e556395226547dd52b3",
+        "path": "root.0.0.1.1"
+      },
+      {
+        "identity": "9d450e7242cd4961cf5d878553e9fea2547419902710a74da5e0179cf30f8e0a",
+        "parent_shape": "9ded6d5cf2e80fe14b57f5cca06978c2c36f4642d0ed7e556395226547dd52b3",
+        "path": "root.0.0.1.2"
+      },
+      {
+        "identity": "013565c4506e546f201c7a74529d8bdcafb121b49b472bc7392f80073fce72c1",
+        "parent_shape": "1b339a623633d6cd14777e9ab28b2ae7f4229557ca4775a9720d038fe41c55c4",
+        "path": "root.0.0.2.0"
+      },
+      {
+        "identity": "46602934c20669fd83f53663c42bf0ce38c259b60550378a19cb21292c0ca410",
+        "parent_shape": "1b339a623633d6cd14777e9ab28b2ae7f4229557ca4775a9720d038fe41c55c4",
+        "path": "root.0.0.2.2"
+      },
+      {
+        "identity": "f479e23fec4bb9c0283af7c576adfd86a6f364a54ac1cc7bb130761ceb135bec",
+        "parent_shape": "5dbf611ce867f186da73c4ac2cfb37776470675b7c88d1f36d75370eec6ed623",
+        "path": "root.0.1.0.0.1"
+      },
+      {
+        "identity": "ba92eaa40f05b08e528f0a726fd7b4603fe624e38468849b1eba313e3502010d",
+        "parent_shape": "5dbf611ce867f186da73c4ac2cfb37776470675b7c88d1f36d75370eec6ed623",
+        "path": "root.0.1.0.0.2"
+      },
+      {
+        "identity": "494b382d9baf532aa0348dd841d810f1babeb23796afbfc8074b509a26f2e26e",
+        "parent_shape": "5dbf611ce867f186da73c4ac2cfb37776470675b7c88d1f36d75370eec6ed623",
+        "path": "root.0.1.0.0.3"
+      },
+      {
+        "identity": "c6f4cfde1e869f4dbecf6cdb9373ebac3a144f558197a9c2ebf948eeb3c26937",
+        "parent_shape": "5dbf611ce867f186da73c4ac2cfb37776470675b7c88d1f36d75370eec6ed623",
+        "path": "root.0.1.0.0.4"
+      }
+    ],
+    "source_snapshot": "64df4b42e3ec17a33f77d8247d212c29cbf2e7745ac325c0a02792020d399f32",
+    "target": []
+  },
+  "coverage": "configured_props_and_representative_actions_only",
+  "default_recovery_binding": {
+    "changes": [],
+    "code_sha256": "12e924885e05822071ffd2cce04ea9e05769266a0b4f1f841068f7171f1155e4",
+    "complete": true,
+    "contract": "source_prop_defaults_runtime_recovery_v1",
+    "input_sha256": "2717e1b6f857265eb29421d6dcf34afdc556a256e3447d2258371406c0350d78",
+    "normalized_sha256": "12e924885e05822071ffd2cce04ea9e05769266a0b4f1f841068f7171f1155e4",
+    "runtime_sha256": "d4c5cd59d6d0401a86c99fda501a54b244562fe02297b62a40e79ae1a800bf5b"
+  },
+  "diagnostics": [
+    {
+      "code": "vue_this_state",
+      "location": "script",
+      "message": "San script \u4e2d\u68c0\u6d4b\u5230 8 \u5904 Vue \u5199\u6cd5\u6b8b\u7559\u3002",
+      "severity": "error",
+      "suggestion": "San \u72b6\u6001\u8bfb\u5199\u5e94\u4f7f\u7528 this.data.get()/this.data.set()\u3002"
+    },
+    {
+      "code": "nested_state_mutation",
+      "location": "script",
+      "message": "\u65b9\u6cd5 addLog(...) \u76f4\u63a5\u4fee\u6539\u4e86\u6765\u81ea San data \u7684\u5bf9\u8c61\u6216\u6570\u7ec4\u5f15\u7528\uff1aeventLog\u3002\u539f\u5730\u4fee\u6539\u53ef\u80fd\u7ed5\u8fc7\u54cd\u5e94\u5f0f\u66f4\u65b0\u3002",
+      "severity": "error",
+      "suggestion": "\u4f7f\u7528 map\u3001filter\u3001concat\u3001Object.assign({}, ...) \u6216\u5bf9\u8c61\u5c55\u5f00\u521b\u5efa\u65b0\u5bf9\u8c61/\u6570\u7ec4\uff0c\u7136\u540e\u901a\u8fc7 this.data.set(...) \u5199\u56de eventLog\uff1b\u4e0d\u8981\u76f4\u63a5\u4fee\u6539\u5176\u5c5e\u6027\u6216\u8c03\u7528 push/splice\u3002"
+    },
+    {
+      "code": "nested_state_mutation",
+      "location": "script",
+      "message": "\u65b9\u6cd5 addNode(...) \u76f4\u63a5\u4fee\u6539\u4e86\u6765\u81ea San data \u7684\u5bf9\u8c61\u6216\u6570\u7ec4\u5f15\u7528\uff1anodes\u3002\u539f\u5730\u4fee\u6539\u53ef\u80fd\u7ed5\u8fc7\u54cd\u5e94\u5f0f\u66f4\u65b0\u3002",
+      "severity": "error",
+      "suggestion": "\u4f7f\u7528 map\u3001filter\u3001concat\u3001Object.assign({}, ...) \u6216\u5bf9\u8c61\u5c55\u5f00\u521b\u5efa\u65b0\u5bf9\u8c61/\u6570\u7ec4\uff0c\u7136\u540e\u901a\u8fc7 this.data.set(...) \u5199\u56de nodes\uff1b\u4e0d\u8981\u76f4\u63a5\u4fee\u6539\u5176\u5c5e\u6027\u6216\u8c03\u7528 push/splice\u3002"
+    },
+    {
+      "code": "nested_state_mutation",
+      "location": "script",
+      "message": "\u65b9\u6cd5 completeConnection(...) \u76f4\u63a5\u4fee\u6539\u4e86\u6765\u81ea San data \u7684\u5bf9\u8c61\u6216\u6570\u7ec4\u5f15\u7528\uff1aedges\u3002\u539f\u5730\u4fee\u6539\u53ef\u80fd\u7ed5\u8fc7\u54cd\u5e94\u5f0f\u66f4\u65b0\u3002",
+      "severity": "error",
+      "suggestion": "\u4f7f\u7528 map\u3001filter\u3001concat\u3001Object.assign({}, ...) \u6216\u5bf9\u8c61\u5c55\u5f00\u521b\u5efa\u65b0\u5bf9\u8c61/\u6570\u7ec4\uff0c\u7136\u540e\u901a\u8fc7 this.data.set(...) \u5199\u56de edges\uff1b\u4e0d\u8981\u76f4\u63a5\u4fee\u6539\u5176\u5c5e\u6027\u6216\u8c03\u7528 push/splice\u3002"
+    },
+    {
+      "code": "nested_state_mutation",
+      "location": "script",
+      "message": "\u65b9\u6cd5 nudge(...) \u76f4\u63a5\u4fee\u6539\u4e86\u6765\u81ea San data \u7684\u5bf9\u8c61\u6216\u6570\u7ec4\u5f15\u7528\uff1aselectedNode\u3002\u539f\u5730\u4fee\u6539\u53ef\u80fd\u7ed5\u8fc7\u54cd\u5e94\u5f0f\u66f4\u65b0\u3002",
+      "severity": "error",
+      "suggestion": "\u4f7f\u7528 map\u3001filter\u3001concat\u3001Object.assign({}, ...) \u6216\u5bf9\u8c61\u5c55\u5f00\u521b\u5efa\u65b0\u5bf9\u8c61/\u6570\u7ec4\uff0c\u7136\u540e\u901a\u8fc7 this.data.set(...) \u5199\u56de selectedNode\uff1b\u4e0d\u8981\u76f4\u63a5\u4fee\u6539\u5176\u5c5e\u6027\u6216\u8c03\u7528 push/splice\u3002"
+    },
+    {
+      "code": "nested_state_mutation",
+      "location": "script",
+      "message": "\u65b9\u6cd5 renameSelected(...) \u76f4\u63a5\u4fee\u6539\u4e86\u6765\u81ea San data \u7684\u5bf9\u8c61\u6216\u6570\u7ec4\u5f15\u7528\uff1aselectedNode\u3002\u539f\u5730\u4fee\u6539\u53ef\u80fd\u7ed5\u8fc7\u54cd\u5e94\u5f0f\u66f4\u65b0\u3002",
+      "severity": "error",
+      "suggestion": "\u4f7f\u7528 map\u3001filter\u3001concat\u3001Object.assign({}, ...) \u6216\u5bf9\u8c61\u5c55\u5f00\u521b\u5efa\u65b0\u5bf9\u8c61/\u6570\u7ec4\uff0c\u7136\u540e\u901a\u8fc7 this.data.set(...) \u5199\u56de selectedNode\uff1b\u4e0d\u8981\u76f4\u63a5\u4fee\u6539\u5176\u5c5e\u6027\u6216\u8c03\u7528 push/splice\u3002"
+    },
+    {
+      "code": "nested_state_mutation",
+      "location": "script",
+      "message": "\u65b9\u6cd5 simulateTick(...) \u76f4\u63a5\u4fee\u6539\u4e86\u6765\u81ea San data \u7684\u5bf9\u8c61\u6216\u6570\u7ec4\u5f15\u7528\uff1anodes\u3002\u539f\u5730\u4fee\u6539\u53ef\u80fd\u7ed5\u8fc7\u54cd\u5e94\u5f0f\u66f4\u65b0\u3002",
+      "severity": "error",
+      "suggestion": "\u4f7f\u7528 map\u3001filter\u3001concat\u3001Object.assign({}, ...) \u6216\u5bf9\u8c61\u5c55\u5f00\u521b\u5efa\u65b0\u5bf9\u8c61/\u6570\u7ec4\uff0c\u7136\u540e\u901a\u8fc7 this.data.set(...) \u5199\u56de nodes\uff1b\u4e0d\u8981\u76f4\u63a5\u4fee\u6539\u5176\u5c5e\u6027\u6216\u8c03\u7528 push/splice\u3002"
+    },
+    {
+      "code": "missing_prop_dependent_initialization",
+      "location": "script",
+      "message": "\u4ee5\u4e0b prop \u6d3e\u751f data \u672a\u5728 inited() \u4e2d\u5b8c\u6574\u521d\u59cb\u5316\uff1aedges <- initialEdges; nextNodeNumber <- initialNodes; nodes <- initialNodes\u3002",
+      "severity": "error",
+      "suggestion": "initData() \u5148\u8fd4\u56de\u7a33\u5b9a\u5360\u4f4d\u503c\uff0c\u518d\u5728 inited() \u4e2d\u4f7f\u7528 this.data.get('propName') \u8bfb\u53d6 prop\u3001\u521b\u5efa\u72ec\u7acb\u526f\u672c\uff0c\u5e76\u901a\u8fc7 this.data.set('field', value) \u5199\u5165\u6d3e\u751f data\u3002"
+    },
+    {
+      "code": "lifecycle_behavior_not_landed",
+      "location": "script",
+      "message": "\u4ee5\u4e0b\u751f\u547d\u5468\u671f\u884c\u4e3a\u672a\u5b8c\u6574\u8fc1\u79fb\uff1amounted -> attached: \u8bbf\u95ee\u5b57\u6bb5 timer; beforeDestroy -> disposed: \u8bbf\u95ee\u5b57\u6bb5 timer\u3002",
+      "severity": "error",
+      "suggestion": "\u5728\u5bf9\u5e94 San \u751f\u547d\u5468\u671f\u4e2d\u4fdd\u7559\u6e90\u94a9\u5b50\u7684\u72b6\u6001\u521d\u59cb\u5316\u3001\u65b9\u6cd5\u8c03\u7528\u548c\u5b9a\u65f6\u5668\u521b\u5efa/\u6e05\u7406\uff1b\u4e0d\u8981\u53ea\u4fdd\u7559\u7a7a\u7684 inited/attached/disposed \u65b9\u6cd5\u3002"
+    },
+    {
+      "code": "target_browser_error",
+      "message": "san_render_failed:Cannot read properties of null (reading 'find')"
+    },
+    {
+      "code": "rendered_dom_mismatch",
+      "comparison_policy": {
+        "approved": false,
+        "limitations": [
+          "raw_DOM_and_attribute_presence_retained",
+          "unknown_dependencies_keep_strict_comparison",
+          "not_arbitrary_external_DOM_observer_equivalence"
+        ],
+        "operations": [
+          "empty_class_presence",
+          "html_class_token_whitespace_order_duplicates"
+        ],
+        "reasons": [
+          "source:constructor_call",
+          "source:dom_or_reflective_member",
+          "source:dynamic_member",
+          "source:reflective_property",
+          "source:unknown_bound_attribute",
+          "source:unknown_call",
+          "source:unknown_member_call",
+          "source:unknown_or_dom_global",
+          "target:active_template_attribute",
+          "target:constructor_call",
+          "target:dom_or_reflective_member",
+          "target:dynamic_member",
+          "target:reflective_property",
+          "target:unknown_call",
+          "target:unknown_member_call",
+          "target:unknown_or_dom_global"
+        ],
+        "scope": "comparison_only_self_contained_data_components_without_detected_DOM_or_CSS_attribute_observation",
+        "version": "class_serialization_v2"
+      },
+      "differences": [
+        {
+          "actual": null,
+          "expected": "section|class=topology-editor",
+          "path": "root.0"
+        }
+      ],
+      "interpretation": "Equal live values do not prove HTML attribute presence equivalent; keep strict comparison unless an explicit policy is approved.",
+      "live_control_state": {
+        "differences": [
+          {
+            "actual": null,
+            "expected": [
+              "root.0.0.1.0",
+              "button",
+              "",
+              null,
+              null
+            ],
+            "kind": "control_added_or_removed"
+          },
+          {
+            "actual": null,
+            "expected": [
+              "root.0.0.1.1",
+              "button",
+              "",
+              null,
+              null
+            ],
+            "kind": "control_added_or_removed"
+          },
+          {
+            "actual": null,
+            "expected": [
+              "root.0.0.1.2",
+              "button",
+              "",
+              null,
+              null
+            ],
+            "kind": "control_added_or_removed"
+          },
+          {
+            "actual": null,
+            "expected": [
+              "root.0.0.2.0",
+              "button",
+              "",
+              null,
+              null
+            ],
+            "kind": "control_added_or_removed"
+          },
+          {
+            "actual": null,
+            "expected": [
+              "root.0.0.2.2",
+              "button",
+              "",
+              null,
+              null
+            ],
+            "kind": "control_added_or_removed"
+          },
+          {
+            "actual": null,
+            "expected": [
+              "root.0.1.0.0.1",
+              "button",
+              "",
+              null,
+              null
+            ],
+            "kind": "control_added_or_removed"
+          },
+          {
+            "actual": null,
+            "expected": [
+              "root.0.1.0.0.2",
+              "button",
+              "",
+              null,
+              null
+            ],
+            "kind": "control_added_or_removed"
+          },
+          {
+            "actual": null,
+            "expected": [
+              "root.0.1.0.0.3",
+              "button",
+              "",
+              null,
+              null
+            ],
+            "kind": "control_added_or_removed"
+          },
+          {
+            "actual": null,
+            "expected": [
+              "root.0.1.0.0.4",
+              "button",
+              "",
+              null,
+              null
+            ],
+            "kind": "control_added_or_removed"
+          }
+        ],
+        "equal": false,
+        "paths_equal": false,
+        "scope": "captured_live_control_properties_not_attribute_equivalence",
+        "source_count": 9,
+        "target_count": 0,
+        "values_equal_in_order": false
+      },
+      "message": "Rendered DOM differs; preserve source structure and observable attributes.",
+      "raw_differences": [
+        {
+          "actual": null,
+          "expected": "section|class=topology-editor",
+          "path": "root.0"
+        }
+      ],
+      "representation_differences": []
+    },
+    {
+      "code": "rendered_control_state_mismatch",
+      "differences": [
+        {
+          "actual": null,
+          "expected": [
+            "root.0.0.1.0",
+            "button",
+            "",
+            null,
+            null
+          ],
+          "kind": "control_added_or_removed"
+        },
+        {
+          "actual": null,
+          "expected": [
+            "root.0.0.1.1",
+            "button",
+            "",
+            null,
+            null
+          ],
+          "kind": "control_added_or_removed"
+        },
+        {
+          "actual": null,
+          "expected": [
+            "root.0.0.1.2",
+            "button",
+            "",
+            null,
+            null
+          ],
+          "kind": "control_added_or_removed"
+        },
+        {
+          "actual": null,
+          "expected": [
+            "root.0.0.2.0",
+            "button",
+            "",
+            null,
+            null
+          ],
+          "kind": "control_added_or_removed"
+        },
+        {
+          "actual": null,
+          "expected": [
+            "root.0.0.2.2",
+            "button",
+            "",
+            null,
+            null
+          ],
+          "kind": "control_added_or_removed"
+        },
+        {
+          "actual": null,
+          "expected": [
+            "root.0.1.0.0.1",
+            "button",
+            "",
+            null,
+            null
+          ],
+          "kind": "control_added_or_removed"
+        },
+        {
+          "actual": null,
+          "expected": [
+            "root.0.1.0.0.2",
+            "button",
+            "",
+            null,
+            null
+          ],
+          "kind": "control_added_or_removed"
+        },
+        {
+          "actual": null,
+          "expected": [
+            "root.0.1.0.0.3",
+            "button",
+            "",
+            null,
+            null
+          ],
+          "kind": "control_added_or_removed"
+        },
+        {
+          "actual": null,
+          "expected": [
+            "root.0.1.0.0.4",
+            "button",
+            "",
+            null,
+            null
+          ],
+          "kind": "control_added_or_removed"
+        }
+      ],
+      "message": "Initial live control values/types/counts differ even if screenshots or HTML attributes match."
+    }
+  ],
+  "different_pixel_ratio": 0.16994184027777778,
+  "dimensions": {
+    "compile_runtime": "fail",
+    "interaction": "not_run",
+    "source_baseline": "pass",
+    "static": "fail",
+    "structure": "fail",
+    "visual": "fail"
+  },
+  "dom_comparison_policy": {
+    "approved": false,
+    "limitations": [
+      "raw_DOM_and_attribute_presence_retained",
+      "unknown_dependencies_keep_strict_comparison",
+      "not_arbitrary_external_DOM_observer_equivalence"
+    ],
+    "operations": [
+      "empty_class_presence",
+      "html_class_token_whitespace_order_duplicates"
+    ],
+    "reasons": [
+      "source:constructor_call",
+      "source:dom_or_reflective_member",
+      "source:dynamic_member",
+      "source:reflective_property",
+      "source:unknown_bound_attribute",
+      "source:unknown_call",
+      "source:unknown_member_call",
+      "source:unknown_or_dom_global",
+      "target:active_template_attribute",
+      "target:constructor_call",
+      "target:dom_or_reflective_member",
+      "target:dynamic_member",
+      "target:reflective_property",
+      "target:unknown_call",
+      "target:unknown_member_call",
+      "target:unknown_or_dom_global"
+    ],
+    "scope": "comparison_only_self_contained_data_components_without_detected_DOM_or_CSS_attribute_observation",
+    "version": "class_serialization_v2"
+  },
+  "dom_differences": [
+    {
+      "actual": null,
+      "expected": "section|class=topology-editor",
+      "path": "root.0"
+    }
+  ],
+  "dom_normalization_changes": [],
+  "dom_representation_differences": [],
+  "dom_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 69,
+    "similarity": 0.014285714285714235,
+    "source_nodes": 70,
+    "target_nodes": 1
+  },
+  "embedding_similarity": {
+    "similarity": null,
+    "status": "not_configured"
+  },
+  "functional_equivalence": "not_proven",
+  "images": {
+    "heatmap": {
+      "kind": "screenshot",
+      "relative_path": "migrations/c24dbc44a2c041de9b28fe61d1d20cb1/evaluations/1/heatmap.png",
+      "sha256": "7f12a12107ca757d0e69a62828b63420e42f0bc51bfcb8323b018cbab7cd95b9"
+    },
+    "san": {
+      "kind": "screenshot",
+      "relative_path": "migrations/c24dbc44a2c041de9b28fe61d1d20cb1/evaluations/1/san.png",
+      "sha256": "57f45d88e654eeca054ff1cc37c39a437cb6e4b6ea2a6f59cf08a6228670107a"
+    },
+    "vue": {
+      "kind": "screenshot",
+      "relative_path": "migrations/c24dbc44a2c041de9b28fe61d1d20cb1/evaluations/1/vue.png",
+      "sha256": "226a021bf1b195990f473ac1f405f0c6592857ed03c3b2b1e44f25ed9bbd1800"
+    }
+  },
+  "initial_control_state": {
+    "differences": [
+      {
+        "actual": null,
+        "expected": [
+          "root.0.0.1.0",
+          "button",
+          "",
+          null,
+          null
+        ],
+        "kind": "control_added_or_removed"
+      },
+      {
+        "actual": null,
+        "expected": [
+          "root.0.0.1.1",
+          "button",
+          "",
+          null,
+          null
+        ],
+        "kind": "control_added_or_removed"
+      },
+      {
+        "actual": null,
+        "expected": [
+          "root.0.0.1.2",
+          "button",
+          "",
+          null,
+          null
+        ],
+        "kind": "control_added_or_removed"
+      },
+      {
+        "actual": null,
+        "expected": [
+          "root.0.0.2.0",
+          "button",
+          "",
+          null,
+          null
+        ],
+        "kind": "control_added_or_removed"
+      },
+      {
+        "actual": null,
+        "expected": [
+          "root.0.0.2.2",
+          "button",
+          "",
+          null,
+          null
+        ],
+        "kind": "control_added_or_removed"
+      },
+      {
+        "actual": null,
+        "expected": [
+          "root.0.1.0.0.1",
+          "button",
+          "",
+          null,
+          null
+        ],
+        "kind": "control_added_or_removed"
+      },
+      {
+        "actual": null,
+        "expected": [
+          "root.0.1.0.0.2",
+          "button",
+          "",
+          null,
+          null
+        ],
+        "kind": "control_added_or_removed"
+      },
+      {
+        "actual": null,
+        "expected": [
+          "root.0.1.0.0.3",
+          "button",
+          "",
+          null,
+          null
+        ],
+        "kind": "control_added_or_removed"
+      },
+      {
+        "actual": null,
+        "expected": [
+          "root.0.1.0.0.4",
+          "button",
+          "",
+          null,
+          null
+        ],
+        "kind": "control_added_or_removed"
+      }
+    ],
+    "equal": false,
+    "paths_equal": false,
+    "scope": "captured_live_control_properties_not_attribute_equivalence",
+    "source_count": 9,
+    "target_count": 0,
+    "values_equal_in_order": false
+  },
+  "initialization_recovery_binding": {
+    "changes": [],
+    "code_sha256": "12e924885e05822071ffd2cce04ea9e05769266a0b4f1f841068f7171f1155e4",
+    "complete": true,
+    "contract": "source_pure_data_initialization_runtime_recovery_v1",
+    "input_sha256": "2717e1b6f857265eb29421d6dcf34afdc556a256e3447d2258371406c0350d78",
+    "normalized_sha256": "12e924885e05822071ffd2cce04ea9e05769266a0b4f1f841068f7171f1155e4",
+    "runtime_sha256": "0eab7958ce32da9e54cabc43f075c39f0d0afa064a62c62e0c1626ba86dc82db"
+  },
+  "interaction": [],
+  "passed": false,
+  "projection_limitations": [
+    "mixed_text_child_order_checked_by_legacy_static_and_rendered_dom_not_ssm_ted",
+    "key_identity_not_proven_by_ted",
+    "script_binding_event_style_dimensions_checked_by_legacy_validator"
+  ],
+  "raw_dom_differences": [
+    {
+      "actual": null,
+      "expected": "section|class=topology-editor",
+      "path": "root.0"
+    }
+  ],
+  "raw_dom_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 69,
+    "similarity": 0.014285714285714235,
+    "source_nodes": 70,
+    "target_nodes": 1
+  },
+  "required": [
+    "static",
+    "compile_runtime",
+    "structure",
+    "visual",
+    "source_baseline"
+  ],
+  "revision_sha256": "12e924885e05822071ffd2cce04ea9e05769266a0b4f1f841068f7171f1155e4",
+  "source_ast_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 5,
+    "similarity": 0.9489795918367347,
+    "source_nodes": 98,
+    "target_nodes": 98
+  },
+  "source_blocked": false,
+  "source_diagnostics": [],
+  "source_method_contracts": [
+    {
+      "legacy_wrapper": false,
+      "name": "selectNode",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "beginConnection",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "completeConnection",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "addNode",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "removeSelected",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "renameSelected",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "nudge",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 4,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 4,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "changeZoom",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 2,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 2,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "zoomPercent",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "toggleSimulation",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "simulateTick",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "addLog",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 5,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 5,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "nodeStyle",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "statusLabel",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 2,
+        "uncertain": false
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 2,
+        "uncertain": false
+      }
+    }
+  ],
+  "ssim": 0.8397674150850847,
+  "structure_differences": [
+    {
+      "actual": "div|class=connection-hint|directive:if|text:\u8bf7\u9009\u62e9\u76ee\u6807\u8282\u70b9\u5b8c\u6210\u8fde\u63a5",
+      "expected": null,
+      "path": "root.0.1.0.0.2"
+    },
+    {
+      "actual": null,
+      "expected": "div|class=connection-hint|directive:if|text:\u8bf7\u9009\u62e9\u76ee\u6807\u8282\u70b9\u5b8c\u6210\u8fde\u63a5",
+      "path": "root.0.1.0.1"
+    }
+  ],
+  "structure_projection": "ssm_v3_symmetric_class_tokens_ordered_conditional_siblings_v4",
+  "structure_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 2,
+    "similarity": 0.9682539682539683,
+    "source_nodes": 63,
+    "target_nodes": 63
+  },
+  "styles": {
+    "compared_properties": 598,
+    "differences": [
+      {
+        "path": "root",
+        "property": "height",
+        "source": "662px",
+        "target": "0px"
+      },
+      {
+        "path": "root.0",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0",
+        "property": "backgroundColor",
+        "source": "rgb(243, 245, 247)",
+        "target": null
+      },
+      {
+        "path": "root.0",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0",
+        "property": "marginLeft",
+        "source": "71px",
+        "target": null
+      },
+      {
+        "path": "root.0",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0",
+        "property": "width",
+        "source": "1120px",
+        "target": null
+      },
+      {
+        "path": "root.0",
+        "property": "height",
+        "source": "660px",
+        "target": null
+      },
+      {
+        "path": "root.0",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.0",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.0",
+        "property": "backgroundColor",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.0",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.0",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.0",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0",
+        "property": "paddingTop",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.0",
+        "property": "paddingLeft",
+        "source": "20px",
+        "target": null
+      },
+      {
+        "path": "root.0.0",
+        "property": "width",
+        "source": "1080px",
+        "target": null
+      },
+      {
+        "path": "root.0.0",
+        "property": "height",
+        "source": "47px",
+        "target": null
+      },
+      {
+        "path": "root.0.0",
+        "property": "display",
+        "source": "grid",
+        "target": null
+      },
+      {
+        "path": "root.0.0",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "width",
+        "source": "688.016px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "height",
+        "source": "47px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.0",
+        "property": "color",
+        "source": "rgb(110, 120, 133)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.0",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.0",
+        "property": "fontSize",
+        "source": "11px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.0",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.0",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.0",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.0",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.0",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.0",
+        "property": "width",
+        "source": "688.016px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.0",
+        "property": "height",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.0",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.0",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.1",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.1",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.1",
+        "property": "fontSize",
+        "source": "20px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.1",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.1",
+        "property": "fontWeight",
+        "source": "700",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.1",
+        "property": "marginTop",
+        "source": "2px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.1",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.1",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.1",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.1",
+        "property": "width",
+        "source": "688.016px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.1",
+        "property": "height",
+        "source": "29px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.1",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.0.0.1",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "width",
+        "source": "239.984px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "height",
+        "source": "37px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "display",
+        "source": "flex",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.0",
+        "property": "color",
+        "source": "rgb(52, 66, 81)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.0",
+        "property": "backgroundColor",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.0",
+        "property": "fontSize",
+        "source": "13.3333px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.0",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.0",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.0",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.0",
+        "property": "paddingTop",
+        "source": "8px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.0",
+        "property": "paddingLeft",
+        "source": "10px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.0",
+        "property": "width",
+        "source": "75.3281px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.0",
+        "property": "height",
+        "source": "37px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.0",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.0",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.1",
+        "property": "color",
+        "source": "rgb(52, 66, 81)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.1",
+        "property": "backgroundColor",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.1",
+        "property": "fontSize",
+        "source": "13.3333px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.1",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.1",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.1",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.1",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.1",
+        "property": "paddingTop",
+        "source": "8px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.1",
+        "property": "paddingLeft",
+        "source": "10px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.1",
+        "property": "width",
+        "source": "75.3281px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.1",
+        "property": "height",
+        "source": "37px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.1",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.1",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.2",
+        "property": "color",
+        "source": "rgb(52, 66, 81)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.2",
+        "property": "backgroundColor",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.2",
+        "property": "fontSize",
+        "source": "13.3333px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.2",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.2",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.2",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.2",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.2",
+        "property": "paddingTop",
+        "source": "8px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.2",
+        "property": "paddingLeft",
+        "source": "10px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.2",
+        "property": "width",
+        "source": "75.3281px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.2",
+        "property": "height",
+        "source": "37px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.2",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.0.1.2",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2",
+        "property": "width",
+        "source": "108px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2",
+        "property": "height",
+        "source": "35px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2",
+        "property": "display",
+        "source": "grid",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.0",
+        "property": "color",
+        "source": "rgb(52, 66, 81)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.0",
+        "property": "backgroundColor",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.0",
+        "property": "fontSize",
+        "source": "13.3333px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.0",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.0",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.0",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.0",
+        "property": "paddingTop",
+        "source": "7px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.0",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.0",
+        "property": "width",
+        "source": "30px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.0",
+        "property": "height",
+        "source": "31px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.0",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.0",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.1",
+        "property": "color",
+        "source": "rgb(86, 100, 116)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.1",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.1",
+        "property": "fontSize",
+        "source": "12px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.1",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.1",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.1",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.1",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.1",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.1",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.1",
+        "property": "width",
+        "source": "48px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.1",
+        "property": "height",
+        "source": "14px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.1",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.1",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.2",
+        "property": "color",
+        "source": "rgb(52, 66, 81)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.2",
+        "property": "backgroundColor",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.2",
+        "property": "fontSize",
+        "source": "13.3333px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.2",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.2",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.2",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.2",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.2",
+        "property": "paddingTop",
+        "source": "7px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.2",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.2",
+        "property": "width",
+        "source": "30px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.2",
+        "property": "height",
+        "source": "35px",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.2",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.0.2.2",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.1",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.1",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.1",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1",
+        "property": "width",
+        "source": "1120px",
+        "target": null
+      },
+      {
+        "path": "root.0.1",
+        "property": "height",
+        "source": "580px",
+        "target": null
+      },
+      {
+        "path": "root.0.1",
+        "property": "display",
+        "source": "grid",
+        "target": null
+      },
+      {
+        "path": "root.0.1",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0",
+        "property": "backgroundColor",
+        "source": "rgb(233, 237, 241)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0",
+        "property": "width",
+        "source": "840px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0",
+        "property": "height",
+        "source": "580px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0",
+        "property": "display",
+        "source": "flex",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0",
+        "property": "position",
+        "source": "relative",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0",
+        "property": "backgroundColor",
+        "source": "rgb(249, 250, 251)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0",
+        "property": "width",
+        "source": "760px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0",
+        "property": "height",
+        "source": "470px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0",
+        "property": "position",
+        "source": "relative",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0",
+        "property": "width",
+        "source": "760px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0",
+        "property": "height",
+        "source": "470px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0",
+        "property": "position",
+        "source": "absolute",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.0",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.0",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.0",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.0",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.0",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.0",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.0",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.0",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.0",
+        "property": "width",
+        "source": "auto",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.0",
+        "property": "height",
+        "source": "auto",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.0",
+        "property": "display",
+        "source": "inline",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.0",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.1",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.1",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.1",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.1",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.1",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.1",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.1",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.1",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.1",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.1",
+        "property": "width",
+        "source": "auto",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.1",
+        "property": "height",
+        "source": "auto",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.1",
+        "property": "display",
+        "source": "inline",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.1",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.2",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.2",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.2",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.2",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.2",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.2",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.2",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.2",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.2",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.2",
+        "property": "width",
+        "source": "auto",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.2",
+        "property": "height",
+        "source": "auto",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.2",
+        "property": "display",
+        "source": "inline",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.2",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.3",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.3",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.3",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.3",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.3",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.3",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.3",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.3",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.3",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.3",
+        "property": "width",
+        "source": "auto",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.3",
+        "property": "height",
+        "source": "auto",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.3",
+        "property": "display",
+        "source": "inline",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.0.3",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1",
+        "property": "color",
+        "source": "rgb(34, 49, 62)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1",
+        "property": "backgroundColor",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1",
+        "property": "fontSize",
+        "source": "13.3333px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1",
+        "property": "paddingTop",
+        "source": "9px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1",
+        "property": "paddingLeft",
+        "source": "9px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1",
+        "property": "width",
+        "source": "116px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1",
+        "property": "height",
+        "source": "79px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1",
+        "property": "display",
+        "source": "grid",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1",
+        "property": "position",
+        "source": "absolute",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.0",
+        "property": "color",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.0",
+        "property": "backgroundColor",
+        "source": "rgb(51, 78, 92)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.0",
+        "property": "fontSize",
+        "source": "10px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.0",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.0",
+        "property": "fontWeight",
+        "source": "700",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.0",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.0",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.0",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.0",
+        "property": "width",
+        "source": "30px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.0",
+        "property": "height",
+        "source": "25px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.0",
+        "property": "display",
+        "source": "grid",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.0",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.1",
+        "property": "color",
+        "source": "rgb(34, 49, 62)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.1",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.1",
+        "property": "fontSize",
+        "source": "12px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.1",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.1",
+        "property": "fontWeight",
+        "source": "700",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.1",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.1",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.1",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.1",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.1",
+        "property": "width",
+        "source": "48px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.1",
+        "property": "height",
+        "source": "17px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.1",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.1",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.2",
+        "property": "color",
+        "source": "rgb(104, 118, 133)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.2",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.2",
+        "property": "fontSize",
+        "source": "10px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.2",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.2",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.2",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.2",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.2",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.2",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.2",
+        "property": "width",
+        "source": "20px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.2",
+        "property": "height",
+        "source": "15px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.2",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.1.2",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2",
+        "property": "color",
+        "source": "rgb(34, 49, 62)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2",
+        "property": "backgroundColor",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2",
+        "property": "fontSize",
+        "source": "13.3333px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2",
+        "property": "paddingTop",
+        "source": "9px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2",
+        "property": "paddingLeft",
+        "source": "9px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2",
+        "property": "width",
+        "source": "116px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2",
+        "property": "height",
+        "source": "79px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2",
+        "property": "display",
+        "source": "grid",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2",
+        "property": "position",
+        "source": "absolute",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.0",
+        "property": "color",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.0",
+        "property": "backgroundColor",
+        "source": "rgb(51, 78, 92)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.0",
+        "property": "fontSize",
+        "source": "10px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.0",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.0",
+        "property": "fontWeight",
+        "source": "700",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.0",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.0",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.0",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.0",
+        "property": "width",
+        "source": "30px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.0",
+        "property": "height",
+        "source": "25px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.0",
+        "property": "display",
+        "source": "grid",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.0",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.1",
+        "property": "color",
+        "source": "rgb(34, 49, 62)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.1",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.1",
+        "property": "fontSize",
+        "source": "12px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.1",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.1",
+        "property": "fontWeight",
+        "source": "700",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.1",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.1",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.1",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.1",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.1",
+        "property": "width",
+        "source": "48px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.1",
+        "property": "height",
+        "source": "17px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.1",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.1",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.2",
+        "property": "color",
+        "source": "rgb(104, 118, 133)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.2",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.2",
+        "property": "fontSize",
+        "source": "10px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.2",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.2",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.2",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.2",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.2",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.2",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.2",
+        "property": "width",
+        "source": "20px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.2",
+        "property": "height",
+        "source": "15px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.2",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.2.2",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3",
+        "property": "color",
+        "source": "rgb(34, 49, 62)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3",
+        "property": "backgroundColor",
+        "source": "rgb(255, 249, 235)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3",
+        "property": "fontSize",
+        "source": "13.3333px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3",
+        "property": "paddingTop",
+        "source": "9px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3",
+        "property": "paddingLeft",
+        "source": "9px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3",
+        "property": "width",
+        "source": "116px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3",
+        "property": "height",
+        "source": "79px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3",
+        "property": "display",
+        "source": "grid",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3",
+        "property": "position",
+        "source": "absolute",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.0",
+        "property": "color",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.0",
+        "property": "backgroundColor",
+        "source": "rgb(51, 78, 92)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.0",
+        "property": "fontSize",
+        "source": "10px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.0",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.0",
+        "property": "fontWeight",
+        "source": "700",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.0",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.0",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.0",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.0",
+        "property": "width",
+        "source": "30px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.0",
+        "property": "height",
+        "source": "25px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.0",
+        "property": "display",
+        "source": "grid",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.0",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.1",
+        "property": "color",
+        "source": "rgb(34, 49, 62)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.1",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.1",
+        "property": "fontSize",
+        "source": "12px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.1",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.1",
+        "property": "fontWeight",
+        "source": "700",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.1",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.1",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.1",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.1",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.1",
+        "property": "width",
+        "source": "48px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.1",
+        "property": "height",
+        "source": "17px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.1",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.1",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.2",
+        "property": "color",
+        "source": "rgb(104, 118, 133)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.2",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.2",
+        "property": "fontSize",
+        "source": "10px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.2",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.2",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.2",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.2",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.2",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.2",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.2",
+        "property": "width",
+        "source": "20px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.2",
+        "property": "height",
+        "source": "15px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.2",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.3.2",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4",
+        "property": "color",
+        "source": "rgb(34, 49, 62)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4",
+        "property": "backgroundColor",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4",
+        "property": "fontSize",
+        "source": "13.3333px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4",
+        "property": "paddingTop",
+        "source": "9px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4",
+        "property": "paddingLeft",
+        "source": "9px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4",
+        "property": "width",
+        "source": "116px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4",
+        "property": "height",
+        "source": "79px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4",
+        "property": "display",
+        "source": "grid",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4",
+        "property": "position",
+        "source": "absolute",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.0",
+        "property": "color",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.0",
+        "property": "backgroundColor",
+        "source": "rgb(51, 78, 92)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.0",
+        "property": "fontSize",
+        "source": "10px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.0",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.0",
+        "property": "fontWeight",
+        "source": "700",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.0",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.0",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.0",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.0",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.0",
+        "property": "width",
+        "source": "30px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.0",
+        "property": "height",
+        "source": "25px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.0",
+        "property": "display",
+        "source": "grid",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.0",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.1",
+        "property": "color",
+        "source": "rgb(34, 49, 62)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.1",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.1",
+        "property": "fontSize",
+        "source": "12px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.1",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.1",
+        "property": "fontWeight",
+        "source": "700",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.1",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.1",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.1",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.1",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.1",
+        "property": "width",
+        "source": "60px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.1",
+        "property": "height",
+        "source": "17px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.1",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.1",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.2",
+        "property": "color",
+        "source": "rgb(104, 118, 133)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.2",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.2",
+        "property": "fontSize",
+        "source": "10px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.2",
+        "property": "fontFamily",
+        "source": "Arial",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.2",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.2",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.2",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.2",
+        "property": "paddingTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.2",
+        "property": "paddingLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.2",
+        "property": "width",
+        "source": "20px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.2",
+        "property": "height",
+        "source": "15px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.2",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.1.0.0.4.2",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1",
+        "property": "color",
+        "source": "rgb(32, 43, 55)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1",
+        "property": "backgroundColor",
+        "source": "rgb(255, 255, 255)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1",
+        "property": "marginTop",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1",
+        "property": "marginLeft",
+        "source": "0px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1",
+        "property": "paddingTop",
+        "source": "18px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1",
+        "property": "paddingLeft",
+        "source": "18px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1",
+        "property": "width",
+        "source": "243px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1",
+        "property": "height",
+        "source": "544px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1",
+        "property": "display",
+        "source": "block",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1",
+        "property": "position",
+        "source": "static",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1.0",
+        "property": "color",
+        "source": "rgb(110, 120, 133)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1.0",
+        "property": "backgroundColor",
+        "source": "rgba(0, 0, 0, 0)",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1.0",
+        "property": "fontSize",
+        "source": "16px",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1.0",
+        "property": "fontFamily",
+        "source": "Arial, sans-serif",
+        "target": null
+      },
+      {
+        "path": "root.0.1.1.0",
+        "property": "fontWeight",
+        "source": "400",
+        "target": null
+      }
+    ],
+    "matching": "child_index_path",
+    "similarity": 0.020066889632107024,
+    "truncated": true
+  },
+  "syntax": {
+    "diagnostic_count": 0,
+    "diagnostic_limit": 128,
+    "diagnostics": [],
+    "overflow": false,
+    "policy": "target_syntax_first_v1",
+    "status": "pass"
+  },
+  "target_warnings": [],
+  "thresholds": {
+    "pixel_difference": 0.05,
+    "structure": 0.95,
+    "ui": 0.95
+  },
+  "timing_ms": {
+    "source": 871.5605999999998,
+    "target": 754.8721999999998
+  },
+  "ui_restoration": 67.29145333856304
+}

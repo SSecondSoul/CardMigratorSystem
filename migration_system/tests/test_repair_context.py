@@ -65,11 +65,13 @@ class RepairContextTests(unittest.TestCase):
                                   'methods':[{'name':'setValue','body_full':'this[key]=value;'}]}},
             'template':{'dom_tree':{}},'styles':{'style_blocks':[{'content':'.x{color:red}'}],
                                                 'css_rules':['same CSS again']},
-            'binding_graph':{'unrelated':'NEVER_SEND'},'event_model':{'unrelated':'NEVER_SEND'}}
+            'binding_graph':{'nodes':[{'state':'x','writer':'setValue'}]},'event_model':{'unrelated':'NEVER_SEND'}}
         data=evaluation();before=deepcopy(ssm)
         result,selection=relevant_ssm(ssm,data)
         self.assertEqual(result['script'],ssm['script'])
-        self.assertNotIn('binding_graph',result)
+        # DOM/control and dynamic-write failures need the source state graph;
+        # unrelated event metadata and duplicate CSS are still omitted.
+        self.assertEqual(result['binding_graph'],ssm['binding_graph'])
         self.assertNotIn('event_model',result)
         self.assertNotIn('css_rules',result['styles'])
         self.assertEqual(selection['selection'],'error_related_sections')
@@ -137,7 +139,7 @@ class RepairContextGraphTests(ModularFixture,unittest.TestCase):
         self.assertNotIn('Actual target evaluation',messages[1][1]['content'])
         self.assertNotIn('root.499',messages[1][1]['content'])
         context=self.service.cached(key,'calls/1/repair-context.json')
-        self.assertEqual(context['policy'],'repair-evidence-projection-v1')
+        self.assertEqual(context['policy'],'repair-evidence-projection-v3')
         self.assertFalse(context['full_evaluation_appended'])
         self.assertTrue(report['state']['decisions'][0]['accepted'])
         self.assertIsNotNone(self.service.cached(key,'evaluations/0.json'))
