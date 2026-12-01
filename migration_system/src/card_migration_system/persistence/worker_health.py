@@ -17,3 +17,18 @@ class WorkerHealth: pass
 
 
 mapper.map_imperatively(WorkerHealth, workers)
+
+
+def publish_presence(engine, owner, pid, binding_sha256, *, state, last_seen):
+    """Idempotent presence only; deliberately does not take the business mutex.
+
+    A Worker owns its randomly generated row, not any job/quota/lease through
+    this table. Re-publishing that row after an uncertain heartbeat commit is
+    safe. Business transactions must continue using database.transaction().
+    """
+    values = dict(pid=pid, binding_sha256=binding_sha256, state=state,
+                  run_id=None, last_seen=last_seen)
+    with engine.begin() as connection:
+        result = connection.execute(workers.update().where(workers.c.id == owner).values(**values))
+        if result.rowcount == 0:
+            connection.execute(workers.insert().values(id=owner, **values))

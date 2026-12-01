@@ -16,10 +16,35 @@ const own=(n,k)=>t.isMemberExpression(n)&&!n.computed&&t.isThisExpression(n.obje
 const normalizeTag=s=>s.replace(/([a-z0-9])([A-Z])/g,'$1-$2').toLowerCase();
 function walk(n,fn){if(!n||typeof n!=='object')return;if(Array.isArray(n)){n.forEach(v=>walk(v,fn));return;}
  fn(n);for(const [k,v] of Object.entries(n))if(!['loc','extra','comments'].includes(k))walk(v,fn);}
+// Effective SOURCE options only. Never use this to accept duplicate San options.
+// Discarding an overwritten literal definition is safe only when creating that
+// definition has no effects; function bodies are not executed here or at creation.
+function effectiveSourceOptions(object){
+ if(!t.isObjectExpression(object)||object.properties.some(p=>!key(p)))return null;
+ const inert=n=>t.isFunctionExpression(n)||t.isArrowFunctionExpression(n)
+  ||n&&['StringLiteral','NumericLiteral','BooleanLiteral','NullLiteral','BigIntLiteral','RegExpLiteral'].includes(n.type)
+  ||t.isObjectExpression(n)&&n.properties.every(p=>!p.computed&&key(p)!=='__proto__'
+   &&(t.isObjectMethod(p)&&p.kind==='method'||t.isObjectProperty(p)&&inert(p.value)))
+  ||t.isArrayExpression(n)&&n.elements.every(e=>e===null||inert(e));
+ const slots=new Map(),properties=[];
+ for(const property of object.properties){
+  const name=key(property);
+  if(slots.has(name)){
+   const index=slots.get(name),previous=properties[index];
+   if(name==='__proto__'||!(t.isObjectMethod(previous)&&previous.kind==='method'
+     ||t.isObjectProperty(previous)&&inert(previous.value))
+     ||t.isObjectMethod(property)&&property.kind!=='method')return null;
+   properties[index]=property;
+  }else{slots.set(name,properties.length);properties.push(property);}
+ }
+ // AST-only projection: offsets and source bytes remain untouched. Traversals
+ // must see the effective methods rather than references in shadowed bodies.
+ object.properties=properties;return object;
+}
 function sourceParent(ast){const xs=ast.program.body.filter(s=>t.isExportDefaultDeclaration(s)).map(s=>s.declaration)
  .concat(ast.program.body.filter(s=>t.isExpressionStatement(s)&&t.isAssignmentExpression(s.expression,{operator:'='})
  &&t.isMemberExpression(s.expression.left)&&!s.expression.left.computed&&s.expression.left.object.name==='module'
- &&s.expression.left.property.name==='exports').map(s=>s.expression.right));return xs.length===1&&safe(xs[0])?xs[0]:null;}
+ &&s.expression.left.property.name==='exports').map(s=>s.expression.right));return xs.length===1?effectiveSourceOptions(xs[0]):null;}
 function registered(ast,parent,tag,san){const registry=one(parent,'components')?.value;if(!safe(registry))return null;
  const registrations=registry.properties.filter(p=>normalizeTag(key(p))===tag);
  if(!registrations.length||registrations.some(p=>!t.isIdentifier(p.value))||new Set(registrations.map(p=>p.value.name)).size!==1)return null;
@@ -210,7 +235,7 @@ function analyze(input){
   if(edits.length){parser.parse(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i.exec(result.code)[1],{sourceType:'unambiguous'});result.changes=['lifted_source_render_calls_with_explicit_operands'];}}
  return result;
 }
-module.exports={one,safe,method,declared,arrayPath,print,same,clean,walk,sourceParent,entries,pathOf,registered};
+module.exports={one,safe,method,declared,arrayPath,print,same,clean,walk,sourceParent,effectiveSourceOptions,entries,pathOf,registered};
 if(require.main===module){
  try{process.stdout.write(JSON.stringify(analyze(JSON.parse(fs.readFileSync(0,'utf8')))));}
  catch(e){process.stdout.write(JSON.stringify({error:e.message}));}

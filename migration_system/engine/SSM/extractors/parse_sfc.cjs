@@ -398,12 +398,18 @@ function findExportObject(ast) {
 
 function getObjectPropertyByName(objectNode, name) {
   if (!objectNode || objectNode.type !== 'ObjectExpression') return null;
-  return (objectNode.properties || []).find(prop => {
-    if (prop.type !== 'ObjectProperty' && prop.type !== 'ObjectMethod') return false;
-    if (prop.key.type === 'Identifier') return prop.key.name === name;
-    if (prop.key.type === 'StringLiteral') return prop.key.value === name;
-    return false;
-  }) || null;
+  // Object literals use the LAST definition, including repeated Vue options.
+  // A later spread/dynamic key can override a prior definition: do not guess
+  // that the earlier property is active. This is AST lookup, never evaluation.
+  for (const prop of [...(objectNode.properties || [])].reverse()) {
+    if (prop.type === 'SpreadElement') return null;
+    if (prop.type !== 'ObjectProperty' && prop.type !== 'ObjectMethod') continue;
+    if (prop.computed && prop.key.type !== 'StringLiteral' && prop.key.type !== 'NumericLiteral') return null;
+    const propertyKey = !prop.computed && prop.key.type === 'Identifier' ? prop.key.name
+      : ['StringLiteral','NumericLiteral'].includes(prop.key.type) ? String(prop.key.value) : null;
+    if (propertyKey === name) return prop;
+  }
+  return null;
 }
 
 function propertyName(prop) {

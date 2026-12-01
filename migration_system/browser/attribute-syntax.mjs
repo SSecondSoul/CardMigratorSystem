@@ -3,6 +3,7 @@
 import {nonNullableRootState} from './native-value.mjs'
 import {nativeSelectPlan} from './native-select.mjs'
 import {decodeStaticTemplate,mapTemplateEdit} from './template-literal-offsets.mjs'
+import {nativePropertyEdits} from './native-fidelity.mjs'
 function walk(n, fn) {
   if (!n || typeof n !== 'object') return
   if (Array.isArray(n)) {n.forEach(x => walk(x, fn)); return}
@@ -851,6 +852,81 @@ function decodedAttributeEdits(source,code,require) {
 
 export function attributeEdits(source,code,require){
   return mapRegionPlans(decodedAttributeEdits(source,code,require),templateRegions(code,require))
+}
+
+// A separate byte-relative phase avoids overlaps with older identifier-only
+// reflection rules. It uses the same cooked-literal offset mapper as all other
+// template edits; business script bytes are never rewritten here.
+export function nativeFidelityEdits(source,code,require){
+  const sources=templateRegions(source,require,true),targets=templateRegions(code,require),edits=[]
+  for(const region of targets){
+    const matches=sources.filter(r=>r.scope===region.scope);if(matches.length!==1)continue
+    const expected=nodes(matches[0],require),actual=nodes(region,require)
+    const a=new Map(expected.map(r=>[r.path,r.node])),b=new Map(actual.map(r=>[r.path,r.node]))
+    for(const row of actual){
+      const src=a.get(row.path);if(!src||src.tag!==row.node.tag)continue
+      let route=row.path,owned=true;const aliases=new Set()
+      try{while(route){
+        const x=a.get(route),y=b.get(route)
+        if(!x||!y||x.tag!==y.tag||!ownsNative(matches[0],x)||!ownsNative(region,y)
+            ||x.props.some(p=>p.type===7&&(['html','text','pre','slot'].includes(p.name)||p.name==='bind'&&(!p.arg||!p.arg.isStatic)))){owned=false;break}
+        const left=structuralSignature(x,require,true),right=structuralSignature(y,require,false)
+        if(left===null||right===null||left!==right){owned=false;break}
+        const loop=sourceAttr(x,'for')[0]?.exp?.content
+        if(loop){const m=/^\s*\(?\s*([\w$]+)(?:\s*,\s*([\w$]+))?\s*\)?\s+in\b/.exec(loop)
+          if(!m){owned=false;break}m.slice(1).filter(Boolean).forEach(n=>aliases.add(n))}
+        route=route.slice(0,route.lastIndexOf('/'))
+      }}catch{owned=false}
+      if(!owned)continue
+      for(const e of nativePropertyEdits(src,row.node,matches[0].owner,aliases,require,
+          (text,target=false)=>expression(text,require,target),region.owner))edits.push({...e,start:region.offset+e.start,end:region.offset+e.end})
+    }
+  }
+  return mapRegionPlans(edits,targets)
+}
+
+// The source puts a loop on its sole native child, while the generated target
+// puts the exact loop/key on the static wrapper. Restore only that ownership;
+// preserve controls, events and target body bytes. No synthetic loop elements.
+export function sourceLoopChildEdits(source,code,require){
+  const sources=templateRegions(source,require,true),targets=templateRegions(code,require),edits=[]
+  const children=n=>(n.children??[]).filter(c=>c.type!==3&&(c.type!==2||c.content.trim()))
+  for(const region of targets){
+    const matches=sources.filter(r=>r.scope===region.scope);if(matches.length!==1)continue
+    const expected=nodes(matches[0],require),actual=nodes(region,require),a=new Map(expected.map(r=>[r.path,r.node])),b=new Map(actual.map(r=>[r.path,r.node]))
+    for(const row of actual)try{
+      const x=a.get(row.path),y=row.node,xc=x&&children(x),yc=children(y)
+      if(!x||x.tag!==y.tag||xc.length!==1||yc.length!==1||xc[0].type!==1||yc[0].type!==1||xc[0].tag!==yc[0].tag)continue
+      if(![x,xc[0]].every(n=>ownsNative(matches[0],n))||![y,yc[0]].every(n=>ownsNative(region,n)))continue
+      const loop=rawAttr(y,'s-for'),wanted=sourceAttr(xc[0],'for'),key=sourceAttr(xc[0],'bind','key')
+      if(loop.length!==1||!loop[0].value||wanted.length!==1||key.length!==1||!key[0].arg?.isStatic||wanted[0].modifiers.length||key[0].modifiers.length
+          ||sourceAttr(x,'for').length||rawAttr(yc[0],'s-for').length)continue
+      const signature=structuralSignature({...yc[0],props:[...yc[0].props,loop[0]]},require,false)
+      if(signature===null||signature!==structuralSignature(xc[0],require,true)||!signature.startsWith('for:')||signature.includes('|'))continue
+      if(x.props.some(p=>p.type!==6)||y.props.some(p=>p.type!==6||p.name!=='s-for'&&(/^(on-|s-)/.test(p.name)||/[{]/.test(p.value?.content??''))))continue
+      const fixed=n=>n.props.filter(p=>p.type===6&&p.name!=='s-for').map(p=>[p.name,p.value?.content??null]).sort((u,v)=>u[0].localeCompare(v[0]))
+      if(JSON.stringify(fixed(x))!==JSON.stringify(fixed(y)))continue
+      let route=row.path.slice(0,row.path.lastIndexOf('/')),owned=true
+      while(route){const u=a.get(route),v=b.get(route)
+        if(!u||!v||u.tag!==v.tag||!ownsNative(matches[0],u)||!ownsNative(region,v)
+            ||u.props.some(p=>p.type===7&&(['html','text','pre','slot'].includes(p.name)||p.name==='bind'&&(!p.arg||!p.arg.isStatic)))
+            ||structuralSignature(u,require,true)!==''||structuralSignature(v,require,false)!==''){owned=false;break}
+        route=route.slice(0,route.lastIndexOf('/'))
+      }
+      if(!owned)continue
+      const topology=(n,r,vue)=>{
+        if(!ownsNative(r,n)||n.props.some(p=>p.type===7&&(!vue||!['for','if','else-if','else','bind','on','model'].includes(p.name)
+            ||p.name==='bind'&&(!p.arg||!p.arg.isStatic))))return null
+        return [n.tag,...(n.children??[]).filter(c=>c.type===1).map(c=>topology(c,r,vue))]
+      }
+      const sourceTree=JSON.stringify(topology(xc[0],matches[0],true)),targetTree=JSON.stringify(topology(yc[0],region,false))
+      if(sourceTree!==targetTree||sourceTree.includes('null'))continue
+      const start=region.offset+loop[0].loc.start.offset,insertion=region.offset+yc[0].loc.start.offset+1+yc[0].tag.length
+      edits.push({start,end:region.offset+loop[0].loc.end.offset,replacement:'',rule:'source_owned_loop_child_placement_v19'},
+        {start:insertion,end:insertion,replacement:' '+loop[0].loc.source,rule:'source_owned_loop_child_placement_v19'})
+    }catch{/* Malformed, ambiguous or mixed-content owners remain diagnostic. */}
+  }
+  return mapRegionPlans(edits,targets)
 }
 
 export function mapRegionPlans(plans,regions){

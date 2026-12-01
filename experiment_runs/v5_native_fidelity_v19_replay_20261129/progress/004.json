@@ -1,0 +1,266 @@
+{
+  "baseline_codes": [
+    "target_template_syntax_error"
+  ],
+  "blocked": null,
+  "complexity": "complex",
+  "component": "AnalyticsDashboard",
+  "effective_codes": [
+    "hidden_template_reactive_dependency",
+    "invalid_san_computed_instance_method_call",
+    "invalid_san_computed_namespace_access",
+    "invalid_san_event_handler_syntax",
+    "invalid_san_inline_event_assignment",
+    "invalid_san_template_data_store_access",
+    "missing_watch_migration",
+    "nested_state_mutation",
+    "rendered_control_position_mismatch",
+    "rendered_dom_mismatch",
+    "source_class_binding_not_landed",
+    "target_browser_error",
+    "template_structure_mismatch",
+    "unsupported_san_inline_template_member_call"
+  ],
+  "effective_dimensions": {
+    "compile_runtime": "fail",
+    "interaction": "not_run",
+    "source_baseline": "pass",
+    "static": "fail",
+    "structure": "fail",
+    "visual": "fail"
+  },
+  "effective_passed": false,
+  "effective_sha256": "30b0275221ce2369c2d844537abcfcb71c329e96533be33180a0eb6598000de0",
+  "fresh_baseline_passed": false,
+  "historical_passed": false,
+  "historical_stop_reason": "repair_budget_exhausted",
+  "model_calls": 0,
+  "parent_sha256": "ef4fd9f368c42c3f94177388b6b494a67027a5f2a131c6247fc03264613298d4",
+  "sample_id": "analytics_dashboard",
+  "status": "replayed",
+  "steps": [
+    {
+      "candidate_sha256": "30b0275221ce2369c2d844537abcfcb71c329e96533be33180a0eb6598000de0",
+      "changes": [
+        {
+          "end": 2953,
+          "replacement": "formatValue(value){if(value>=1e6)return(value/1e6).toFixed(1)+\"M\";if(value>=1e3)return(value/1e3).toFixed(1)+\"K\";return value.toString()}",
+          "rule": "source_owned_vue_methods_wrapper_v17",
+          "start": 2806
+        },
+        {
+          "end": 4515,
+          "replacement": "getX(index){const data=this.data.get(\"data\");if(data.length<=1)return 400;return index/(data.length-1)*800},getY(value){const maxValue=this.computed.maxValue,minValue=this.computed.minValue,range=maxValue-minValue;if(0===range)return 150;return 300-(value-minValue)/range*280},onPointClick(index,point){this.fire(\"data-point-click\",{index,value:point.value,date:point.date,label:point.label})}",
+          "rule": "source_owned_vue_methods_wrapper_v17",
+          "start": 4112
+        },
+        {
+          "end": 7166,
+          "replacement": "formatTime(timestamp){const date=new Date(timestamp);return date.toLocaleTimeString()},getTypeLabel(type){const labels={login:\"登录\",purchase:\"购买\",view:\"浏览\",share:\"分享\"};return labels[type]||type},getStatusLabel(status){const labels={success:\"成功\",pending:\"处理中\",failed:\"失败\"};return labels[status]||status}",
+          "rule": "source_owned_vue_methods_wrapper_v17",
+          "start": 6855
+        },
+        {
+          "end": 4577,
+          "replacement": "}",
+          "rule": "source_owned_root_class_interpolation_close_v18",
+          "start": 4577
+        },
+        {
+          "end": 4556,
+          "replacement": "loading",
+          "rule": "source_owned_root_class_data_path_v18",
+          "start": 4532
+        },
+        {
+          "end": 5957,
+          "replacement": "}",
+          "rule": "source_owned_root_class_interpolation_close_v18",
+          "start": 5957
+        },
+        {
+          "end": 5942,
+          "replacement": "loading",
+          "rule": "source_owned_root_class_data_path_v18",
+          "start": 5918
+        },
+        {
+          "end": 3016,
+          "replacement": "this.data.get('loading')?' loading':''",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 2977
+        },
+        {
+          "end": 3322,
+          "replacement": "' '+this.computed.changeClass",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 3291
+        },
+        {
+          "end": 4559,
+          "replacement": "loading?' chart-loading':''",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 4531
+        },
+        {
+          "end": 4617,
+          "replacement": "this.data.get('height')",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 4592
+        },
+        {
+          "end": 5125,
+          "replacement": "point, idx in this.data.get('data') trackby point.id",
+          "rule": "parsed_directive_quote_escape_v18",
+          "start": 5073
+        },
+        {
+          "end": 5923,
+          "replacement": "loading?' loading':''",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 5901
+        },
+        {
+          "end": 5995,
+          "replacement": "insight in this.data.get('insights') trackby insight.id",
+          "rule": "parsed_directive_quote_escape_v18",
+          "start": 5940
+        },
+        {
+          "end": 7603,
+          "replacement": "' '+activity.type",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 7584
+        },
+        {
+          "end": 7783,
+          "replacement": "' '+activity.status",
+          "rule": "parsed_interpolation_quote_escape_v18",
+          "start": 7762
+        },
+        {
+          "end": 3095,
+          "replacement": "{{icon}}",
+          "rule": "source_matched_template_data_path_v1",
+          "start": 3068
+        },
+        {
+          "end": 3181,
+          "replacement": "{{title}}",
+          "rule": "source_matched_template_data_path_v1",
+          "start": 3153
+        },
+        {
+          "end": 3258,
+          "replacement": "{{formatValue(value)}}",
+          "rule": "source_owned_template_method_receiver_v18",
+          "start": 3212
+        },
+        {
+          "end": 3393,
+          "replacement": "{{Math.abs(change)}}",
+          "rule": "source_matched_template_data_path_v1",
+          "start": 3354
+        },
+        {
+          "end": 4614,
+          "replacement": "height=\"{{height}}\"",
+          "rule": "source_matched_template_data_path_v1",
+          "start": 4578
+        },
+        {
+          "end": 5989,
+          "replacement": "s-for=\"insight in insights trackby insight.id\"",
+          "rule": "source_matched_san_loop_alias_and_collection_v1",
+          "start": 5926
+        },
+        {
+          "end": 6052,
+          "replacement": "on-click=\"fire('insight-click',insight)\"",
+          "rule": "source_owned_emit_template_operands_v17",
+          "start": 6011
+        },
+        {
+          "end": 7347,
+          "replacement": "s-for=\"activity in activities trackby activity.id\"",
+          "rule": "source_matched_san_loop_alias_and_collection_v1",
+          "start": 7280
+        },
+        {
+          "end": 7407,
+          "replacement": "on-click=\"fire('row-click',activity)\"",
+          "rule": "source_owned_emit_template_operands_v17",
+          "start": 7369
+        },
+        {
+          "end": 7472,
+          "replacement": "{{formatTime(activity.timestamp)}}",
+          "rule": "source_owned_template_method_receiver_v18",
+          "start": 7431
+        },
+        {
+          "end": 7636,
+          "replacement": "{{getTypeLabel(activity.type)}}",
+          "rule": "source_owned_template_method_receiver_v18",
+          "start": 7598
+        },
+        {
+          "end": 7818,
+          "replacement": "{{getStatusLabel(activity.status)}}",
+          "rule": "source_owned_template_method_receiver_v18",
+          "start": 7776
+        },
+        [
+          "source_parent_prop_contracts",
+          "restored_source_parent_prop_defaults"
+        ],
+        [
+          "source_render_operand_contracts",
+          "lifted_source_render_calls_with_explicit_operands"
+        ]
+      ],
+      "codes": [
+        "hidden_template_reactive_dependency",
+        "invalid_san_computed_instance_method_call",
+        "invalid_san_computed_namespace_access",
+        "invalid_san_event_handler_syntax",
+        "invalid_san_inline_event_assignment",
+        "invalid_san_template_data_store_access",
+        "missing_watch_migration",
+        "nested_state_mutation",
+        "rendered_control_position_mismatch",
+        "rendered_dom_mismatch",
+        "source_class_binding_not_landed",
+        "target_browser_error",
+        "template_structure_mismatch",
+        "unsupported_san_inline_template_member_call"
+      ],
+      "gate": {
+        "accepted": true,
+        "migration_passed": false,
+        "newly_observed_errors": [
+          "hidden_template_reactive_dependency",
+          "invalid_san_computed_instance_method_call",
+          "invalid_san_computed_namespace_access",
+          "invalid_san_event_handler_syntax",
+          "invalid_san_inline_event_assignment",
+          "invalid_san_template_data_store_access",
+          "missing_watch_migration",
+          "nested_state_mutation",
+          "rendered_control_position_mismatch",
+          "rendered_dom_mismatch",
+          "source_class_binding_not_landed",
+          "target_browser_error",
+          "template_structure_mismatch",
+          "unsupported_san_inline_template_member_call"
+        ],
+        "reason": "syntax_unblocked_semantic_checks"
+      },
+      "normalization_stop": "fixed_point",
+      "number": 1,
+      "parent_sha256": "ef4fd9f368c42c3f94177388b6b494a67027a5f2a131c6247fc03264613298d4",
+      "passed": false
+    }
+  ],
+  "stop": "rule_fixed_point_requires_other_proven_rule_or_model"
+}

@@ -140,6 +140,11 @@ function canonicalTemplate(template,source,templateOffset=0){
       // default/reset state and all live controls remain strict observations.
       if(node.tagName==='input'&&p.name==='defaultValue'&&node.props.filter(v=>v.name==='value').length===1
           &&JSON.stringify(p.expr)===JSON.stringify(node.props.find(v=>v.name==='value').expr))return []
+      // Exact alias only. The real checked/defaultChecked state, HTML checked
+      // attribute, native click and reset are still strict browser observations.
+      if(node.tagName==='input'&&p.name==='defaultChecked'&&node.props.filter(v=>v.name==='checked').length===1
+          &&node.props.some(v=>v.name==='type'&&v.expr?.type===1&&['checkbox','radio'].includes(v.expr.value))
+          &&JSON.stringify(p.expr)===JSON.stringify(node.props.find(v=>v.name==='checked').expr))return []
       if(['input','textarea','select'].includes(node.tagName)&&p.name==='VALUE'&&node.props.filter(v=>v.name==='value').length===1
           &&JSON.stringify(p.expr)===JSON.stringify(node.props.find(v=>v.name==='value').expr))return []
       if(p.name==='className'&&node.props.filter(v=>v.name==='class').length===1){

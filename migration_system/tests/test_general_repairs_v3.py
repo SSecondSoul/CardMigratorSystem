@@ -37,7 +37,14 @@ class AttributeRepairTests(unittest.TestCase):
         self.assertIn('s-for="item, index in items trackby item.id"',r['code'])
         self.assertIn('on-dragover="prevent:__migrationNoopEvent($event)"',r['code'])
         self.assertIn('on-click="stop:choose(item.id)"',r['code'])
-        self.assertIn('item {{chosen',r['code'])
+        # Accept source-proven finite whole-string serialization as well as the
+        # earlier split interpolation. Check complete tokens/conditions rather
+        # than requiring the old whitespace-bearing implementation layout.
+        proof=subprocess.run(['node',str(PROJECT/'engine/migration_pipeline/utils/class_binding_semantics.cjs')],
+            input=json.dumps({'vue':SOURCE,'code':r['code'],'repair':False}).encode(),capture_output=True,timeout=25,check=True)
+        class_proof=json.loads(proof.stdout)
+        self.assertEqual(class_proof['findings'],[])
+        self.assertTrue(any(p.endswith('@class') for p in class_proof['mapped_bindings']))
         self.assertIn('__migrationNoopEvent() {}',r['code'])
         self.assertEqual(self.normalize(code=r['code'])['changes'],[])
         self.assertIn("this.data.set('chosen',id)",r['code'])

@@ -1,0 +1,25 @@
+{
+  "code": "<template><section class=\"tip-split-calculator\"><h2>\u805a\u9910\u5206\u644a</h2><label>\u8d26\u5355<input type=\"number\" value=\"{{bill}}\" VALUE=\"{{bill}}\" on-input=\"updateBill\"/></label><button on-click=\"cycleTip\">\u5c0f\u8d39 {{tipRate}}%</button><div class=\"people\"><button on-click=\"changePeople(-1)\">\u2212</button><span>{{people}} \u4eba</span><button on-click=\"changePeople(1)\">\uff0b</button></div><output>\u603b\u8ba1 \u00a5{{total}} \u00b7 \u6bcf\u4eba \u00a5{{perPerson}}</output></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({name: 'TipSplitCalculator',dataTypes: {initialBill: DataTypes.number},initData() {return {initialBill: 268,bill: 268,tipRate: 10,people: 2};},inited() {this.data.set('bill', this.data.get('initialBill'));},setValue(key, value) {this.data.set(key, value);},updateBill(event) {this.setValue('bill', Math.max(0, Number(event.target.value) || 0));},cycleTip() {const rates = [0, 10, 15, 20];const index = rates.indexOf(this.data.get('tipRate'));this.setValue('tipRate', rates[(index + 1) % rates.length]);},changePeople(delta) {this.setValue('people', Math.max(1, this.data.get('people') + delta));},computed: {perPerson() {return ((this.data.get('bill') * (1 + this.data.get('tipRate') / 100)) / this.data.get('people')).toFixed(2);},total() {return (this.data.get('bill') * (1 + this.data.get('tipRate') / 100)).toFixed(2);}},emitEvent(name, payload) {this.fire(name, payload);}});</script><style>.tip-split-calculator{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}.tip-split-calculator *{box-sizing:border-box}.tip-split-calculator h2,.tip-split-calculator h3,.tip-split-calculator p{margin-top:0}.tip-split-calculator button{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}.tip-split-calculator button.primary{border-color:#0891b2;background:#0891b2;color:#fff}.tip-split-calculator button:disabled{opacity:.45;cursor:not-allowed}.tip-split-calculator input,.tip-split-calculator select,.tip-split-calculator textarea{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}.tip-split-calculator .muted{color:#71808e;font-size:12px}.tip-split-calculator .toolbar,.tip-split-calculator .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tip-split-calculator{display:grid;grid-template-columns:1fr auto;gap:10px}.tip-split-calculator label{display:grid}.people{display:flex;align-items:center;gap:8px}.tip-split-calculator output{grid-column:1/-1;padding:14px;background:#ecfeff}</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/21b6202f6cab4e3ab997f620e113ba5f/revisions/2.san",
+    "sha256": "998ba8a0d303d0460e63dab1e10c17d92aa999d9b167e169840deb983e901fe6"
+  },
+  "number": 2,
+  "origin": "model_repair",
+  "parent": "50df79f91e115bca001714d5ff0e96503aa1f75306bf81ad6d854d463fd977fa",
+  "raw_model_output": {
+    "kind": "raw_model_san",
+    "relative_path": "migrations/21b6202f6cab4e3ab997f620e113ba5f/model-outputs/2.san",
+    "sha256": "0c82725817168efbf9d5fa40674d80bb86426863a71a7bcc1be4683d3f7f41d5"
+  },
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 107,
+      "replacement": " VALUE=\"{{bill}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 107
+    }
+  ]
+}

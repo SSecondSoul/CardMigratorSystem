@@ -18,16 +18,25 @@ def main():
     parser.add_argument('--module', required=True)
     parser.add_argument('--output', required=True)
     parser.add_argument('--baseline-checkpoint', help='RED only: a sealed earlier v18 summary with the same core')
+    parser.add_argument('--capture-current-baseline', action='store_true', help='RED only: freeze the current implementation before changing it')
     args = parser.parse_args()
     if not re.fullmatch(r'test_[a-z0-9_]+', args.module) or not re.fullmatch(r'[a-z0-9_]+', args.output):
         raise ValueError('local_safe_module_and_output_required')
     output = RUNS / args.output
     test = PROJECT / 'tests' / (args.module + '.py')
     before = binding()
+    if args.capture_current_baseline and (args.phase!='red' or args.baseline_checkpoint):
+        raise ValueError('capture_current_is_RED_only_and_exclusive')
     if args.phase == 'red':
         if output.exists():
             raise ValueError('choose_new_immutable_output')
-        if args.baseline_checkpoint:
+        if args.capture_current_baseline:
+            for relative,digest in before.items():
+                dest=output/'implementation'/relative
+                write_once(dest,(PROJECT/relative).read_bytes().decode('utf-8'))
+                if hashed(dest)!=digest:
+                    raise ValueError('captured_current_baseline_changed')
+        elif args.baseline_checkpoint:
             if not re.fullmatch(r'[a-z0-9_]+', args.baseline_checkpoint):
                 raise ValueError('safe_baseline_checkpoint_required')
             checkpoint = RUNS / args.baseline_checkpoint
@@ -37,7 +46,10 @@ def main():
                 digest, relative = line.split('  ', 1)
                 if hashed(checkpoint / relative) != digest:
                     raise ValueError('baseline_checkpoint_changed')
-            if read(checkpoint / 'summary.json')['implementation_sha256'] != before:
+            prior = checkpoint / 'summary.json'
+            if not prior.is_file():
+                prior = checkpoint / 'green/result.json'
+            if read(prior)['implementation_sha256'] != before:
                 raise ValueError('RED_requires_same_core_as_prior_checkpoint')
         else:
             frozen = read(RUNS / 'real_system_experiment70_v5_20261128/implementation_sha256.json')
@@ -46,6 +58,7 @@ def main():
         write_once(output / 'protocol.json', {'scope': 'generic_focused_RED_GREEN_not_model_rate',
             'module': args.module, 'red_implementation_sha256': before, 'test_sha256': hashed(test),
             'baseline_checkpoint': args.baseline_checkpoint,
+            'current_baseline_captured_before_edits':args.capture_current_baseline,
             'script_sha256': hashed(Path(__file__)), 'real_model_calls': 0, 'cloud_database_access': False})
         write_once(output / 'test.py', test.read_bytes().decode('utf-8'))
     else:

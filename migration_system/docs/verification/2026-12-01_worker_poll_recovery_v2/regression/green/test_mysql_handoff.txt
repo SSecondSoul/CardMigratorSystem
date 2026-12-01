@@ -1,0 +1,32 @@
+test_export_does_not_connect_database_or_modify_runtime (test_mysql_handoff.MysqlHandoffTests.test_export_does_not_connect_database_or_modify_runtime) ... ok
+test_future_schema_drift_stops_export_instead_of_silently_claiming_0008 (test_mysql_handoff.MysqlHandoffTests.test_future_schema_drift_stops_export_instead_of_silently_claiming_0008) ... ok
+test_generated_documents_are_current_and_main_file_is_portable (test_mysql_handoff.MysqlHandoffTests.test_generated_documents_are_current_and_main_file_is_portable) ... FAIL
+test_multi_user_file_is_standalone_and_verification_is_read_only (test_mysql_handoff.MysqlHandoffTests.test_multi_user_file_is_standalone_and_verification_is_read_only) ... ok
+test_multi_user_handoff_matches_all_34_tables_without_mutating_v1 (test_mysql_handoff.MysqlHandoffTests.test_multi_user_handoff_matches_all_34_tables_without_mutating_v1) ... FAIL
+test_multi_user_mysql_dialect_compiles_every_table_and_keeps_fk_parent_keys (test_mysql_handoff.MysqlHandoffTests.test_multi_user_mysql_dialect_compiles_every_table_and_keeps_fk_parent_keys) ... ok
+test_mysql_ddl_has_correct_creation_order_safe_types_and_parent_keys (test_mysql_handoff.MysqlHandoffTests.test_mysql_ddl_has_correct_creation_order_safe_types_and_parent_keys) ... ok
+test_table_and_column_inventory_matches_actual_alembic_database (test_mysql_handoff.MysqlHandoffTests.test_table_and_column_inventory_matches_actual_alembic_database) ... ok
+test_unique_foreign_key_and_check_inventory_matches_actual_database (test_mysql_handoff.MysqlHandoffTests.test_unique_foreign_key_and_check_inventory_matches_actual_database) ... ok
+
+======================================================================
+FAIL: test_generated_documents_are_current_and_main_file_is_portable (test_mysql_handoff.MysqlHandoffTests.test_generated_documents_are_current_and_main_file_is_portable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\��ҵ���\migration_system\tests\test_mysql_handoff.py", line 34, in test_generated_documents_are_current_and_main_file_is_portable
+    self.assertEqual((FOLDER / name).read_text(encoding='utf-8'), content, name)
+AssertionError: "# ����[42932 chars]` | `18aded42ed6ba5858a0e9d4302daa496b5eb2b16e[1543 chars] |\n" != "# ����[42932 chars]` | `8f61f3803481cbf9a8202768972b653e49548cb7d[1543 chars] |\n"
+Diff is 45662 characters long. Set self.maxDiff to None to see it. : MYSQL_DATABASE_HANDOFF.md
+
+======================================================================
+FAIL: test_multi_user_handoff_matches_all_34_tables_without_mutating_v1 (test_mysql_handoff.MysqlHandoffTests.test_multi_user_handoff_matches_all_34_tables_without_mutating_v1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\��ҵ���\migration_system\tests\test_mysql_handoff.py", line 102, in test_multi_user_handoff_matches_all_34_tables_without_mutating_v1
+    self.assertEqual((PROJECT/module.DESTINATION/name).read_text(encoding='utf-8'),content,name)
+AssertionError: '# ����[62105 chars]` | `18aded42ed6ba5858a0e9d4302daa496b5eb2b16e[1784 chars] |\n' != '# ����[62105 chars]` | `8f61f3803481cbf9a8202768972b653e49548cb7d[1784 chars] |\n'
+Diff is 65123 characters long. Set self.maxDiff to None to see it. : MYSQL_MULTI_USER_HANDOFF.md
+
+----------------------------------------------------------------------
+Ran 9 tests in 7.174s
+
+FAILED (failures=2)

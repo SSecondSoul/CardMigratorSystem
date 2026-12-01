@@ -1,0 +1,72 @@
+test_borrowed_alias_escape_extra_use_effect_and_wrong_copy_are_rejected (test_borrowed_array_copy_v20.BorrowedArrayCopyTests.test_borrowed_alias_escape_extra_use_effect_and_wrong_copy_are_rejected) ... ok
+test_browser_observes_source_order_and_events_after_reorder (test_borrowed_array_copy_v20.BorrowedArrayCopyTests.test_browser_observes_source_order_and_events_after_reorder) ... ERROR
+test_exact_single_use_copy_and_immediate_commit_are_already_correct (test_borrowed_array_copy_v20.BorrowedArrayCopyTests.test_exact_single_use_copy_and_immediate_commit_are_already_correct) ... 
+  test_exact_single_use_copy_and_immediate_commit_are_already_correct (test_borrowed_array_copy_v20.BorrowedArrayCopyTests.test_exact_single_use_copy_and_immediate_commit_are_already_correct) (mode='spread') ... FAIL
+  test_exact_single_use_copy_and_immediate_commit_are_already_correct (test_borrowed_array_copy_v20.BorrowedArrayCopyTests.test_exact_single_use_copy_and_immediate_commit_are_already_correct) (mode='slice') ... FAIL
+test_proof_is_not_tied_to_business_method_or_array_name (test_borrowed_array_copy_v20.BorrowedArrayCopyTests.test_proof_is_not_tied_to_business_method_or_array_name) ... FAIL
+test_wrong_guard_index_and_commit_target_still_fail (test_borrowed_array_copy_v20.BorrowedArrayCopyTests.test_wrong_guard_index_and_commit_target_still_fail) ... ok
+
+======================================================================
+ERROR: test_browser_observes_source_order_and_events_after_reorder (test_borrowed_array_copy_v20.BorrowedArrayCopyTests.test_browser_observes_source_order_and_events_after_reorder)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_borrowed_array_copy_v20.py", line 51, in test_browser_observes_source_order_and_events_after_reorder
+    self.assertEqual(raw['vue']['events'],raw['san']['events'])
+                     ~~~~~~~~~~^^^^^^^^^^
+KeyError: 'events'
+
+======================================================================
+FAIL: test_exact_single_use_copy_and_immediate_commit_are_already_correct (test_borrowed_array_copy_v20.BorrowedArrayCopyTests.test_exact_single_use_copy_and_immediate_commit_are_already_correct) (mode='spread')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_borrowed_array_copy_v20.py", line 19, in test_exact_single_use_copy_and_immediate_commit_are_already_correct
+    self.assertEqual(result['findings'],[])
+AssertionError: Lists differ: [{'code': 'source_array_transaction_not_la[113 chars]n.'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'code': 'source_array_transaction_not_landed', 'location': 'script.methods.move@rows', 'message': 'Existing array commit value or control flow is unproven.'}
+
++ []
+- [{'code': 'source_array_transaction_not_landed',
+-   'location': 'script.methods.move@rows',
+-   'message': 'Existing array commit value or control flow is unproven.'}]
+
+======================================================================
+FAIL: test_exact_single_use_copy_and_immediate_commit_are_already_correct (test_borrowed_array_copy_v20.BorrowedArrayCopyTests.test_exact_single_use_copy_and_immediate_commit_are_already_correct) (mode='slice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_borrowed_array_copy_v20.py", line 19, in test_exact_single_use_copy_and_immediate_commit_are_already_correct
+    self.assertEqual(result['findings'],[])
+AssertionError: Lists differ: [{'code': 'source_array_transaction_not_la[113 chars]n.'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'code': 'source_array_transaction_not_landed', 'location': 'script.methods.move@rows', 'message': 'Existing array commit value or control flow is unproven.'}
+
++ []
+- [{'code': 'source_array_transaction_not_landed',
+-   'location': 'script.methods.move@rows',
+-   'message': 'Existing array commit value or control flow is unproven.'}]
+
+======================================================================
+FAIL: test_proof_is_not_tied_to_business_method_or_array_name (test_borrowed_array_copy_v20.BorrowedArrayCopyTests.test_proof_is_not_tied_to_business_method_or_array_name)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_borrowed_array_copy_v20.py", line 27, in test_proof_is_not_tied_to_business_method_or_array_name
+    self.assertEqual(result['findings'],[])
+AssertionError: Lists differ: [{'code': 'source_array_transaction_not_la[119 chars]n.'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'code': 'source_array_transaction_not_landed', 'location': 'script.methods.reorder@entries', 'message': 'Existing array commit value or control flow is unproven.'}
+
++ []
+- [{'code': 'source_array_transaction_not_landed',
+-   'location': 'script.methods.reorder@entries',
+-   'message': 'Existing array commit value or control flow is unproven.'}]
+
+----------------------------------------------------------------------
+Ran 5 tests in 17.232s
+
+FAILED (failures=3, errors=1)

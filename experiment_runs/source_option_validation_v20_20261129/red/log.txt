@@ -1,0 +1,28 @@
+test_duplicate_target_methods_still_fail (test_source_option_validation_v20.SourceOptionValidationTests.test_duplicate_target_methods_still_fail) ... ok
+test_effectful_spread_dynamic_and_accessor_shadowing_remain_unproven (test_source_option_validation_v20.SourceOptionValidationTests.test_effectful_spread_dynamic_and_accessor_shadowing_remain_unproven) ... ok
+test_effective_view_preserves_first_key_order_but_last_value (test_source_option_validation_v20.SourceOptionValidationTests.test_effective_view_preserves_first_key_order_but_last_value) ... FAIL
+test_missing_active_methods_are_not_hidden_by_duplicate_source_options (test_source_option_validation_v20.SourceOptionValidationTests.test_missing_active_methods_are_not_hidden_by_duplicate_source_options) ... FAIL
+test_only_active_source_methods_are_required (test_source_option_validation_v20.SourceOptionValidationTests.test_only_active_source_methods_are_required) ... ok
+
+======================================================================
+FAIL: test_effective_view_preserves_first_key_order_but_last_value (test_source_option_validation_v20.SourceOptionValidationTests.test_effective_view_preserves_first_key_order_but_last_value)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_source_option_validation_v20.py", line 43, in test_effective_view_preserves_first_key_order_but_last_value
+    self.assertEqual(result,['methods:activate','data'])
+AssertionError: None != ['methods:activate', 'data']
+
+======================================================================
+FAIL: test_missing_active_methods_are_not_hidden_by_duplicate_source_options (test_source_option_validation_v20.SourceOptionValidationTests.test_missing_active_methods_are_not_hidden_by_duplicate_source_options)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_source_option_validation_v20.py", line 34, in test_missing_active_methods_are_not_hidden_by_duplicate_source_options
+    self.assertEqual({e['location'] for e in missing},{'script.methods.activate','script.methods.makeRows'})
+AssertionError: Items in the second set but not the first:
+'script.methods.makeRows'
+'script.methods.activate'
+
+----------------------------------------------------------------------
+Ran 5 tests in 27.018s
+
+FAILED (failures=2)

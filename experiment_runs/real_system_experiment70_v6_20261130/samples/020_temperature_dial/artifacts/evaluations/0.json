@@ -1,0 +1,579 @@
+{
+  "control_gate_evidence": {
+    "complete": true,
+    "contract": "control_diagnostic_refinement_v1",
+    "source": [
+      {
+        "identity": "391d30a3a3b8c4498f59821591e806bcc664bbc06bb97829e03368d7723d1e96",
+        "parent_shape": "b5967375b8e3f29acdb58dba49c5b446fac594cda7f60583ff91412e44fca287",
+        "path": "root.0.1"
+      },
+      {
+        "identity": "2e393d90bf42ecd0eeaa25095b25b3996c1ebc5fea4929c2602a5b1fb2560d0f",
+        "parent_shape": "b5967375b8e3f29acdb58dba49c5b446fac594cda7f60583ff91412e44fca287",
+        "path": "root.0.4"
+      }
+    ],
+    "source_snapshot": "98505128cf47a8609307d2496f6df939b84f96097dde07d972fa131ad5cfface",
+    "target": [
+      {
+        "identity": "6f61c2c20dc47b1b93c59f7d6208288e866a305aeb071dc7542697fdd33fc808",
+        "parent_shape": "06cb31052d2d12f2d1d5dcf0afc91be327c11b60e3afc5cdfeb90e7f66ac4a63",
+        "path": "root.0.1"
+      },
+      {
+        "identity": "2e393d90bf42ecd0eeaa25095b25b3996c1ebc5fea4929c2602a5b1fb2560d0f",
+        "parent_shape": "06cb31052d2d12f2d1d5dcf0afc91be327c11b60e3afc5cdfeb90e7f66ac4a63",
+        "path": "root.0.4"
+      }
+    ]
+  },
+  "coverage": "configured_props_and_representative_actions_only",
+  "default_recovery_binding": {
+    "changes": [
+      "restored_source_parent_prop_defaults"
+    ],
+    "code_sha256": "f76bd6519016f9d203f4e3ceaa12c4849524b4ad35b353f250ad21901eccc7ac",
+    "complete": true,
+    "contract": "source_prop_defaults_runtime_recovery_v1",
+    "input_sha256": "db8d87d70d2f650e3fd74c79f9e02a0168578c565a95bf7ac3f75c9dc39f0eba",
+    "normalized_sha256": "a627d21bec03f977dbc6e7b8185f53d5052834b56064c4543b11fde84ac5b04c",
+    "runtime_sha256": "312998a704e6b09240f408460fc9a5c01674ab4b8c3c52311f0ef3c4323142ff"
+  },
+  "diagnostics": [
+    {
+      "code": "source_computed_option_not_landed",
+      "details": {
+        "contract": "source_computed_option_shape_v1",
+        "name": "comfort",
+        "source_matched_relocation_eligible": true
+      },
+      "location": "script.computed.comfort",
+      "message": "Source computed value comfort is missing from San computed options; an ordinary method does not supply a reactive template value.",
+      "severity": "error",
+      "suggestion": "Preserve proven source lifecycle, watcher and method interface contracts; do not invent triggers or duplicate startup calls."
+    },
+    {
+      "code": "source_computed_option_not_landed",
+      "details": {
+        "contract": "source_computed_option_shape_v1",
+        "name": "fillStyle",
+        "source_matched_relocation_eligible": true
+      },
+      "location": "script.computed.fillStyle",
+      "message": "Source computed value fillStyle is missing from San computed options; an ordinary method does not supply a reactive template value.",
+      "severity": "error",
+      "suggestion": "Preserve proven source lifecycle, watcher and method interface contracts; do not invent triggers or duplicate startup calls."
+    },
+    {
+      "code": "missing_prop_defaults",
+      "details": {
+        "affected_fields": [
+          "max",
+          "min",
+          "recommended"
+        ],
+        "contract": "prop_defaults_v1"
+      },
+      "location": "script",
+      "message": "\u4ee5\u4e0b\u5e26\u9ed8\u8ba4\u503c\u7684 Vue props \u672a\u5728 San initData \u4e2d\u843d\u5730\uff1amin, max, recommended\u3002",
+      "severity": "error",
+      "suggestion": "\u5c06 SSM props.default \u7684\u7b49\u4ef7\u503c\u4f5c\u4e3a\u540c\u540d\u5b57\u6bb5\u52a0\u5165 initData \u8fd4\u56de\u5bf9\u8c61\u3002"
+    },
+    {
+      "code": "rendered_dom_mismatch",
+      "comparison_policy": {
+        "approved": false,
+        "limitations": [
+          "raw_DOM_and_attribute_presence_retained",
+          "unknown_dependencies_keep_strict_comparison",
+          "not_arbitrary_external_DOM_observer_equivalence"
+        ],
+        "operations": [
+          "empty_class_presence",
+          "html_class_token_whitespace_order_duplicates"
+        ],
+        "reasons": [
+          "source:dom_or_reflective_member",
+          "source:dynamic_member",
+          "source:unknown_bound_attribute",
+          "target:active_template_attribute",
+          "target:dom_or_reflective_member"
+        ],
+        "scope": "comparison_only_self_contained_data_components_without_detected_DOM_or_CSS_attribute_observation",
+        "version": "class_serialization_v2"
+      },
+      "differences": [
+        {
+          "actual": "#text:\u00b0C",
+          "expected": "#text:24\u00b0C",
+          "path": "root.0.0.1.0"
+        },
+        {
+          "actual": "input|type=range",
+          "expected": "input|max=30|min=16|type=range|value=24",
+          "path": "root.0.1"
+        },
+        {
+          "actual": "span|",
+          "expected": "span|style=width: 57%;",
+          "path": "root.0.2.0"
+        },
+        {
+          "actual": null,
+          "expected": "#text:\u8212\u9002",
+          "path": "root.0.3.0"
+        }
+      ],
+      "interpretation": "Equal live values do not prove HTML attribute presence equivalent; keep strict comparison unless an explicit policy is approved.",
+      "live_control_state": {
+        "differences": [
+          {
+            "actual": [
+              "root.0.1",
+              "input",
+              "50",
+              false,
+              null
+            ],
+            "expected": [
+              "root.0.1",
+              "input",
+              "24",
+              false,
+              null
+            ],
+            "kind": "live_property_changed"
+          }
+        ],
+        "equal": false,
+        "paths_equal": true,
+        "scope": "captured_live_control_properties_not_attribute_equivalence",
+        "source_count": 2,
+        "target_count": 2,
+        "values_equal_in_order": false
+      },
+      "message": "Rendered DOM differs; preserve source structure and observable attributes.",
+      "raw_differences": [
+        {
+          "actual": "#text:\u00b0C",
+          "expected": "#text:24\u00b0C",
+          "path": "root.0.0.1.0"
+        },
+        {
+          "actual": "input|type=range",
+          "expected": "input|max=30|min=16|type=range|value=24",
+          "path": "root.0.1"
+        },
+        {
+          "actual": "span|",
+          "expected": "span|style=width: 57%;",
+          "path": "root.0.2.0"
+        },
+        {
+          "actual": null,
+          "expected": "#text:\u8212\u9002",
+          "path": "root.0.3.0"
+        }
+      ],
+      "representation_differences": []
+    },
+    {
+      "code": "rendered_control_state_mismatch",
+      "differences": [
+        {
+          "actual": [
+            "root.0.1",
+            "input",
+            "50",
+            false,
+            null
+          ],
+          "expected": [
+            "root.0.1",
+            "input",
+            "24",
+            false,
+            null
+          ],
+          "kind": "live_property_changed"
+        }
+      ],
+      "message": "Initial live control values/types/counts differ even if screenshots or HTML attributes match."
+    }
+  ],
+  "different_pixel_ratio": 0.005907986111111111,
+  "dimensions": {
+    "compile_runtime": "pass",
+    "interaction": "not_run",
+    "source_baseline": "pass",
+    "static": "fail",
+    "structure": "fail",
+    "visual": "pass"
+  },
+  "dom_comparison_policy": {
+    "approved": false,
+    "limitations": [
+      "raw_DOM_and_attribute_presence_retained",
+      "unknown_dependencies_keep_strict_comparison",
+      "not_arbitrary_external_DOM_observer_equivalence"
+    ],
+    "operations": [
+      "empty_class_presence",
+      "html_class_token_whitespace_order_duplicates"
+    ],
+    "reasons": [
+      "source:dom_or_reflective_member",
+      "source:dynamic_member",
+      "source:unknown_bound_attribute",
+      "target:active_template_attribute",
+      "target:dom_or_reflective_member"
+    ],
+    "scope": "comparison_only_self_contained_data_components_without_detected_DOM_or_CSS_attribute_observation",
+    "version": "class_serialization_v2"
+  },
+  "dom_differences": [
+    {
+      "actual": "#text:\u00b0C",
+      "expected": "#text:24\u00b0C",
+      "path": "root.0.0.1.0"
+    },
+    {
+      "actual": "input|type=range",
+      "expected": "input|max=30|min=16|type=range|value=24",
+      "path": "root.0.1"
+    },
+    {
+      "actual": "span|",
+      "expected": "span|style=width: 57%;",
+      "path": "root.0.2.0"
+    },
+    {
+      "actual": null,
+      "expected": "#text:\u8212\u9002",
+      "path": "root.0.3.0"
+    }
+  ],
+  "dom_normalization_changes": [],
+  "dom_representation_differences": [],
+  "dom_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 4,
+    "similarity": 0.7142857142857143,
+    "source_nodes": 14,
+    "target_nodes": 13
+  },
+  "embedding_similarity": {
+    "similarity": null,
+    "status": "not_configured"
+  },
+  "functional_equivalence": "not_proven",
+  "images": {
+    "heatmap": {
+      "kind": "screenshot",
+      "relative_path": "migrations/2737249aea514043a2d34f1649ee4072/evaluations/0/heatmap.png",
+      "sha256": "cb498a00858352fb71fdc237907b0c560b40592ada53c259d75f7338b7aecde1"
+    },
+    "san": {
+      "kind": "screenshot",
+      "relative_path": "migrations/2737249aea514043a2d34f1649ee4072/evaluations/0/san.png",
+      "sha256": "f59f1b9e84a2d5dfaf1e66b7317b568794e7a4683f7da6a3760d1cbf7f5e937b"
+    },
+    "vue": {
+      "kind": "screenshot",
+      "relative_path": "migrations/2737249aea514043a2d34f1649ee4072/evaluations/0/vue.png",
+      "sha256": "da193dfa629dd1bb53806b362683a5012ea88254774eb49bc411bd25856a6df7"
+    }
+  },
+  "initial_control_state": {
+    "differences": [
+      {
+        "actual": [
+          "root.0.1",
+          "input",
+          "50",
+          false,
+          null
+        ],
+        "expected": [
+          "root.0.1",
+          "input",
+          "24",
+          false,
+          null
+        ],
+        "kind": "live_property_changed"
+      }
+    ],
+    "equal": false,
+    "paths_equal": true,
+    "scope": "captured_live_control_properties_not_attribute_equivalence",
+    "source_count": 2,
+    "target_count": 2,
+    "values_equal_in_order": false
+  },
+  "initialization_recovery_binding": {
+    "changes": [],
+    "code_sha256": "f76bd6519016f9d203f4e3ceaa12c4849524b4ad35b353f250ad21901eccc7ac",
+    "complete": true,
+    "contract": "source_pure_data_initialization_runtime_recovery_v1",
+    "input_sha256": "db8d87d70d2f650e3fd74c79f9e02a0168578c565a95bf7ac3f75c9dc39f0eba",
+    "normalized_sha256": "f76bd6519016f9d203f4e3ceaa12c4849524b4ad35b353f250ad21901eccc7ac",
+    "runtime_sha256": "2388cc9d9f28afce1e024649569d5b486b07d06aac50dcf9bb213b9d4f76226e"
+  },
+  "interaction": [],
+  "passed": false,
+  "projection_limitations": [
+    "mixed_text_child_order_checked_by_legacy_static_and_rendered_dom_not_ssm_ted",
+    "key_identity_not_proven_by_ted",
+    "script_binding_event_style_dimensions_checked_by_legacy_validator"
+  ],
+  "raw_dom_differences": [
+    {
+      "actual": "#text:\u00b0C",
+      "expected": "#text:24\u00b0C",
+      "path": "root.0.0.1.0"
+    },
+    {
+      "actual": "input|type=range",
+      "expected": "input|max=30|min=16|type=range|value=24",
+      "path": "root.0.1"
+    },
+    {
+      "actual": "span|",
+      "expected": "span|style=width: 57%;",
+      "path": "root.0.2.0"
+    },
+    {
+      "actual": null,
+      "expected": "#text:\u8212\u9002",
+      "path": "root.0.3.0"
+    }
+  ],
+  "raw_dom_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 4,
+    "similarity": 0.7142857142857143,
+    "source_nodes": 14,
+    "target_nodes": 13
+  },
+  "required": [
+    "static",
+    "compile_runtime",
+    "structure",
+    "visual",
+    "source_baseline"
+  ],
+  "revision_sha256": "f76bd6519016f9d203f4e3ceaa12c4849524b4ad35b353f250ad21901eccc7ac",
+  "source_ast_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 0,
+    "similarity": 1.0,
+    "source_nodes": 14,
+    "target_nodes": 14
+  },
+  "source_blocked": false,
+  "source_diagnostics": [],
+  "source_method_contracts": [
+    {
+      "dynamic_assignment": {
+        "arbitrary_key_semantics_proven": false,
+        "automatic_restore": false,
+        "key_parameter": "key",
+        "scoped_proof": {
+          "arbitrary_key_semantics_proven": false,
+          "caller_mappings": [
+            {
+              "caller": "inited",
+              "status": "complete_caller_with_inlined_write"
+            },
+            {
+              "caller": "update",
+              "status": "complete_caller_with_inlined_write_and_verified_emit_passthrough"
+            },
+            {
+              "caller": "reset",
+              "status": "complete_caller_with_inlined_write"
+            }
+          ],
+          "calls": {
+            "source": [
+              {
+                "caller": "inited",
+                "key": "value",
+                "line": 23
+              },
+              {
+                "caller": "update",
+                "key": "value",
+                "line": 29
+              },
+              {
+                "caller": "reset",
+                "key": "value",
+                "line": 32
+              }
+            ],
+            "target": [
+              {
+                "caller": "inited",
+                "form": "inlined_data_set",
+                "key": "value",
+                "line": 1
+              },
+              {
+                "caller": "update",
+                "form": "inlined_data_set",
+                "key": "value",
+                "line": 1
+              },
+              {
+                "caller": "reset",
+                "form": "inlined_data_set",
+                "key": "value",
+                "line": 1
+              }
+            ]
+          },
+          "contract": "source_internal_declared_state_assignment_v1",
+          "limitations": [
+            "not_arbitrary_external_public_key_equivalence",
+            "surrounding_call_timing_values_and_other_methods_checked_separately"
+          ],
+          "owned_private_timer_handles": [],
+          "parameter_flows": [],
+          "refusals": [],
+          "source_keys": [
+            "value"
+          ],
+          "status": "proven_for_source_internal_calls",
+          "watch_owners": []
+        },
+        "source_shape": "exact_this_computed_key_assignment",
+        "target_status": "proven_for_source_internal_calls",
+        "value_parameter": "value"
+      },
+      "legacy_wrapper": false,
+      "name": "setValue",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 3,
+        "uncertain": true
+      },
+      "status": "proven_for_source_internal_calls",
+      "target_references": {
+        "count": 0,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "emitEvent",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": true
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 0,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "update",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": true
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    },
+    {
+      "legacy_wrapper": false,
+      "name": "reset",
+      "restore_eligible": false,
+      "source_references": {
+        "count": 1,
+        "uncertain": true
+      },
+      "status": "callable_present",
+      "target_references": {
+        "count": 1,
+        "uncertain": false
+      }
+    }
+  ],
+  "ssim": 0.9828420230932213,
+  "structure_differences": [],
+  "structure_projection": "ssm_v3_symmetric_class_tokens_ordered_conditional_siblings_v4",
+  "structure_ted": {
+    "algorithm": "ordered_zhang_shasha_unit_cost_v1",
+    "distance": 0,
+    "similarity": 1.0,
+    "source_nodes": 10,
+    "target_nodes": 10
+  },
+  "styles": {
+    "compared_properties": 130,
+    "differences": [
+      {
+        "path": "root",
+        "property": "height",
+        "source": "218.906px",
+        "target": "194.906px"
+      },
+      {
+        "path": "root.0",
+        "property": "height",
+        "source": "218.906px",
+        "target": "194.906px"
+      },
+      {
+        "path": "root.0.0.1",
+        "property": "width",
+        "source": "35.75px",
+        "target": "17.9531px"
+      },
+      {
+        "path": "root.0.2.0",
+        "property": "width",
+        "source": "409.25px",
+        "target": "718px"
+      },
+      {
+        "path": "root.0.3",
+        "property": "height",
+        "source": "24px",
+        "target": "0px"
+      }
+    ],
+    "matching": "child_index_path",
+    "similarity": 0.9615384615384616,
+    "truncated": false
+  },
+  "syntax": {
+    "diagnostic_count": 0,
+    "diagnostic_limit": 128,
+    "diagnostics": [],
+    "overflow": false,
+    "policy": "target_syntax_first_v1",
+    "status": "pass"
+  },
+  "target_warnings": [],
+  "thresholds": {
+    "pixel_difference": 0.05,
+    "structure": 0.95,
+    "ui": 0.95
+  },
+  "timing_ms": {
+    "source": 928.5944,
+    "target": 820.4230000000002
+  },
+  "ui_restoration": 98.19563080209697
+}

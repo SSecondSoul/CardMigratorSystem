@@ -84,24 +84,49 @@ def transaction(engine):
         # never retry an outcome-unknown write automatically.
         with engine.connect() as connection:
             name = engine._cardmig_mysql_lock
-            acquired = connection.execute(text('SELECT GET_LOCK(:name, 5)'), {'name': name}).scalar()
-            connection.commit()
+            try:
+                acquired = connection.execute(text('SELECT GET_LOCK(:name, 5)'), {'name': name}).scalar()
+                connection.commit()
+            except BaseException:
+                # Acquisition/commit can have an unknown outcome. Discard the
+                # session instead of returning a potentially locked one to the
+                # pool, and never replay the operation.
+                try:
+                    connection.invalidate()
+                except Exception:
+                    pass
+                raise
             if acquired != 1:
                 raise ValueError('mysql_transaction_lock_unavailable')
+            primary_error = None
             try:
                 with Session(connection, expire_on_commit=False) as session:
                     with session.begin():
                         yield session
+            except BaseException as error:
+                primary_error = error
+                raise
             finally:
                 try:
+                    if connection.invalidated is True:
+                        # RELEASE_LOCK on a replacement session cannot release
+                        # the old session's lock. Do not reconnect for cleanup.
+                        raise ValueError('mysql_transaction_connection_lost')
                     connection.rollback()
                     released = connection.execute(text('SELECT RELEASE_LOCK(:name)'), {'name': name}).scalar()
                     connection.commit()
                     if released != 1:
                         raise ValueError('mysql_transaction_lock_release_failed')
-                except Exception:
-                    connection.invalidate()  # Never pool a connection retaining our lock.
-                    raise
+                except BaseException:
+                    try:
+                        connection.invalidate()  # Never pool a session retaining our lock.
+                    except Exception:
+                        pass
+                    if primary_error is None:
+                        raise
+                    # Keep the original body/commit error (e.g. MySQL 2013)
+                    # rather than disguising it as a lock-release failure.
+                    primary_error.add_note('mysql_transaction_lock_cleanup_failed')
         return
     with Session(engine, expire_on_commit=False) as session:
         with session.begin():

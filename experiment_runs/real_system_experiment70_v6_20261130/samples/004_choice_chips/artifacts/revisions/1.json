@@ -1,0 +1,28 @@
+{
+  "code": "<template><fieldset class=\"choice-chips\"><legend>\u901a\u77e5\u9891\u7387</legend><button type=\"button\" s-for=\"option in options trackby option.value\" class=\"{{selected === option.value ? 'selected' : ''}}\" className=\"{{selected === option.value ? 'selected' : ''}}\" on-click=\"select(option.value)\">{{option.label}}</button><p>\u5f53\u524d\u9009\u62e9\uff1a{{selectedLabel}}</p></fieldset></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"ChoiceChips\",dataTypes:{options:DataTypes.array,initialValue:DataTypes.string},initData(){return {\noptions: [{\n  value: 'instant',\n  label: '\u5373\u65f6'\n}, {\n  value: 'daily',\n  label: '\u6bcf\u65e5'\n}, {\n  value: 'off',\n  label: '\u5173\u95ed'\n}],\ninitialValue: 'daily',\nselected:null,selectedLabel:null}},inited(){\n  const option = this.data.get(\"options\").find(item => item.value === this.data.get(\"initialValue\"));\n  this.data.set(\"selected\", this.data.get(\"initialValue\"));\n  this.data.set(\"selectedLabel\", option ? option.label : '\u672a\u9009\u62e9');\n},select(value){const options=this.data.get(\"options\")||[];const option=options.find(item=>item.value===value);this.data.set(\"selected\",value);this.data.set(\"selectedLabel\",option?option.label:\"\u672a\u9009\u62e9\");}});</script><style>\n.choice-chips { width: 320px; display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: Arial, sans-serif; }\n.choice-chips legend { padding: 0 6px; font-weight: 700; }\n.choice-chips button { padding: 7px 12px; border: 1px solid #94a3b8; border-radius: 18px; background: #ffffff; color: #334155; cursor: pointer; }\n.choice-chips button.selected { border-color: #0f766e; background: #ccfbf1; color: #115e59; }\n.choice-chips p { flex-basis: 100%; margin: 8px 0 0; color: #64748b; font-size: 13px; }\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/8179e7793c0a4cfd9bb2ba505ddce206/revisions/1.san",
+    "sha256": "00091700b6e0e1f93896fb5b2a915c21d2cf9c451201be50548e0c5b0eb5da9d"
+  },
+  "number": 1,
+  "origin": "rule_repair",
+  "parent": "cdbfc63bb7f357ba8b948b4c81a280906fd5b98c5c657f22e0db0f31c223d4f2",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 186,
+      "replacement": " className=\"{{selected === option.value ? 'selected' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 186
+    },
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    [
+      "bounded_ast_semantics",
+      "restored_source_pure_prop_data_initialization_phase"
+    ]
+  ]
+}

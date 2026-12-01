@@ -1,0 +1,21 @@
+{
+  "source": "user_supplied_diagnostic_json_extracted_fields_not_full_original_log",
+  "thread_role": "main",
+  "outer_safe_error_code": "mysql_transaction_lock_release_failed",
+  "primary_database_error": {
+    "type": "OperationalError",
+    "driver_code": 2013,
+    "operation": "workers/migration.py work_once selects MigrationJob in transaction",
+    "deepest_type": "TimeoutError",
+    "deepest_frame": "pymysql/connections.py _read_bytes"
+  },
+  "finding": "read_timeout_during_job_poll_then_cleanup_masks_original_error",
+  "not_the_previous_heartbeat_lock_failure": true,
+  "external_network_or_server_timeout_origin_not_established": true,
+  "original_v6_collected": 62,
+  "original_v6_passed": 47,
+  "remaining_unsubmitted": 8,
+  "unknown_response_not_retried": "localization_workspace ordinal 3",
+  "historical_results_reclassified": false,
+  "model_calls_in_diagnosis": 0
+}

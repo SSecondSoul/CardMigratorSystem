@@ -8,6 +8,53 @@ const {key,component,parentOf}=require('./inline_identifier_recovery.cjs');
 const one=(o,k)=>{const ps=o?.properties?.filter(p=>key(p)===k)||[];return ps.length===1?ps[0]:null;};
 const print=n=>generate(n,{compact:true,comments:false,jsescOption:{quotes:'single'}}).code;
 const expr=s=>parser.parseExpression(s),same=(a,b)=>print(a)===print(b),elements=n=>(n.children||[]).filter(c=>c.type===1);
+// Shared with the native serializer: finite ordered branches, <=16 leaves.
+// A class proof must accept exactly the form emitted by a source-proven repair,
+// not merely detect the old syntax and then reject the repaired representation.
+function pureClassRead(n,names){
+ if(!n)return false;
+ const denied=new Set(['__proto__','prototype','constructor']);
+ if(t.isIdentifier(n))return names.has(n.name)&&!denied.has(n.name);
+ if(t.isStringLiteral(n)||t.isNumericLiteral(n)||t.isBooleanLiteral(n)||t.isNullLiteral(n))return true;
+ if(t.isMemberExpression(n)&&!n.optional)return pureClassRead(n.object,names)&&
+  (n.computed?(t.isStringLiteral(n.property)||t.isNumericLiteral(n.property))&&!denied.has(String(n.property.value)):t.isIdentifier(n.property)&&!denied.has(n.property.name));
+ if(t.isUnaryExpression(n)&&['!','+','-'].includes(n.operator))return pureClassRead(n.argument,names);
+ if(t.isBinaryExpression(n)&&['+','-','*','/','%','==','!=','===','!==','<','>','<=','>='].includes(n.operator))return pureClassRead(n.left,names)&&pureClassRead(n.right,names);
+ if(t.isLogicalExpression(n)&&['&&','||'].includes(n.operator))return pureClassRead(n.left,names)&&pureClassRead(n.right,names);
+ if(t.isConditionalExpression(n))return pureClassRead(n.test,names)&&pureClassRead(n.consequent,names)&&pureClassRead(n.alternate,names);
+ return false;
+}
+function finiteLeaves(n){return n.text!==undefined?1:finiteLeaves(n.yes)+finiteLeaves(n.no);}
+function finiteClass(n,names,limit={count:0}){
+ if(++limit.count>160)return null;
+ if(t.isStringLiteral(n)&&/^[\w\- \t\r\n]*$/.test(n.value))return {text:n.value};
+ if(t.isConditionalExpression(n)&&pureClassRead(n.test,names)){
+  const yes=finiteClass(n.consequent,names,limit),no=finiteClass(n.alternate,names,limit);
+  return yes&&no?{test:n.test,yes,no}:null;
+ }
+ if(t.isBinaryExpression(n,{operator:'+'})){
+  const a=finiteClass(n.left,names,limit),b=finiteClass(n.right,names,limit);
+  if(!a||!b||finiteLeaves(a)*finiteLeaves(b)>16)return null;
+  const join=(x,y)=>x.text!==undefined?(y.text!==undefined?{text:x.text+y.text}:{test:y.test,yes:join(x,y.yes),no:join(x,y.no)}):
+   {test:x.test,yes:join(x.yes,y),no:join(x.no,y)};
+  return join(a,b);
+ }
+ if(t.isObjectExpression(n)&&n.properties.length&&n.properties.length<=4){
+  const seen=new Set(),terms=[];
+  for(const p of n.properties){const name=key(p);
+   if(!t.isObjectProperty(p)||!name||seen.has(name)||['__proto__','prototype','constructor'].includes(name)
+    ||!/^[-\w]+(?: [-\w]+)*$/.test(name)||!pureClassRead(p.value,names))return null;
+   seen.add(name);terms.push(t.conditionalExpression(p.value,t.stringLiteral(name+' '),t.stringLiteral('')));
+  }
+  return finiteClass(terms.reduce((a,b)=>t.binaryExpression('+',a,b),t.stringLiteral('')),names,limit);
+ }
+ return null;
+}
+function equivalentFiniteClass(a,b,canonical=print){
+ if(!a||!b)return false;
+ if(a.text!==undefined||b.text!==undefined)return a.text!==undefined&&b.text!==undefined&&a.text.trim()===b.text.trim();
+ return canonical(a.test)===canonical(b.test)&&equivalentFiniteClass(a.yes,b.yes,canonical)&&equivalentFiniteClass(a.no,b.no,canonical);
+}
 const shape=(a,b)=>elements(a).length===elements(b).length&&elements(a).every((n,i)=>n.tag===elements(b)[i].tag&&shape(n,elements(b)[i]));
 const tag=s=>s.replace(/([a-z\d])([A-Z])/g,'$1-$2').toLowerCase();
 const attr=(n,name)=>{const p=n.props.filter(p=>p.type===6&&p.name===name);return p.length===1?p[0]:null;};
@@ -221,7 +268,13 @@ function analyze(input){
       const allowed=new Set([...knownSource].filter(n=>knownTarget.has(n)));local.forEach(n=>allowed.add(n));
       const terms=sourceMap(src,allowed),p=attrs.length===1?attrs[0]:null,value=p?.value?.content||'',parts=chunks(value),sig=parts&&signature(parts);
       const expected={statics:sourceStatic.split(/\s+/).filter(Boolean),terms};
-      if(terms&&sig&&JSON.stringify(sig)===JSON.stringify(expected))mapped_bindings.push(row.id+path+'@class');
+      let finiteMatched=false;
+      if(terms&&parts)try{
+       const left=sourceStatic?t.binaryExpression('+',t.stringLiteral(sourceStatic+' '),src):src;
+       const right=parts.map(p=>p.text!==undefined?t.stringLiteral(p.text):expr(p.expression)).reduce((a,b)=>t.binaryExpression('+',a,b),t.stringLiteral(''));
+       finiteMatched=equivalentFiniteClass(finiteClass(left,allowed),finiteClass(right,allowed));
+      }catch(_){/* Full unmatched expressions retain the existing finding. */}
+      if(terms&&(finiteMatched||sig&&JSON.stringify(sig)===JSON.stringify(expected)))mapped_bindings.push(row.id+path+'@class');
       else{
        // Unsupported but syntactically string-valued source expressions are
        // explicitly reviewed, not claimed to be mapped or blindly rewritten.
@@ -257,6 +310,6 @@ function analyze(input){
  return {code:next,findings,changes:input.repair?[...new Set(changes)]:[],proofs,reviews,mapped_bindings,
   boundary:'Literal-key maps and unchanged identifier/member class token separators; matching registry, DOM shape, loop/conditional scope, fields, static classes and conditions. Separator proof does not certify arbitrary runtime dynamic types. Unknown cases remain diagnostics.'};
 }
-module.exports={analyze};
+module.exports={analyze,finiteClass,finiteLeaves,equivalentFiniteClass,pureClassRead};
 if(require.main===module){try{process.stdout.write(JSON.stringify(analyze(JSON.parse(fs.readFileSync(0,'utf8')))));}
  catch(e){process.stdout.write(JSON.stringify({error:e.message}));}}

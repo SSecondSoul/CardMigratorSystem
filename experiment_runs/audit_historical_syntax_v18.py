@@ -6,8 +6,10 @@ same-source/same-code pairs share one parser-only result, never a quality rate.
 Changed candidates require a later full semantic/browser assessment.
 """
 from collections import Counter
+import argparse
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 from analyze_coverage import RUNS, hashed, inside, read, write_once
 from replay_general_repairs_v3 import PROJECT, binding
@@ -16,8 +18,13 @@ from card_migration_system.config import load_settings
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', default='v1_v5_forced_syntax_audit_v18_20261128')
+    args = parser.parse_args()
+    if not re.fullmatch(r'[a-zA-Z0-9_-]+', args.output):
+        raise ValueError('safe_output_name_required')
     catalog = RUNS / 'v1_v5_passing_controls_v18_20261128'
-    output = RUNS / 'v1_v5_forced_syntax_audit_v18_20261128'
+    output = RUNS / args.output
     if output.exists():
         raise ValueError('immutable_output_required')
     for line in (catalog / 'SHA256SUMS.txt').read_text(encoding='utf-8').splitlines():

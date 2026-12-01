@@ -1,5 +1,5 @@
 // Parse only: never execute uploaded/generated JavaScript. Edits are bounded and audited.
-import {attributeDiagnostics, attributeEdits, templateRegions, sourceSingleReparentEdits,mapRegionPlans} from './attribute-syntax.mjs'
+import {attributeDiagnostics, attributeEdits, templateRegions, sourceSingleReparentEdits,mapRegionPlans,nativeFidelityEdits,sourceLoopChildEdits} from './attribute-syntax.mjs'
 import {interpolationQuoteEdits,rootClassCloseEdits} from './template-quote-escape.mjs'
 import {inlineInitialStateEdits} from './inline-initial-state.mjs'
 import {duplicateRegistryEdits,sourceOptionMethodEdits,sourceReservedStartupEdits} from './option-shapes.mjs'
@@ -634,6 +634,8 @@ export function normalizeTarget(source, code, require) {
   code=applyEdits(code,closes);edits.push(...closes)
   const quoted=templateRegions(code,require),quotes=mapRegionPlans(interpolationQuoteEdits(code,quoted,require),quoted)
   code=applyEdits(code,quotes);edits.push(...quotes)
+  const childLoops=sourceLoopChildEdits(source,code,require)
+  code=applyEdits(code,childLoops);edits.push(...childLoops)
   // San accepts some prefixes (for example this.data.get in render bindings)
   // that are semantically wrong. Source-matched attribute repairs must also
   // run on parseable templates, rather than only after a fatal parse error.
@@ -653,6 +655,13 @@ export function normalizeTarget(source, code, require) {
     const following=attributeEdits(source,code,require)
     if(!following.length)break
     code=applyEdits(code,following);edits.push(...following)
+  }
+  // Mode repair may expose a one-way expression for attribute reflection, so
+  // use two fresh-offset passes, never overlapping edits to old byte ranges.
+  for(let pass=0;pass<2;pass++){
+    const fidelity=nativeFidelityEdits(source,code,require)
+    if(!fidelity.length)break
+    code=applyEdits(code,fidelity);edits.push(...fidelity)
   }
   const initial=inlineInitialStateEdits(source,code,require)
   code=applyEdits(code,initial);edits.push(...initial)

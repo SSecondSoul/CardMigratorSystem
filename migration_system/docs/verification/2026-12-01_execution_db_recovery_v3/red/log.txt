@@ -1,0 +1,70 @@
+test_database_failure_does_not_write_blocked_or_failure_report (test_execution_db_recovery.GraphFailureTests.test_database_failure_does_not_write_blocked_or_failure_report) ... FAIL
+test_error_recording_failure_preserves_original_semantic_error (test_execution_db_recovery.GraphFailureTests.test_error_recording_failure_preserves_original_semantic_error) ... FAIL
+test_worker_stops_on_database_error_and_only_writes_local_evidence (test_execution_db_recovery.WorkerFailureTests.test_worker_stops_on_database_error_and_only_writes_local_evidence) ... FAIL
+test_failed_graph_error_recording_is_not_attempted_again_by_worker (test_execution_db_recovery.WorkerFailureTests.test_failed_graph_error_recording_is_not_attempted_again_by_worker) ... FAIL
+test_status_update_is_one_update_without_json_select (test_execution_db_recovery.DurableRecoveryTests.test_status_update_is_one_update_without_json_select) ... FAIL
+
+======================================================================
+FAIL: test_database_failure_does_not_write_blocked_or_failure_report (test_execution_db_recovery.GraphFailureTests.test_database_failure_does_not_write_blocked_or_failure_report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_execution_db_recovery.py", line 100, in test_database_failure_does_not_write_blocked_or_failure_report
+    self.assertIs(caught,original)
+AssertionError: None is not OperationalError("(builtins.Exception) (2013, 'credentials private')")
+
+======================================================================
+FAIL: test_error_recording_failure_preserves_original_semantic_error (test_execution_db_recovery.GraphFailureTests.test_error_recording_failure_preserves_original_semantic_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_execution_db_recovery.py", line 114, in test_error_recording_failure_preserves_original_semantic_error
+    self.assertIs(caught,original);self.assertIs(caught.__cause__,secondary)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: OperationalError("(builtins.Exception) (2003, 'credentials private')") is not ServiceError('model_response_unknown_no_automatic_retry')
+
+======================================================================
+FAIL: test_worker_stops_on_database_error_and_only_writes_local_evidence (test_execution_db_recovery.WorkerFailureTests.test_worker_stops_on_database_error_and_only_writes_local_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_execution_db_recovery.py", line 142, in test_worker_stops_on_database_error_and_only_writes_local_evidence
+    base,ledger,execute,_,caught=self.invoke(original)
+                                 ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_execution_db_recovery.py", line 137, in invoke
+    with self.assertRaises(type(error)) as caught:worker.work_once(base,service=ledger)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: OperationalError not raised
+
+======================================================================
+FAIL: test_failed_graph_error_recording_is_not_attempted_again_by_worker (test_execution_db_recovery.WorkerFailureTests.test_failed_graph_error_recording_is_not_attempted_again_by_worker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_execution_db_recovery.py", line 152, in test_failed_graph_error_recording_is_not_attempted_again_by_worker
+    _,ledger,_,_,caught=self.invoke(original)
+                        ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_execution_db_recovery.py", line 137, in invoke
+    with self.assertRaises(type(error)) as caught:worker.work_once(base,service=ledger)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ServiceError not raised
+
+======================================================================
+FAIL: test_status_update_is_one_update_without_json_select (test_execution_db_recovery.DurableRecoveryTests.test_status_update_is_one_update_without_json_select)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_execution_db_recovery.py", line 178, in test_status_update_is_one_update_without_json_select
+    self.service.update(key,stage='repair')
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\docs\verification\2026-12-01_execution_db_recovery_v3\before\implementation\src\card_migration_system\application\migrations.py", line 124, in update
+    row=self.base.get(s,MigrationJob,key)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\soul\AppData\Local\miniforge3\envs\cardmig\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\soul\AppData\Local\miniforge3\envs\cardmig\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\soul\AppData\Local\miniforge3\envs\cardmig\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: must not fetch full row
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.552s
+
+FAILED (failures=5)

@@ -34,15 +34,15 @@ class ReuseEquivalenceTests(unittest.TestCase):
             if item['transformation']=='none':
                 self.assertEqual((PROJECT/'engine'/name).read_bytes(),(ORIGINAL/item['source_path']).read_bytes(),name)
                 same+=1
-        self.assertEqual(same,85)
+        self.assertEqual(same,82)
         authored=manifest['files']['migration_pipeline/utils/native_select_semantics.cjs']
         self.assertIsNone(authored['source_path']);self.assertIsNone(authored['source_sha256'])
         self.assertIn('new_shared_source_bound',authored['transformation'])
-        # Eleven explicit evolutions; the original record-copy proof now also
-        # proves closed array-container reorders. Historical source SHA stays.
+        # Fourteen declared evolutions, including source-only last-definition
+        # selection in the parser and two validators. Historical SHA stays.
         modified={name:item for name,item in manifest['files'].items()
                   if item['source_path'] is not None
-                  and item['transformation'].startswith(('2026-11-18_','2026-11-20_','2026-11-26_','2026-11-27_','2026-11-28_'))}
+                  and item['transformation'].startswith(('2026-11-18_','2026-11-20_','2026-11-26_','2026-11-27_','2026-11-28_','2026-11-29_','2026-11-30_'))}
         self.assertEqual(set(modified),{'migration_pipeline/stages/validate.py',
             'migration_pipeline/utils/method_interface_semantics.cjs','migration_pipeline/utils/repair_prompt.py',
             'migration_pipeline/utils/bounded_semantics.cjs','migration_pipeline/stages/repair.py',
@@ -50,7 +50,10 @@ class ReuseEquivalenceTests(unittest.TestCase):
             'migration_pipeline/utils/detached_record_semantics.cjs',
             'migration_pipeline/utils/source_dom_semantics.cjs',
             'migration_pipeline/utils/class_binding_semantics.cjs',
-            'migration_pipeline/utils/source_array_transaction_semantics.cjs'})
+            'migration_pipeline/utils/source_array_transaction_semantics.cjs',
+            'SSM/extractors/parse_sfc.cjs',
+            'migration_pipeline/utils/source_phase_semantics.cjs',
+            'migration_pipeline/utils/source_render_call_semantics.cjs'})
         for name,item in modified.items():
             self.assertEqual(sha256((ORIGINAL/item['source_path']).read_bytes()).hexdigest(),item['source_sha256'])
         self.assertFalse((PROJECT/'engine/migration_pipeline/orchestrator.py').exists())

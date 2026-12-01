@@ -12,6 +12,7 @@ const sourceSharedSwaps = require('./source_shared_swap_semantics.cjs');
 const sourceParentInitialization = require('./source_parent_initialization_semantics.cjs');
 const sourceComputedCollections = require('./source_computed_collection_semantics.cjs');
 const sourceFilterMethods = require('./source_filter_method_semantics.cjs');
+const {effectiveSourceOptions} = require('./source_render_call_semantics.cjs');
 const key = p => !p.computed && p.key && (p.key.name || p.key.value);
 const one = (obj, name) => {
   const ps = obj?.properties?.filter(p => key(p) === name) || [];
@@ -55,7 +56,8 @@ function sourceInfo(vue) {
       && !e.left.computed && e.left.object.name === 'module' && e.left.property.name === 'exports' ? [e.right] : [];
   });
   if (exports.length !== 1 || exports[0].type !== 'ObjectExpression') return null;
-  const object = exports[0];
+  const object = effectiveSourceOptions(exports[0]);
+  if (!object) return null;
   // Spread/mixins/computed keys make the source options ambiguous.
   if (object.properties.some(p => !key(p)) || one(object, 'mixins') || one(object, 'extends')) return null;
   return {object, script: descriptor.script.content, template: descriptor.template.content, ast};

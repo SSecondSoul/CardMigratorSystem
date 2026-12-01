@@ -1,0 +1,59 @@
+{
+  "changes": [
+    {
+      "end": 2953,
+      "replacement": "formatValue(value){if(value>=1e6)return(value/1e6).toFixed(1)+\"M\";if(value>=1e3)return(value/1e3).toFixed(1)+\"K\";return value.toString()}",
+      "rule": "source_owned_vue_methods_wrapper_v17",
+      "start": 2806
+    },
+    {
+      "end": 4467,
+      "replacement": "getX(index){const data=this.data.get(\"data\");if(data.length<=1)return 400;return index/(data.length-1)*800},getY(value){const maxValue=this.data.get(\"maxValue\"),minValue=this.data.get(\"minValue\");const range=maxValue-minValue;if(range===0)return 150;return 300-(value-minValue)/range*280},onPointClick(index,point){this.fire(\"data-point-click\",{index,value:point.value,date:point.date,label:point.label})}",
+      "rule": "source_owned_vue_methods_wrapper_v17",
+      "start": 4052
+    },
+    {
+      "end": 6986,
+      "replacement": "formatTime(timestamp){const date=new Date(timestamp);return date.toLocaleTimeString()},getTypeLabel(type){const labels={login:\"\u767b\u5f55\",purchase:\"\u8d2d\u4e70\",view:\"\u6d4f\u89c8\",share:\"\u5206\u4eab\"};return labels[type]||type},getStatusLabel(status){const labels={success:\"\u6210\u529f\",pending:\"\u5904\u7406\u4e2d\",failed:\"\u5931\u8d25\"};return labels[status]||status}",
+      "rule": "source_owned_vue_methods_wrapper_v17",
+      "start": 6675
+    }
+  ],
+  "model_calls": 0,
+  "passes": [
+    {
+      "after_sha256": "e7f6991cc566ebb4b89d3e267c44f891f0a418b6fe4cdf2cc64ded6fbdbdf8aa",
+      "before_sha256": "8ab016b87733c860100798de57d525441a5ccad8f6cc8af3eb8c4ce94dcc2e34",
+      "changes": [
+        {
+          "end": 2953,
+          "replacement": "formatValue(value){if(value>=1e6)return(value/1e6).toFixed(1)+\"M\";if(value>=1e3)return(value/1e3).toFixed(1)+\"K\";return value.toString()}",
+          "rule": "source_owned_vue_methods_wrapper_v17",
+          "start": 2806
+        },
+        {
+          "end": 4467,
+          "replacement": "getX(index){const data=this.data.get(\"data\");if(data.length<=1)return 400;return index/(data.length-1)*800},getY(value){const maxValue=this.data.get(\"maxValue\"),minValue=this.data.get(\"minValue\");const range=maxValue-minValue;if(range===0)return 150;return 300-(value-minValue)/range*280},onPointClick(index,point){this.fire(\"data-point-click\",{index,value:point.value,date:point.date,label:point.label})}",
+          "rule": "source_owned_vue_methods_wrapper_v17",
+          "start": 4052
+        },
+        {
+          "end": 6986,
+          "replacement": "formatTime(timestamp){const date=new Date(timestamp);return date.toLocaleTimeString()},getTypeLabel(type){const labels={login:\"\u767b\u5f55\",purchase:\"\u8d2d\u4e70\",view:\"\u6d4f\u89c8\",share:\"\u5206\u4eab\"};return labels[type]||type},getStatusLabel(status){const labels={success:\"\u6210\u529f\",pending:\"\u5904\u7406\u4e2d\",failed:\"\u5931\u8d25\"};return labels[status]||status}",
+          "rule": "source_owned_vue_methods_wrapper_v17",
+          "start": 6675
+        }
+      ],
+      "pass": 1,
+      "semantic_checks_ran": false
+    },
+    {
+      "after_sha256": "e7f6991cc566ebb4b89d3e267c44f891f0a418b6fe4cdf2cc64ded6fbdbdf8aa",
+      "before_sha256": "e7f6991cc566ebb4b89d3e267c44f891f0a418b6fe4cdf2cc64ded6fbdbdf8aa",
+      "changes": [],
+      "pass": 2,
+      "semantic_checks_ran": false
+    }
+  ],
+  "stop": "fixed_point"
+}

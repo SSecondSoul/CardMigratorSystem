@@ -7,7 +7,7 @@ import re
 import time
 from uuid import uuid4
 
-from sqlalchemy import select
+from sqlalchemy import select,update
 
 from .service import ServiceError,fields
 from ..persistence.database import transaction
@@ -23,6 +23,7 @@ from ..prompts.migration import generation_messages,examples
 from ..stages.evaluation import assess,candidate_decision
 from ..stages.syntax import failed_syntax,syntax_repair_messages
 from ..contracts.production_scope import production_scope
+from ..observability.failures import database_failure,RECORDING_FAILED
 
 
 def binding(settings):
@@ -121,9 +122,13 @@ class MigrationService:
 
     def update(self,key,**values):
         with transaction(self.engine) as s:
-            row=self.base.get(s,MigrationJob,key)
-            for field,value in values.items():setattr(row,field,value)
-            row.updated_at=time.time()
+            # A stage/status update must not fetch request/state JSON first.
+            # Keep the original serialized transaction and not-found behavior;
+            # this is one UPDATE, never an automatically retried write.
+            result=s.execute(update(MigrationJob).where(MigrationJob.id==key)
+                .values(**{**values,'updated_at':time.time()})
+                .execution_options(synchronize_session=False))
+            if result.rowcount!=1:raise ServiceError('not_found',404)
 
     def guard(self,key):
         row=self.job(key)
@@ -244,10 +249,18 @@ class MigrationService:
                 call=self.base.get(s,ModelCall,call_id);call.status='returned';call.receipt=receipt;call.finished_at=time.time()
                 from .accounts import settle_call
                 settle_call(s,key,call.started_at,result['usage'])
-        except Exception:
-            with transaction(self.engine) as s:
-                call=self.base.get(s,ModelCall,call_id)
-                if call.status=='started':call.status='unknown'
+        except Exception as error:
+            # An outage during response/receipt registration or settlement can
+            # have an unknown commit outcome. Do not issue another write to the
+            # same failed DB or resend a response already received from a model.
+            if database_failure(error):raise
+            try:
+                with transaction(self.engine) as s:
+                    call=self.base.get(s,ModelCall,call_id)
+                    if call.status=='started':call.status='unknown'
+            except Exception as recording_error:
+                error.add_note(RECORDING_FAILED)
+                raise error from recording_error
             raise
         if not result['valid']:raise ServiceError(result['error'])
         self.guard(key)

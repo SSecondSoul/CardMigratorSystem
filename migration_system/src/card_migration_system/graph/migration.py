@@ -7,6 +7,7 @@ from langsmith import tracing_context
 from ..application.service import ServiceError
 from ..adapters.browser import SourceDiagnosticError
 from ..observability.traces import Tracer
+from ..observability.failures import database_failure,recording_failed,RECORDING_FAILED
 
 
 class MigrationState(TypedDict,total=False):
@@ -92,13 +93,20 @@ def execute_migration(service,key,*,interrupt_after=None):
             else:graph.invoke({'migration_id':key,'request_sha256':row.request_sha256},config,durability='sync')
             if graph.get_state(config).next:service.update(key,status='review_required',stop_reason='controlled_graph_interrupt')
     except Exception as error:
+        # Preserve the original outage and checkpoint. Trying to mark blocked
+        # here needs the very DB that just failed and masks the first error.
+        if database_failure(error) or recording_failed(error):raise
         code=error.code if isinstance(error,ServiceError) else type(error).__name__
         status='cancelled' if code=='migration_cancel_requested' else ('review_required' if 'unknown' in code else 'blocked')
         details={}
-        if isinstance(error,SourceDiagnosticError):
-            details={'diagnostics':error.diagnostics,'source_sha256':row.request['source_sha256']}
-            service.update(key,state={**service.job(key).state,'failure_diagnostics':error.diagnostics})
-        service.update(key,status=status,stop_reason=code)
-        service.put_json(key,'failure-'+__import__('uuid').uuid4().hex+'.json','failure',
-            {'error_code':code,**details,'trace':tracer.finish({'status':status,'error_code':code})})
+        try:
+            if isinstance(error,SourceDiagnosticError):
+                details={'diagnostics':error.diagnostics,'source_sha256':row.request['source_sha256']}
+                service.update(key,state={**service.job(key).state,'failure_diagnostics':error.diagnostics})
+            service.update(key,status=status,stop_reason=code)
+            service.put_json(key,'failure-'+__import__('uuid').uuid4().hex+'.json','failure',
+                {'error_code':code,**details,'trace':tracer.finish({'status':status,'error_code':code})})
+        except Exception as recording_error:
+            error.add_note(RECORDING_FAILED)
+            raise error from recording_error
     return service.report(key)

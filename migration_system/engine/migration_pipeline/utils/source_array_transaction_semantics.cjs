@@ -120,7 +120,36 @@ function run(input){
    if(t.isIdentifier(d.id)&&get(read)===field)aliases.push({statement,declaration:d,read,copy});
   }
   if(aliases.length!==1){issue('A unique local source-array alias is unproven.');continue;}
-  const alias=aliases[0],aliasName=alias.declaration.id.name,commits=[];
+  let alias=aliases[0];
+  // A borrowed read used exactly once by the following detached
+  // copy is the same closed transaction, not a live-array mutation. Resolve
+  // this AST alias only; do not rewrite an already-correct generated method.
+  if(!alias.copy){
+   const params=new Set(target.params.map(p=>t.isIdentifier(p)?p.name:t.isAssignmentPattern(p)?p.left.name:null));
+   const pure=n=>t.isNumericLiteral(n)||t.isBooleanLiteral(n)||t.isNullLiteral(n)
+    ||t.isIdentifier(n)&&params.has(n.name)
+    ||t.isUnaryExpression(n)&&['!','+','-'].includes(n.operator)&&pure(n.argument)
+    ||(t.isBinaryExpression(n)||t.isLogicalExpression(n))&&pure(n.left)&&pure(n.right);
+   const guard=n=>t.isIfStatement(n)&&!n.alternate&&pure(n.test)
+    &&(t.isReturnStatement(n.consequent)&&!n.consequent.argument
+     ||t.isBlockStatement(n.consequent)&&n.consequent.body.length===1
+      &&t.isReturnStatement(n.consequent.body[0])&&!n.consequent.body[0].argument);
+   let nextIndex=target.body.body.indexOf(alias.statement)+1;
+   while(guard(target.body.body[nextIndex]))nextIndex++;
+   const next=target.body.body[nextIndex];
+   const d=t.isVariableDeclaration(next,{kind:'const'})&&next.declarations.length===1?next.declarations[0]:null;
+   const spread=d&&t.isArrayExpression(d.init)&&d.init.elements.length===1&&t.isSpreadElement(d.init.elements[0]);
+   const slice=d&&t.isCallExpression(d.init)&&!d.init.optional&&!d.init.arguments.length&&t.isMemberExpression(d.init.callee)
+    &&!d.init.callee.computed&&t.isIdentifier(d.init.callee.property,{name:'slice'});
+   const read=spread?d.init.elements[0].argument:slice?d.init.callee.object:null;
+   let borrowed;
+   traverse(ast,{VariableDeclarator(p){if(p.node===alias.declaration)borrowed=p.scope.getBinding(alias.declaration.id.name);}});
+   if(d&&t.isIdentifier(d.id)&&t.isIdentifier(read,{name:alias.declaration.id.name})
+    &&borrowed?.constant&&borrowed.referencePaths.length===1&&borrowed.referencePaths[0].node===read){
+    alias={statement:next,declaration:d,read:alias.read,copy:true,upstream:alias.statement};
+   }
+  }
+  const aliasName=alias.declaration.id.name,commits=[];
   const reads=[];walk(target.body,n=>{if(get(n)===field)reads.push(n);});
   if(reads.length!==1||reads[0]!==alias.read){issue('Additional live array reads could observe stale pre-commit state.');continue;}
   walk(target.body,n=>{if(set(n)===field)commits.push(n);});
@@ -136,8 +165,11 @@ function run(input){
   if(commit&&(!commitStatement||!commitAlias)){issue('Existing array commit value or control flow is unproven.');continue;}
   const stripped=t.cloneNode(target,true);
   if(commit)(linear?stripped.body:stripped.body.body.at(-1).consequent).body.splice(region.body.indexOf(commitStatement),1);
-  const strippedAlias=stripped.body.body[target.body.body.indexOf(alias.statement)];
+  const projectedIndex=statement=>{const index=target.body.body.indexOf(statement),removed=linear&&commit?region.body.indexOf(commitStatement):-1;
+   return index-(removed>=0&&removed<index?1:0);};
+  const strippedAlias=stripped.body.body[projectedIndex(alias.statement)];
   strippedAlias.declarations[0].init=t.cloneNode(alias.read,true);
+  if(alias.upstream)stripped.body.body.splice(projectedIndex(alias.upstream),1);
   const normalizedTarget=normalize(stripped,false,fields,ids),shape=transaction(normalizedTarget,ids.get(field));
   if(!shape||!same(normalizedSource,normalizedTarget)){
    issue('Complete source array transaction guards, indices, effects or signature differ.');continue;
@@ -165,6 +197,7 @@ function run(input){
   if(!actualLast){issue('Final insertion statement is missing.');continue;}
   const committed=!!commit&&t.isIdentifier(value,{name:aliasName})&&region.body.indexOf(commitStatement)===region.body.indexOf(actualLast)+1;
   const proof={contract,method:name,field,alias:aliasName,splice_count:2,copied_before_mutation:!!alias.copy,
+    single_use_borrowed_alias:!!alias.upstream,
     commit_immediately_after_last_splice:committed,mode:sourceTransaction.mode,
     proof:'exact_source_method_and_closed_two_splice_transaction'};
   result.proofs.push(proof);

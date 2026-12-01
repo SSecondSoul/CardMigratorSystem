@@ -1,0 +1,3337 @@
+[
+  {
+    "after": {
+      "analysis": {
+        "script": {
+          "export_info": {
+            "export_type": "module_exports",
+            "has_export": true
+          },
+          "imports": [],
+          "options": {
+            "components": [
+              {
+                "definition_location": "inline",
+                "inline_definition": {
+                  "source_code": "{\r\n  name: 'TodoItem',\r\n  props: ['todo'],\r\n  template: `\r\n    <div class=\"todo-item\" :class=\"itemClass\">\r\n      <input \r\n        type=\"checkbox\" \r\n        :checked=\"todo.completed\"\r\n        @change=\"handleToggle\"\r\n      />\r\n      <div class=\"todo-content\">\r\n        <span class=\"todo-title\">{{ todo.title }}</span>\r\n        <span class=\"todo-priority\" :class=\"todo.priority\">\r\n          {{ priorityText }}\r\n        </span>\r\n      </div>\r\n      <button class=\"delete-btn\" @click=\"handleDelete\">删除</button>\r\n    </div>\r\n  `,\r\n  methods: {\r\n    handleToggle() {\r\n      this.$emit('toggle', this.todo.id);\r\n    },\r\n    handleDelete() {\r\n      this.$emit('delete', this.todo.id);\r\n    }\r\n  },\r\n  computed: {\r\n    itemClass() {\r\n      const classNames = [];\r\n      if (this.todo && this.todo.completed) {\r\n        classNames.push('completed');\r\n      }\r\n      if (this.todo && this.todo.priority) {\r\n        classNames.push(this.todo.priority);\r\n      }\r\n      return classNames.join(' ');\r\n    },\r\n    priorityText() {\r\n      const map = { high: '高', medium: '中', low: '低' };\r\n      return map[this.todo.priority];\r\n    }\r\n  }\r\n}",
+                  "source_name": "TodoItem"
+                },
+                "registered_name": "todo-item",
+                "registered_tag": "todo-item",
+                "source_name": "TodoItem"
+              }
+            ],
+            "computed": [
+              {
+                "dependencies_inferred": [
+                  "this.todos",
+                  "length"
+                ],
+                "getter_body": "{\r\n      return this.todos.length;\r\n    }",
+                "getter_body_full": "{\r\n      return this.todos.length;\r\n    }",
+                "has_setter": false,
+                "name": "totalCount",
+                "return_type_inferred": null
+              },
+              {
+                "dependencies_inferred": [
+                  "this.todos",
+                  "filter",
+                  "t",
+                  "t.completed",
+                  "length"
+                ],
+                "getter_body": "{\r\n      return this.todos.filter(t => !t.completed).length;\r\n    }",
+                "getter_body_full": "{\r\n      return this.todos.filter(t => !t.completed).length;\r\n    }",
+                "has_setter": false,
+                "name": "activeCount",
+                "return_type_inferred": null
+              },
+              {
+                "dependencies_inferred": [
+                  "this.todos",
+                  "filter",
+                  "t",
+                  "t.completed",
+                  "length"
+                ],
+                "getter_body": "{\r\n      return this.todos.filter(t => t.completed).length;\r\n    }",
+                "getter_body_full": "{\r\n      return this.todos.filter(t => t.completed).length;\r\n    }",
+                "has_setter": false,
+                "name": "completedCount",
+                "return_type_inferred": null
+              },
+              {
+                "dependencies_inferred": [
+                  "this.currentFilter",
+                  "active",
+                  "this.todos",
+                  "filter",
+                  "t",
+                  "t.completed",
+                  "completed"
+                ],
+                "getter_body": "{\r\n      if (this.currentFilter === 'active') {\r\n        return this.todos.filter(t => !t.completed);\r\n      }\r\n      if (this.currentFilter === 'completed') {\r\n        return this.todos.filter(t => t",
+                "getter_body_full": "{\r\n      if (this.currentFilter === 'active') {\r\n        return this.todos.filter(t => !t.completed);\r\n      }\r\n      if (this.currentFilter === 'completed') {\r\n        return this.todos.filter(t => t.completed);\r\n      }\r\n      return this.todos;\r\n    }",
+                "has_setter": false,
+                "name": "filteredTodos",
+                "return_type_inferred": null
+              }
+            ],
+            "data": [
+              {
+                "default_value": false,
+                "default_value_expression": "false",
+                "default_value_static": true,
+                "default_value_summary": "false",
+                "name": "isDarkMode",
+                "value_type_inferred": "boolean"
+              },
+              {
+                "default_value": [],
+                "default_value_expression": "[]",
+                "default_value_static": true,
+                "default_value_summary": "[]",
+                "name": "todos",
+                "value_type_inferred": "array"
+              },
+              {
+                "default_value": "",
+                "default_value_expression": "''",
+                "default_value_static": true,
+                "default_value_summary": "''",
+                "name": "newTitle",
+                "value_type_inferred": "string"
+              },
+              {
+                "default_value": "medium",
+                "default_value_expression": "'medium'",
+                "default_value_static": true,
+                "default_value_summary": "'medium'",
+                "name": "newPriority",
+                "value_type_inferred": "string"
+              },
+              {
+                "default_value": "all",
+                "default_value_expression": "'all'",
+                "default_value_static": true,
+                "default_value_summary": "'all'",
+                "name": "currentFilter",
+                "value_type_inferred": "string"
+              }
+            ],
+            "emits": [],
+            "extends": [],
+            "filters": [],
+            "inject_keys": [],
+            "lifecycle_hooks": [
+              {
+                "body": "{\r\n    this.loadFromLocal();\r\n  }",
+                "cleanup_required": true,
+                "responsibilities_inferred": [
+                  "init_state"
+                ],
+                "san_hook": "attached",
+                "state_reads": [
+                  "loadFromLocal"
+                ],
+                "state_writes": [],
+                "vue_hook": "mounted"
+              }
+            ],
+            "methods": [
+              {
+                "body": "{\r\n      this.newTitle = event.target.value;\r\n    }",
+                "body_full": "{\r\n      this.newTitle = event.target.value;\r\n    }",
+                "calls_inferred": [],
+                "emits_inferred": [],
+                "is_async": false,
+                "name": "onTitleInput",
+                "params": [
+                  "event"
+                ],
+                "reads_inferred": [],
+                "side_effects_inferred": [],
+                "writes_inferred": [
+                  "newTitle"
+                ]
+              },
+              {
+                "body": "{\r\n      this.newPriority = event.target.value;\r\n    }",
+                "body_full": "{\r\n      this.newPriority = event.target.value;\r\n    }",
+                "calls_inferred": [],
+                "emits_inferred": [],
+                "is_async": false,
+                "name": "onPriorityChange",
+                "params": [
+                  "event"
+                ],
+                "reads_inferred": [],
+                "side_effects_inferred": [],
+                "writes_inferred": [
+                  "newPriority"
+                ]
+              },
+              {
+                "body": "{\r\n      const title = this.newTitle.trim();\r\n      if (!title) {\r\n        return;\r\n      }\r\n\r\n      this.todos = this.todos.concat({\r\n        id: Date.now(),\r\n        title,\r\n        priority: this.newPriority,\r\n        completed: false,\r\n        createdAt: Date.now()\r\n      });\r\n\r\n      this.newTitle = '';\r\n      this.currentFilter = 'all';\r\n    }",
+                "body_full": "{\r\n      const title = this.newTitle.trim();\r\n      if (!title) {\r\n        return;\r\n      }\r\n\r\n      this.todos = this.todos.concat({\r\n        id: Date.now(),\r\n        title,\r\n        priority: this.newPriority,\r\n        completed: false,\r\n        createdAt: Date.now()\r\n      });\r\n\r\n      this.newTitle = '';\r\n      this.currentFilter = 'all';\r\n    }",
+                "calls_inferred": [],
+                "emits_inferred": [],
+                "is_async": false,
+                "name": "addTodo",
+                "params": [],
+                "reads_inferred": [
+                  "newTitle",
+                  "todos",
+                  "newPriority"
+                ],
+                "side_effects_inferred": [],
+                "writes_inferred": [
+                  "todos",
+                  "newTitle",
+                  "currentFilter"
+                ]
+              },
+              {
+                "body": "{\r\n      const todo = this.todos.find(t => t.id === id);\r\n      if (todo) {\r\n        todo.completed = !todo.completed;\r\n      }\r\n    }",
+                "body_full": "{\r\n      const todo = this.todos.find(t => t.id === id);\r\n      if (todo) {\r\n        todo.completed = !todo.completed;\r\n      }\r\n    }",
+                "calls_inferred": [],
+                "emits_inferred": [],
+                "is_async": false,
+                "name": "toggleTodo",
+                "params": [
+                  "id"
+                ],
+                "reads_inferred": [
+                  "todos"
+                ],
+                "side_effects_inferred": [],
+                "writes_inferred": []
+              },
+              {
+                "body": "{\r\n      this.todos = this.todos.filter(t => t.id !== id);\r\n    }",
+                "body_full": "{\r\n      this.todos = this.todos.filter(t => t.id !== id);\r\n    }",
+                "calls_inferred": [],
+                "emits_inferred": [],
+                "is_async": false,
+                "name": "deleteTodo",
+                "params": [
+                  "id"
+                ],
+                "reads_inferred": [
+                  "todos"
+                ],
+                "side_effects_inferred": [],
+                "writes_inferred": [
+                  "todos"
+                ]
+              },
+              {
+                "body": "{\r\n      this.todos = this.todos.filter(t => !t.completed);\r\n    }",
+                "body_full": "{\r\n      this.todos = this.todos.filter(t => !t.completed);\r\n    }",
+                "calls_inferred": [],
+                "emits_inferred": [],
+                "is_async": false,
+                "name": "clearCompleted",
+                "params": [],
+                "reads_inferred": [
+                  "todos"
+                ],
+                "side_effects_inferred": [],
+                "writes_inferred": [
+                  "todos"
+                ]
+              },
+              {
+                "body": "{\r\n      this.isDarkMode = !this.isDarkMode;\r\n    }",
+                "body_full": "{\r\n      this.isDarkMode = !this.isDarkMode;\r\n    }",
+                "calls_inferred": [],
+                "emits_inferred": [],
+                "is_async": false,
+                "name": "toggleTheme",
+                "params": [],
+                "reads_inferred": [
+                  "isDarkMode"
+                ],
+                "side_effects_inferred": [],
+                "writes_inferred": [
+                  "isDarkMode"
+                ]
+              },
+              {
+                "body": "{\r\n      localStorage.setItem('todo_pro_list', JSON.stringify(this.todos));\r\n    }",
+                "body_full": "{\r\n      localStorage.setItem('todo_pro_list', JSON.stringify(this.todos));\r\n    }",
+                "calls_inferred": [],
+                "emits_inferred": [],
+                "is_async": false,
+                "name": "saveToLocal",
+                "params": [],
+                "reads_inferred": [
+                  "todos"
+                ],
+                "side_effects_inferred": [
+                  "localStorage"
+                ],
+                "writes_inferred": []
+              },
+              {
+                "body": "{\r\n      const saved = localStorage.getItem('todo_pro_list');\r\n      if (saved) {\r\n        try {\r\n          this.todos = JSON.parse(saved);\r\n        } catch(e) {\r\n          this.todos = this.getSampleTodos();\r\n        }\r\n      } else {\r\n        this.todos = this.getSampleTodos();\r\n      }\r\n    }",
+                "body_full": "{\r\n      const saved = localStorage.getItem('todo_pro_list');\r\n      if (saved) {\r\n        try {\r\n          this.todos = JSON.parse(saved);\r\n        } catch(e) {\r\n          this.todos = this.getSampleTodos();\r\n        }\r\n      } else {\r\n        this.todos = this.getSampleTodos();\r\n      }\r\n    }",
+                "calls_inferred": [
+                  "getSampleTodos"
+                ],
+                "emits_inferred": [],
+                "is_async": false,
+                "name": "loadFromLocal",
+                "params": [],
+                "reads_inferred": [
+                  "getSampleTodos"
+                ],
+                "side_effects_inferred": [
+                  "localStorage"
+                ],
+                "writes_inferred": [
+                  "todos"
+                ]
+              },
+              {
+                "body": "{\r\n      return [\r\n        { id: 1, title: '完成项目报告', priority: 'high', completed: false, createdAt: Date.now() },\r\n        { id: 2, title: '学习Vue组件', priority: 'medium', completed: false, createdAt: Date.now() },\r\n        { id: 3, title: '团队周会', priority: 'low', completed: true, createdAt: Date.now() }\r\n      ];\r\n    }",
+                "body_full": "{\r\n      return [\r\n        { id: 1, title: '完成项目报告', priority: 'high', completed: false, createdAt: Date.now() },\r\n        { id: 2, title: '学习Vue组件', priority: 'medium', completed: false, createdAt: Date.now() },\r\n        { id: 3, title: '团队周会', priority: 'low', completed: true, createdAt: Date.now() }\r\n      ];\r\n    }",
+                "calls_inferred": [],
+                "emits_inferred": [],
+                "is_async": false,
+                "name": "getSampleTodos",
+                "params": [],
+                "reads_inferred": [],
+                "side_effects_inferred": [],
+                "writes_inferred": []
+              }
+            ],
+            "mixins": [],
+            "name": "TodoListPro",
+            "props": [],
+            "provide_keys": [],
+            "watch": [
+              {
+                "deep": true,
+                "expression": "todos",
+                "handler_body": "{\r\n        this.saveToLocal();\r\n      }",
+                "handler_name": "",
+                "handler_type": "object_config",
+                "immediate": false
+              }
+            ]
+          },
+          "top_level_declarations": [
+            {
+              "is_used_in_component": false,
+              "kind": "const",
+              "name": "TodoItem"
+            }
+          ]
+        },
+        "template": {
+          "component_refs": [
+            {
+              "definition_location": "unknown",
+              "event_bindings": [
+                {
+                  "arguments": [],
+                  "element_tag": "todo-item",
+                  "event_name": "toggle",
+                  "handler_expression": "toggleTodo",
+                  "handler_name": "toggleTodo",
+                  "handler_type": "identifier",
+                  "is_component_event": true,
+                  "modifiers": [],
+                  "node_id": "root_div_0_div_7_todo-item_0",
+                  "san_event_syntax": "on-toggle=\"toggleTodo\""
+                },
+                {
+                  "arguments": [],
+                  "element_tag": "todo-item",
+                  "event_name": "delete",
+                  "handler_expression": "deleteTodo",
+                  "handler_name": "deleteTodo",
+                  "handler_type": "identifier",
+                  "is_component_event": true,
+                  "modifiers": [],
+                  "node_id": "root_div_0_div_7_todo-item_0",
+                  "san_event_syntax": "on-delete=\"deleteTodo\""
+                }
+              ],
+              "is_builtin": false,
+              "kebab_name": "todo-item",
+              "node_id": "root_div_0_div_7_todo-item_0",
+              "pascal_name": "todo-item",
+              "props_bindings": [
+                {
+                  "binding_type": "expression",
+                  "dependencies": [
+                    "todo.id"
+                  ],
+                  "prop_name": "key",
+                  "source_expression": "todo.id"
+                },
+                {
+                  "binding_type": "expression",
+                  "dependencies": [
+                    "todo"
+                  ],
+                  "prop_name": "todo",
+                  "source_expression": "todo"
+                }
+              ],
+              "san_tag": "todo-item",
+              "slot_contents": [],
+              "source_name": "todo-item",
+              "source_tag": "todo-item"
+            }
+          ],
+          "directives_registry": [
+            {
+              "count": 5,
+              "directive_name": "v-bind",
+              "example_nodes": [
+                "root_div_0",
+                "root_div_0_div_5_input_0",
+                "root_div_0_div_5_select_1"
+              ]
+            },
+            {
+              "count": 11,
+              "directive_name": "v-on",
+              "example_nodes": [
+                "root_div_0_div_1_button_1",
+                "root_div_0_div_3_div_0",
+                "root_div_0_div_3_div_1"
+              ]
+            },
+            {
+              "count": 1,
+              "directive_name": "v-for",
+              "example_nodes": [
+                "root_div_0_div_7_todo-item_0"
+              ]
+            },
+            {
+              "count": 3,
+              "directive_name": "v-if",
+              "example_nodes": [
+                "root_div_0_div_7_div_1",
+                "root_div_0_div_9",
+                "root_div_0_div_9_button_1"
+              ]
+            }
+          ],
+          "dom_tree": {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [],
+                    "dynamic_attrs": [],
+                    "event_bindings": [],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_1_h1_0",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_1",
+                    "path": "/div[0]/div[1]/h1[0]",
+                    "san_tag": "h1",
+                    "semantic_role": "",
+                    "source_tag": "h1",
+                    "static_attrs": {},
+                    "text_bindings": [
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": "📋 待办清单 Pro",
+                        "san_text": "📋 待办清单 Pro"
+                      }
+                    ]
+                  },
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "click",
+                        "dependencies": [
+                          "toggleTheme"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "toggleTheme",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "button",
+                        "event_name": "click",
+                        "handler_expression": "toggleTheme",
+                        "handler_name": "toggleTheme",
+                        "handler_type": "identifier",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_1_button_1",
+                        "san_event_syntax": "on-click=\"toggleTheme\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_1_button_1",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_1",
+                    "path": "/div[0]/div[1]/button[1]",
+                    "san_tag": "button",
+                    "semantic_role": "theme-btn",
+                    "source_tag": "button",
+                    "static_attrs": {
+                      "class": "theme-btn"
+                    },
+                    "text_bindings": [
+                      {
+                        "dependencies": [
+                          "isDarkMode"
+                        ],
+                        "expression": "isDarkMode ? '☀️' : '🌙'",
+                        "is_interpolation": true,
+                        "raw_text": "{{isDarkMode ? '☀️' : '🌙'}}",
+                        "san_text": "{{isDarkMode ? '☀️' : '🌙'}}"
+                      }
+                    ]
+                  }
+                ],
+                "depth": 1,
+                "directives": [],
+                "dynamic_attrs": [],
+                "event_bindings": [],
+                "is_root": false,
+                "is_void": false,
+                "node_id": "root_div_0_div_1",
+                "node_type": "element",
+                "parent_id": "root_div_0",
+                "path": "/div[0]/div[1]",
+                "san_tag": "div",
+                "semantic_role": "app-header",
+                "source_tag": "div",
+                "static_attrs": {
+                  "class": "app-header"
+                },
+                "text_bindings": []
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_3_div_0_div_0",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_3_div_0",
+                        "path": "/div[0]/div[3]/div[0]/div[0]",
+                        "san_tag": "div",
+                        "semantic_role": "stat-value",
+                        "source_tag": "div",
+                        "static_attrs": {
+                          "class": "stat-value"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [
+                              "totalCount"
+                            ],
+                            "expression": "totalCount",
+                            "is_interpolation": true,
+                            "raw_text": "{{totalCount}}",
+                            "san_text": "{{totalCount}}"
+                          }
+                        ]
+                      },
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_3_div_0_div_1",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_3_div_0",
+                        "path": "/div[0]/div[3]/div[0]/div[1]",
+                        "san_tag": "div",
+                        "semantic_role": "stat-label",
+                        "source_tag": "div",
+                        "static_attrs": {
+                          "class": "stat-label"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [],
+                            "expression": null,
+                            "is_interpolation": false,
+                            "raw_text": "全部",
+                            "san_text": "全部"
+                          }
+                        ]
+                      }
+                    ],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "click",
+                        "dependencies": [
+                          "currentFilter",
+                          "all"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "currentFilter = 'all'",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "div",
+                        "event_name": "click",
+                        "handler_expression": "currentFilter = 'all'",
+                        "handler_name": "",
+                        "handler_type": "inline_expression",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_3_div_0",
+                        "san_event_syntax": "on-click=\"currentFilter = 'all'\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_3_div_0",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_3",
+                    "path": "/div[0]/div[3]/div[0]",
+                    "san_tag": "div",
+                    "semantic_role": "stat-card",
+                    "source_tag": "div",
+                    "static_attrs": {
+                      "class": "stat-card"
+                    },
+                    "text_bindings": []
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_3_div_1_div_0",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_3_div_1",
+                        "path": "/div[0]/div[3]/div[1]/div[0]",
+                        "san_tag": "div",
+                        "semantic_role": "stat-value",
+                        "source_tag": "div",
+                        "static_attrs": {
+                          "class": "stat-value"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [
+                              "activeCount"
+                            ],
+                            "expression": "activeCount",
+                            "is_interpolation": true,
+                            "raw_text": "{{activeCount}}",
+                            "san_text": "{{activeCount}}"
+                          }
+                        ]
+                      },
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_3_div_1_div_1",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_3_div_1",
+                        "path": "/div[0]/div[3]/div[1]/div[1]",
+                        "san_tag": "div",
+                        "semantic_role": "stat-label",
+                        "source_tag": "div",
+                        "static_attrs": {
+                          "class": "stat-label"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [],
+                            "expression": null,
+                            "is_interpolation": false,
+                            "raw_text": "未完成",
+                            "san_text": "未完成"
+                          }
+                        ]
+                      }
+                    ],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "click",
+                        "dependencies": [
+                          "currentFilter",
+                          "active"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "currentFilter = 'active'",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "div",
+                        "event_name": "click",
+                        "handler_expression": "currentFilter = 'active'",
+                        "handler_name": "",
+                        "handler_type": "inline_expression",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_3_div_1",
+                        "san_event_syntax": "on-click=\"currentFilter = 'active'\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_3_div_1",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_3",
+                    "path": "/div[0]/div[3]/div[1]",
+                    "san_tag": "div",
+                    "semantic_role": "stat-card",
+                    "source_tag": "div",
+                    "static_attrs": {
+                      "class": "stat-card"
+                    },
+                    "text_bindings": []
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_3_div_2_div_0",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_3_div_2",
+                        "path": "/div[0]/div[3]/div[2]/div[0]",
+                        "san_tag": "div",
+                        "semantic_role": "stat-value",
+                        "source_tag": "div",
+                        "static_attrs": {
+                          "class": "stat-value"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [
+                              "completedCount"
+                            ],
+                            "expression": "completedCount",
+                            "is_interpolation": true,
+                            "raw_text": "{{completedCount}}",
+                            "san_text": "{{completedCount}}"
+                          }
+                        ]
+                      },
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_3_div_2_div_1",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_3_div_2",
+                        "path": "/div[0]/div[3]/div[2]/div[1]",
+                        "san_tag": "div",
+                        "semantic_role": "stat-label",
+                        "source_tag": "div",
+                        "static_attrs": {
+                          "class": "stat-label"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [],
+                            "expression": null,
+                            "is_interpolation": false,
+                            "raw_text": "已完成",
+                            "san_text": "已完成"
+                          }
+                        ]
+                      }
+                    ],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "click",
+                        "dependencies": [
+                          "currentFilter",
+                          "completed"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "currentFilter = 'completed'",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "div",
+                        "event_name": "click",
+                        "handler_expression": "currentFilter = 'completed'",
+                        "handler_name": "",
+                        "handler_type": "inline_expression",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_3_div_2",
+                        "san_event_syntax": "on-click=\"currentFilter = 'completed'\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_3_div_2",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_3",
+                    "path": "/div[0]/div[3]/div[2]",
+                    "san_tag": "div",
+                    "semantic_role": "stat-card",
+                    "source_tag": "div",
+                    "static_attrs": {
+                      "class": "stat-card"
+                    },
+                    "text_bindings": []
+                  }
+                ],
+                "depth": 1,
+                "directives": [],
+                "dynamic_attrs": [],
+                "event_bindings": [],
+                "is_root": false,
+                "is_void": false,
+                "node_id": "root_div_0_div_3",
+                "node_type": "element",
+                "parent_id": "root_div_0",
+                "path": "/div[0]/div[3]",
+                "san_tag": "div",
+                "semantic_role": "stats-grid",
+                "source_tag": "div",
+                "static_attrs": {
+                  "class": "stats-grid"
+                },
+                "text_bindings": []
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "value",
+                        "dependencies": [
+                          "newTitle"
+                        ],
+                        "directive_name": "v-bind",
+                        "expression": "newTitle",
+                        "migration_note": "v-bind 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "attr 绑定"
+                      },
+                      {
+                        "argument": "input",
+                        "dependencies": [
+                          "onTitleInput"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "onTitleInput",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      },
+                      {
+                        "argument": "keyup",
+                        "dependencies": [
+                          "addTodo"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "addTodo",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [
+                          "0"
+                        ],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [
+                      {
+                        "dependencies": [
+                          "newTitle"
+                        ],
+                        "expression": "newTitle",
+                        "san_strategy": "attr 绑定",
+                        "source_attr": ":value",
+                        "target_attr": "value"
+                      }
+                    ],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "input",
+                        "event_name": "input",
+                        "handler_expression": "onTitleInput",
+                        "handler_name": "onTitleInput",
+                        "handler_type": "identifier",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_5_input_0",
+                        "san_event_syntax": "on-input=\"onTitleInput\""
+                      },
+                      {
+                        "arguments": [],
+                        "element_tag": "input",
+                        "event_name": "keyup",
+                        "handler_expression": "addTodo",
+                        "handler_name": "addTodo",
+                        "handler_type": "identifier",
+                        "is_component_event": false,
+                        "modifiers": [
+                          "0"
+                        ],
+                        "node_id": "root_div_0_div_5_input_0",
+                        "san_event_syntax": "on-keyup=\"addTodo\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": true,
+                    "node_id": "root_div_0_div_5_input_0",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_5",
+                    "path": "/div[0]/div[5]/input[0]",
+                    "san_tag": "input",
+                    "semantic_role": "",
+                    "source_tag": "input",
+                    "static_attrs": {
+                      "placeholder": "任务标题...",
+                      "type": "text"
+                    },
+                    "text_bindings": []
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_5_select_1_option_0",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_5_select_1",
+                        "path": "/div[0]/div[5]/select[1]/option[0]",
+                        "san_tag": "option",
+                        "semantic_role": "",
+                        "source_tag": "option",
+                        "static_attrs": {
+                          "value": "high"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [],
+                            "expression": null,
+                            "is_interpolation": false,
+                            "raw_text": "🔴 高优先级",
+                            "san_text": "🔴 高优先级"
+                          }
+                        ]
+                      },
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_5_select_1_option_1",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_5_select_1",
+                        "path": "/div[0]/div[5]/select[1]/option[1]",
+                        "san_tag": "option",
+                        "semantic_role": "",
+                        "source_tag": "option",
+                        "static_attrs": {
+                          "value": "medium"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [],
+                            "expression": null,
+                            "is_interpolation": false,
+                            "raw_text": "🟡 中优先级",
+                            "san_text": "🟡 中优先级"
+                          }
+                        ]
+                      },
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_5_select_1_option_2",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_5_select_1",
+                        "path": "/div[0]/div[5]/select[1]/option[2]",
+                        "san_tag": "option",
+                        "semantic_role": "",
+                        "source_tag": "option",
+                        "static_attrs": {
+                          "value": "low"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [],
+                            "expression": null,
+                            "is_interpolation": false,
+                            "raw_text": "🟢 低优先级",
+                            "san_text": "🟢 低优先级"
+                          }
+                        ]
+                      }
+                    ],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "value",
+                        "dependencies": [
+                          "newPriority"
+                        ],
+                        "directive_name": "v-bind",
+                        "expression": "newPriority",
+                        "migration_note": "v-bind 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "attr 绑定"
+                      },
+                      {
+                        "argument": "change",
+                        "dependencies": [
+                          "onPriorityChange"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "onPriorityChange",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [
+                      {
+                        "dependencies": [
+                          "newPriority"
+                        ],
+                        "expression": "newPriority",
+                        "san_strategy": "attr 绑定",
+                        "source_attr": ":value",
+                        "target_attr": "value"
+                      }
+                    ],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "select",
+                        "event_name": "change",
+                        "handler_expression": "onPriorityChange",
+                        "handler_name": "onPriorityChange",
+                        "handler_type": "identifier",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_5_select_1",
+                        "san_event_syntax": "on-change=\"onPriorityChange\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_5_select_1",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_5",
+                    "path": "/div[0]/div[5]/select[1]",
+                    "san_tag": "select",
+                    "semantic_role": "",
+                    "source_tag": "select",
+                    "static_attrs": {},
+                    "text_bindings": []
+                  },
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "click",
+                        "dependencies": [
+                          "addTodo"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "addTodo",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "button",
+                        "event_name": "click",
+                        "handler_expression": "addTodo",
+                        "handler_name": "addTodo",
+                        "handler_type": "identifier",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_5_button_2",
+                        "san_event_syntax": "on-click=\"addTodo\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_5_button_2",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_5",
+                    "path": "/div[0]/div[5]/button[2]",
+                    "san_tag": "button",
+                    "semantic_role": "",
+                    "source_tag": "button",
+                    "static_attrs": {
+                      "type": "button"
+                    },
+                    "text_bindings": [
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": "添加",
+                        "san_text": "添加"
+                      }
+                    ]
+                  }
+                ],
+                "depth": 1,
+                "directives": [],
+                "dynamic_attrs": [],
+                "event_bindings": [],
+                "is_root": false,
+                "is_void": false,
+                "node_id": "root_div_0_div_5",
+                "node_type": "element",
+                "parent_id": "root_div_0",
+                "path": "/div[0]/div[5]",
+                "san_tag": "div",
+                "semantic_role": "add-section",
+                "source_tag": "div",
+                "static_attrs": {
+                  "class": "add-section"
+                },
+                "text_bindings": []
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "",
+                        "dependencies": [
+                          "todo",
+                          "filteredTodos"
+                        ],
+                        "directive_name": "v-for",
+                        "expression": "todo in filteredTodos",
+                        "migration_note": "v-for 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "s-for"
+                      },
+                      {
+                        "argument": "key",
+                        "dependencies": [
+                          "todo.id"
+                        ],
+                        "directive_name": "v-bind",
+                        "expression": "todo.id",
+                        "migration_note": "v-bind 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "attr 绑定"
+                      },
+                      {
+                        "argument": "todo",
+                        "dependencies": [
+                          "todo"
+                        ],
+                        "directive_name": "v-bind",
+                        "expression": "todo",
+                        "migration_note": "v-bind 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "attr 绑定"
+                      },
+                      {
+                        "argument": "toggle",
+                        "dependencies": [
+                          "toggleTodo"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "toggleTodo",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      },
+                      {
+                        "argument": "delete",
+                        "dependencies": [
+                          "deleteTodo"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "deleteTodo",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [
+                      {
+                        "dependencies": [
+                          "todo.id"
+                        ],
+                        "expression": "todo.id",
+                        "san_strategy": "attr 绑定",
+                        "source_attr": ":key",
+                        "target_attr": "key"
+                      },
+                      {
+                        "dependencies": [
+                          "todo"
+                        ],
+                        "expression": "todo",
+                        "san_strategy": "attr 绑定",
+                        "source_attr": ":todo",
+                        "target_attr": "todo"
+                      }
+                    ],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "todo-item",
+                        "event_name": "toggle",
+                        "handler_expression": "toggleTodo",
+                        "handler_name": "toggleTodo",
+                        "handler_type": "identifier",
+                        "is_component_event": true,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_7_todo-item_0",
+                        "san_event_syntax": "on-toggle=\"toggleTodo\""
+                      },
+                      {
+                        "arguments": [],
+                        "element_tag": "todo-item",
+                        "event_name": "delete",
+                        "handler_expression": "deleteTodo",
+                        "handler_name": "deleteTodo",
+                        "handler_type": "identifier",
+                        "is_component_event": true,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_7_todo-item_0",
+                        "san_event_syntax": "on-delete=\"deleteTodo\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_7_todo-item_0",
+                    "node_type": "component",
+                    "parent_id": "root_div_0_div_7",
+                    "path": "/div[0]/div[7]/todo-item[0]",
+                    "san_tag": "todo-item",
+                    "semantic_role": "",
+                    "source_tag": "todo-item",
+                    "static_attrs": {},
+                    "text_bindings": []
+                  },
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "",
+                        "dependencies": [
+                          "filteredTodos.length"
+                        ],
+                        "directive_name": "v-if",
+                        "expression": "filteredTodos.length === 0",
+                        "migration_note": "v-if 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "s-if"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_7_div_1",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_7",
+                    "path": "/div[0]/div[7]/div[1]",
+                    "san_tag": "div",
+                    "semantic_role": "empty-state",
+                    "source_tag": "div",
+                    "static_attrs": {
+                      "class": "empty-state"
+                    },
+                    "text_bindings": [
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": " 暂无任务 ",
+                        "san_text": " 暂无任务 "
+                      }
+                    ]
+                  }
+                ],
+                "depth": 1,
+                "directives": [],
+                "dynamic_attrs": [],
+                "event_bindings": [],
+                "is_root": false,
+                "is_void": false,
+                "node_id": "root_div_0_div_7",
+                "node_type": "element",
+                "parent_id": "root_div_0",
+                "path": "/div[0]/div[7]",
+                "san_tag": "div",
+                "semantic_role": "todo-list",
+                "source_tag": "div",
+                "static_attrs": {
+                  "class": "todo-list"
+                },
+                "text_bindings": []
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [],
+                    "dynamic_attrs": [],
+                    "event_bindings": [],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_9_span_0",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_9",
+                    "path": "/div[0]/div[9]/span[0]",
+                    "san_tag": "span",
+                    "semantic_role": "",
+                    "source_tag": "span",
+                    "static_attrs": {},
+                    "text_bindings": [
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": "📊 共 ",
+                        "san_text": "📊 共 "
+                      },
+                      {
+                        "dependencies": [
+                          "totalCount"
+                        ],
+                        "expression": "totalCount",
+                        "is_interpolation": true,
+                        "raw_text": "{{totalCount}}",
+                        "san_text": "{{totalCount}}"
+                      },
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": " 项，剩余 ",
+                        "san_text": " 项，剩余 "
+                      },
+                      {
+                        "dependencies": [
+                          "activeCount"
+                        ],
+                        "expression": "activeCount",
+                        "is_interpolation": true,
+                        "raw_text": "{{activeCount}}",
+                        "san_text": "{{activeCount}}"
+                      },
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": " 项",
+                        "san_text": " 项"
+                      }
+                    ]
+                  },
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "",
+                        "dependencies": [
+                          "completedCount"
+                        ],
+                        "directive_name": "v-if",
+                        "expression": "completedCount > 0",
+                        "migration_note": "v-if 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "s-if"
+                      },
+                      {
+                        "argument": "click",
+                        "dependencies": [
+                          "clearCompleted"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "clearCompleted",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "button",
+                        "event_name": "click",
+                        "handler_expression": "clearCompleted",
+                        "handler_name": "clearCompleted",
+                        "handler_type": "identifier",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_9_button_1",
+                        "san_event_syntax": "on-click=\"clearCompleted\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_9_button_1",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_9",
+                    "path": "/div[0]/div[9]/button[1]",
+                    "san_tag": "button",
+                    "semantic_role": "clear-btn",
+                    "source_tag": "button",
+                    "static_attrs": {
+                      "class": "clear-btn"
+                    },
+                    "text_bindings": [
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": " 清除已完成 ",
+                        "san_text": " 清除已完成 "
+                      }
+                    ]
+                  }
+                ],
+                "depth": 1,
+                "directives": [
+                  {
+                    "argument": "",
+                    "dependencies": [
+                      "todos.length"
+                    ],
+                    "directive_name": "v-if",
+                    "expression": "todos.length > 0",
+                    "migration_note": "v-if 需要迁移到 San",
+                    "modifiers": [],
+                    "san_equivalent": "s-if"
+                  }
+                ],
+                "dynamic_attrs": [],
+                "event_bindings": [],
+                "is_root": false,
+                "is_void": false,
+                "node_id": "root_div_0_div_9",
+                "node_type": "element",
+                "parent_id": "root_div_0",
+                "path": "/div[0]/div[9]",
+                "san_tag": "div",
+                "semantic_role": "footer",
+                "source_tag": "div",
+                "static_attrs": {
+                  "class": "footer"
+                },
+                "text_bindings": []
+              }
+            ],
+            "depth": 0,
+            "directives": [
+              {
+                "argument": "class",
+                "dependencies": [
+                  "dark",
+                  "mode",
+                  "isDarkMode"
+                ],
+                "directive_name": "v-bind",
+                "expression": "{ 'dark-mode': isDarkMode }",
+                "migration_note": "v-bind 需要迁移到 San",
+                "modifiers": [],
+                "san_equivalent": "attr 绑定"
+              }
+            ],
+            "dynamic_attrs": [
+              {
+                "dependencies": [
+                  "dark",
+                  "mode",
+                  "isDarkMode"
+                ],
+                "expression": "{ 'dark-mode': isDarkMode }",
+                "san_strategy": "attr 绑定",
+                "source_attr": ":class",
+                "target_attr": "class"
+              }
+            ],
+            "event_bindings": [],
+            "is_root": true,
+            "is_void": false,
+            "node_id": "root_div_0",
+            "node_type": "element",
+            "parent_id": null,
+            "path": "/div[0]",
+            "san_tag": "div",
+            "semantic_role": "todo-app",
+            "source_tag": "div",
+            "static_attrs": {
+              "class": "todo-app"
+            },
+            "text_bindings": []
+          },
+          "event_bindings": [
+            {
+              "arguments": [],
+              "element_tag": "button",
+              "event_name": "click",
+              "handler_expression": "toggleTheme",
+              "handler_name": "toggleTheme",
+              "handler_type": "identifier",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_1_button_1",
+              "san_event_syntax": "on-click=\"toggleTheme\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "div",
+              "event_name": "click",
+              "handler_expression": "currentFilter = 'all'",
+              "handler_name": "",
+              "handler_type": "inline_expression",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_3_div_0",
+              "san_event_syntax": "on-click=\"currentFilter = 'all'\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "div",
+              "event_name": "click",
+              "handler_expression": "currentFilter = 'active'",
+              "handler_name": "",
+              "handler_type": "inline_expression",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_3_div_1",
+              "san_event_syntax": "on-click=\"currentFilter = 'active'\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "div",
+              "event_name": "click",
+              "handler_expression": "currentFilter = 'completed'",
+              "handler_name": "",
+              "handler_type": "inline_expression",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_3_div_2",
+              "san_event_syntax": "on-click=\"currentFilter = 'completed'\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "input",
+              "event_name": "input",
+              "handler_expression": "onTitleInput",
+              "handler_name": "onTitleInput",
+              "handler_type": "identifier",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_5_input_0",
+              "san_event_syntax": "on-input=\"onTitleInput\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "input",
+              "event_name": "keyup",
+              "handler_expression": "addTodo",
+              "handler_name": "addTodo",
+              "handler_type": "identifier",
+              "is_component_event": false,
+              "modifiers": [
+                "0"
+              ],
+              "node_id": "root_div_0_div_5_input_0",
+              "san_event_syntax": "on-keyup=\"addTodo\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "select",
+              "event_name": "change",
+              "handler_expression": "onPriorityChange",
+              "handler_name": "onPriorityChange",
+              "handler_type": "identifier",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_5_select_1",
+              "san_event_syntax": "on-change=\"onPriorityChange\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "button",
+              "event_name": "click",
+              "handler_expression": "addTodo",
+              "handler_name": "addTodo",
+              "handler_type": "identifier",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_5_button_2",
+              "san_event_syntax": "on-click=\"addTodo\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "todo-item",
+              "event_name": "toggle",
+              "handler_expression": "toggleTodo",
+              "handler_name": "toggleTodo",
+              "handler_type": "identifier",
+              "is_component_event": true,
+              "modifiers": [],
+              "node_id": "root_div_0_div_7_todo-item_0",
+              "san_event_syntax": "on-toggle=\"toggleTodo\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "todo-item",
+              "event_name": "delete",
+              "handler_expression": "deleteTodo",
+              "handler_name": "deleteTodo",
+              "handler_type": "identifier",
+              "is_component_event": true,
+              "modifiers": [],
+              "node_id": "root_div_0_div_7_todo-item_0",
+              "san_event_syntax": "on-delete=\"deleteTodo\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "button",
+              "event_name": "click",
+              "handler_expression": "clearCompleted",
+              "handler_name": "clearCompleted",
+              "handler_type": "identifier",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_9_button_1",
+              "san_event_syntax": "on-click=\"clearCompleted\""
+            }
+          ],
+          "slot_distribution": []
+        }
+      },
+      "blocks": {
+        "script": {
+          "attrs": {},
+          "content": "\r\n// 子组件：TodoItem\r\nconst TodoItem = {\r\n  name: 'TodoItem',\r\n  props: ['todo'],\r\n  template: `\r\n    <div class=\"todo-item\" :class=\"itemClass\">\r\n      <input \r\n        type=\"checkbox\" \r\n        :checked=\"todo.completed\"\r\n        @change=\"handleToggle\"\r\n      />\r\n      <div class=\"todo-content\">\r\n        <span class=\"todo-title\">{{ todo.title }}</span>\r\n        <span class=\"todo-priority\" :class=\"todo.priority\">\r\n          {{ priorityText }}\r\n        </span>\r\n      </div>\r\n      <button class=\"delete-btn\" @click=\"handleDelete\">删除</button>\r\n    </div>\r\n  `,\r\n  methods: {\r\n    handleToggle() {\r\n      this.$emit('toggle', this.todo.id);\r\n    },\r\n    handleDelete() {\r\n      this.$emit('delete', this.todo.id);\r\n    }\r\n  },\r\n  computed: {\r\n    itemClass() {\r\n      const classNames = [];\r\n      if (this.todo && this.todo.completed) {\r\n        classNames.push('completed');\r\n      }\r\n      if (this.todo && this.todo.priority) {\r\n        classNames.push(this.todo.priority);\r\n      }\r\n      return classNames.join(' ');\r\n    },\r\n    priorityText() {\r\n      const map = { high: '高', medium: '中', low: '低' };\r\n      return map[this.todo.priority];\r\n    }\r\n  }\r\n};\r\n\r\n\r\nmodule.exports = {\r\n  name: 'TodoListPro',\r\n  components: {\r\n    'todo-item': TodoItem\r\n  },\r\n  data() {\r\n    return {\r\n      isDarkMode: false,\r\n      todos: [],\r\n      newTitle: '',\r\n      newPriority: 'medium',\r\n      currentFilter: 'all'  // all, active, completed\r\n    };\r\n  },\r\n  methods: {\r\n    handleToggle() {\r\n      this.$emit('toggle', this.todo.id);\r\n    },\r\n    handleDelete() {\r\n      this.$emit('delete', this.todo.id);\r\n    }\r\n  },\r\n  computed: {\r\n    totalCount() {\r\n      return this.todos.length;\r\n    },\r\n    activeCount() {\r\n      return this.todos.filter(t => !t.completed).length;\r\n    },\r\n    completedCount() {\r\n      return this.todos.filter(t => t.completed).length;\r\n    },\r\n    filteredTodos() {\r\n      if (this.currentFilter === 'active') {\r\n        return this.todos.filter(t => !t.completed);\r\n      }\r\n      if (this.currentFilter === 'completed') {\r\n        return this.todos.filter(t => t.completed);\r\n      }\r\n      return this.todos;\r\n    }\r\n  },\r\n  watch: {\r\n    todos: {\r\n      handler() {\r\n        this.saveToLocal();\r\n      },\r\n      deep: true\r\n    }\r\n  },\r\n  mounted() {\r\n    this.loadFromLocal();\r\n  },\r\n  methods: {\r\n    onTitleInput(event) {\r\n      this.newTitle = event.target.value;\r\n    },\r\n    onPriorityChange(event) {\r\n      this.newPriority = event.target.value;\r\n    },\r\n    addTodo() {\r\n      const title = this.newTitle.trim();\r\n      if (!title) {\r\n        return;\r\n      }\r\n\r\n      this.todos = this.todos.concat({\r\n        id: Date.now(),\r\n        title,\r\n        priority: this.newPriority,\r\n        completed: false,\r\n        createdAt: Date.now()\r\n      });\r\n\r\n      this.newTitle = '';\r\n      this.currentFilter = 'all';\r\n    },\r\n    toggleTodo(id) {\r\n      const todo = this.todos.find(t => t.id === id);\r\n      if (todo) {\r\n        todo.completed = !todo.completed;\r\n      }\r\n    },\r\n    deleteTodo(id) {\r\n      this.todos = this.todos.filter(t => t.id !== id);\r\n    },\r\n    clearCompleted() {\r\n      this.todos = this.todos.filter(t => !t.completed);\r\n    },\r\n    toggleTheme() {\r\n      this.isDarkMode = !this.isDarkMode;\r\n    },\r\n    saveToLocal() {\r\n      localStorage.setItem('todo_pro_list', JSON.stringify(this.todos));\r\n    },\r\n    loadFromLocal() {\r\n      const saved = localStorage.getItem('todo_pro_list');\r\n      if (saved) {\r\n        try {\r\n          this.todos = JSON.parse(saved);\r\n        } catch(e) {\r\n          this.todos = this.getSampleTodos();\r\n        }\r\n      } else {\r\n        this.todos = this.getSampleTodos();\r\n      }\r\n    },\r\n    getSampleTodos() {\r\n      return [\r\n        { id: 1, title: '完成项目报告', priority: 'high', completed: false, createdAt: Date.now() },\r\n        { id: 2, title: '学习Vue组件', priority: 'medium', completed: false, createdAt: Date.now() },\r\n        { id: 3, title: '团队周会', priority: 'low', completed: true, createdAt: Date.now() }\r\n      ];\r\n    }\r\n  }\r\n};\r\n",
+          "end": 6077,
+          "lang": "js",
+          "start": 2037
+        },
+        "style": [
+          {
+            "attrs": {
+              "scoped": true
+            },
+            "content": "\r\n.todo-app {\r\n  max-width: 600px;\r\n  margin: 40px auto;\r\n  padding: 24px;\r\n  background: #ffffff;\r\n  border-radius: 20px;\r\n  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);\r\n  transition: all 0.3s;\r\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;\r\n}\r\n\r\n.todo-app.dark-mode {\r\n  background: #1e293b;\r\n  color: #e2e8f0;\r\n}\r\n\r\n/* 头部 */\r\n.app-header {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  margin-bottom: 24px;\r\n}\r\n\r\n.app-header h1 {\r\n  margin: 0;\r\n  font-size: 24px;\r\n}\r\n\r\n.theme-btn {\r\n  padding: 8px 16px;\r\n  background: #f1f5f9;\r\n  border: none;\r\n  border-radius: 10px;\r\n  cursor: pointer;\r\n  font-size: 16px;\r\n}\r\n\r\n.dark-mode .theme-btn {\r\n  background: #334155;\r\n}\r\n\r\n/* 统计卡片 */\r\n.stats-grid {\r\n  display: flex;\r\n  gap: 16px;\r\n  margin-bottom: 24px;\r\n}\r\n\r\n.stat-card {\r\n  flex: 1;\r\n  text-align: center;\r\n  padding: 16px;\r\n  background: #f8fafc;\r\n  border-radius: 16px;\r\n  cursor: pointer;\r\n  transition: all 0.2s;\r\n}\r\n\r\n.dark-mode .stat-card {\r\n  background: #0f172a;\r\n}\r\n\r\n.stat-card:hover {\r\n  transform: translateY(-2px);\r\n}\r\n\r\n.stat-value {\r\n  display: block;\r\n  font-size: 28px;\r\n  font-weight: 700;\r\n  color: #3b82f6;\r\n}\r\n\r\n.stat-label {\r\n  font-size: 12px;\r\n  color: #64748b;\r\n}\r\n\r\n.dark-mode .stat-label {\r\n  color: #94a3b8;\r\n}\r\n\r\n/* 添加区域 */\r\n.add-section {\r\n  display: flex;\r\n  gap: 12px;\r\n  margin-bottom: 24px;\r\n}\r\n\r\n.add-section input {\r\n  flex: 2;\r\n  padding: 12px;\r\n  border: 1px solid #e2e8f0;\r\n  border-radius: 12px;\r\n  font-size: 14px;\r\n}\r\n\r\n.add-section select {\r\n  flex: 1;\r\n  padding: 12px;\r\n  border: 1px solid #e2e8f0;\r\n  border-radius: 12px;\r\n  background: white;\r\n  cursor: pointer;\r\n}\r\n\r\n.dark-mode .add-section input,\r\n.dark-mode .add-section select {\r\n  background: #0f172a;\r\n  border-color: #334155;\r\n  color: #e2e8f0;\r\n}\r\n\r\n.add-section button {\r\n  padding: 12px 20px;\r\n  background: #3b82f6;\r\n  color: white;\r\n  border: none;\r\n  border-radius: 12px;\r\n  cursor: pointer;\r\n  font-weight: 600;\r\n}\r\n\r\n/* 任务列表 */\r\n.todo-list {\r\n  margin-bottom: 20px;\r\n  max-height: 400px;\r\n  overflow-y: auto;\r\n}\r\n\r\n.todo-item {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\r\n  padding: 14px;\r\n  margin-bottom: 8px;\r\n  background: #f8fafc;\r\n  border-radius: 12px;\r\n  transition: all 0.2s;\r\n}\r\n\r\n.dark-mode .todo-item {\r\n  background: #0f172a;\r\n}\r\n\r\n.todo-item.completed {\r\n  opacity: 0.6;\r\n}\r\n\r\n.todo-item.completed .todo-title {\r\n  text-decoration: line-through;\r\n}\r\n\r\n.todo-item.high {\r\n  border-left: 4px solid #ef4444;\r\n}\r\n\r\n.todo-item.medium {\r\n  border-left: 4px solid #f59e0b;\r\n}\r\n\r\n.todo-item.low {\r\n  border-left: 4px solid #10b981;\r\n}\r\n\r\n.todo-content {\r\n  flex: 1;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\r\n  flex-wrap: wrap;\r\n}\r\n\r\n.todo-title {\r\n  font-size: 14px;\r\n  font-weight: 500;\r\n}\r\n\r\n.todo-priority {\r\n  padding: 2px 8px;\r\n  border-radius: 20px;\r\n  font-size: 10px;\r\n  font-weight: 600;\r\n}\r\n\r\n.todo-priority.high {\r\n  background: #fee2e2;\r\n  color: #991b1b;\r\n}\r\n\r\n.todo-priority.medium {\r\n  background: #fef3c7;\r\n  color: #92400e;\r\n}\r\n\r\n.todo-priority.low {\r\n  background: #dcfce7;\r\n  color: #166534;\r\n}\r\n\r\n.delete-btn {\r\n  padding: 4px 12px;\r\n  background: #fee2e2;\r\n  color: #ef4444;\r\n  border: none;\r\n  border-radius: 8px;\r\n  cursor: pointer;\r\n  font-size: 12px;\r\n}\r\n\r\n.dark-mode .delete-btn {\r\n  background: #450a0a;\r\n}\r\n\r\n.empty-state {\r\n  text-align: center;\r\n  padding: 48px;\r\n  color: #94a3b8;\r\n}\r\n\r\n/* 底部 */\r\n.footer {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  padding-top: 16px;\r\n  border-top: 1px solid #e2e8f0;\r\n  font-size: 13px;\r\n}\r\n\r\n.dark-mode .footer {\r\n  border-top-color: #334155;\r\n}\r\n\r\n.clear-btn {\r\n  padding: 8px 16px;\r\n  background: #f1f5f9;\r\n  border: none;\r\n  border-radius: 8px;\r\n  cursor: pointer;\r\n  font-size: 12px;\r\n}\r\n\r\n.dark-mode .clear-btn {\r\n  background: #334155;\r\n  color: #e2e8f0;\r\n}\r\n\r\n/* 响应式 */\r\n@media (max-width: 500px) {\r\n  .todo-app {\r\n    margin: 20px;\r\n    padding: 16px;\r\n  }\r\n  \r\n  .add-section {\r\n    flex-direction: column;\r\n  }\r\n  \r\n  .stats-grid {\r\n    gap: 8px;\r\n  }\r\n  \r\n  .stat-card {\r\n    padding: 12px;\r\n  }\r\n  \r\n  .stat-value {\r\n    font-size: 20px;\r\n  }\r\n}\r\n",
+            "end": 10287,
+            "lang": "css",
+            "module": false,
+            "scoped": true,
+            "start": 6104
+          }
+        ],
+        "template": {
+          "attrs": {},
+          "content": "\r\n  <div class=\"todo-app\" :class=\"{ 'dark-mode': isDarkMode }\">\r\n    <!-- 头部 -->\r\n    <div class=\"app-header\">\r\n      <h1>📋 待办清单 Pro</h1>\r\n      <button class=\"theme-btn\" @click=\"toggleTheme\">\r\n        {{ isDarkMode ? '☀️' : '🌙' }}\r\n      </button>\r\n    </div>\r\n\r\n    <!-- 统计卡片 (3个计算属性) -->\r\n    <div class=\"stats-grid\">\r\n      <div class=\"stat-card\" @click=\"currentFilter = 'all'\">\r\n        <div class=\"stat-value\">{{ totalCount }}</div>\r\n        <div class=\"stat-label\">全部</div>\r\n      </div>\r\n      <div class=\"stat-card\" @click=\"currentFilter = 'active'\">\r\n        <div class=\"stat-value\">{{ activeCount }}</div>\r\n        <div class=\"stat-label\">未完成</div>\r\n      </div>\r\n      <div class=\"stat-card\" @click=\"currentFilter = 'completed'\">\r\n        <div class=\"stat-value\">{{ completedCount }}</div>\r\n        <div class=\"stat-label\">已完成</div>\r\n      </div>\r\n    </div>\r\n\r\n    <!-- 添加区域 -->\r\n    <div class=\"add-section\">\r\n      <input \r\n        :value=\"newTitle\"\r\n        type=\"text\" \r\n        placeholder=\"任务标题...\"\r\n        @input=\"onTitleInput\"\r\n        @keyup.enter=\"addTodo\"\r\n      />\r\n      <select :value=\"newPriority\" @change=\"onPriorityChange\">\r\n        <option value=\"high\">🔴 高优先级</option>\r\n        <option value=\"medium\">🟡 中优先级</option>\r\n        <option value=\"low\">🟢 低优先级</option>\r\n      </select>\r\n      <button type=\"button\" @click=\"addTodo\">添加</button>\r\n    </div>\r\n\r\n    <!-- 任务列表 -->\r\n    <div class=\"todo-list\">\r\n      <todo-item\r\n        v-for=\"todo in filteredTodos\"\r\n        :key=\"todo.id\"\r\n        :todo=\"todo\"\r\n        @toggle=\"toggleTodo\"\r\n        @delete=\"deleteTodo\"\r\n      ></todo-item>\r\n      <div v-if=\"filteredTodos.length === 0\" class=\"empty-state\">\r\n        暂无任务\r\n      </div>\r\n    </div>\r\n\r\n    <!-- 底部操作 -->\r\n    <div class=\"footer\" v-if=\"todos.length > 0\">\r\n      <span>📊 共 {{ totalCount }} 项，剩余 {{ activeCount }} 项</span>\r\n      <button v-if=\"completedCount > 0\" class=\"clear-btn\" @click=\"clearCompleted\">\r\n        清除已完成\r\n      </button>\r\n    </div>\r\n  </div>\r\n",
+          "end": 2014,
+          "start": 10
+        }
+      },
+      "component_name": "TodoListPro"
+    },
+    "before": {
+      "analysis": {
+        "script": {
+          "export_info": {
+            "export_type": "module_exports",
+            "has_export": true
+          },
+          "imports": [],
+          "options": {
+            "components": [
+              {
+                "definition_location": "inline",
+                "inline_definition": {
+                  "source_code": "{\r\n  name: 'TodoItem',\r\n  props: ['todo'],\r\n  template: `\r\n    <div class=\"todo-item\" :class=\"itemClass\">\r\n      <input \r\n        type=\"checkbox\" \r\n        :checked=\"todo.completed\"\r\n        @change=\"handleToggle\"\r\n      />\r\n      <div class=\"todo-content\">\r\n        <span class=\"todo-title\">{{ todo.title }}</span>\r\n        <span class=\"todo-priority\" :class=\"todo.priority\">\r\n          {{ priorityText }}\r\n        </span>\r\n      </div>\r\n      <button class=\"delete-btn\" @click=\"handleDelete\">删除</button>\r\n    </div>\r\n  `,\r\n  methods: {\r\n    handleToggle() {\r\n      this.$emit('toggle', this.todo.id);\r\n    },\r\n    handleDelete() {\r\n      this.$emit('delete', this.todo.id);\r\n    }\r\n  },\r\n  computed: {\r\n    itemClass() {\r\n      const classNames = [];\r\n      if (this.todo && this.todo.completed) {\r\n        classNames.push('completed');\r\n      }\r\n      if (this.todo && this.todo.priority) {\r\n        classNames.push(this.todo.priority);\r\n      }\r\n      return classNames.join(' ');\r\n    },\r\n    priorityText() {\r\n      const map = { high: '高', medium: '中', low: '低' };\r\n      return map[this.todo.priority];\r\n    }\r\n  }\r\n}",
+                  "source_name": "TodoItem"
+                },
+                "registered_name": "todo-item",
+                "registered_tag": "todo-item",
+                "source_name": "TodoItem"
+              }
+            ],
+            "computed": [
+              {
+                "dependencies_inferred": [
+                  "this.todos",
+                  "length"
+                ],
+                "getter_body": "{\r\n      return this.todos.length;\r\n    }",
+                "getter_body_full": "{\r\n      return this.todos.length;\r\n    }",
+                "has_setter": false,
+                "name": "totalCount",
+                "return_type_inferred": null
+              },
+              {
+                "dependencies_inferred": [
+                  "this.todos",
+                  "filter",
+                  "t",
+                  "t.completed",
+                  "length"
+                ],
+                "getter_body": "{\r\n      return this.todos.filter(t => !t.completed).length;\r\n    }",
+                "getter_body_full": "{\r\n      return this.todos.filter(t => !t.completed).length;\r\n    }",
+                "has_setter": false,
+                "name": "activeCount",
+                "return_type_inferred": null
+              },
+              {
+                "dependencies_inferred": [
+                  "this.todos",
+                  "filter",
+                  "t",
+                  "t.completed",
+                  "length"
+                ],
+                "getter_body": "{\r\n      return this.todos.filter(t => t.completed).length;\r\n    }",
+                "getter_body_full": "{\r\n      return this.todos.filter(t => t.completed).length;\r\n    }",
+                "has_setter": false,
+                "name": "completedCount",
+                "return_type_inferred": null
+              },
+              {
+                "dependencies_inferred": [
+                  "this.currentFilter",
+                  "active",
+                  "this.todos",
+                  "filter",
+                  "t",
+                  "t.completed",
+                  "completed"
+                ],
+                "getter_body": "{\r\n      if (this.currentFilter === 'active') {\r\n        return this.todos.filter(t => !t.completed);\r\n      }\r\n      if (this.currentFilter === 'completed') {\r\n        return this.todos.filter(t => t",
+                "getter_body_full": "{\r\n      if (this.currentFilter === 'active') {\r\n        return this.todos.filter(t => !t.completed);\r\n      }\r\n      if (this.currentFilter === 'completed') {\r\n        return this.todos.filter(t => t.completed);\r\n      }\r\n      return this.todos;\r\n    }",
+                "has_setter": false,
+                "name": "filteredTodos",
+                "return_type_inferred": null
+              }
+            ],
+            "data": [
+              {
+                "default_value": false,
+                "default_value_expression": "false",
+                "default_value_static": true,
+                "default_value_summary": "false",
+                "name": "isDarkMode",
+                "value_type_inferred": "boolean"
+              },
+              {
+                "default_value": [],
+                "default_value_expression": "[]",
+                "default_value_static": true,
+                "default_value_summary": "[]",
+                "name": "todos",
+                "value_type_inferred": "array"
+              },
+              {
+                "default_value": "",
+                "default_value_expression": "''",
+                "default_value_static": true,
+                "default_value_summary": "''",
+                "name": "newTitle",
+                "value_type_inferred": "string"
+              },
+              {
+                "default_value": "medium",
+                "default_value_expression": "'medium'",
+                "default_value_static": true,
+                "default_value_summary": "'medium'",
+                "name": "newPriority",
+                "value_type_inferred": "string"
+              },
+              {
+                "default_value": "all",
+                "default_value_expression": "'all'",
+                "default_value_static": true,
+                "default_value_summary": "'all'",
+                "name": "currentFilter",
+                "value_type_inferred": "string"
+              }
+            ],
+            "emits": [],
+            "extends": [],
+            "filters": [],
+            "inject_keys": [],
+            "lifecycle_hooks": [
+              {
+                "body": "{\r\n    this.loadFromLocal();\r\n  }",
+                "cleanup_required": true,
+                "responsibilities_inferred": [
+                  "init_state"
+                ],
+                "san_hook": "attached",
+                "state_reads": [
+                  "loadFromLocal"
+                ],
+                "state_writes": [],
+                "vue_hook": "mounted"
+              }
+            ],
+            "methods": [
+              {
+                "body": "{\r\n      this.$emit('toggle', this.todo.id);\r\n    }",
+                "body_full": "{\r\n      this.$emit('toggle', this.todo.id);\r\n    }",
+                "calls_inferred": [
+                  "$emit"
+                ],
+                "emits_inferred": [
+                  "toggle"
+                ],
+                "is_async": false,
+                "name": "handleToggle",
+                "params": [],
+                "reads_inferred": [
+                  "$emit",
+                  "todo"
+                ],
+                "side_effects_inferred": [],
+                "writes_inferred": []
+              },
+              {
+                "body": "{\r\n      this.$emit('delete', this.todo.id);\r\n    }",
+                "body_full": "{\r\n      this.$emit('delete', this.todo.id);\r\n    }",
+                "calls_inferred": [
+                  "$emit"
+                ],
+                "emits_inferred": [
+                  "delete"
+                ],
+                "is_async": false,
+                "name": "handleDelete",
+                "params": [],
+                "reads_inferred": [
+                  "$emit",
+                  "todo"
+                ],
+                "side_effects_inferred": [],
+                "writes_inferred": []
+              }
+            ],
+            "mixins": [],
+            "name": "TodoListPro",
+            "props": [],
+            "provide_keys": [],
+            "watch": [
+              {
+                "deep": true,
+                "expression": "todos",
+                "handler_body": "{\r\n        this.saveToLocal();\r\n      }",
+                "handler_name": "",
+                "handler_type": "object_config",
+                "immediate": false
+              }
+            ]
+          },
+          "top_level_declarations": [
+            {
+              "is_used_in_component": false,
+              "kind": "const",
+              "name": "TodoItem"
+            }
+          ]
+        },
+        "template": {
+          "component_refs": [
+            {
+              "definition_location": "unknown",
+              "event_bindings": [
+                {
+                  "arguments": [],
+                  "element_tag": "todo-item",
+                  "event_name": "toggle",
+                  "handler_expression": "toggleTodo",
+                  "handler_name": "toggleTodo",
+                  "handler_type": "identifier",
+                  "is_component_event": true,
+                  "modifiers": [],
+                  "node_id": "root_div_0_div_7_todo-item_0",
+                  "san_event_syntax": "on-toggle=\"toggleTodo\""
+                },
+                {
+                  "arguments": [],
+                  "element_tag": "todo-item",
+                  "event_name": "delete",
+                  "handler_expression": "deleteTodo",
+                  "handler_name": "deleteTodo",
+                  "handler_type": "identifier",
+                  "is_component_event": true,
+                  "modifiers": [],
+                  "node_id": "root_div_0_div_7_todo-item_0",
+                  "san_event_syntax": "on-delete=\"deleteTodo\""
+                }
+              ],
+              "is_builtin": false,
+              "kebab_name": "todo-item",
+              "node_id": "root_div_0_div_7_todo-item_0",
+              "pascal_name": "todo-item",
+              "props_bindings": [
+                {
+                  "binding_type": "expression",
+                  "dependencies": [
+                    "todo.id"
+                  ],
+                  "prop_name": "key",
+                  "source_expression": "todo.id"
+                },
+                {
+                  "binding_type": "expression",
+                  "dependencies": [
+                    "todo"
+                  ],
+                  "prop_name": "todo",
+                  "source_expression": "todo"
+                }
+              ],
+              "san_tag": "todo-item",
+              "slot_contents": [],
+              "source_name": "todo-item",
+              "source_tag": "todo-item"
+            }
+          ],
+          "directives_registry": [
+            {
+              "count": 5,
+              "directive_name": "v-bind",
+              "example_nodes": [
+                "root_div_0",
+                "root_div_0_div_5_input_0",
+                "root_div_0_div_5_select_1"
+              ]
+            },
+            {
+              "count": 11,
+              "directive_name": "v-on",
+              "example_nodes": [
+                "root_div_0_div_1_button_1",
+                "root_div_0_div_3_div_0",
+                "root_div_0_div_3_div_1"
+              ]
+            },
+            {
+              "count": 1,
+              "directive_name": "v-for",
+              "example_nodes": [
+                "root_div_0_div_7_todo-item_0"
+              ]
+            },
+            {
+              "count": 3,
+              "directive_name": "v-if",
+              "example_nodes": [
+                "root_div_0_div_7_div_1",
+                "root_div_0_div_9",
+                "root_div_0_div_9_button_1"
+              ]
+            }
+          ],
+          "dom_tree": {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [],
+                    "dynamic_attrs": [],
+                    "event_bindings": [],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_1_h1_0",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_1",
+                    "path": "/div[0]/div[1]/h1[0]",
+                    "san_tag": "h1",
+                    "semantic_role": "",
+                    "source_tag": "h1",
+                    "static_attrs": {},
+                    "text_bindings": [
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": "📋 待办清单 Pro",
+                        "san_text": "📋 待办清单 Pro"
+                      }
+                    ]
+                  },
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "click",
+                        "dependencies": [
+                          "toggleTheme"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "toggleTheme",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "button",
+                        "event_name": "click",
+                        "handler_expression": "toggleTheme",
+                        "handler_name": "toggleTheme",
+                        "handler_type": "identifier",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_1_button_1",
+                        "san_event_syntax": "on-click=\"toggleTheme\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_1_button_1",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_1",
+                    "path": "/div[0]/div[1]/button[1]",
+                    "san_tag": "button",
+                    "semantic_role": "theme-btn",
+                    "source_tag": "button",
+                    "static_attrs": {
+                      "class": "theme-btn"
+                    },
+                    "text_bindings": [
+                      {
+                        "dependencies": [
+                          "isDarkMode"
+                        ],
+                        "expression": "isDarkMode ? '☀️' : '🌙'",
+                        "is_interpolation": true,
+                        "raw_text": "{{isDarkMode ? '☀️' : '🌙'}}",
+                        "san_text": "{{isDarkMode ? '☀️' : '🌙'}}"
+                      }
+                    ]
+                  }
+                ],
+                "depth": 1,
+                "directives": [],
+                "dynamic_attrs": [],
+                "event_bindings": [],
+                "is_root": false,
+                "is_void": false,
+                "node_id": "root_div_0_div_1",
+                "node_type": "element",
+                "parent_id": "root_div_0",
+                "path": "/div[0]/div[1]",
+                "san_tag": "div",
+                "semantic_role": "app-header",
+                "source_tag": "div",
+                "static_attrs": {
+                  "class": "app-header"
+                },
+                "text_bindings": []
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_3_div_0_div_0",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_3_div_0",
+                        "path": "/div[0]/div[3]/div[0]/div[0]",
+                        "san_tag": "div",
+                        "semantic_role": "stat-value",
+                        "source_tag": "div",
+                        "static_attrs": {
+                          "class": "stat-value"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [
+                              "totalCount"
+                            ],
+                            "expression": "totalCount",
+                            "is_interpolation": true,
+                            "raw_text": "{{totalCount}}",
+                            "san_text": "{{totalCount}}"
+                          }
+                        ]
+                      },
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_3_div_0_div_1",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_3_div_0",
+                        "path": "/div[0]/div[3]/div[0]/div[1]",
+                        "san_tag": "div",
+                        "semantic_role": "stat-label",
+                        "source_tag": "div",
+                        "static_attrs": {
+                          "class": "stat-label"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [],
+                            "expression": null,
+                            "is_interpolation": false,
+                            "raw_text": "全部",
+                            "san_text": "全部"
+                          }
+                        ]
+                      }
+                    ],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "click",
+                        "dependencies": [
+                          "currentFilter",
+                          "all"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "currentFilter = 'all'",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "div",
+                        "event_name": "click",
+                        "handler_expression": "currentFilter = 'all'",
+                        "handler_name": "",
+                        "handler_type": "inline_expression",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_3_div_0",
+                        "san_event_syntax": "on-click=\"currentFilter = 'all'\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_3_div_0",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_3",
+                    "path": "/div[0]/div[3]/div[0]",
+                    "san_tag": "div",
+                    "semantic_role": "stat-card",
+                    "source_tag": "div",
+                    "static_attrs": {
+                      "class": "stat-card"
+                    },
+                    "text_bindings": []
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_3_div_1_div_0",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_3_div_1",
+                        "path": "/div[0]/div[3]/div[1]/div[0]",
+                        "san_tag": "div",
+                        "semantic_role": "stat-value",
+                        "source_tag": "div",
+                        "static_attrs": {
+                          "class": "stat-value"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [
+                              "activeCount"
+                            ],
+                            "expression": "activeCount",
+                            "is_interpolation": true,
+                            "raw_text": "{{activeCount}}",
+                            "san_text": "{{activeCount}}"
+                          }
+                        ]
+                      },
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_3_div_1_div_1",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_3_div_1",
+                        "path": "/div[0]/div[3]/div[1]/div[1]",
+                        "san_tag": "div",
+                        "semantic_role": "stat-label",
+                        "source_tag": "div",
+                        "static_attrs": {
+                          "class": "stat-label"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [],
+                            "expression": null,
+                            "is_interpolation": false,
+                            "raw_text": "未完成",
+                            "san_text": "未完成"
+                          }
+                        ]
+                      }
+                    ],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "click",
+                        "dependencies": [
+                          "currentFilter",
+                          "active"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "currentFilter = 'active'",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "div",
+                        "event_name": "click",
+                        "handler_expression": "currentFilter = 'active'",
+                        "handler_name": "",
+                        "handler_type": "inline_expression",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_3_div_1",
+                        "san_event_syntax": "on-click=\"currentFilter = 'active'\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_3_div_1",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_3",
+                    "path": "/div[0]/div[3]/div[1]",
+                    "san_tag": "div",
+                    "semantic_role": "stat-card",
+                    "source_tag": "div",
+                    "static_attrs": {
+                      "class": "stat-card"
+                    },
+                    "text_bindings": []
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_3_div_2_div_0",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_3_div_2",
+                        "path": "/div[0]/div[3]/div[2]/div[0]",
+                        "san_tag": "div",
+                        "semantic_role": "stat-value",
+                        "source_tag": "div",
+                        "static_attrs": {
+                          "class": "stat-value"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [
+                              "completedCount"
+                            ],
+                            "expression": "completedCount",
+                            "is_interpolation": true,
+                            "raw_text": "{{completedCount}}",
+                            "san_text": "{{completedCount}}"
+                          }
+                        ]
+                      },
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_3_div_2_div_1",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_3_div_2",
+                        "path": "/div[0]/div[3]/div[2]/div[1]",
+                        "san_tag": "div",
+                        "semantic_role": "stat-label",
+                        "source_tag": "div",
+                        "static_attrs": {
+                          "class": "stat-label"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [],
+                            "expression": null,
+                            "is_interpolation": false,
+                            "raw_text": "已完成",
+                            "san_text": "已完成"
+                          }
+                        ]
+                      }
+                    ],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "click",
+                        "dependencies": [
+                          "currentFilter",
+                          "completed"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "currentFilter = 'completed'",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "div",
+                        "event_name": "click",
+                        "handler_expression": "currentFilter = 'completed'",
+                        "handler_name": "",
+                        "handler_type": "inline_expression",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_3_div_2",
+                        "san_event_syntax": "on-click=\"currentFilter = 'completed'\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_3_div_2",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_3",
+                    "path": "/div[0]/div[3]/div[2]",
+                    "san_tag": "div",
+                    "semantic_role": "stat-card",
+                    "source_tag": "div",
+                    "static_attrs": {
+                      "class": "stat-card"
+                    },
+                    "text_bindings": []
+                  }
+                ],
+                "depth": 1,
+                "directives": [],
+                "dynamic_attrs": [],
+                "event_bindings": [],
+                "is_root": false,
+                "is_void": false,
+                "node_id": "root_div_0_div_3",
+                "node_type": "element",
+                "parent_id": "root_div_0",
+                "path": "/div[0]/div[3]",
+                "san_tag": "div",
+                "semantic_role": "stats-grid",
+                "source_tag": "div",
+                "static_attrs": {
+                  "class": "stats-grid"
+                },
+                "text_bindings": []
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "value",
+                        "dependencies": [
+                          "newTitle"
+                        ],
+                        "directive_name": "v-bind",
+                        "expression": "newTitle",
+                        "migration_note": "v-bind 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "attr 绑定"
+                      },
+                      {
+                        "argument": "input",
+                        "dependencies": [
+                          "onTitleInput"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "onTitleInput",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      },
+                      {
+                        "argument": "keyup",
+                        "dependencies": [
+                          "addTodo"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "addTodo",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [
+                          "0"
+                        ],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [
+                      {
+                        "dependencies": [
+                          "newTitle"
+                        ],
+                        "expression": "newTitle",
+                        "san_strategy": "attr 绑定",
+                        "source_attr": ":value",
+                        "target_attr": "value"
+                      }
+                    ],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "input",
+                        "event_name": "input",
+                        "handler_expression": "onTitleInput",
+                        "handler_name": "onTitleInput",
+                        "handler_type": "identifier",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_5_input_0",
+                        "san_event_syntax": "on-input=\"onTitleInput\""
+                      },
+                      {
+                        "arguments": [],
+                        "element_tag": "input",
+                        "event_name": "keyup",
+                        "handler_expression": "addTodo",
+                        "handler_name": "addTodo",
+                        "handler_type": "identifier",
+                        "is_component_event": false,
+                        "modifiers": [
+                          "0"
+                        ],
+                        "node_id": "root_div_0_div_5_input_0",
+                        "san_event_syntax": "on-keyup=\"addTodo\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": true,
+                    "node_id": "root_div_0_div_5_input_0",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_5",
+                    "path": "/div[0]/div[5]/input[0]",
+                    "san_tag": "input",
+                    "semantic_role": "",
+                    "source_tag": "input",
+                    "static_attrs": {
+                      "placeholder": "任务标题...",
+                      "type": "text"
+                    },
+                    "text_bindings": []
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_5_select_1_option_0",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_5_select_1",
+                        "path": "/div[0]/div[5]/select[1]/option[0]",
+                        "san_tag": "option",
+                        "semantic_role": "",
+                        "source_tag": "option",
+                        "static_attrs": {
+                          "value": "high"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [],
+                            "expression": null,
+                            "is_interpolation": false,
+                            "raw_text": "🔴 高优先级",
+                            "san_text": "🔴 高优先级"
+                          }
+                        ]
+                      },
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_5_select_1_option_1",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_5_select_1",
+                        "path": "/div[0]/div[5]/select[1]/option[1]",
+                        "san_tag": "option",
+                        "semantic_role": "",
+                        "source_tag": "option",
+                        "static_attrs": {
+                          "value": "medium"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [],
+                            "expression": null,
+                            "is_interpolation": false,
+                            "raw_text": "🟡 中优先级",
+                            "san_text": "🟡 中优先级"
+                          }
+                        ]
+                      },
+                      {
+                        "children": [],
+                        "depth": 3,
+                        "directives": [],
+                        "dynamic_attrs": [],
+                        "event_bindings": [],
+                        "is_root": false,
+                        "is_void": false,
+                        "node_id": "root_div_0_div_5_select_1_option_2",
+                        "node_type": "element",
+                        "parent_id": "root_div_0_div_5_select_1",
+                        "path": "/div[0]/div[5]/select[1]/option[2]",
+                        "san_tag": "option",
+                        "semantic_role": "",
+                        "source_tag": "option",
+                        "static_attrs": {
+                          "value": "low"
+                        },
+                        "text_bindings": [
+                          {
+                            "dependencies": [],
+                            "expression": null,
+                            "is_interpolation": false,
+                            "raw_text": "🟢 低优先级",
+                            "san_text": "🟢 低优先级"
+                          }
+                        ]
+                      }
+                    ],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "value",
+                        "dependencies": [
+                          "newPriority"
+                        ],
+                        "directive_name": "v-bind",
+                        "expression": "newPriority",
+                        "migration_note": "v-bind 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "attr 绑定"
+                      },
+                      {
+                        "argument": "change",
+                        "dependencies": [
+                          "onPriorityChange"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "onPriorityChange",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [
+                      {
+                        "dependencies": [
+                          "newPriority"
+                        ],
+                        "expression": "newPriority",
+                        "san_strategy": "attr 绑定",
+                        "source_attr": ":value",
+                        "target_attr": "value"
+                      }
+                    ],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "select",
+                        "event_name": "change",
+                        "handler_expression": "onPriorityChange",
+                        "handler_name": "onPriorityChange",
+                        "handler_type": "identifier",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_5_select_1",
+                        "san_event_syntax": "on-change=\"onPriorityChange\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_5_select_1",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_5",
+                    "path": "/div[0]/div[5]/select[1]",
+                    "san_tag": "select",
+                    "semantic_role": "",
+                    "source_tag": "select",
+                    "static_attrs": {},
+                    "text_bindings": []
+                  },
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "click",
+                        "dependencies": [
+                          "addTodo"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "addTodo",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "button",
+                        "event_name": "click",
+                        "handler_expression": "addTodo",
+                        "handler_name": "addTodo",
+                        "handler_type": "identifier",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_5_button_2",
+                        "san_event_syntax": "on-click=\"addTodo\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_5_button_2",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_5",
+                    "path": "/div[0]/div[5]/button[2]",
+                    "san_tag": "button",
+                    "semantic_role": "",
+                    "source_tag": "button",
+                    "static_attrs": {
+                      "type": "button"
+                    },
+                    "text_bindings": [
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": "添加",
+                        "san_text": "添加"
+                      }
+                    ]
+                  }
+                ],
+                "depth": 1,
+                "directives": [],
+                "dynamic_attrs": [],
+                "event_bindings": [],
+                "is_root": false,
+                "is_void": false,
+                "node_id": "root_div_0_div_5",
+                "node_type": "element",
+                "parent_id": "root_div_0",
+                "path": "/div[0]/div[5]",
+                "san_tag": "div",
+                "semantic_role": "add-section",
+                "source_tag": "div",
+                "static_attrs": {
+                  "class": "add-section"
+                },
+                "text_bindings": []
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "",
+                        "dependencies": [
+                          "todo",
+                          "filteredTodos"
+                        ],
+                        "directive_name": "v-for",
+                        "expression": "todo in filteredTodos",
+                        "migration_note": "v-for 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "s-for"
+                      },
+                      {
+                        "argument": "key",
+                        "dependencies": [
+                          "todo.id"
+                        ],
+                        "directive_name": "v-bind",
+                        "expression": "todo.id",
+                        "migration_note": "v-bind 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "attr 绑定"
+                      },
+                      {
+                        "argument": "todo",
+                        "dependencies": [
+                          "todo"
+                        ],
+                        "directive_name": "v-bind",
+                        "expression": "todo",
+                        "migration_note": "v-bind 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "attr 绑定"
+                      },
+                      {
+                        "argument": "toggle",
+                        "dependencies": [
+                          "toggleTodo"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "toggleTodo",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      },
+                      {
+                        "argument": "delete",
+                        "dependencies": [
+                          "deleteTodo"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "deleteTodo",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [
+                      {
+                        "dependencies": [
+                          "todo.id"
+                        ],
+                        "expression": "todo.id",
+                        "san_strategy": "attr 绑定",
+                        "source_attr": ":key",
+                        "target_attr": "key"
+                      },
+                      {
+                        "dependencies": [
+                          "todo"
+                        ],
+                        "expression": "todo",
+                        "san_strategy": "attr 绑定",
+                        "source_attr": ":todo",
+                        "target_attr": "todo"
+                      }
+                    ],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "todo-item",
+                        "event_name": "toggle",
+                        "handler_expression": "toggleTodo",
+                        "handler_name": "toggleTodo",
+                        "handler_type": "identifier",
+                        "is_component_event": true,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_7_todo-item_0",
+                        "san_event_syntax": "on-toggle=\"toggleTodo\""
+                      },
+                      {
+                        "arguments": [],
+                        "element_tag": "todo-item",
+                        "event_name": "delete",
+                        "handler_expression": "deleteTodo",
+                        "handler_name": "deleteTodo",
+                        "handler_type": "identifier",
+                        "is_component_event": true,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_7_todo-item_0",
+                        "san_event_syntax": "on-delete=\"deleteTodo\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_7_todo-item_0",
+                    "node_type": "component",
+                    "parent_id": "root_div_0_div_7",
+                    "path": "/div[0]/div[7]/todo-item[0]",
+                    "san_tag": "todo-item",
+                    "semantic_role": "",
+                    "source_tag": "todo-item",
+                    "static_attrs": {},
+                    "text_bindings": []
+                  },
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "",
+                        "dependencies": [
+                          "filteredTodos.length"
+                        ],
+                        "directive_name": "v-if",
+                        "expression": "filteredTodos.length === 0",
+                        "migration_note": "v-if 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "s-if"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_7_div_1",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_7",
+                    "path": "/div[0]/div[7]/div[1]",
+                    "san_tag": "div",
+                    "semantic_role": "empty-state",
+                    "source_tag": "div",
+                    "static_attrs": {
+                      "class": "empty-state"
+                    },
+                    "text_bindings": [
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": " 暂无任务 ",
+                        "san_text": " 暂无任务 "
+                      }
+                    ]
+                  }
+                ],
+                "depth": 1,
+                "directives": [],
+                "dynamic_attrs": [],
+                "event_bindings": [],
+                "is_root": false,
+                "is_void": false,
+                "node_id": "root_div_0_div_7",
+                "node_type": "element",
+                "parent_id": "root_div_0",
+                "path": "/div[0]/div[7]",
+                "san_tag": "div",
+                "semantic_role": "todo-list",
+                "source_tag": "div",
+                "static_attrs": {
+                  "class": "todo-list"
+                },
+                "text_bindings": []
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [],
+                    "dynamic_attrs": [],
+                    "event_bindings": [],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_9_span_0",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_9",
+                    "path": "/div[0]/div[9]/span[0]",
+                    "san_tag": "span",
+                    "semantic_role": "",
+                    "source_tag": "span",
+                    "static_attrs": {},
+                    "text_bindings": [
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": "📊 共 ",
+                        "san_text": "📊 共 "
+                      },
+                      {
+                        "dependencies": [
+                          "totalCount"
+                        ],
+                        "expression": "totalCount",
+                        "is_interpolation": true,
+                        "raw_text": "{{totalCount}}",
+                        "san_text": "{{totalCount}}"
+                      },
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": " 项，剩余 ",
+                        "san_text": " 项，剩余 "
+                      },
+                      {
+                        "dependencies": [
+                          "activeCount"
+                        ],
+                        "expression": "activeCount",
+                        "is_interpolation": true,
+                        "raw_text": "{{activeCount}}",
+                        "san_text": "{{activeCount}}"
+                      },
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": " 项",
+                        "san_text": " 项"
+                      }
+                    ]
+                  },
+                  {
+                    "children": [],
+                    "depth": 2,
+                    "directives": [
+                      {
+                        "argument": "",
+                        "dependencies": [
+                          "completedCount"
+                        ],
+                        "directive_name": "v-if",
+                        "expression": "completedCount > 0",
+                        "migration_note": "v-if 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "s-if"
+                      },
+                      {
+                        "argument": "click",
+                        "dependencies": [
+                          "clearCompleted"
+                        ],
+                        "directive_name": "v-on",
+                        "expression": "clearCompleted",
+                        "migration_note": "v-on 需要迁移到 San",
+                        "modifiers": [],
+                        "san_equivalent": "on-event"
+                      }
+                    ],
+                    "dynamic_attrs": [],
+                    "event_bindings": [
+                      {
+                        "arguments": [],
+                        "element_tag": "button",
+                        "event_name": "click",
+                        "handler_expression": "clearCompleted",
+                        "handler_name": "clearCompleted",
+                        "handler_type": "identifier",
+                        "is_component_event": false,
+                        "modifiers": [],
+                        "node_id": "root_div_0_div_9_button_1",
+                        "san_event_syntax": "on-click=\"clearCompleted\""
+                      }
+                    ],
+                    "is_root": false,
+                    "is_void": false,
+                    "node_id": "root_div_0_div_9_button_1",
+                    "node_type": "element",
+                    "parent_id": "root_div_0_div_9",
+                    "path": "/div[0]/div[9]/button[1]",
+                    "san_tag": "button",
+                    "semantic_role": "clear-btn",
+                    "source_tag": "button",
+                    "static_attrs": {
+                      "class": "clear-btn"
+                    },
+                    "text_bindings": [
+                      {
+                        "dependencies": [],
+                        "expression": null,
+                        "is_interpolation": false,
+                        "raw_text": " 清除已完成 ",
+                        "san_text": " 清除已完成 "
+                      }
+                    ]
+                  }
+                ],
+                "depth": 1,
+                "directives": [
+                  {
+                    "argument": "",
+                    "dependencies": [
+                      "todos.length"
+                    ],
+                    "directive_name": "v-if",
+                    "expression": "todos.length > 0",
+                    "migration_note": "v-if 需要迁移到 San",
+                    "modifiers": [],
+                    "san_equivalent": "s-if"
+                  }
+                ],
+                "dynamic_attrs": [],
+                "event_bindings": [],
+                "is_root": false,
+                "is_void": false,
+                "node_id": "root_div_0_div_9",
+                "node_type": "element",
+                "parent_id": "root_div_0",
+                "path": "/div[0]/div[9]",
+                "san_tag": "div",
+                "semantic_role": "footer",
+                "source_tag": "div",
+                "static_attrs": {
+                  "class": "footer"
+                },
+                "text_bindings": []
+              }
+            ],
+            "depth": 0,
+            "directives": [
+              {
+                "argument": "class",
+                "dependencies": [
+                  "dark",
+                  "mode",
+                  "isDarkMode"
+                ],
+                "directive_name": "v-bind",
+                "expression": "{ 'dark-mode': isDarkMode }",
+                "migration_note": "v-bind 需要迁移到 San",
+                "modifiers": [],
+                "san_equivalent": "attr 绑定"
+              }
+            ],
+            "dynamic_attrs": [
+              {
+                "dependencies": [
+                  "dark",
+                  "mode",
+                  "isDarkMode"
+                ],
+                "expression": "{ 'dark-mode': isDarkMode }",
+                "san_strategy": "attr 绑定",
+                "source_attr": ":class",
+                "target_attr": "class"
+              }
+            ],
+            "event_bindings": [],
+            "is_root": true,
+            "is_void": false,
+            "node_id": "root_div_0",
+            "node_type": "element",
+            "parent_id": null,
+            "path": "/div[0]",
+            "san_tag": "div",
+            "semantic_role": "todo-app",
+            "source_tag": "div",
+            "static_attrs": {
+              "class": "todo-app"
+            },
+            "text_bindings": []
+          },
+          "event_bindings": [
+            {
+              "arguments": [],
+              "element_tag": "button",
+              "event_name": "click",
+              "handler_expression": "toggleTheme",
+              "handler_name": "toggleTheme",
+              "handler_type": "identifier",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_1_button_1",
+              "san_event_syntax": "on-click=\"toggleTheme\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "div",
+              "event_name": "click",
+              "handler_expression": "currentFilter = 'all'",
+              "handler_name": "",
+              "handler_type": "inline_expression",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_3_div_0",
+              "san_event_syntax": "on-click=\"currentFilter = 'all'\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "div",
+              "event_name": "click",
+              "handler_expression": "currentFilter = 'active'",
+              "handler_name": "",
+              "handler_type": "inline_expression",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_3_div_1",
+              "san_event_syntax": "on-click=\"currentFilter = 'active'\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "div",
+              "event_name": "click",
+              "handler_expression": "currentFilter = 'completed'",
+              "handler_name": "",
+              "handler_type": "inline_expression",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_3_div_2",
+              "san_event_syntax": "on-click=\"currentFilter = 'completed'\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "input",
+              "event_name": "input",
+              "handler_expression": "onTitleInput",
+              "handler_name": "onTitleInput",
+              "handler_type": "identifier",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_5_input_0",
+              "san_event_syntax": "on-input=\"onTitleInput\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "input",
+              "event_name": "keyup",
+              "handler_expression": "addTodo",
+              "handler_name": "addTodo",
+              "handler_type": "identifier",
+              "is_component_event": false,
+              "modifiers": [
+                "0"
+              ],
+              "node_id": "root_div_0_div_5_input_0",
+              "san_event_syntax": "on-keyup=\"addTodo\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "select",
+              "event_name": "change",
+              "handler_expression": "onPriorityChange",
+              "handler_name": "onPriorityChange",
+              "handler_type": "identifier",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_5_select_1",
+              "san_event_syntax": "on-change=\"onPriorityChange\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "button",
+              "event_name": "click",
+              "handler_expression": "addTodo",
+              "handler_name": "addTodo",
+              "handler_type": "identifier",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_5_button_2",
+              "san_event_syntax": "on-click=\"addTodo\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "todo-item",
+              "event_name": "toggle",
+              "handler_expression": "toggleTodo",
+              "handler_name": "toggleTodo",
+              "handler_type": "identifier",
+              "is_component_event": true,
+              "modifiers": [],
+              "node_id": "root_div_0_div_7_todo-item_0",
+              "san_event_syntax": "on-toggle=\"toggleTodo\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "todo-item",
+              "event_name": "delete",
+              "handler_expression": "deleteTodo",
+              "handler_name": "deleteTodo",
+              "handler_type": "identifier",
+              "is_component_event": true,
+              "modifiers": [],
+              "node_id": "root_div_0_div_7_todo-item_0",
+              "san_event_syntax": "on-delete=\"deleteTodo\""
+            },
+            {
+              "arguments": [],
+              "element_tag": "button",
+              "event_name": "click",
+              "handler_expression": "clearCompleted",
+              "handler_name": "clearCompleted",
+              "handler_type": "identifier",
+              "is_component_event": false,
+              "modifiers": [],
+              "node_id": "root_div_0_div_9_button_1",
+              "san_event_syntax": "on-click=\"clearCompleted\""
+            }
+          ],
+          "slot_distribution": []
+        }
+      },
+      "blocks": {
+        "script": {
+          "attrs": {},
+          "content": "\r\n// 子组件：TodoItem\r\nconst TodoItem = {\r\n  name: 'TodoItem',\r\n  props: ['todo'],\r\n  template: `\r\n    <div class=\"todo-item\" :class=\"itemClass\">\r\n      <input \r\n        type=\"checkbox\" \r\n        :checked=\"todo.completed\"\r\n        @change=\"handleToggle\"\r\n      />\r\n      <div class=\"todo-content\">\r\n        <span class=\"todo-title\">{{ todo.title }}</span>\r\n        <span class=\"todo-priority\" :class=\"todo.priority\">\r\n          {{ priorityText }}\r\n        </span>\r\n      </div>\r\n      <button class=\"delete-btn\" @click=\"handleDelete\">删除</button>\r\n    </div>\r\n  `,\r\n  methods: {\r\n    handleToggle() {\r\n      this.$emit('toggle', this.todo.id);\r\n    },\r\n    handleDelete() {\r\n      this.$emit('delete', this.todo.id);\r\n    }\r\n  },\r\n  computed: {\r\n    itemClass() {\r\n      const classNames = [];\r\n      if (this.todo && this.todo.completed) {\r\n        classNames.push('completed');\r\n      }\r\n      if (this.todo && this.todo.priority) {\r\n        classNames.push(this.todo.priority);\r\n      }\r\n      return classNames.join(' ');\r\n    },\r\n    priorityText() {\r\n      const map = { high: '高', medium: '中', low: '低' };\r\n      return map[this.todo.priority];\r\n    }\r\n  }\r\n};\r\n\r\n\r\nmodule.exports = {\r\n  name: 'TodoListPro',\r\n  components: {\r\n    'todo-item': TodoItem\r\n  },\r\n  data() {\r\n    return {\r\n      isDarkMode: false,\r\n      todos: [],\r\n      newTitle: '',\r\n      newPriority: 'medium',\r\n      currentFilter: 'all'  // all, active, completed\r\n    };\r\n  },\r\n  methods: {\r\n    handleToggle() {\r\n      this.$emit('toggle', this.todo.id);\r\n    },\r\n    handleDelete() {\r\n      this.$emit('delete', this.todo.id);\r\n    }\r\n  },\r\n  computed: {\r\n    totalCount() {\r\n      return this.todos.length;\r\n    },\r\n    activeCount() {\r\n      return this.todos.filter(t => !t.completed).length;\r\n    },\r\n    completedCount() {\r\n      return this.todos.filter(t => t.completed).length;\r\n    },\r\n    filteredTodos() {\r\n      if (this.currentFilter === 'active') {\r\n        return this.todos.filter(t => !t.completed);\r\n      }\r\n      if (this.currentFilter === 'completed') {\r\n        return this.todos.filter(t => t.completed);\r\n      }\r\n      return this.todos;\r\n    }\r\n  },\r\n  watch: {\r\n    todos: {\r\n      handler() {\r\n        this.saveToLocal();\r\n      },\r\n      deep: true\r\n    }\r\n  },\r\n  mounted() {\r\n    this.loadFromLocal();\r\n  },\r\n  methods: {\r\n    onTitleInput(event) {\r\n      this.newTitle = event.target.value;\r\n    },\r\n    onPriorityChange(event) {\r\n      this.newPriority = event.target.value;\r\n    },\r\n    addTodo() {\r\n      const title = this.newTitle.trim();\r\n      if (!title) {\r\n        return;\r\n      }\r\n\r\n      this.todos = this.todos.concat({\r\n        id: Date.now(),\r\n        title,\r\n        priority: this.newPriority,\r\n        completed: false,\r\n        createdAt: Date.now()\r\n      });\r\n\r\n      this.newTitle = '';\r\n      this.currentFilter = 'all';\r\n    },\r\n    toggleTodo(id) {\r\n      const todo = this.todos.find(t => t.id === id);\r\n      if (todo) {\r\n        todo.completed = !todo.completed;\r\n      }\r\n    },\r\n    deleteTodo(id) {\r\n      this.todos = this.todos.filter(t => t.id !== id);\r\n    },\r\n    clearCompleted() {\r\n      this.todos = this.todos.filter(t => !t.completed);\r\n    },\r\n    toggleTheme() {\r\n      this.isDarkMode = !this.isDarkMode;\r\n    },\r\n    saveToLocal() {\r\n      localStorage.setItem('todo_pro_list', JSON.stringify(this.todos));\r\n    },\r\n    loadFromLocal() {\r\n      const saved = localStorage.getItem('todo_pro_list');\r\n      if (saved) {\r\n        try {\r\n          this.todos = JSON.parse(saved);\r\n        } catch(e) {\r\n          this.todos = this.getSampleTodos();\r\n        }\r\n      } else {\r\n        this.todos = this.getSampleTodos();\r\n      }\r\n    },\r\n    getSampleTodos() {\r\n      return [\r\n        { id: 1, title: '完成项目报告', priority: 'high', completed: false, createdAt: Date.now() },\r\n        { id: 2, title: '学习Vue组件', priority: 'medium', completed: false, createdAt: Date.now() },\r\n        { id: 3, title: '团队周会', priority: 'low', completed: true, createdAt: Date.now() }\r\n      ];\r\n    }\r\n  }\r\n};\r\n",
+          "end": 6077,
+          "lang": "js",
+          "start": 2037
+        },
+        "style": [
+          {
+            "attrs": {
+              "scoped": true
+            },
+            "content": "\r\n.todo-app {\r\n  max-width: 600px;\r\n  margin: 40px auto;\r\n  padding: 24px;\r\n  background: #ffffff;\r\n  border-radius: 20px;\r\n  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);\r\n  transition: all 0.3s;\r\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;\r\n}\r\n\r\n.todo-app.dark-mode {\r\n  background: #1e293b;\r\n  color: #e2e8f0;\r\n}\r\n\r\n/* 头部 */\r\n.app-header {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  margin-bottom: 24px;\r\n}\r\n\r\n.app-header h1 {\r\n  margin: 0;\r\n  font-size: 24px;\r\n}\r\n\r\n.theme-btn {\r\n  padding: 8px 16px;\r\n  background: #f1f5f9;\r\n  border: none;\r\n  border-radius: 10px;\r\n  cursor: pointer;\r\n  font-size: 16px;\r\n}\r\n\r\n.dark-mode .theme-btn {\r\n  background: #334155;\r\n}\r\n\r\n/* 统计卡片 */\r\n.stats-grid {\r\n  display: flex;\r\n  gap: 16px;\r\n  margin-bottom: 24px;\r\n}\r\n\r\n.stat-card {\r\n  flex: 1;\r\n  text-align: center;\r\n  padding: 16px;\r\n  background: #f8fafc;\r\n  border-radius: 16px;\r\n  cursor: pointer;\r\n  transition: all 0.2s;\r\n}\r\n\r\n.dark-mode .stat-card {\r\n  background: #0f172a;\r\n}\r\n\r\n.stat-card:hover {\r\n  transform: translateY(-2px);\r\n}\r\n\r\n.stat-value {\r\n  display: block;\r\n  font-size: 28px;\r\n  font-weight: 700;\r\n  color: #3b82f6;\r\n}\r\n\r\n.stat-label {\r\n  font-size: 12px;\r\n  color: #64748b;\r\n}\r\n\r\n.dark-mode .stat-label {\r\n  color: #94a3b8;\r\n}\r\n\r\n/* 添加区域 */\r\n.add-section {\r\n  display: flex;\r\n  gap: 12px;\r\n  margin-bottom: 24px;\r\n}\r\n\r\n.add-section input {\r\n  flex: 2;\r\n  padding: 12px;\r\n  border: 1px solid #e2e8f0;\r\n  border-radius: 12px;\r\n  font-size: 14px;\r\n}\r\n\r\n.add-section select {\r\n  flex: 1;\r\n  padding: 12px;\r\n  border: 1px solid #e2e8f0;\r\n  border-radius: 12px;\r\n  background: white;\r\n  cursor: pointer;\r\n}\r\n\r\n.dark-mode .add-section input,\r\n.dark-mode .add-section select {\r\n  background: #0f172a;\r\n  border-color: #334155;\r\n  color: #e2e8f0;\r\n}\r\n\r\n.add-section button {\r\n  padding: 12px 20px;\r\n  background: #3b82f6;\r\n  color: white;\r\n  border: none;\r\n  border-radius: 12px;\r\n  cursor: pointer;\r\n  font-weight: 600;\r\n}\r\n\r\n/* 任务列表 */\r\n.todo-list {\r\n  margin-bottom: 20px;\r\n  max-height: 400px;\r\n  overflow-y: auto;\r\n}\r\n\r\n.todo-item {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\r\n  padding: 14px;\r\n  margin-bottom: 8px;\r\n  background: #f8fafc;\r\n  border-radius: 12px;\r\n  transition: all 0.2s;\r\n}\r\n\r\n.dark-mode .todo-item {\r\n  background: #0f172a;\r\n}\r\n\r\n.todo-item.completed {\r\n  opacity: 0.6;\r\n}\r\n\r\n.todo-item.completed .todo-title {\r\n  text-decoration: line-through;\r\n}\r\n\r\n.todo-item.high {\r\n  border-left: 4px solid #ef4444;\r\n}\r\n\r\n.todo-item.medium {\r\n  border-left: 4px solid #f59e0b;\r\n}\r\n\r\n.todo-item.low {\r\n  border-left: 4px solid #10b981;\r\n}\r\n\r\n.todo-content {\r\n  flex: 1;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\r\n  flex-wrap: wrap;\r\n}\r\n\r\n.todo-title {\r\n  font-size: 14px;\r\n  font-weight: 500;\r\n}\r\n\r\n.todo-priority {\r\n  padding: 2px 8px;\r\n  border-radius: 20px;\r\n  font-size: 10px;\r\n  font-weight: 600;\r\n}\r\n\r\n.todo-priority.high {\r\n  background: #fee2e2;\r\n  color: #991b1b;\r\n}\r\n\r\n.todo-priority.medium {\r\n  background: #fef3c7;\r\n  color: #92400e;\r\n}\r\n\r\n.todo-priority.low {\r\n  background: #dcfce7;\r\n  color: #166534;\r\n}\r\n\r\n.delete-btn {\r\n  padding: 4px 12px;\r\n  background: #fee2e2;\r\n  color: #ef4444;\r\n  border: none;\r\n  border-radius: 8px;\r\n  cursor: pointer;\r\n  font-size: 12px;\r\n}\r\n\r\n.dark-mode .delete-btn {\r\n  background: #450a0a;\r\n}\r\n\r\n.empty-state {\r\n  text-align: center;\r\n  padding: 48px;\r\n  color: #94a3b8;\r\n}\r\n\r\n/* 底部 */\r\n.footer {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  padding-top: 16px;\r\n  border-top: 1px solid #e2e8f0;\r\n  font-size: 13px;\r\n}\r\n\r\n.dark-mode .footer {\r\n  border-top-color: #334155;\r\n}\r\n\r\n.clear-btn {\r\n  padding: 8px 16px;\r\n  background: #f1f5f9;\r\n  border: none;\r\n  border-radius: 8px;\r\n  cursor: pointer;\r\n  font-size: 12px;\r\n}\r\n\r\n.dark-mode .clear-btn {\r\n  background: #334155;\r\n  color: #e2e8f0;\r\n}\r\n\r\n/* 响应式 */\r\n@media (max-width: 500px) {\r\n  .todo-app {\r\n    margin: 20px;\r\n    padding: 16px;\r\n  }\r\n  \r\n  .add-section {\r\n    flex-direction: column;\r\n  }\r\n  \r\n  .stats-grid {\r\n    gap: 8px;\r\n  }\r\n  \r\n  .stat-card {\r\n    padding: 12px;\r\n  }\r\n  \r\n  .stat-value {\r\n    font-size: 20px;\r\n  }\r\n}\r\n",
+            "end": 10287,
+            "lang": "css",
+            "module": false,
+            "scoped": true,
+            "start": 6104
+          }
+        ],
+        "template": {
+          "attrs": {},
+          "content": "\r\n  <div class=\"todo-app\" :class=\"{ 'dark-mode': isDarkMode }\">\r\n    <!-- 头部 -->\r\n    <div class=\"app-header\">\r\n      <h1>📋 待办清单 Pro</h1>\r\n      <button class=\"theme-btn\" @click=\"toggleTheme\">\r\n        {{ isDarkMode ? '☀️' : '🌙' }}\r\n      </button>\r\n    </div>\r\n\r\n    <!-- 统计卡片 (3个计算属性) -->\r\n    <div class=\"stats-grid\">\r\n      <div class=\"stat-card\" @click=\"currentFilter = 'all'\">\r\n        <div class=\"stat-value\">{{ totalCount }}</div>\r\n        <div class=\"stat-label\">全部</div>\r\n      </div>\r\n      <div class=\"stat-card\" @click=\"currentFilter = 'active'\">\r\n        <div class=\"stat-value\">{{ activeCount }}</div>\r\n        <div class=\"stat-label\">未完成</div>\r\n      </div>\r\n      <div class=\"stat-card\" @click=\"currentFilter = 'completed'\">\r\n        <div class=\"stat-value\">{{ completedCount }}</div>\r\n        <div class=\"stat-label\">已完成</div>\r\n      </div>\r\n    </div>\r\n\r\n    <!-- 添加区域 -->\r\n    <div class=\"add-section\">\r\n      <input \r\n        :value=\"newTitle\"\r\n        type=\"text\" \r\n        placeholder=\"任务标题...\"\r\n        @input=\"onTitleInput\"\r\n        @keyup.enter=\"addTodo\"\r\n      />\r\n      <select :value=\"newPriority\" @change=\"onPriorityChange\">\r\n        <option value=\"high\">🔴 高优先级</option>\r\n        <option value=\"medium\">🟡 中优先级</option>\r\n        <option value=\"low\">🟢 低优先级</option>\r\n      </select>\r\n      <button type=\"button\" @click=\"addTodo\">添加</button>\r\n    </div>\r\n\r\n    <!-- 任务列表 -->\r\n    <div class=\"todo-list\">\r\n      <todo-item\r\n        v-for=\"todo in filteredTodos\"\r\n        :key=\"todo.id\"\r\n        :todo=\"todo\"\r\n        @toggle=\"toggleTodo\"\r\n        @delete=\"deleteTodo\"\r\n      ></todo-item>\r\n      <div v-if=\"filteredTodos.length === 0\" class=\"empty-state\">\r\n        暂无任务\r\n      </div>\r\n    </div>\r\n\r\n    <!-- 底部操作 -->\r\n    <div class=\"footer\" v-if=\"todos.length > 0\">\r\n      <span>📊 共 {{ totalCount }} 项，剩余 {{ activeCount }} 项</span>\r\n      <button v-if=\"completedCount > 0\" class=\"clear-btn\" @click=\"clearCompleted\">\r\n        清除已完成\r\n      </button>\r\n    </div>\r\n  </div>\r\n",
+          "end": 2014,
+          "start": 10
+        }
+      },
+      "component_name": "TodoListPro"
+    },
+    "sample_id": "TodoList"
+  }
+]
