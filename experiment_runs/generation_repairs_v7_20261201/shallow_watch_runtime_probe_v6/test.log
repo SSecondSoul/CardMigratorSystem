@@ -1,0 +1,24 @@
+test_latest_value_guard_preserves_initial_registration_coalescing_and_nan (test_shallow_watch_runtime_v7.ShallowWatchRuntimeTests.test_latest_value_guard_preserves_initial_registration_coalescing_and_nan) ... ERROR
+test_object_watch_queue_without_primitive_equality_guard_is_not_equivalent (test_shallow_watch_runtime_v7.ShallowWatchRuntimeTests.test_object_watch_queue_without_primitive_equality_guard_is_not_equivalent) ... ok
+
+======================================================================
+ERROR: test_latest_value_guard_preserves_initial_registration_coalescing_and_nan (test_shallow_watch_runtime_v7.ShallowWatchRuntimeTests.test_latest_value_guard_preserves_initial_registration_coalescing_and_nan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_shallow_watch_runtime_v7.py", line 49, in test_latest_value_guard_preserves_initial_registration_coalescing_and_nan
+    raw=self.evaluate(True)
+        ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_shallow_watch_runtime_v7.py", line 42, in evaluate
+    return BrowserEvaluator(settings,profile(settings)).evaluate(SOURCE,target(guard),{},[
+                                                                        ^^^^^^^^^^^^^
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_shallow_watch_runtime_v7.py", line 34, in target
+    result=subprocess.run(['node','-e',builder],cwd=PROJECT/'engine',input=json.dumps({'guard':guard}),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\soul\AppData\Local\miniforge3\envs\cardmig\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '-e', 'const fs=require(\'fs\'),p=require(\'@babel/parser\'),g=require(\'@babel/generator\').default;\nconst {inspection}=require(\'./migration_pipeline/utils/source_parent_watch_semantics.cjs\');\nconst v=JSON.parse(fs.readFileSync(0,\'utf8\'));\nconst handler=p.parseExpression(\'({value(){this.assign("count",this.count+1)}})\').properties[0];\nconst init=inspection.callbacks({rows:[{field:\'value\',handler}],fields:new Set([\'value\',\'count\'])},null);\nif(v.guard){\n init.body.body.unshift(p.parse(\'const previous=[this.data.get("value")];\').program.body[0]);\n const handlers=init.body.body.find(s=>s.type===\'VariableDeclaration\'&&s.declarations.some(d=>d.id.name===\'handlers\')).declarations.find(d=>d.id.name===\'handlers\');\n handlers.init.elements[0].body.body.unshift(...p.parse(\'const current=this.data.get("value");if(!((current!==previous[0]&&(current===current||previous[0]===previous[0]))||(current!==null&&typeof current==="object")))return;previous[0]=current;\').program.body);\n}\ninit.body.body.push(p.parse(\'this.assign("value",1);\').program.body[0]);\nprocess.stdout.write(g(init).code);']' returned non-zero exit status 1.
+
+----------------------------------------------------------------------
+Ran 2 tests in 20.166s
+
+FAILED (errors=1)

@@ -1,0 +1,14 @@
+<template><section data-v-cm7f20a991a058 class="file-drop-indicator"><h2 data-v-cm7f20a991a058>上传封面</h2><div data-v-cm7f20a991a058 class="{{dragging?'drop-zone dragging':'drop-zone'}}" on-dragenter="enter" on-dragleave="leave"><strong data-v-cm7f20a991a058>{{hint}}</strong><span data-v-cm7f20a991a058 s-if="fileName">{{fileName}}</span></div><div data-v-cm7f20a991a058 class="actions"><button data-v-cm7f20a991a058 class="primary" on-click="selectDemo">选择示例文件</button><button data-v-cm7f20a991a058 on-click="clear" disabled="{{!fileName}}">清除</button></div></section></template><script>const san=require("san");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:"FileDropIndicator",dataTypes:{extensions:DataTypes.array},initData(){return {
+extensions: ["png", "jpg", "webp"],
+dragging:false,fileName:"",accepted:false}},computed:{hint(){return this.data.get("fileName")?this.data.get("accepted")?"文件可用":"格式不支持":"拖入图片文件"}},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},enter(){this.data.set("dragging",true)},leave(){this.data.set("dragging",false)},selectDemo(){this.data.set("fileName","cover.png");this.data.set("accepted",this.data.get("extensions").indexOf("png")>=0);this.fire("select",{name:"cover.png",accepted:this.data.get("accepted")})},clear(){this.data.set("fileName","");this.data.set("accepted",false)}});</script><style>
+.file-drop-indicator[data-v-cm7f20a991a058]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}
+.file-drop-indicator[data-v-cm7f20a991a058] *{box-sizing:border-box}
+.file-drop-indicator h2[data-v-cm7f20a991a058],.file-drop-indicator h3[data-v-cm7f20a991a058],.file-drop-indicator p[data-v-cm7f20a991a058]{margin-top:0}
+.file-drop-indicator button[data-v-cm7f20a991a058]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}
+.file-drop-indicator button.primary[data-v-cm7f20a991a058]{border-color:#0369a1;background:#0369a1;color:#fff}
+.file-drop-indicator button[data-v-cm7f20a991a058]:disabled{opacity:.45;cursor:not-allowed}
+.file-drop-indicator input[data-v-cm7f20a991a058],.file-drop-indicator select[data-v-cm7f20a991a058],.file-drop-indicator textarea[data-v-cm7f20a991a058]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}
+.file-drop-indicator .muted[data-v-cm7f20a991a058]{color:#71808e;font-size:12px}
+.file-drop-indicator .toolbar[data-v-cm7f20a991a058],.file-drop-indicator .actions[data-v-cm7f20a991a058]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.drop-zone[data-v-cm7f20a991a058]{display:grid;place-items:center;min-height:140px;border:2px dashed #94a3b8}.drop-zone.dragging[data-v-cm7f20a991a058]{border-color:#0369a1;background:#e0f2fe}.drop-zone span[data-v-cm7f20a991a058]{display:block}
+</style>

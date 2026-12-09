@@ -3,7 +3,22 @@ const fs=require('fs'),parser=require('@babel/parser'),t=require('@babel/types')
 const traverse=require('@babel/traverse').default,dom=require('@vue/compiler-dom');
 const {parse:parseSFC}=require('@vue/compiler-sfc');
 const {parentOf,key}=require('./inline_identifier_recovery.cjs');
-const {one,safe,method,declared,arrayPath,print,same,walk,sourceParent,entries}=require('./source_render_call_semantics.cjs');
+const {one,safe,method,declared,arrayPath,print,same:exactSame,walk,sourceParent,entries,registered}=require('./source_render_call_semantics.cjs');
+function inline(o){const n=one(o,'template')?.value;
+ if(!t.isTemplateLiteral(n)||n.expressions.length||n.quasis[0].value.raw.includes('\\'))return null;
+ const text=n.quasis[0].value.raw,errors=[];dom.parse(text,{onError:e=>errors.push(e)});
+ return errors.length?null:{text,node:n};
+}
+// A quoted own literal key and its identifier spelling denote the same key.
+// Keep computed keys, accessors, methods, spreads, order and __proto__ strict.
+const literalKeys=n=>{if(!n||typeof n!=='object')return n;if(Array.isArray(n))return n.map(literalKeys);
+ const out={...n};for(const [k,v] of Object.entries(n))if(v&&typeof v==='object'&&!['loc','extra','comments'].includes(k))out[k]=literalKeys(v);
+ if(t.isObjectExpression(out))for(const p of out.properties)if(t.isObjectProperty(p)&&!p.computed
+   &&(t.isIdentifier(p.key)||t.isStringLiteral(p.key))&&(p.key.name??p.key.value)!=='__proto__'){
+   p.key=t.stringLiteral(p.key.name??p.key.value);p.shorthand=false;
+ }return out;
+};
+const same=(a,b)=>exactSame(literalKeys(a),literalKeys(b));
 const {expandBridges}=require('./source_readonly_bridge_semantics.cjs');
 const id=s=>typeof s==='string'&&/^[A-Za-z_$][\w$]*$/.test(s)&&!['__proto__','constructor','prototype'].includes(s);
 const own=(n,name)=>t.isMemberExpression(n)&&!n.computed&&t.isThisExpression(n.object)&&(!name||t.isIdentifier(n.property,{name}));
@@ -23,11 +38,14 @@ function normalize(m,source,fields,ids,program){
  let changed=true;
  while(changed){changed=false;path.scope.crawl();
   for(const statement of path.get('body.body')){
-   const s=statement.node;if(!t.isVariableDeclaration(s,{kind:'const'})||s.declarations.length!==1)continue;
-   const d=s.declarations[0];if(!t.isIdentifier(d.id)||!t.isIdentifier(d.init)||![...ids.values()].includes(d.init.name))continue;
-   const binding=path.scope.getBinding(d.id.name);if(!binding?.constant)continue;
-   for(const reference of binding.referencePaths)reference.replaceWith(t.identifier(d.init.name));
-   statement.remove();changed=true;break;
+   if(!statement.isVariableDeclaration({kind:'const'}))continue;
+   for(const declaration of statement.get('declarations')){
+    const d=declaration.node;if(!t.isIdentifier(d.id)||!t.isIdentifier(d.init)||![...ids.values()].includes(d.init.name))continue;
+    const binding=path.scope.getBinding(d.id.name);if(!binding?.constant)continue;
+    for(const reference of binding.referencePaths)reference.replaceWith(t.identifier(d.init.name));
+    declaration.remove();if(statement.node&&!statement.node.declarations.length)statement.remove();changed=true;break;
+   }
+   if(changed)break;
   }
  }
  const expanded=source?{node:path.node,corrections:[]}:expandBridges(path.node,program);
@@ -171,13 +189,21 @@ function numericLeaf(spec){
  return !spec.children.length&&spec.node.params.every(p=>t.isIdentifier(p))&&spec.node.body.body.length
   &&t.isReturnStatement(spec.node.body.body.at(-1))&&statements(spec.node.body.body);
 }
-function run(input){
+function runScope(input,route=[]){
  const result={code:input.code,findings:[],changes:[],proofs:[],reviews:[],mapped_bindings:[],scope_conditions:[]};
  const block=/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i.exec(input.code),outer=/<template\b[^>]*>([\s\S]*?)<\/template\s*>/i.exec(input.code);
  const source=parseSFC(input.vue);if(!block||!outer||source.errors.length||!source.descriptor.script||!source.descriptor.template||source.descriptor.scriptSetup)return result;
- const script=block[1],scriptOffset=block.index+block[0].indexOf('>')+1,templateOffset=outer.index+outer[0].indexOf('>')+1;
+ const script=block[1],scriptOffset=block.index+block[0].indexOf('>')+1;
+ let templateOffset=outer.index+outer[0].indexOf('>')+1,sourceText=source.descriptor.template.content,targetText=outer[1];
  const ast=parser.parse(script,{sourceType:'unambiguous'}),srcAst=parser.parse(source.descriptor.script.content,{sourceType:'unambiguous'});
- const parent=parentOf(ast),original=sourceParent(srcAst);
+ let parent=parentOf(ast),original=sourceParent(srcAst);
+ for(const tag of route){
+  const a=registered(srcAst,original,tag,false),b=registered(ast,parent,tag,true);
+  if(!a||!b)return result;
+  original=a.object;parent=b.object;
+  const x=inline(original),y=inline(parent);if(!x||!y)return result;
+  sourceText=x.text;targetText=y.text;templateOffset=scriptOffset+y.node.start+1;
+ }
  if(!safe(parent)||!original||one(original,'mixins')||one(original,'extends')||one(parent,'mixins')||one(parent,'extends'))return result;
  let binding,shadow=false;const globals=['Date','Math','Array','Set'];
  traverse(ast,{Program(p){binding=p.scope.getBinding('san');},Scope(p){if(globals.some(n=>p.scope.hasOwnBinding(n)))shadow=true;}});
@@ -186,6 +212,23 @@ function run(input){
   ||!t.isIdentifier(binding.path.node.init.callee,{name:'require'})||binding.path.node.init.arguments.length!==1
   ||!t.isStringLiteral(binding.path.node.init.arguments[0],{value:'san'}))return result;
  for(const tree of [ast,srcAst])walk(tree,n=>{if(t.isAssignmentExpression(n)&&t.isMemberExpression(n.left)&&/^(Math\.|Date\.|Array\.prototype\.)/.test(print(n.left)))shadow=true;});
+ if(route.length){
+  // A child proof must not manufacture a native boundary over a user-supplied
+  // data store, modified constructor namespace or shadowed CommonJS loader.
+  let scope;traverse(ast,{Program(p){scope=p.scope;p.stop();}});
+  if(scope.getBinding('require')||scope.getBinding('module')||binding.kind!=='const'
+    ||one(parent,'data')||one(parent,'watch')||one(parent,'fire'))return result;
+  for(const reference of binding.referencePaths){const p=reference.parentPath;
+   if(!p.isMemberExpression()||p.node.object!==reference.node||p.node.computed
+      ||!['defineComponent','DataTypes'].includes(p.node.property.name))shadow=true;
+  }
+  traverse(ast,{AssignmentExpression(p){let n=p.node.left;while(t.isMemberExpression(n))n=n.object;
+    if(t.isIdentifier(n)&&['san','DataTypes'].includes(n.name))shadow=true;},
+   UpdateExpression(p){let n=p.node.argument;while(t.isMemberExpression(n))n=n.object;
+    if(t.isIdentifier(n)&&['san','DataTypes'].includes(n.name))shadow=true;},
+   UnaryExpression(p){if(p.node.operator!=='delete')return;let n=p.node.argument;while(t.isMemberExpression(n))n=n.object;
+    if(t.isIdentifier(n)&&['san','DataTypes'].includes(n.name))shadow=true;}});
+ }
  if(shadow)return result;
  const fields=declared(original,true),targetFields=declared(parent,false),sourceMethods=one(original,'methods')?.value;
  for(const [options,names] of [[original,fields],[parent,targetFields]]){
@@ -194,12 +237,12 @@ function run(input){
   for(const p of computed?.properties||[]){const name=key(p);if(names.has(name)||!method(computed,name)||p.params.length)return result;names.add(name);}
  }
  if(!safe(sourceMethods)||[...fields].some(f=>!id(f)||/^[_$]/.test(f)||one(sourceMethods,f)))return result;
- const used=new Set([script,source.descriptor.script.content,outer[1],source.descriptor.template.content]
+ const used=new Set([script,source.descriptor.script.content,targetText,sourceText]
   .flatMap(text=>[...text.matchAll(/[A-Za-z_$][\w$]*/g)].map(m=>m[0])));
  const fresh=prefix=>{let name=prefix;while(used.has(name))name+='_';used.add(name);return name;};
  const ids=new Map([...fields].sort().map(f=>[f,fresh('__sourceField_'+f)]));
  const parse=text=>{const errors=[];const ast=dom.parse(text,{onError:e=>errors.push(e)});return errors.length?null:{ast,text};};
- const a=parse(source.descriptor.template.content),b=parse(outer[1]);if(!a||!b)return result;
+ const a=parse(sourceText),b=parse(targetText.replace(/\{=([^{}]*?)=\}/g,'{{$1}}'));if(!a||!b)return result;
  const srcEntries=entries(a,true,true),dstEntries=entries(b,false,true),targetStyles=styles(b),graphCache=new Map(),copies=new Map(),edits=[],additions=[];
  const get=name=>{
   if(graphCache.has(name))return graphCache.get(name);
@@ -286,7 +329,7 @@ function run(input){
    const publicCall=privateCall.callee.name===name;
    privateCall.callee=t.identifier(name);privateCall.arguments=args.slice(0,call.arguments.length);
    if(!same(clone,s.node)){issue('Source render method arguments or expression changed.');continue;}
-   if(style&&publicCall){
+   if(publicCall&&(style||info.source.size===1&&spec.node.params.length===0)){
     // Recover a source public signature only for an exact lifted numeric leaf,
     // referenced once from the template and never through target script this.
     // Other methods/callers are not rewritten or inferred.
@@ -295,7 +338,7 @@ function run(input){
     let references=0;for(const item of dstEntries)walk(item.node,n=>{
      if(t.isCallExpression(n)&&t.isIdentifier(n.callee,{name}))references++;
     });
-    if(scriptReference||references!==1||[...b.text.matchAll(new RegExp('\\b'+name+'\\b','g'))].length!==1){issue('Source public numeric render signature needs review; script references or multiple render roots exist.');continue;}
+    if(scriptReference||references!==1||[...b.text.matchAll(new RegExp('\\b'+name+'\\b','g'))].length!==1){issue('Source public render signature needs review; script references or multiple render roots exist.');continue;}
     issue('Source public numeric render signature was expanded; restore it and isolate explicit dependencies in a private template method.');
     const publicNode=t.cloneNode(spec.node,true),file=tree(publicNode);
     traverse(file,{ReferencedIdentifier(p){const field=[...ids].find(([_,v])=>v===p.node.name)?.[0];
@@ -307,8 +350,8 @@ function run(input){
     edits.push({start:scriptOffset+current.start,end:scriptOffset+current.end,text:print(file.program.body[0].expression.properties[0])});
     const originalCall=d.node;
     edits.push({start:templateOffset+d.start+originalCall.callee.start,end:templateOffset+d.start+originalCall.callee.end,text:privateName});
-    result.proofs.push({binding:location,root:name,fields:spec.fields,style:{property:style.property,unit:style.unit},
-     proof:'exact_numeric_leaf_explicit_lift_recovered_source_public_signature',public_signature_restored:true});
+    result.proofs.push({binding:location,root:name,fields:spec.fields,...(style?{style:{property:style.property,unit:style.unit}}:{}),
+     proof:style?'exact_numeric_leaf_explicit_lift_recovered_source_public_signature':'exact_readonly_leaf_explicit_lift_recovered_source_public_signature',public_signature_restored:true});
     continue;
    }
    if(s.role.startsWith('directive:'))result.scope_conditions.push({path:s.path,kind:s.role.slice(10),source:print(s.node),target:print(d.node)});
@@ -317,10 +360,80 @@ function run(input){
   }
  }
  if(additions.length)edits.push({start:scriptOffset+parent.start+1,end:scriptOffset+parent.start+1,text:'\n'+additions.map(print).join(',\n')+',\n'});
+ // Native HTML className reflection is a second consumer of the same source
+ // expression. Keep a source-matched alias synchronized with a proven private
+ // render graph; never leave its old method call hiding the reactive fields.
+ // Unknown aliases, source-owned className attributes and non-HTML nodes stay
+ // untouched. This changes target code, not the dependency validator's gate.
+ const byPath=render=>{const map=new Map();const go=(n,path)=>{map.set(path,n);
+  (n.children||[]).filter(c=>c.type===1).forEach((c,i)=>go(c,path+'/'+c.tag+'['+i+']'));};
+  (render.ast.children||[]).filter(c=>c.type===1).forEach((n,i)=>go(n,'/'+n.tag+'['+i+']'));return map;};
+ const sourceNodes=byPath(a),targetNodes=byPath(b),mirrored=new Set();
+ for(const proof of result.proofs){
+  if(!proof.binding.includes('#attr:class:0@'))continue;
+  const path=proof.binding.slice('template'.length).split('#')[0],node=targetNodes.get(path),src=sourceNodes.get(path);
+  if(mirrored.has(path)||!node||!src||!require('@vue/shared').isHTMLTag(node.tag)
+      ||src.props.some(p=>p.type===6&&p.name.toLowerCase()==='classname'
+        ||p.type===7&&p.name==='bind'&&p.arg?.content?.toLowerCase()==='classname'))continue;
+  const classes=node.props.filter(p=>p.type===6&&p.name==='class'),aliases=node.props.filter(p=>p.type===6&&p.name.toLowerCase()==='classname');
+  const entry=srcEntries.filter(e=>e.valid&&e.path===path&&e.role==='attr:class:0');
+  const alias=dstEntries.filter(e=>e.valid&&e.path===path&&e.role.toLowerCase()==='attr:classname:0');
+  if(classes.length!==1||aliases.length!==1||entry.length!==1||alias.length!==1
+      ||!scopeSame(entry[0].scope,alias[0].scope)||!same(entry[0].node,restore(alias[0].node)))continue;
+  const from=classes[0].value,to=aliases[0].value;
+  if(!from||!to||!/^\s*{{[\s\S]*}}\s*$/.test(from.content)||!/^\s*{{[\s\S]*}}\s*$/.test(to.content)
+      ||from.loc.source.slice(1,-1)!==from.content||to.loc.source.slice(1,-1)!==to.content)continue;
+  const start=templateOffset+from.loc.start.offset+1,end=templateOffset+from.loc.end.offset-1;
+  let value=from.content;
+  for(const edit of edits.filter(e=>e.start>=start&&e.end<=end).sort((x,y)=>y.start-x.start))
+    value=value.slice(0,edit.start-start)+edit.text+value.slice(edit.end-start);
+  const quote=to.loc.source[0];
+  if(value===to.content||!['"',"'"].includes(quote)||value.includes(quote))continue;
+  edits.push({start:templateOffset+to.loc.start.offset+1,end:templateOffset+to.loc.end.offset-1,text:value});mirrored.add(path);
+ }
  edits.sort((a,b)=>b.start-a.start);for(let i=1;i<edits.length;i++)if(edits[i].end>edits[i-1].start)throw Error('Overlapping dependency edits');
+ // Only a matched readonly method binding may change two-way spelling to one-way.
+ // Offsets remain exact because both delimiter pairs have equal length.
+ const modeEdits=[];
+ for(const edit of edits){if(edit.start<templateOffset||edit.end>templateOffset+targetText.length)continue;
+  const at=edit.start-templateOffset,left=targetText.lastIndexOf('{=',at),right=targetText.indexOf('=}',at);
+  if(left>=0&&right>=at&&!/[{}]/.test(targetText.slice(left+2,right))){
+   modeEdits.push({start:templateOffset+left,end:templateOffset+left+2,text:'{{'},
+    {start:templateOffset+right,end:templateOffset+right+2,text:'}}'});
+  }
+ }
+ const occupied=new Set(edits.map(e=>e.start+':'+e.end));
+ for(const e of modeEdits){const k=e.start+':'+e.end;if(!occupied.has(k)){edits.push(e);occupied.add(k);}}
+ edits.sort((a,b)=>b.start-a.start);
  if(input.repair){for(const e of edits)result.code=result.code.slice(0,e.start)+e.text+result.code.slice(e.end);
   if(edits.length){parser.parse(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i.exec(result.code)[1],{sourceType:'unambiguous'});result.changes=['explicit_source_readonly_render_dependency_graph'];}}
  return result;
+}
+
+function run(input){
+ const combined=runScope(input);
+ let code=combined.code;
+ const source=parseSFC(input.vue),sourceScript=source.descriptor.script;
+ if(source.errors.length||!sourceScript)return combined;
+ const srcAst=parser.parse(sourceScript.content,{sourceType:'unambiguous'}),root=sourceParent(srcAst);
+ const queue=[[root,[]]],seen=new Set();
+ while(queue.length){
+  const [owner,route]=queue.shift();if(!safe(owner)||seen.has(owner))continue;seen.add(owner);
+  const registry=one(owner,'components')?.value;if(!safe(registry))continue;
+  for(const prop of registry.properties){
+   const tag=key(prop).replace(/([a-z0-9])([A-Z])/g,'$1-$2').toLowerCase();
+   const pair=registered(srcAst,owner,tag,false);if(!pair)continue;
+   const childRoute=[...route,tag];queue.push([pair.object,childRoute]);
+   const next=runScope({...input,code},childRoute);
+   for(const k of ['findings','proofs','reviews','mapped_bindings']){
+    combined[k].push(...next[k].map(row=>typeof row==='string'?'@parent.'+childRoute.join('.')+':'+row:
+     k==='findings'?{...row,location:'@parent.'+childRoute.join('.')+':'+row.location}:
+     {...row,component_path:'@parent.'+childRoute.join('.')}));
+   }
+   combined.changes.push(...next.changes);code=next.code;
+  }
+ }
+ return {...combined,code,changes:[...new Set(combined.changes)]};
 }
 module.exports={run};
 if(require.main===module){

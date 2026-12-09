@@ -1,0 +1,420 @@
+<template><main><button class="reset" on-click="reset">reset</button><button class="append" on-click="append">append</button><row-card record="{{record}}"/><pre id="fault-events"></pre></main></template><script>(()=>{window.__v27Channels=[];
+const record=(kind,error)=>{window.__v27Channels.push({kind,name:error?.name??'Error',message:error?.message??String(error)});const node=document.getElementById('fault-events');if(node)node.textContent=JSON.stringify(window.__v27Channels)};
+window.addEventListener('unhandledrejection',event=>record('unhandledrejection',event.reason));
+window.addEventListener('error',event=>record('error',event.error));
+const original=Storage.prototype.setItem;let remaining=1;
+Storage.prototype.setItem=function(key,value){if(remaining>0){remaining--;throw new DOMException('V27StorageFailure','QuotaExceededError')}return original.call(this,key,value)};})();
+
+
+const __sourceProfile=(function evaluateSourceProfile(component,plan){
+  const tokens=[],plain=value=>value!==null&&typeof value==='object'
+    &&(Array.isArray(value)?Object.getPrototypeOf(value)===Array.prototype:Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)
+  const box=(value,path=null)=>({value,path}),record=(path,kind='value')=>{if(path)tokens.push({path:[...path],kind})}
+  const primitive=value=>value===null||!['object','function','symbol'].includes(typeof value)
+  const queries=new Set(['includes','indexOf','join','toLowerCase','toUpperCase','trim','toString','toFixed','replace','split','padStart'])
+  function get(base,key){
+    if(!primitive(key)||['__proto__','prototype','constructor'].includes(String(key)))throw Error('profile_member_key_scope_unproven')
+    const value=base.value
+    if(plain(value)){
+      key=Array.isArray(value)&&/^(?:0|[1-9]\d*)$/.test(String(key))&&Number(key)<4294967295?Number(key):String(key)
+      const path=base.path&&base.path.concat(key)
+      const descriptor=Object.getOwnPropertyDescriptor(value,key)
+      if(descriptor&&!('value' in descriptor))throw Error('profile_accessor_scope_unproven')
+      if(!descriptor&&key in (Array.isArray(value)?Array.prototype:Object.prototype))throw Error('profile_inherited_member_scope_unproven')
+      if(Array.isArray(value)&&key==='length')record(base.path,'length');else record(path)
+      return box(descriptor?.value,path)
+    }
+    if(!primitive(value)||value===null||value===undefined)throw Error('profile_receiver_scope_unproven')
+    return box(value[key])
+  }
+  function expression(ir,locals){
+    const [op,...args]=ir
+    if(op==='literal')return box(args[0])
+    if(op==='undefined')return box(undefined)
+    if(op==='number')return box(args[0]==='NaN'?NaN:Infinity)
+    if(op==='local'){if(!locals.has(args[0]))throw Error('profile_local_scope_unproven');return locals.get(args[0])}
+    if(op==='root'){record([args[0]]);return box(component.data.get(args[0]),[args[0]])}
+    if(op==='get')return get(expression(args[0],locals),expression(args[1],locals).value)
+    if(op==='args'){
+      for(const arg of args[0])if(!primitive(expression(arg,locals).value))throw Error('profile_formatter_scalar_arguments_required')
+      return box(undefined)
+    }
+    if(op==='logical'){
+      const left=expression(args[1],locals),v=left.value
+      return args[0]==='&&'?v?expression(args[2],locals):left:args[0]==='||'?v?left:expression(args[2],locals):v==null?expression(args[2],locals):left
+    }
+    if(op==='conditional')return expression(expression(args[0],locals).value?args[1]:args[2],locals)
+    if(op==='array')return box(args[0].map(v=>expression(v,locals).value))
+    if(op==='object')return box(Object.fromEntries(args[0].map(([k,v])=>[k,expression(v,locals).value])))
+    if(op==='unary'){
+      const value=expression(args[1],locals).value
+      if(args[0]==='!')return box(!value)
+      if(!primitive(value))throw Error('profile_coercion_scope_unproven')
+      return box(args[0]==='+'?+value:args[0]==='-'?-value:args[0]==='typeof'?typeof value:undefined)
+    }
+    if(op==='binary'){
+      const a=expression(args[1],locals).value,b=expression(args[2],locals).value
+      if(['===','!=='].includes(args[0]))return box(args[0]==='==='?a===b:a!==b)
+      if(!primitive(a)||!primitive(b))throw Error('profile_coercion_scope_unproven')
+      const f={'+':()=>a+b,'-':()=>a-b,'*':()=>a*b,'/':()=>a/b,'%':()=>a%b,'**':()=>a**b,
+        '==':()=>a==b,'!=':()=>a!=b,'<':()=>a<b,'<=':()=>a<=b,'>':()=>a>b,'>=':()=>a>=b}[args[0]]
+      if(!f)throw Error('profile_operator_scope_unproven');return box(f())
+    }
+    if(op==='template'){
+      const values=args[1].map(v=>expression(v,locals).value)
+      if(values.some(v=>!primitive(v)))throw Error('profile_coercion_scope_unproven')
+      return box(args[0].map((s,i)=>s+(i<values.length?String(values[i]):'')).join(''))
+    }
+    if(op==='native'||op==='math'){
+      const values=args[1].map(v=>expression(v,locals).value)
+      if(values.some(v=>!primitive(v)))throw Error('profile_native_argument_scope_unproven')
+      return box(op==='native'?({Number,String,Boolean}[args[0]])(...values):Math[args[0]](...values))
+    }
+    if(op==='query'){
+      const base=expression(args[0],locals),method=args[1],values=args[2].map(v=>expression(v,locals).value)
+      if(!queries.has(method))throw Error('profile_query_scope_unproven')
+      if(Array.isArray(base.value)&&plain(base.value)&&['includes','indexOf','join'].includes(method)){
+        if(method==='join'&&base.value.some(value=>!primitive(value)))throw Error('profile_query_element_scope_unproven')
+        record(base.path,'iterate');return box(Reflect.apply(Array.prototype[method],base.value,values))
+      }
+      if(!primitive(base.value)||base.value==null||values.some(v=>!primitive(v)))throw Error('profile_query_receiver_scope_unproven')
+      const proto=typeof base.value==='string'?String.prototype:typeof base.value==='number'?Number.prototype:Boolean.prototype
+      if(typeof proto[method]!=='function')throw Error('profile_query_receiver_scope_unproven')
+      return box(Reflect.apply(proto[method],base.value,values))
+    }
+    throw Error('profile_ir_scope_unproven')
+  }
+  function run(rows,locals){
+    for(const row of rows){
+      if(row[0]==='read'||row[0]==='display'){
+        const value=expression(row[1],locals).value
+        if(row[0]==='display'&&value!==null&&typeof value==='object')throw Error('profile_object_display_contract_required')
+      }else if(row[0]==='branches'){
+        for(const [test,body]of row[1])if(test===null||expression(test,locals).value){run(body,locals);break}
+      }else if(row[0]==='for'){
+        const input=expression(row[1],locals),value=input.value
+        if(value===null||value===undefined)continue
+        if(Array.isArray(value)&&plain(value)){
+          record(input.path,'iterate')
+          for(let index=0;index<value.length;index++){
+            const descriptor=Object.getOwnPropertyDescriptor(value,index)
+            if(descriptor&&!('value' in descriptor))throw Error('profile_array_accessor_scope_unproven')
+            const inner=new Map(locals);inner.set(row[2],box(descriptor?.value,input.path&&input.path.concat(index)))
+            if(row[3])inner.set(row[3],box(index));run(row[4],inner)
+          }
+        }else if(Number.isInteger(value)&&value>=0&&value<=10000){
+          for(let index=0;index<value;index++){const inner=new Map(locals);inner.set(row[2],box(index+1));if(row[3])inner.set(row[3],box(index));run(row[4],inner)}
+        }else throw Error('profile_loop_input_contract_required')
+      }else throw Error('profile_statement_scope_unproven')
+    }
+  }
+  run(plan,new Map())
+  return [...new Map(tokens.map(token=>[JSON.stringify([token.kind,token.path]),token])).values()]
+}),__makeSemanticTransport=(function createSemanticNoticeTransport(makeRecords,makeNotice){
+  const semantics=new WeakMap()
+  const semanticOf=change=>semantics.get(change)??change
+  function records(){
+    const base=makeRecords();let operation=null
+    const run=(delta,fn)=>{const saved=operation;operation=delta;try{return fn()}finally{operation=saved}}
+    return {
+      register(component,fields,notify){return base.register(component,fields,change=>{
+        if(!operation)throw Error('source_mutation_semantics_required')
+        semantics.set(change,{...operation,expr:change.expr,option:change.option})
+        notify(change)
+      })},
+      set(record,key,value){
+        const descriptor=Object.getOwnPropertyDescriptor(record,key)
+        // Do not evaluate a getter in order to describe a rejected mutation.
+        const previous=descriptor&&'value'in descriptor?descriptor.value:undefined
+        return run({type:1,value,oldValue:previous},()=>base.set(record,key,value))
+      },
+      push(array,...values){
+        const index=array.length
+        return run({type:2,index,deleteCount:0,value:[],insertions:values},()=>base.push(array,...values))
+      },
+      splice(array,...args){
+        if(args.slice(0,2).some(v=>v!==null&&!['number','string','undefined','boolean'].includes(typeof v)))
+          throw Error('source_semantic_splice_indexes_required')
+        const length=array.length,number=args.length?Number(args[0]):0,
+          integer=Number.isNaN(number)?0:Math.trunc(number),index=integer<0?Math.max(length+integer,0):Math.min(integer,length),
+          count=args.length===0?0:args.length===1?length-index:Math.min(Math.max(Number(args[1])||0,0),length-index),
+          deleted=Array.prototype.slice.call(array,index,index+count)
+        return run({type:2,index,deleteCount:deleted.length,value:deleted,insertions:args.slice(2)},()=>base.splice(array,...args))
+      },
+      dispose(){base.dispose()},
+    }
+  }
+  function notice(component,plan){
+    let current=null
+    const forwarded={data:{get:expr=>component.data.get(expr),fire:change=>{
+      if(!current)throw Error('source_notice_semantics_required')
+      semantics.set(change,current)
+      return component.data.fire(change)
+    }}}
+    const route=makeNotice(forwarded,plan)
+    return change=>{const saved=current;current=semanticOf(change);try{return route(change)}finally{current=saved}}
+  }
+  return {records,notice,semanticOf,production_admission:false}
+}),__makeOwnerNotice=(function createOwnerNotice(component,plan){
+  if(!plan?.eligible||plan.conflicts?.length)throw Error('owner_notice_route_not_proven');
+  return change=>{
+    if(change.type!==2)return component.data.fire(change);
+    const actual=change.expr.paths.map(p=>p.value),ownsLoop=plan.loops.some(row=>row.path.length===actual.length&&row.path.every((part,i)=>part==='*'||Object.is(part,actual[i])));
+    component.data.fire(ownsLoop?change:{...change,type:1,value:component.data.get(change.expr)});
+  };
+});const __makeSemanticGroup=(function createDeferredRenderGroup(resolveSemantic=change=>change){
+  const ghost={type:4,paths:[{type:1,value:'__sourceCommittedDependency_v78'}]},owners=new Set(),queue=[],buffer=[],replay=new WeakMap()
+  let alive=true,nextOwner=0,waiting=false,flushing=false,cursor=0
+  const reset=()=>{for(const row of queue)row.pending=false;queue.length=0;cursor=0;waiting=false;flushing=false}
+  const prefix=(a,b)=>a.length<=b.length&&a.every((part,i)=>Object.is(part,b[i]))
+  const subscriptions=owner=>{
+    const values=owner.readDependencies()
+    if(!Array.isArray(values)||values.some(v=>!v||!Array.isArray(v.path)||!v.path.length
+      ||!['value','iterate','length'].includes(v.kind)||v.path.some(p=>!['string','number'].includes(typeof p))))
+      throw Error('committed_typed_source_dependencies_required')
+    return values.map(v=>({path:[...v.path],kind:v.kind}))
+  }
+  const relevant=(dependency,change)=>{
+    const path=change.expr.paths.map(p=>p.value),read=dependency.path
+    if(change.type===2){
+      if(dependency.kind==='value')return false
+      if(!prefix(path,read))return false
+      return dependency.kind==='iterate'||change.insertions.length!==change.deleteCount
+    }
+    if(change.type!==1)return false
+    if(prefix(path,read))return true
+    // SET of an array item invalidates array iteration, not array identity.
+    return dependency.kind==='iterate'&&path.length===read.length+1&&prefix(read,path)&&typeof path.at(-1)==='number'
+  }
+  const publish=()=>{
+    const dirty=new Set([...owners].filter(owner=>owner.renderRequested))
+    for(const owner of dirty)owner.renderRequested=false
+    for(const owner of dirty)if(owner.alive&&owner.refreshView)owner.refreshView()
+    const changes=[]
+    for(let index=0;index<buffer.length;){
+      if(!buffer[index].owner.alive||dirty.has(buffer[index].owner))changes.push(...buffer.splice(index,1))
+      else index++
+    }
+    const compact=[]
+    const pathOf=row=>row.change.expr.paths.map(p=>p.value)
+    for(const saved of changes){
+      const path=pathOf(saved)
+      if(compact.some(old=>old.owner===saved.owner&&old.change.type===1&&prefix(pathOf(old),path)))continue
+      if(saved.change.type===1)for(let i=compact.length-1;i>=0;i--)
+        if(compact[i].owner===saved.owner&&prefix(path,pathOf(compact[i])))compact.splice(i,1)
+      compact.push(saved)
+    }
+    for(const saved of compact)if(saved.owner.alive){
+      const current=saved.change.type===1?{...saved.change,value:saved.owner.component.data.get(saved.change.expr)}:saved.change
+      const change={...current,expr:ghost};replay.set(change,saved.change.expr);saved.owner.component.data.fire(change)
+    }
+    for(const owner of dirty)if(owner.alive)owner.dependencies=subscriptions(owner)
+  }
+  const flush=()=>{
+    if(!alive){reset();buffer.length=0;return}
+    let success=false;flushing=true
+    try{
+      for(cursor=0;cursor<queue.length;cursor++){
+        const row=queue[cursor];row.pending=false
+        if(!row.owner.alive)continue
+        const component=row.owner.component,value=component.data.get(row.field)
+        if(row.deep||!Object.is(value,row.previous)){
+          const previous=row.previous;row.previous=value;row.run.call(component,value,previous)
+        }
+      }
+      success=alive
+    }finally{reset();if(success)publish();else for(const owner of owners)owner.renderRequested=false}
+  }
+  const enqueue=row=>{
+    if(row.pending)return;row.pending=true
+    let index=queue.length;const floor=flushing?cursor+1:0
+    while(index>floor&&queue[index-1].owner.id>row.owner.id)index--
+    queue.splice(index,0,row)
+  }
+  const schedule=()=>{if(!waiting){waiting=true;Promise.resolve().then(flush)}}
+  const register=(component,watchers,refreshView=null,readDependencies=null)=>{
+    if(typeof readDependencies!=='function')throw Error('committed_typed_source_dependencies_required')
+    const owner={component,id:nextOwner++,alive:true,rows:[],refreshView,renderRequested:false,readDependencies}
+    owner.dependencies=subscriptions(owner)
+    owner.rows=watchers.map(row=>({...row,owner,pending:false,previous:component.data.get(row.field)}))
+    const observe=change=>{
+      if(!alive||!owner.alive)return
+      if(replay.has(change)){change.expr=replay.get(change);replay.delete(change);return}
+      const original={...change,expr:change.expr}
+      const semantic=resolveSemantic(change)
+      if(owner.dependencies.some(dep=>relevant(dep,semantic))){buffer.push({owner,change:original});owner.renderRequested=true}
+      for(const row of owner.rows)if(row.field===semantic.expr.paths[0].value)enqueue(row)
+      change.expr=ghost;schedule()
+    }
+    component.data.listen(observe);owners.add(owner)
+    const dispose=()=>{owner.alive=false;owners.delete(owner);component.data.unlisten(observe)
+      for(let index=buffer.length-1;index>=0;index--)if(buffer[index].owner===owner)buffer.splice(index,1)}
+    owner.dispose=dispose;return {id:owner.id,dispose}
+  }
+  return {register,dispose(){alive=false;reset();buffer.length=0;for(const owner of [...owners])owner.dispose()}}
+});const san=require('san'),__makeGroup=(function createDeferredRenderGroup(){
+  const ghost={type:4,paths:[{type:1,value:'__sourceCommittedDependency_v78'}]},owners=new Set(),queue=[],buffer=[],replay=new WeakMap()
+  let alive=true,nextOwner=0,waiting=false,flushing=false,cursor=0
+  const reset=()=>{for(const row of queue)row.pending=false;queue.length=0;cursor=0;waiting=false;flushing=false}
+  const prefix=(a,b)=>a.length<=b.length&&a.every((part,i)=>Object.is(part,b[i]))
+  const subscriptions=owner=>{
+    const values=owner.readDependencies()
+    if(!Array.isArray(values)||values.some(v=>!v||!Array.isArray(v.path)||!v.path.length
+      ||!['value','iterate','length'].includes(v.kind)||v.path.some(p=>!['string','number'].includes(typeof p))))
+      throw Error('committed_typed_source_dependencies_required')
+    return values.map(v=>({path:[...v.path],kind:v.kind}))
+  }
+  const relevant=(dependency,change)=>{
+    const path=change.expr.paths.map(p=>p.value),read=dependency.path
+    if(change.type===2){
+      if(dependency.kind==='value')return false
+      if(!prefix(path,read))return false
+      return dependency.kind==='iterate'||change.insertions.length!==change.deleteCount
+    }
+    if(change.type!==1)return false
+    if(prefix(path,read))return true
+    // SET of an array item invalidates array iteration, not array identity.
+    return dependency.kind==='iterate'&&path.length===read.length+1&&prefix(read,path)&&typeof path.at(-1)==='number'
+  }
+  const publish=()=>{
+    const dirty=new Set([...owners].filter(owner=>owner.renderRequested))
+    for(const owner of dirty)owner.renderRequested=false
+    for(const owner of dirty)if(owner.alive&&owner.refreshView)owner.refreshView()
+    const changes=[]
+    for(let index=0;index<buffer.length;){
+      if(!buffer[index].owner.alive||dirty.has(buffer[index].owner))changes.push(...buffer.splice(index,1))
+      else index++
+    }
+    const compact=[]
+    const pathOf=row=>row.change.expr.paths.map(p=>p.value)
+    for(const saved of changes){
+      const path=pathOf(saved)
+      if(compact.some(old=>old.owner===saved.owner&&old.change.type===1&&prefix(pathOf(old),path)))continue
+      if(saved.change.type===1)for(let i=compact.length-1;i>=0;i--)
+        if(compact[i].owner===saved.owner&&prefix(path,pathOf(compact[i])))compact.splice(i,1)
+      compact.push(saved)
+    }
+    for(const saved of compact)if(saved.owner.alive){
+      const current=saved.change.type===1?{...saved.change,value:saved.owner.component.data.get(saved.change.expr)}:saved.change
+      const change={...current,expr:ghost};replay.set(change,saved.change.expr);saved.owner.component.data.fire(change)
+    }
+    for(const owner of dirty)if(owner.alive)owner.dependencies=subscriptions(owner)
+  }
+  const flush=()=>{
+    if(!alive){reset();buffer.length=0;return}
+    let success=false;flushing=true
+    try{
+      for(cursor=0;cursor<queue.length;cursor++){
+        const row=queue[cursor];row.pending=false
+        if(!row.owner.alive)continue
+        const component=row.owner.component,value=component.data.get(row.field)
+        if(row.deep||!Object.is(value,row.previous)){
+          const previous=row.previous;row.previous=value;row.run.call(component,value,previous)
+        }
+      }
+      success=alive
+    }finally{reset();if(success)publish();else for(const owner of owners)owner.renderRequested=false}
+  }
+  const enqueue=row=>{
+    if(row.pending)return;row.pending=true
+    let index=queue.length;const floor=flushing?cursor+1:0
+    while(index>floor&&queue[index-1].owner.id>row.owner.id)index--
+    queue.splice(index,0,row)
+  }
+  const schedule=()=>{if(!waiting){waiting=true;Promise.resolve().then(flush)}}
+  const register=(component,watchers,refreshView=null,readDependencies=null)=>{
+    if(typeof readDependencies!=='function')throw Error('committed_typed_source_dependencies_required')
+    const owner={component,id:nextOwner++,alive:true,rows:[],refreshView,renderRequested:false,readDependencies}
+    owner.dependencies=subscriptions(owner)
+    owner.rows=watchers.map(row=>({...row,owner,pending:false,previous:component.data.get(row.field)}))
+    const observe=change=>{
+      if(!alive||!owner.alive)return
+      if(replay.has(change)){change.expr=replay.get(change);replay.delete(change);return}
+      const original={...change,expr:change.expr}
+      if(owner.dependencies.some(dep=>relevant(dep,original))){buffer.push({owner,change:original});owner.renderRequested=true}
+      for(const row of owner.rows)if(row.field===original.expr.paths[0].value)enqueue(row)
+      change.expr=ghost;schedule()
+    }
+    component.data.listen(observe);owners.add(owner)
+    const dispose=()=>{owner.alive=false;owners.delete(owner);component.data.unlisten(observe)
+      for(let index=buffer.length-1;index>=0;index--)if(buffer[index].owner===owner)buffer.splice(index,1)}
+    owner.dispose=dispose;return {id:owner.id,dispose}
+  }
+  return {register,dispose(){alive=false;reset();buffer.length=0;for(const owner of [...owners])owner.dispose()}}
+}),__makeRecords=(function createOwnedRecordNotices(){
+  const owners=new Set(),push=Array.prototype.push,splice=Array.prototype.splice
+  const forbidden=new Set(['__proto__','prototype','constructor'])
+  const ordinary=value=>value!==null&&typeof value==='object'
+    &&(Array.isArray(value)||Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)
+  const key=value=>typeof value==='string'&&!forbidden.has(value)
+  function paths(root,wanted,prefix,visit,ancestors=new Set()){
+    if(root===wanted){visit(prefix);return}
+    if(!ordinary(root)||ancestors.has(root))return
+    const next=new Set(ancestors);next.add(root)
+    for(const name of Object.keys(root)){
+      const property=Object.getOwnPropertyDescriptor(root,name)
+      if(!property||!('value' in property))throw Error('owned_record_accessor_scope_unsupported')
+      const part=Array.isArray(root)&&/^(?:0|[1-9]\d*)$/.test(name)&&Number(name)<4294967295?Number(name):name
+      if(typeof part==='string'&&forbidden.has(part))continue
+      paths(property.value,wanted,prefix.concat(part),visit,next)
+    }
+  }
+  const expression=parts=>({type:4,paths:parts.map(value=>({type:typeof value==='number'?2:1,value}))})
+  function markSet(owner,path,value){
+    if(value===null||typeof value!=='object')return;
+    owner.pendingSets.push(path);
+    if(!owner.clearPending){owner.clearPending=true;Promise.resolve().then(()=>{owner.pendingSets.length=0;owner.clearPending=false})}
+  }
+  function publish(wanted,relative,delta){
+    for(const owner of [...owners])if(owner.alive)for(const field of owner.fields){
+      paths(owner.component.data.get(field),wanted,[field],prefix=>{
+        const path=prefix.concat(relative);let notice=delta;
+        if(delta.type===2&&owner.pendingSets.some(set=>set.length<=path.length&&set.every((part,i)=>Object.is(part,path[i])))){
+          // A just-assigned array already appears in a queued SET by reference.
+          // Replaying its subsequent splice would insert the same item twice.
+          notice={type:1,value:wanted};
+        }
+        if(notice.type===1)markSet(owner,path,notice.value);
+        if(owner.alive)owner.notify({...notice,expr:expression(path),option:{force:true}})
+      })
+    }
+  }
+  function register(component,fields,notify){
+    if(!component?.data||!Array.isArray(fields)||fields.some(name=>!key(name))||new Set(fields).size!==fields.length||typeof notify!=='function')
+      throw Error('owned_record_registration_requires_source_fields_and_explicit_notifier')
+    const owner={component,fields:[...fields],notify,alive:true,pendingSets:[],clearPending:false};owners.add(owner)
+    return ()=>{owner.alive=false;owners.delete(owner)}
+  }
+  function set(record,name,value){
+    if(!ordinary(record)||Array.isArray(record)||!key(name))throw Error('owned_record_set_scope_unsupported')
+    const descriptor=Object.getOwnPropertyDescriptor(record,name)
+    if(descriptor&&(!('value' in descriptor)||!descriptor.writable)||!descriptor&&!Object.isExtensible(record))
+      throw Error('owned_record_set_requires_mutable_ordinary_property')
+    const previous=record[name];record[name]=value
+    if(!Object.is(previous,value))publish(record,[name],{type:1,value,oldValue:previous})
+    return value
+  }
+  function append(array,...values){
+    if(!Array.isArray(array)||Object.getPrototypeOf(array)!==Array.prototype)throw Error('owned_record_array_scope_unsupported')
+    const index=array.length,result=Reflect.apply(push,array,values)
+    if(values.length)publish(array,[],{type:2,index,deleteCount:0,value:[],insertions:values})
+    return result
+  }
+  function remove(array,...args){
+    if(!Array.isArray(array)||Object.getPrototypeOf(array)!==Array.prototype
+      ||args.slice(0,2).some(v=>v!==null&&!['number','string','undefined','boolean'].includes(typeof v)))
+      throw Error('owned_record_splice_requires_ordinary_array_and_primitive_indexes')
+    const length=array.length,number=args.length?Number(args[0]):0,
+      integer=Number.isNaN(number)?0:Math.trunc(number),index=integer<0?Math.max(length+integer,0):Math.min(integer,length),
+      result=Reflect.apply(splice,array,args),insertions=args.slice(2)
+    if(result.length||insertions.length)publish(array,[],{type:2,index,deleteCount:result.length,value:result,insertions})
+    return result
+  }
+  return {register,set,push:append,splice:remove,dispose(){for(const owner of owners)owner.alive=false;owners.clear()}}
+});
+const Row=san.defineComponent({dataTypes:{record:san.DataTypes.any},inited(){this.dispatch('__register',this)},disposed(){this.__viewOff.dispose();this.__recordOff()},template:`<section><p>{{record.notes?record.notes.length:0}}</p></section>`});
+module.exports=san.defineComponent({components:{'row-card':Row},initData(){const record={id:1,notes:[]};return {record,rows:[record]}},
+inited(){this.__transport=__makeSemanticTransport(__makeRecords,__makeOwnerNotice);this.__group=__makeSemanticGroup(change=>this.__transport.semanticOf(change));this.__records=this.__transport.records();this.__viewOff=this.__group.register(this,[{field:'rows',deep:true,run:()=>localStorage.setItem('v75','x')}],null,()=>__sourceProfile(this,[["read", ["root", "record"]]]));this.__recordOff=this.__records.register(this,['record','rows'],this.__transport.notice(this,{eligible:true,conflicts:[],loops:[]}))},
+messages:{__register(event){const child=event.value;child.__viewOff=this.__group.register(child,[],null,()=>__sourceProfile(child,[["display", ["conditional", ["get", ["root", "record"], ["literal", "notes"]], ["get", ["get", ["root", "record"], ["literal", "notes"]], ["literal", "length"]], ["literal", 0]]]]));child.__recordOff=this.__records.register(child,['record'],this.__transport.notice(child,{eligible:true,conflicts:[],loops:[]}))}},
+disposed(){this.__recordOff();this.__viewOff.dispose();this.__records.dispose();this.__group.dispose()},
+reset(){this.__records.set(this.data.get('record'),'notes',['reset'])},append(){const record=this.data.get('record');this.__records.set(record,'notes',record.notes||[]);this.__records.push(record.notes,'one')}})</script>

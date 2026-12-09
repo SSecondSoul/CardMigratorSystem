@@ -10,6 +10,8 @@ export function inlineInitialStateEdits(source, code, require) {
   const ordinary=s=>typeof s==='string'&&/^[A-Za-z_][\w]*$/.test(s)&&!reserved.has(s)
   const literal=n=>t.isNullLiteral(n)||t.isStringLiteral(n)||t.isBooleanLiteral(n)
     ||t.isNumericLiteral(n)&&Number.isFinite(n.value)
+    ||t.isUnaryExpression(n,{operator:'!'})&&(t.isNumericLiteral(n.argument)&&Number.isFinite(n.argument.value)
+      ||t.isBooleanLiteral(n.argument)||t.isStringLiteral(n.argument)||t.isNullLiteral(n.argument))
     ||t.isUnaryExpression(n,{operator:'-'})&&t.isNumericLiteral(n.argument)&&Number.isFinite(n.argument.value)
     ||t.isArrayExpression(n)&&n.elements.every(e=>e&&literal(e))
     ||safe(n)&&n.properties.every(p=>t.isObjectProperty(p)&&ordinary(key(p))&&literal(p.value))
@@ -35,7 +37,11 @@ export function inlineInitialStateEdits(source, code, require) {
     &&t.isMemberExpression(n.callee)&&!n.callee.computed&&t.isIdentifier(n.callee.property,{name:'get'})
     &&t.isMemberExpression(n.callee.object)&&!n.callee.object.computed&&t.isThisExpression(n.callee.object.object)
     &&t.isIdentifier(n.callee.object.property,{name:'data'})
-  const copyPlaceholder=(n,name)=>t.isNullLiteral(n)||t.isObjectExpression(n)&&!n.properties.length||propRead(n,name)
+  // A recursively inert plain-object default is still only a placeholder for
+  // Source data(){ return {draft:{...this.prop}} }.  Keep all eager-hook,
+  // watcher, computed and namespace guards below: never discard an effectful
+  // initializer or turn the Source's one-time shallow copy into a live watch.
+  const copyPlaceholder=(n,name)=>safe(n)&&literal(n)||t.isNullLiteral(n)||t.isObjectExpression(n)&&!n.properties.length||propRead(n,name)
     ||t.isObjectExpression(n)&&n.properties.length===1&&t.isSpreadElement(n.properties[0])&&propRead(n.properties[0].argument,name)
   try {
     const a=parse(source).descriptor,b=parse(code).descriptor
@@ -103,7 +109,12 @@ export function inlineInitialStateEdits(source, code, require) {
               rule:'source_registered_child_shallow_prop_initialization_v1'})
           continue
         }
-        if(actual&&!actual.object.properties.every(p=>t.isObjectProperty(p)&&ordinary(key(p))&&literal(p.value)))continue
+        // Declared props are data-store keys, not public-instance overrides.
+        // Preserve their inert literal bootstrap while restoring missing state.
+        const storeLiteral=p=>t.isObjectProperty(p)&&!p.computed&&typeof key(p)==='string'
+          &&/^[A-Za-z_][\w]*$/.test(key(p))&&!['__proto__','prototype','constructor'].includes(key(p))
+          &&(ordinary(key(p))||props.includes(key(p))&&types.includes(key(p)))&&literal(p.value)
+        if(actual&&!actual.object.properties.every(storeLiteral))continue
         const missing=data.object.properties.filter(p=>!actual||!one(actual.object,key(p)))
         if(!missing.length)continue
         let start,end,replacement

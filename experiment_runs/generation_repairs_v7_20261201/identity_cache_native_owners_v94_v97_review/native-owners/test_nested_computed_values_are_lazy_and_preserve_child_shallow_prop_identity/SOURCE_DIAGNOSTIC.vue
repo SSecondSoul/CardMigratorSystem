@@ -1,0 +1,3 @@
+<template><main><button class="two" @click="two">two</button><button class="one" @click="one">one</button><row-view :items="summary"/></main></template><script>
+const Row={props:{items:Array},data(){return {changes:0}},watch:{items(){this.changes++}},template:`<section>{{items[0]}}|{{changes}}</section>`};
+module.exports={components:{'row-view':Row},data(){return {count:0}},computed:{parity(){return this.count%2},summary(){return [this.parity]},unused(){return undefined.bad}},methods:{two(){this.count+=2},one(){this.count++}}}</script>

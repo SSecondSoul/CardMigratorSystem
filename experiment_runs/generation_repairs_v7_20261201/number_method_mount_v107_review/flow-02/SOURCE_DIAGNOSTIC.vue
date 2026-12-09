@@ -1,0 +1,1 @@
+<template><main><input class="number" type="number" v-model="amount"><input class="text" type="text" v-model="amount"><button class="business" @click="business">set text</button><p>{{describe(amount)}}</p></main></template><script>module.exports={data(){return {amount:0}},methods:{business(){this.amount="17"},describe(value){return typeof value+":"+String(value)}}}</script>

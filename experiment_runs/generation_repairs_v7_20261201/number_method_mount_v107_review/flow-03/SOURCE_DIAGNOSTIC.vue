@@ -1,0 +1,1 @@
+<template><input class="number" type="number" v-model="amount"></template><script>module.exports={data(){return {amount:0}},watch:{amount(value){console.warn("MODEL_TYPE:"+typeof value)}},methods:{reset(){this.amount=0}}}</script>

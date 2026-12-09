@@ -1,0 +1,24 @@
+test_conflicting_value_unknown_loop_or_custom_native_tag_is_not_overwritten (test_missing_loop_select_binding_v7.MissingLoopSelectBindingTests.test_conflicting_value_unknown_loop_or_custom_native_tag_is_not_overwritten) ... ok
+test_only_missing_source_member_value_is_added_without_two_way_binding (test_missing_loop_select_binding_v7.MissingLoopSelectBindingTests.test_only_missing_source_member_value_is_added_without_two_way_binding) ... FAIL
+test_real_browser_initial_selection_and_source_state_updates_match (test_missing_loop_select_binding_v7.MissingLoopSelectBindingTests.test_real_browser_initial_selection_and_source_state_updates_match) ... FAIL
+
+======================================================================
+FAIL: test_only_missing_source_member_value_is_added_without_two_way_binding (test_missing_loop_select_binding_v7.MissingLoopSelectBindingTests.test_only_missing_source_member_value_is_added_without_two_way_binding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_missing_loop_select_binding_v7.py", line 20, in test_only_missing_source_member_value_is_added_without_two_way_binding
+    self.assertIn('source_owned_missing_native_select_value_v7',str(r['changes']))
+AssertionError: 'source_owned_missing_native_select_value_v7' not found in '[]'
+
+======================================================================
+FAIL: test_real_browser_initial_selection_and_source_state_updates_match (test_missing_loop_select_binding_v7.MissingLoopSelectBindingTests.test_real_browser_initial_selection_and_source_state_updates_match)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_missing_loop_select_binding_v7.py", line 35, in test_real_browser_initial_selection_and_source_state_updates_match
+    self.assertIn('value="{{row.mode}}"',r['code'])
+AssertionError: 'value="{{row.mode}}"' not found in '<template><main><div s-for="row in rows trackby row.id"><select on-change="choose(row.id,$event)"><option s-for="choice in choices trackby choice" value="{{choice}}">{{choice}}</option></select></div><button on-click="reset">reset</button></main></template><script>const san=require(\'san\');module.exports=san.defineComponent({initData(){return {rows:[{id:1,mode:\'trim\'},{id:2,mode:\'upper\'}],choices:[\'none\',\'trim\',\'upper\']}},choose(id,event){this.data.set(\'rows\',this.data.get(\'rows\').map(row=>row.id===id?Object.assign({},row,{mode:event.target.value}):row))},reset(){this.data.set(\'rows\',this.data.get(\'rows\').map(row=>Object.assign({},row,{mode:\'none\'})))}})</script>'
+
+----------------------------------------------------------------------
+Ran 3 tests in 8.424s
+
+FAILED (failures=2)

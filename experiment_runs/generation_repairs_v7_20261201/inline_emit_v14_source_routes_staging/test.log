@@ -1,0 +1,25 @@
+test_browser_select_checkbox_recheck_and_string_type_match_source (test_inline_emit_routes_staging_v14.InlineEmitRouteStagingTests.test_browser_select_checkbox_recheck_and_string_type_match_source) ... ok
+test_effects_additional_callers_and_unproven_routes_refuse (test_inline_emit_routes_staging_v14.InlineEmitRouteStagingTests.test_effects_additional_callers_and_unproven_routes_refuse) ... ok
+test_real_settings_route_is_source_derived_not_component_named (test_inline_emit_routes_staging_v14.InlineEmitRouteStagingTests.test_real_settings_route_is_source_derived_not_component_named) ... FAIL
+test_routes_pack_using_source_parent_formals_and_remove_only_unused_private_helper (test_inline_emit_routes_staging_v14.InlineEmitRouteStagingTests.test_routes_pack_using_source_parent_formals_and_remove_only_unused_private_helper) ... FAIL
+
+======================================================================
+FAIL: test_real_settings_route_is_source_derived_not_component_named (test_inline_emit_routes_staging_v14.InlineEmitRouteStagingTests.test_real_settings_route_is_source_derived_not_component_named)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_inline_emit_routes_staging_v14.py", line 76, in test_real_settings_route_is_source_derived_not_component_named
+    self.assertTrue(r['edits'])
+AssertionError: [] is not true
+
+======================================================================
+FAIL: test_routes_pack_using_source_parent_formals_and_remove_only_unused_private_helper (test_inline_emit_routes_staging_v14.InlineEmitRouteStagingTests.test_routes_pack_using_source_parent_formals_and_remove_only_unused_private_helper)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_inline_emit_routes_staging_v14.py", line 37, in test_routes_pack_using_source_parent_formals_and_remove_only_unused_private_helper
+    self.assertIn('this.fire("update",{property:"view",next:event.target.value})',r['code'])
+AssertionError: 'this.fire("update",{property:"view",next:event.target.value})' not found in '<template><main><options-view settings="{{settings}}" on-update="update($event.property,$event.next)"/><b>{{settings.view}}/{{settings.enabled}}/{{delayType}}</b></main></template><script>\nconst san=require(\'san\');const OptionsView=san.defineComponent({dataTypes:{settings:san.DataTypes.any},template:`<section><select value="{{settings.view}}" on-change="__sourceInlineEmit($event)"><option value="list">list</option><option value="board">board</option></select><input type="checkbox" checked="{{settings.enabled}}" on-change="__sourceInlineEmit1($event)"><select value="{{settings.delay}}" on-change="__sourceInlineEmit2($event)"><option value="30">30</option><option value="60">60</option></select></section>`,__sourceInlineEmit(event){this.fire("update",{property:\'view\',next:event.target.value});},__sourceInlineEmit1(event){this.fire("update",{property:\'enabled\',next:event.target.checked});},__sourceInlineEmit2(event){this.fire("update",{property:\'delay\',next:event.target.value});}});\nmodule.exports=san.defineComponent({components:{\'options-view\':OptionsView},initData(){return {settings:{view:\'list\',enabled:true,delay:30}}},computed:{delayType(){return typeof this.data.get(\'settings.delay\')}},update(property,next){this.data.set(\'settings.\'+property,next)}})</script>'
+
+----------------------------------------------------------------------
+Ran 4 tests in 18.335s
+
+FAILED (failures=2)

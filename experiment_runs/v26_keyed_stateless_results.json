@@ -1,0 +1,88 @@
+{
+  "schema_version": "development-proposal-v26",
+  "production_admission": false,
+  "production_core_modified": false,
+  "database_access": false,
+  "actual_model_calls": 0,
+  "command": "migration_system/.venv/Scripts/python.exe experiment_runs/v26_keyed_stateless_test.py",
+  "latest_terminal_result": {
+    "exit_code": 0,
+    "tests_run": 6,
+    "failures": 0,
+    "errors": 0,
+    "elapsed_seconds": 42.158
+  },
+  "scope": {
+    "purpose": "Restore a source-owned custom-component loop misplaced on its static single-child wrapper, only after proving a closed stateless child pair.",
+    "source_contract": "Source-internal ordinary JSON data and configured rendered DOM observations; not arbitrary external public-instance or DOM-identity equivalence.",
+    "not_a_general_key_adapter": true,
+    "source_required_no_data_or_hooks_or_watch": true,
+    "target_initData_only_literal_prop_defaults": true,
+    "pure_closed_getters_and_methods": true,
+    "native_namespace_escape_or_rebinding_refused": true,
+    "refs_or_DOM_instance_escape_refused": true,
+    "inputs_focusable_contenteditable_draggable_custom_children_refused": true,
+    "matching_scrollable_or_animated_CSS_refused": true,
+    "unknown_class_universe_with_potential_stateful_CSS_refused": true,
+    "whole_component_compiler": false,
+    "public_proxy_or_interop": false,
+    "business_script_edits": false
+  },
+  "positive_evidence": {
+    "generic_stateless_component": "Loop relocated; script byte-identical; second application has no edits.",
+    "renamed_component_and_fields": "Admitted without a component-name whitelist.",
+    "generic_browser_raw_DOM_TED": [0, 0, 0],
+    "generic_browser_actions": ["initial", "reorder", "reorder_back"],
+    "actual_frozen_Analytics_StatCard": "Admitted by the same source/target purity guards; no script edits.",
+    "actual_frozen_StatCard_browser_raw_DOM_TED": [2, 2, 2],
+    "actual_frozen_StatCard_remaining_difference": "Independent existing s-class defect: Vue has stat-change positive/negative while San has only stat-change. No DOM attribute filtering or source rewrite was used.",
+    "actual_frozen_StatCard_loop_observation": "One grid and correct reversed/restored card order; no additional raw DOM difference after reorder. This is not a claim of complete DOM equivalence."
+  },
+  "negative_evidence": [
+    "source local data",
+    "target extra local state",
+    "source mounted and target attached hooks",
+    "source watch and target watch option",
+    "source or target template ref",
+    "source or target custom-component callsite ref",
+    "parent $refs escape",
+    "native input",
+    "tabindex and contenteditable",
+    "callsite tabindex",
+    "source/target effectful render getter",
+    "Date.now or unknown external render helper",
+    "nested custom component registration",
+    "effectful Source prop default factory",
+    "fake San namespace or global data type",
+    "Math or San namespace escape",
+    "matching scrollable CSS and CSS animation"
+  ],
+  "independent_class_defect": {
+    "source_binding": "<div class=\"stat-change\" :class=\"changeClass\">",
+    "source_getter": "if (this.change > 0) return 'positive'; if (this.change < 0) return 'negative'; return 'neutral';",
+    "target_binding": "<div class=\"stat-change\" s-class=\"positive: change > 0, negative: change < 0, neutral: change === 0\">",
+    "target_getter": "return this.data.get('change')>0?'positive':this.data.get('change')<0?'negative':'neutral';",
+    "source_return_for_NaN": "neutral",
+    "target_s_class_NaN_condition": "change === 0 is false; the old condition is not a complete equivalent of the source getter.",
+    "existing_production_class_analyzer_repair_attempt": "No changes for this source-computed string binding; defect remains open."
+  },
+  "iterations_disclosed": [
+    "An initial assertion expected a split text node label #text:11; the real shared Vue/San label is #text::11. Fixed only the fixture assertion, with raw TED still required to be zero.",
+    "An initially empty Target watch() was incorrectly treated as an inert ordinary function. Added explicit runtime/lifecycle option refusal and retained its negative test.",
+    "The initial actual-StatCard zero-TED expectation failed with distance 2. Investigated and retained the independent existing class defect; the final actual test explicitly requires raw distances [2,2,2], while the generic stateless test still requires [0,0,0]."
+  ],
+  "files_sha256": {
+    "experiment_runs/v26_keyed_stateless_scope.mjs": "2137ed22f5dbb9f09a41b7c889257058aac48787c2ad10b6d3e14e2aacdda8ca",
+    "experiment_runs/v26_keyed_stateless_test.py": "39bfd57f4ad4392e3b4b1b4775b148917501584ee787094e8cbbfa68e45f8b9a",
+    "experiment_runs/component_loop_placement_v22.mjs": "27f0f1173a0f58a164f92f760a439094690db9d6571cd834cc6b0c02e3c3b602",
+    "experiment_runs/real_system_experiment70_v6_20261130/inputs/051_analytics_dashboard/AnalyticsDashboard.vue": "a4a5bbfe13f2ed746abb5747339aa3141e1d5ff130afb47d99eb21704aced65b",
+    "experiment_runs/generation_repairs_v7_20261201/frontend_v18_remaining_three/analytics_dashboard/candidate.san": "94556de9e61144ff1655e5dffbcedfa14fafc66d95a767c7e28d2d953b1dc8e7"
+  },
+  "next_required": [
+    "Production review and dispatch integration using only standalone runtime modules, without importing experiment_runs.",
+    "Fresh actual production normalizer dispatch test and frozen corpus replay.",
+    "Repair the independently retained computed-string s-class defect.",
+    "Stateful keyed components remain refused; trackby alone is not sufficient on San 3.15.6.",
+    "Full regression and preservation of historical passing components before the next 70 real-model batch."
+  ]
+}

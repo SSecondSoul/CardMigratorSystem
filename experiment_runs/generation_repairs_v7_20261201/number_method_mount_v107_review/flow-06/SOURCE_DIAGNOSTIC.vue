@@ -1,0 +1,3 @@
+<template><main><p>{{trace}}</p><b>{{log}}|{{observed}}</b><row-view @record="record"/></main></template><script>
+const Row={data(){return {n:0}},mounted(){this.$emit('record','C');},template:`<section>{{n}}</section>`};
+module.exports={components:{'row-view':Row},data(){return {trace:'',log:'',observed:'unset'}},watch:{trace(){this.log=this.log+'W'}},mounted(){this.log=this.log+'P';this.observed=this.$el.querySelector('p').textContent},methods:{record(value){this.trace=this.trace+value}}}</script>

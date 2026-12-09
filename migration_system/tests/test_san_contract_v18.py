@@ -12,7 +12,10 @@ from card_migration_system.stages.syntax import syntax_repair_messages
 
 class SharedSanContractTests(unittest.TestCase):
     def test_ssm_generation_and_syntax_repair_keep_the_same_new_source_contract(self):
-        self.assertEqual(POLICY, 'san-shared-generation-repair-v10')
+        self.assertEqual(POLICY, 'san-shared-generation-repair-v16')
+        self.assertIn('same-reference data.set', CONSTRAINTS)
+        for phrase in ('array-form props','redundant native input/change','target.checked','parent unpacking'):
+            self.assertIn(phrase,CONSTRAINTS)
         settings = load_settings(project_root=PROJECT, environ={})
         ssm = SSMExtractor(PROJECT / 'engine').extract(SOURCE.encode(), 'Counter.vue',
             sha256(SOURCE.encode()).hexdigest())['ssm']
@@ -37,6 +40,14 @@ class SharedSanContractTests(unittest.TestCase):
         self.assertEqual(hints[0]['family'], 'syntax')
         self.assertIn('cooked', hints[0]['instruction'])
         self.assertIn('JS literal', hints[0]['instruction'])
+
+    def test_ignored_class_has_shared_generation_repair_and_causal_guidance(self):
+        self.assertIn('San does not implement s-class',CONSTRAINTS)
+        self.assertIn('nested arrays',CONSTRAINTS)
+        self.assertIn('explicitly',CONSTRAINTS)
+        hints=repair_targets([{'code':'source_class_binding_not_landed'}])
+        self.assertEqual(hints[0]['family'],'class_binding')
+        self.assertIn('ignored s-class',hints[0]['instruction'])
 
 
 if __name__ == '__main__':

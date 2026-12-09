@@ -1,0 +1,28 @@
+<template><section data-v-cm1678b81d81fa class="{{'budget-threshold ' + (remaining < 0 ? 'over' : 'safe')}}"><h2 data-v-cm1678b81d81fa>项目预算</h2><input data-v-cm1678b81d81fa type="number" min="0" value="{{amount}}" defaultValue="{{amount}}" VALUE="{{amount}}" on-input="updateAmount"/><strong data-v-cm1678b81d81fa>{{statusText}}</strong><button data-v-cm1678b81d81fa on-click="reset">归零</button></section></template><script>const san=require("san");const DataTypes=san.DataTypes;module.exports=san.defineComponent({compiled(){this.emitEvent=this.emitEvent.bind(this);this.updateAmount=this.updateAmount.bind(this);this.reset=this.reset.bind(this);},name:"BudgetThreshold",dataTypes:{limit:DataTypes.number},initData(){return {
+limit: 5000,
+amount:1200}},computed:{remaining(){return this.data.get("limit")-this.data.get("amount")},statusText(){const remaining=this.data.get("remaining");return remaining<0?"已超支 "+Math.abs(remaining)+" 元":"剩余 "+remaining+" 元"}},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},updateAmount(event){this.data.set("amount",Number(event.target.value)||0);},reset(){this.data.set("amount",0);}});</script><style>
+.budget-threshold[data-v-cm1678b81d81fa] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;
+}
+.budget-threshold[data-v-cm1678b81d81fa] * { box-sizing: border-box;
+}
+.budget-threshold h2[data-v-cm1678b81d81fa], .budget-threshold h3[data-v-cm1678b81d81fa], .budget-threshold p[data-v-cm1678b81d81fa] { margin-top: 0;
+}
+.budget-threshold h2[data-v-cm1678b81d81fa] { margin-bottom: 14px; font-size: 21px;
+}
+.budget-threshold button[data-v-cm1678b81d81fa] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;
+}
+.budget-threshold button.primary[data-v-cm1678b81d81fa] { border-color: #c2410c; background: #c2410c; color: #fff;
+}
+.budget-threshold button[data-v-cm1678b81d81fa]:disabled { opacity: .45; cursor: not-allowed;
+}
+.budget-threshold input[data-v-cm1678b81d81fa], .budget-threshold select[data-v-cm1678b81d81fa], .budget-threshold textarea[data-v-cm1678b81d81fa] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;
+}
+.budget-threshold .toolbar[data-v-cm1678b81d81fa], .budget-threshold .summary[data-v-cm1678b81d81fa], .budget-threshold .actions[data-v-cm1678b81d81fa] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.budget-threshold .muted[data-v-cm1678b81d81fa] { color: #71808e; font-size: 12px;
+}
+.budget-threshold .empty[data-v-cm1678b81d81fa] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;
+}
+.budget-threshold[data-v-cm1678b81d81fa]{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.budget-threshold h2[data-v-cm1678b81d81fa]{grid-column:1/-1}.budget-threshold strong[data-v-cm1678b81d81fa]{color:#15803d}.budget-threshold.over strong[data-v-cm1678b81d81fa]{color:#b91c1c}
+
+</style>

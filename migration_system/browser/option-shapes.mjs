@@ -71,17 +71,47 @@ export function sourceOptionMethodEdits(source,code,require){
       // Flatten only a source-paired owner's declared, callable methods. Keep
       // the target's actual parameters/bodies; other semantic gates still run.
       const blocked=new Set([...reserved,'initData','inited','attached','disposed','computed','updated','compiled'])
-      const wrappersOwned=safe(methods)&&t.isObjectProperty(wrapper)&&safe(wrapped)&&wrapped.properties.length
+      const lifecycle={inited:'created',attached:'mounted',disposed:'beforeDestroy',updated:'updated'}
+      const forwardingShim=p=>{
+        const f=t.isObjectMethod(p)?p:p?.value;
+        if(key(p)!=='fire'||one(methods,'fire')||one(s,'fire')||one(d,'fire')
+          ||!(t.isObjectMethod(f)&&f.kind==='method'||t.isFunctionExpression(f)&&!f.id)
+          ||f.async||f.generator||f.body.directives?.length||f.body.body.length!==1
+          ||!f.params.every(t.isIdentifier)||new Set(f.params.map(p=>p.name)).size!==f.params.length)return false;
+        const stmt=f.body.body[0],call=t.isExpressionStatement(stmt)?stmt.expression:null;
+        return t.isCallExpression(call)&&!call.optional&&t.isMemberExpression(call.callee)&&!call.callee.computed
+          &&t.isThisExpression(call.callee.object)&&t.isIdentifier(call.callee.property,{name:'fire'})
+          &&call.arguments.length===f.params.length&&call.arguments.every((a,i)=>t.isIdentifier(a,{name:f.params[i].name}));
+      };
+      const discarded=safe(wrapped)?wrapped.properties.filter(forwardingShim):[];
+      const retained=safe(wrapped)?wrapped.properties.filter(p=>!discarded.includes(p)):[];
+      const wrappersOwned=(safe(methods)||!methods&&!retained.length)&&t.isObjectProperty(wrapper)&&safe(wrapped)&&wrapped.properties.length
         &&!one(s,'mixins')&&!one(s,'extends')&&!one(d,'mixins')&&!one(d,'extends')
-        &&wrapped.properties.every(p=>{
-          const name=key(p),original=one(methods,name),fn=t.isObjectMethod(p)?p:p.value
-          return typeof name==='string'&&!blocked.has(name)&&!one(d,name)
+        &&retained.every(p=>{
+          const name=key(p),business=one(methods,name),original=blocked.has(name)
+            ?!business&&lifecycle[name]&&one(s,lifecycle[name]):business,fn=t.isObjectMethod(p)?p:p.value
+          return typeof name==='string'&&(!blocked.has(name)||lifecycle[name])&&!one(d,name)
             &&t.isObjectMethod(original)&&original.kind==='method'
             &&(t.isObjectMethod(p)&&p.kind==='method'||t.isObjectProperty(p)&&t.isFunctionExpression(fn)&&!fn.id)
             &&fn.params.length===original.params.length&&fn.async===original.async&&fn.generator===original.generator
         })
-      if(wrappersOwned)edits.push({start:b.loc.start.offset+wrapper.start,end:b.loc.start.offset+wrapper.end,
-        replacement:b.content.slice(wrapped.start+1,wrapped.end-1),rule:'source_owned_vue_methods_wrapper_v17'})
+      if(wrappersOwned){
+        let start=wrapper.start,end=wrapper.end;
+        const content=retained.map(p=>{
+          const f=p.value;
+          if(!t.isObjectProperty(p)||!t.isFunctionExpression(f))return b.content.slice(p.start,p.end);
+          return generate(t.objectMethod('method',t.cloneNode(p.key),f.params.map(n=>t.cloneNode(n,true)),
+            t.cloneNode(f.body,true),false,f.generator,f.async)).code;
+        }).join(',\n');
+        if(!retained.length){
+          const at=d.properties.indexOf(wrapper),next=d.properties[at+1],previous=d.properties[at-1];
+          if(next&&/^\s*,\s*$/.test(b.content.slice(wrapper.end,next.start)))end=next.start;
+          else if(previous&&/^\s*,\s*$/.test(b.content.slice(previous.end,wrapper.start)))start=previous.end;
+          else if(d.properties.length!==1)continue;
+        }
+        edits.push({start:b.loc.start.offset+start,end:b.loc.start.offset+end,
+          replacement:content,rule:discarded.length?'source_owned_methods_without_recursive_native_shim_v20':'source_owned_vue_methods_wrapper_v17'});
+      }
       if(safe(methods))for(const m of methods.properties)if(!reserved.has(key(m))
         &&!['initData','inited','attached','disposed','computed','updated','compiled'].includes(key(m)))add(m,one(d,key(m)))
       add(one(s,'data'),one(d,'initData'))
@@ -107,7 +137,17 @@ export function sourceReservedStartupEdits(source,code,require){
   try{
     const a=parse(source),b=parse(code),x=a.descriptor.script,y=b.descriptor.script
     if(a.errors.length||b.errors.length||!x||!y||a.descriptor.scriptSetup||b.descriptor.scriptSetup)return []
-    const sa=parser.parse(x.content,{sourceType:'unambiguous'}),ta=parser.parse(y.content,{sourceType:'unambiguous'}),s=sourceParent(sa),d=parentOf(ta)
+    const sa=parser.parse(x.content,{sourceType:'unambiguous'}),ta=parser.parse(y.content,{sourceType:'unambiguous'}),s=sourceParent(sa),raw=parentOf(ta)
+    const fn=n=>t.isObjectMethod(n)&&n.kind==='method'&&!n.async&&!n.generator&&!n.params.length&&!n.body.directives?.length
+    // Duplicate definitions are not accepted as equivalent options. Separate
+    // only an inert, literal state factory from a source-owned business wrapper;
+    // the latter is renamed in the actual output after whole-body proof below.
+    const duplicates=raw?.properties?.filter(p=>key(p)==='initData')??[]
+    const factories=duplicates.filter(p=>fn(p)&&p.body.body.length===1
+      &&t.isReturnStatement(p.body.body[0])&&safe(p.body.body[0].argument))
+    const collision=duplicates.length===2&&factories.length===1&&duplicates.every(fn)
+      ?duplicates.find(p=>p!==factories[0]):null
+    const d=collision?{...raw,properties:raw.properties.filter(p=>p!==collision)}:raw
     if(!safe(s)||!safe(d)||['mixins','extends'].some(k=>one(s,k)||one(d,k)))return []
     let sp,tp;traverse(sa,{Program(p){sp=p.scope;p.stop()}});traverse(ta,{Program(p){tp=p.scope;p.stop()}})
     const bind=tp.getBinding('san'),call=bind?.path.node.init
@@ -115,7 +155,6 @@ export function sourceReservedStartupEdits(source,code,require){
       ||!t.isCallExpression(call)||!t.isIdentifier(call.callee,{name:'require'})||call.arguments.length!==1
       ||!t.isStringLiteral(call.arguments[0],{value:'san'}))return []
     const methods=one(s,'methods')?.value,original=one(methods,'initData'),factory=one(d,'initData'),mounted=one(s,'mounted'),attached=one(d,'attached')
-    const fn=n=>t.isObjectMethod(n)&&n.kind==='method'&&!n.async&&!n.generator&&!n.params.length&&!n.body.directives?.length
     if(!safe(methods)||![original,factory,mounted,attached].every(fn)||factory.body.body.length!==1
       ||!t.isReturnStatement(factory.body.body[0])||!safe(factory.body.body[0].argument))return []
     const literal=n=>t.isStringLiteral(n)||t.isNumericLiteral(n)||t.isBooleanLiteral(n)||t.isNullLiteral(n)
@@ -160,6 +199,7 @@ export function sourceReservedStartupEdits(source,code,require){
       ?Object.fromEntries(Object.entries(n).filter(([k])=>!['loc','start','end','extra','leadingComments','trailingComments','innerComments'].includes(k)).map(([k,v])=>[k,clean(v)])):n
     const compact=n=>generate(clean(n),{compact:true,comments:false}).code
     const expected=lower(mounted.body),edits=[],base=y.loc.start.offset
+    if(collision&&compact(lower(original.body))!==compact(collision.body))return []
     let bad=false,sourceCalls=0
     traverse(ta,{AssignmentExpression(p){let n=p.node.left;while(t.isMemberExpression(n))n=n.object;if(t.isIdentifier(n,{name:'san'}))bad=true},
       UpdateExpression(p){let n=p.node.argument;while(t.isMemberExpression(n))n=n.object;if(t.isIdentifier(n,{name:'san'}))bad=true}})
@@ -184,14 +224,22 @@ export function sourceReservedStartupEdits(source,code,require){
       }
       for(const [k,v] of Object.entries(n))if(v&&typeof v==='object'&&!['loc','extra','comments'].includes(k))targetWalk(v,n)
     };targetWalk(attachedCopy)
-    if(bad||targetCalls!==sourceCalls||compact(expected)!==compact(attachedCopy))return []
+    // With a physical factory/business collision, first restore the distinct
+    // namespaces. Do not overwrite a differing target hook or invent its lost
+    // startup calls: lifecycle validation/repair must still diagnose that body.
+    // The no-collision wrapper reconstruction keeps its stronger hook proof.
+    if(bad||targetCalls>sourceCalls||!collision&&(targetCalls!==sourceCalls||compact(expected)!==compact(attachedCopy)))return []
     traverse(ta,{MemberExpression(p){if(!own(p.node,'initData')||p.node.start<d.start||p.node.end>d.end)return
       if(p.node.start<attached.start||p.node.end>attached.end){bad=true;return}
       edits.push({start:base+p.node.property.start,end:base+p.node.property.end,replacement:alias,rule:'source_owned_reserved_startup_wrapper_v17'})
     }})
-    if(bad||edits.length!==sourceCalls)return []
-    const wrapper=t.cloneNode(original,true);wrapper.key=t.identifier(alias)
-    edits.push({start:base+d.start+1,end:base+d.start+1,replacement:generate(wrapper,{comments:false}).code+',',rule:'source_owned_reserved_startup_wrapper_v17'})
+    if(bad||edits.length!==(collision?targetCalls:sourceCalls))return []
+    if(collision)edits.push({start:base+collision.key.start,end:base+collision.key.end,replacement:alias,
+      rule:'source_owned_reserved_startup_wrapper_v17'})
+    else{
+      const wrapper=t.cloneNode(original,true);wrapper.key=t.identifier(alias)
+      edits.push({start:base+d.start+1,end:base+d.start+1,replacement:generate(wrapper,{comments:false}).code+',',rule:'source_owned_reserved_startup_wrapper_v17'})
+    }
     return edits
   }catch{return []}
 }

@@ -1,0 +1,2 @@
+<template><main><button class="sort" @click="sort">sort</button><button class="refresh" @click="refresh">refresh</button><b>{{loading}}</b><p v-for="row in rows" :key="row.id">{{row.value}}</p></main></template><script>
+module.exports={data(){return {rows:[{id:'a',value:3},{id:'b',value:1},{id:'c',value:2}],loading:false}},methods:{sort(){this.rows.sort((a,b)=>a.value-b.value)},async refresh(){this.loading=true;await new Promise(done=>setTimeout(done,10));this.loading=false}}}</script>

@@ -1,0 +1,42 @@
+<template><section data-v-cm95df61905d72 class="seat-booking-map"><header data-v-cm95df61905d72><h2 data-v-cm95df61905d72>小剧场选座</h2><div data-v-cm95df61905d72 class="legend"><span data-v-cm95df61905d72>可选 {{availableCount}}</span><span data-v-cm95df61905d72>已选 {{selectedCount}}</span></div></header><div data-v-cm95df61905d72 class="screen">银幕</div><div data-v-cm95df61905d72 class="seat-rows"><div data-v-cm95df61905d72 class="seat-row" s-for="row in rows trackby row.label"><strong data-v-cm95df61905d72>{{row.label}}</strong><button data-v-cm95df61905d72 s-for="seat in row.seats trackby seat.id" class="{{__sourceDependency_seatClass(seat,selectedIds)}}" disabled="{{seat.reserved}}" on-click="toggleSeat(seat)">{{seat.id}}</button></div></div><footer data-v-cm95df61905d72><button data-v-cm95df61905d72 on-click="clearSelection">清空</button><button data-v-cm95df61905d72 class="primary" disabled="{{!selectedCount}}" on-click="confirm">确认 {{selectedCount}} 个座位</button></footer></section></template><script>const san=require("san");const DataTypes=san.DataTypes;module.exports=san.defineComponent({
+__sourceDependency_seatClass(seat,__sourceField_selectedIds){if(seat.reserved)return'reserved';return __sourceField_selectedIds.indexOf(seat.id)>=0?'selected':'available';},
+name:"SeatBookingMap",dataTypes:{rowLabels:DataTypes.array,seatsPerRow:DataTypes.number},initData(){return {
+rowLabels: ["A", "B", "C"],
+seatsPerRow: 5,
+rows:[],selectedIds:[]}},inited(){
+  const rows = this.data.get("rowLabels").map((label, rowIndex) => ({
+    label,
+    seats: Array.from({
+      length: this.data.get("seatsPerRow")
+    }, (_, index) => ({
+      id: label + (index + 1),
+      reserved: (rowIndex + index) % 4 === 0
+    }))
+  }));
+  this.setValue('rows', rows);
+},computed:{selectedCount(){return this.data.get("selectedIds").length},availableCount(){return this.data.get("rows").reduce((sum,row)=>sum+row.seats.filter(seat=>!seat.reserved).length,0)}},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},seatClass(seat){if(seat.reserved)return"reserved";return this.data.get("selectedIds").indexOf(seat.id)>=0?"selected":"available"},toggleSeat(seat){if(seat.reserved)return;const list=this.data.get("selectedIds");this.data.set("selectedIds",list.indexOf(seat.id)>=0?list.filter(id=>id!==seat.id):list.concat(seat.id))},clearSelection(){this.data.set("selectedIds",[])},confirm(){if(!this.data.get("selectedIds").length)return;this.emitEvent("confirm",this.data.get("selectedIds").slice())}});</script><style>
+.seat-booking-map[data-v-cm95df61905d72] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;
+}
+.seat-booking-map[data-v-cm95df61905d72] * { box-sizing: border-box;
+}
+.seat-booking-map h2[data-v-cm95df61905d72], .seat-booking-map h3[data-v-cm95df61905d72], .seat-booking-map p[data-v-cm95df61905d72] { margin-top: 0;
+}
+.seat-booking-map h2[data-v-cm95df61905d72] { margin-bottom: 14px; font-size: 21px;
+}
+.seat-booking-map button[data-v-cm95df61905d72] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;
+}
+.seat-booking-map button.primary[data-v-cm95df61905d72] { border-color: #047857; background: #047857; color: #fff;
+}
+.seat-booking-map button[data-v-cm95df61905d72]:disabled { opacity: .45; cursor: not-allowed;
+}
+.seat-booking-map input[data-v-cm95df61905d72], .seat-booking-map select[data-v-cm95df61905d72], .seat-booking-map textarea[data-v-cm95df61905d72] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;
+}
+.seat-booking-map .toolbar[data-v-cm95df61905d72], .seat-booking-map .summary[data-v-cm95df61905d72], .seat-booking-map .actions[data-v-cm95df61905d72] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.seat-booking-map .muted[data-v-cm95df61905d72] { color: #71808e; font-size: 12px;
+}
+.seat-booking-map .empty[data-v-cm95df61905d72] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;
+}
+header[data-v-cm95df61905d72],footer[data-v-cm95df61905d72]{display:flex;justify-content:space-between}.legend[data-v-cm95df61905d72]{display:flex;gap:12px}.screen[data-v-cm95df61905d72]{margin:14px 50px 22px;padding:7px;background:#dfe7e3;text-align:center}.seat-row[data-v-cm95df61905d72]{display:grid;grid-template-columns:28px repeat(5,1fr);gap:8px;margin:8px 0}.seat-row button.reserved[data-v-cm95df61905d72]{background:#e5e7eb}.seat-row button.selected[data-v-cm95df61905d72]{background:#047857;color:#fff}
+
+</style>

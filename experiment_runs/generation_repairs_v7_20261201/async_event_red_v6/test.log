@@ -1,0 +1,17 @@
+test_async_source_and_target_handlers_are_relocated_without_changing_functions (test_async_misplaced_events_v7.AsyncMisplacedEventTests.test_async_source_and_target_handlers_are_relocated_without_changing_functions) ... FAIL
+
+======================================================================
+FAIL: test_async_source_and_target_handlers_are_relocated_without_changing_functions (test_async_misplaced_events_v7.AsyncMisplacedEventTests.test_async_source_and_target_handlers_are_relocated_without_changing_functions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_async_misplaced_events_v7.py", line 15, in test_async_source_and_target_handlers_are_relocated_without_changing_functions
+    self.assertEqual(r['after']['status'],'pass',r)
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': '<template><main on-click="first" on-click="second"><nav><button>A</button><button>B</button></nav><b>{{value}}</b></main></template><script>const san=require(\'san\');module.exports=san.defineComponent({initData(){return {value:0}},async first(){this.data.set(\'value\',1)},second(){this.data.set(\'value\',2)}})</script>', 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_sfc_syntax_error', 'message': 'Duplicate attribute.', 'location': {'offset': 33, 'line': 1, 'column': 34}, 'location_precision': 'exact', 'excerpt': '<template><main on-click="first" on-click="second"><nav><button>A</button><button>B</button></nav><b>{{value}}</b></main></template><script>const san=require(\'san\');module.e'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_sfc_syntax_error', 'message': 'Duplicate attribute.', 'location': {'offset': 33, 'line': 1, 'column': 34}, 'location_precision': 'exact', 'excerpt': '<template><main on-click="first" on-click="second"><nav><button>A</button><button>B</button></nav><b>{{value}}</b></main></template><script>const san=require(\'san\');module.e'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+----------------------------------------------------------------------
+Ran 1 test in 1.309s
+
+FAILED (failures=1)

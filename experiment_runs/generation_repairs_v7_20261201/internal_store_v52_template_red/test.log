@@ -1,0 +1,52 @@
+test_actual_frozen_cache_and_history_methods_are_classified_without_code_change (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_actual_frozen_cache_and_history_methods_are_classified_without_code_change) ... ok
+test_direct_and_transitive_computed_or_template_readers_remain_strict (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_direct_and_transitive_computed_or_template_readers_remain_strict) ... ok
+test_escaped_alias_nested_mutation_extra_target_observers_and_changed_body_refuse (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_escaped_alias_nested_mutation_extra_target_observers_and_changed_body_refuse) ... ok
+test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup) ... 
+  test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup) (reader='this.cache.one') ... FAIL
+  test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup) (reader='$data.cache.one') ... FAIL
+  test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup) (reader='$root.cache.one') ... FAIL
+  test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup) (reader='JSON.stringify(this)') ... FAIL
+test_native_tampering_watch_alias_and_dynamic_reader_refuse (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_native_tampering_watch_alias_and_dynamic_reader_refuse) ... ok
+test_same_named_source_only_stores_have_no_reactive_consumer (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_same_named_source_only_stores_have_no_reactive_consumer) ... ok
+test_target_only_indirect_computed_and_render_helper_observation_refuse (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_target_only_indirect_computed_and_render_helper_observation_refuse) ... ok
+
+======================================================================
+FAIL: test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup) (reader='this.cache.one')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_internal_store_observation_staging_v50.py", line 93, in test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup
+    with self.subTest(reader=reader):self.assertNotIn('cache',{r['field'] for r in propose(altered,TARGET)['proofs']})
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'cache' unexpectedly found in {'history', 'cache'}
+
+======================================================================
+FAIL: test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup) (reader='$data.cache.one')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_internal_store_observation_staging_v50.py", line 93, in test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup
+    with self.subTest(reader=reader):self.assertNotIn('cache',{r['field'] for r in propose(altered,TARGET)['proofs']})
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'cache' unexpectedly found in {'history', 'cache'}
+
+======================================================================
+FAIL: test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup) (reader='$root.cache.one')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_internal_store_observation_staging_v50.py", line 93, in test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup
+    with self.subTest(reader=reader):self.assertNotIn('cache',{r['field'] for r in propose(altered,TARGET)['proofs']})
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'cache' unexpectedly found in {'history', 'cache'}
+
+======================================================================
+FAIL: test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup (test_internal_store_observation_staging_v50.InternalStoreObservationStagingTests.test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup) (reader='JSON.stringify(this)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_internal_store_observation_staging_v50.py", line 93, in test_explicit_template_instance_readers_are_not_hidden_by_missing_target_markup
+    with self.subTest(reader=reader):self.assertNotIn('cache',{r['field'] for r in propose(altered,TARGET)['proofs']})
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'cache' unexpectedly found in {'history', 'cache'}
+
+----------------------------------------------------------------------
+Ran 7 tests in 12.113s
+
+FAILED (failures=4)

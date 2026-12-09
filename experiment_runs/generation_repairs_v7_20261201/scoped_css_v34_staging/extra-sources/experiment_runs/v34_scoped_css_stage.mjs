@@ -1,0 +1,94 @@
+// Development proof: preserve Source SFC CSS ownership in physical San output.
+// No changes to Vue rendering, CSS metrics, thresholds or Source files.
+export function sourceScopedStyleEdits(source,code,require){
+  const {parse,compileStyle}=require('@vue/compiler-sfc'),dom=require('@vue/compiler-dom'),
+    parser=require('@babel/parser'),t=require('@babel/types'),traverse=require('@babel/traverse').default,
+    postcss=require('postcss'),{createHash}=require('crypto'),{isHTMLTag,isSVGTag}=require('@vue/shared'),
+    {one,safe,sourceParent,registered}=require('./migration_pipeline/utils/source_render_call_semantics.cjs'),
+    {parentOf,key}=require('./migration_pipeline/utils/inline_identifier_recovery.cjs')
+  const native=tag=>isHTMLTag(tag)||isSVGTag(tag)
+  const elements=n=>(n.children??[]).filter(c=>c.type===1)
+  const live=n=>(n.children??[]).filter(c=>c.type!==3&&(c.type!==2||c.content.trim()))
+  const tag=s=>s.replace(/([a-z0-9])([A-Z])/g,'$1-$2').toLowerCase()
+  // Ignore formatting only outside quoted/escaped CSS. Comma whitespace is
+  // insignificant; spaces between value tokens (e.g. calc operators) remain.
+  const cssText=s=>{let out='',quote=null,space=false
+    for(let i=0;i<s.length;i++){const c=s[i]
+      if(c==='\\'){if(space){out+=' ';space=false}out+=c+(s[++i]??'');continue}
+      if(quote){out+=c;if(c===quote)quote=null;continue}
+      if(c==='"'||c==="'"){if(space){out+=' ';space=false}out+=c;quote=c;continue}
+      if(/\s/.test(c)){space=true;continue}
+      if(c===','){out=out.trimEnd()+c;space=false;continue}
+      if(space&&!out.endsWith(',')){out+=' '}space=false;out+=c
+    }return out.trim()}
+  const cssTree=n=>n.type==='comment'?null:n.type==='root'?n.nodes.map(cssTree).filter(Boolean):
+    n.type==='rule'?['rule',cssText(n.selector),n.nodes.map(cssTree).filter(Boolean)]:
+    n.type==='decl'?['decl',n.prop,cssText(n.value),!!n.important]:
+    n.type==='atrule'?['at',n.name,cssText(n.params),(n.nodes??[]).map(cssTree).filter(Boolean)]:null
+  try{
+    const a=parse(source),b=parse(code),s=a.descriptor,d=b.descriptor
+    if(a.errors.length||b.errors.length||!s.template||!d.template||!s.script||!d.script||s.scriptSetup||d.scriptSetup
+      ||!s.styles.some(p=>p.scoped)||s.styles.length!==d.styles.length||s.styles.some(p=>p.lang||p.module||p.src)
+      ||d.styles.some(p=>p.lang||p.module||p.src||p.scoped)||s.cssVars.length||d.cssVars.length)return []
+    if(s.styles.some(p=>/:deep\(|:global\(|:slotted\(|>>>|\/deep\//.test(p.content)))return []
+    for(let i=0;i<s.styles.length;i++)if(JSON.stringify(cssTree(postcss.parse(s.styles[i].content)))!==
+      JSON.stringify(cssTree(postcss.parse(d.styles[i].content))))return []
+    const id='data-v-cm'+createHash('sha256').update(source).digest('hex').slice(0,12)
+    if(source.includes(id)||code.includes(id))return []
+    const sa=parser.parse(s.script.content,{sourceType:'unambiguous'}),ta=parser.parse(d.script.content,{sourceType:'unambiguous'}),
+      sr=sourceParent(sa),tr=parentOf(ta)
+    if(!safe(sr)||!safe(tr)||['mixins','extends','render','functional'].some(k=>one(sr,k)||one(tr,k)))return []
+    // Native San definition binding must not be shadowed/rebound.
+    let binding,valid=true
+    traverse(ta,{Program(p){binding=p.scope.getBinding('san');if(p.scope.getBinding('require')||p.scope.getBinding('module'))valid=false}})
+    if(!valid||!binding?.constant||!binding.path.isVariableDeclarator()||binding.path.parent.kind!=='const')return []
+    const init=binding.path.node.init
+    if(!t.isCallExpression(init)||!t.isIdentifier(init.callee,{name:'require'})||init.arguments.length!==1||!t.isStringLiteral(init.arguments[0],{value:'san'}))return []
+    const errors=[],parseTemplate=text=>dom.parse(text,{onError:e=>errors.push(e)}),sm=parseTemplate(s.template.content),tm=parseTemplate(d.template.content)
+    const sp=one(sr,'components')?.value,tp=one(tr,'components')?.value
+    if((sp&&!safe(sp))||(tp&&!safe(tp)))return []
+    const pairs=new Map(),sourceTags=new Set((sp?.properties??[]).map(p=>tag(key(p))))
+    if(JSON.stringify([...sourceTags].sort())!==JSON.stringify([...new Set((tp?.properties??[]).map(p=>tag(key(p))))].sort()))return []
+    const inlineTemplate=(o,block)=>{
+      if(!safe(o)||one(o,'mixins')||one(o,'extends')||one(o,'render')||one(o,'components'))throw Error('opaque_child_template')
+      const n=one(o,'template')?.value
+      if(!t.isTemplateLiteral(n)||n.expressions.length||n.quasis[0].value.raw!==n.quasis[0].value.cooked)throw Error('encoded_child_template')
+      return {ast:parseTemplate(n.quasis[0].value.raw),offset:block.loc.start.offset+n.start+1}
+    }
+    for(const name of sourceTags){
+      const x=registered(sa,sr,name,false),y=registered(ta,tr,name,true)
+      if(!x||!y)return []
+      const u=inlineTemplate(x.object,s.script),v=inlineTemplate(y.object,d.script),sx=live(u.ast),tx=live(v.ast)
+      if(sx.length!==1||tx.length!==1||sx[0].type!==1||tx[0].type!==1||!native(sx[0].tag)||sx[0].tag!==tx[0].tag)return []
+      const nested=n=>elements(n).some(c=>!native(c.tag)&&c.tag!=='template'||nested(c))
+      if(nested(u.ast)||nested(v.ast))return []
+      pairs.set(name,{source:u,target:v,root:tx[0]})
+    }
+    const edits=[],seen=new Set(),add=(n,offset)=>{
+      const at=offset+n.loc.start.offset+1+n.tag.length
+      if(n.props.some(p=>p.type===6&&p.name.startsWith('data-v-')))throw Error('existing_scope_owner')
+      if(!code.slice(at-n.tag.length-1,at).startsWith('<'+n.tag))throw Error('template_offset_unproven')
+      if(!seen.has(at)){seen.add(at);edits.push({start:at,end:at,replacement:' '+id,rule:'source_sfc_scoped_css_ownership_v34'})}
+    }
+    const used=new Set(),visit=(n,sourceSide,offset)=>{
+      if(n.type===1){
+        if(['slot','component','transition','transition-group','keep-alive','teleport','suspense'].includes(n.tag))throw Error('dynamic_scope_owner')
+        if(native(n.tag)){if(!sourceSide)add(n,offset)}
+        else if(n.tag!=='template'){
+          const pair=pairs.get(tag(n.tag));if(!pair)throw Error('unregistered_scope_owner')
+          used.add(tag(n.tag))
+        }
+      }
+      for(const c of elements(n))visit(c,sourceSide,offset)
+    }
+    visit(sm,true,0);visit(tm,false,d.template.loc.start.offset)
+    for(const name of used){const p=pairs.get(name);add(p.root,p.target.offset)}
+    if(errors.length)return []
+    for(let i=0;i<d.styles.length;i++)if(s.styles[i].scoped){
+      const css=compileStyle({source:d.styles[i].content,id,scoped:true})
+      if(css.errors.length)return []
+      edits.push({start:d.styles[i].loc.start.offset,end:d.styles[i].loc.end.offset,replacement:css.code,rule:'source_sfc_scoped_css_ownership_v34'})
+    }
+    return edits.sort((a,b)=>a.start-b.start)
+  }catch{return []}
+}

@@ -1,0 +1,1587 @@
+<template><div data-v-cmce3c3d459679 class="{{isDarkMode?isCompactMode?'task-manager dark-theme compact-mode':'task-manager dark-theme':isCompactMode?'task-manager compact-mode':'task-manager'}}"><header data-v-cmce3c3d459679 class="app-header"><div data-v-cmce3c3d459679 class="logo-area"><span data-v-cmce3c3d459679 class="logo">✅</span><h1 data-v-cmce3c3d459679 class="title">智能任务管家</h1><span data-v-cmce3c3d459679 class="version">v3.0</span></div><div data-v-cmce3c3d459679 class="header-actions"><button data-v-cmce3c3d459679 class="icon-btn" on-click="toggleCompactMode" title="{{isCompactMode ? '展开模式' : '紧凑模式'}}">{{isCompactMode ? '📐' : '📏'}}</button><button data-v-cmce3c3d459679 class="icon-btn" on-click="toggleTheme" title="{{isDarkMode ? '亮色模式' : '暗色模式'}}">{{isDarkMode ? '☀️' : '🌙'}}</button><button data-v-cmce3c3d459679 class="icon-btn" on-click="exportData" title="导出数据"> 📥 </button><button data-v-cmce3c3d459679 class="icon-btn" on-click="__sourceSet_showSettings_true" title="设置"> ⚙️ </button></div></header><div data-v-cmce3c3d459679 class="stats-section"><stat-card s-for="stat in statistics trackby stat.id"  label="{{ stat.label }}" value="{{ stat.value }}" icon="{{ stat.icon }}" trend="{{ stat.trend }}" color="{{ stat.color }}" on-click="onStatClick(stat)"></stat-card></div><div data-v-cmce3c3d459679 class="main-workspace"><div data-v-cmce3c3d459679 class="tasks-panel"><div data-v-cmce3c3d459679 class="panel-header"><h2 data-v-cmce3c3d459679>📋 任务列表</h2><div data-v-cmce3c3d459679 class="task-controls"><button data-v-cmce3c3d459679 class="primary-btn" on-click="openTaskModal"> + 新建任务 </button><div data-v-cmce3c3d459679 class="search-box"><input data-v-cmce3c3d459679 type="text" placeholder="搜索任务..." value="{= searchKeyword =}" on-input="onSearchChange"><span data-v-cmce3c3d459679 class="search-icon">🔍</span></div></div></div><div data-v-cmce3c3d459679 class="filter-tabs"><button data-v-cmce3c3d459679 class="{{currentFilter===filter.value?'filter-tab active':'filter-tab'}}" s-for="filter in filters trackby filter.value"  on-click="setFilter(filter.value)">{{ filter.label }} <span data-v-cmce3c3d459679 class="count">{{ __sourceDependency_getTaskCount(filter.value,tasks) }}</span></button></div><div data-v-cmce3c3d459679 class="task-list" on-dragover="prevent:__migrationNoopEvent($event)" on-drop="onDropToEnd"><task-item s-for="task, index in filteredTasks trackby task.id"  task="{{ task }}" index="{{ index }}" draggable="true" on-toggle="toggleTaskStatus" on-edit="editTask" on-view="selectTask" on-delete="deleteTask" on-drag-start="onDragStart" on-drag-end="onDragEnd" on-drop-on="onDropOnTask"></task-item><div data-v-cmce3c3d459679 class="empty-state" s-if="filteredTasks.length === 0"><span data-v-cmce3c3d459679 class="empty-icon">📭</span><p data-v-cmce3c3d459679>暂无任务，创建一个吧！</p></div></div></div><div data-v-cmce3c3d459679 class="detail-panel" s-if="selectedTask"><task-detail task="{{ selectedTask }}" on-close="closeDetail" on-update="updateTask" on-comment="addComment"></task-detail></div></div><div data-v-cmce3c3d459679 class="modal-overlay" s-if="isModalOpen" on-click="__sourceDomSelf_0($event)"><div data-v-cmce3c3d459679 class="modal-content"><div data-v-cmce3c3d459679 class="modal-header"><h3 data-v-cmce3c3d459679>{{editingTask ? '编辑任务' : '新建任务'}}</h3><button data-v-cmce3c3d459679 class="close-btn" on-click="closeModal">✕</button></div><task-form s-for="__sourceKey_291d2dc138c1_item in __sourceKey_291d2dc138c1_slots trackby __sourceKey_291d2dc138c1_item.key" task="{{ editingTask }}" users="{{ users }}" tags="{{ availableTags }}" on-submit="handleTaskSubmit" on-cancel="closeModal"></task-form></div></div><div data-v-cmce3c3d459679 class="modal-overlay" s-if="showSettings" on-click="__sourceDomSelf_1($event)"><div data-v-cmce3c3d459679 class="modal-content"><div data-v-cmce3c3d459679 class="modal-header"><h3 data-v-cmce3c3d459679>⚙️ 系统设置</h3><button data-v-cmce3c3d459679 class="close-btn" on-click="__sourceSet_showSettings_false">✕</button></div><settings-panel settings="{{ settings }}" on-update="updateSettings($event.key,$event.value)"></settings-panel></div></div><div data-v-cmce3c3d459679 class="notification {{notification.type}}" s-if="notification.show"><span data-v-cmce3c3d459679>{{notification.message}}</span><button data-v-cmce3c3d459679 on-click="hideNotification">✕</button></div></div></template><script>
+const __sourceOwners_ce3c3d45967926Deps=(function createIdentityDependencies(){
+  const reactive=new WeakSet(),deepOwned=new WeakSet(),committed=new Map(),labels=new WeakMap(),observedTargets=new WeakSet()
+  let nextLabel=0,revision=0
+  const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key)
+  const ordinary=value=>value!==null&&typeof value==='object'&&(Array.isArray(value)?Object.getPrototypeOf(value)===Array.prototype:
+    Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)
+  const blocked=new Set(['__proto__','prototype','constructor'])
+  const keyOf=key=>{
+    if(typeof key==='symbol'||typeof key==='object'&&key!==null||typeof key==='function')throw Error('identity_primitive_key_required')
+    const value=String(key);if(blocked.has(value))throw Error('identity_reflective_key_unproven');return value
+  }
+  const index=key=>/^(?:0|[1-9]\d*)$/.test(key)&&Number(key)<4294967295
+  function markOwned(value,seen=new Set()){
+    if(value===null||typeof value!=='object')return
+    if(value instanceof Date&&Object.getPrototypeOf(value)===Date.prototype)return
+    if(!ordinary(value))throw Error('identity_ordinary_owned_graph_required')
+    if(seen.has(value))return;seen.add(value)
+    if(seen.size>5000)throw Error('identity_graph_capacity')
+    for(const key of Reflect.ownKeys(value)){
+      if(typeof key==='symbol'||blocked.has(key))throw Error('identity_owned_key_scope_unproven')
+      const descriptor=Object.getOwnPropertyDescriptor(value,key)
+      if(!('value'in descriptor))throw Error('identity_accessor_scope_unproven')
+      if(key!=='length'||!Array.isArray(value))markOwned(descriptor.value,seen)
+    }
+    // A failed graph traversal must not publish partial reactive ownership.
+    if(arguments.length<2)for(const record of seen){reactive.add(record);deepOwned.add(record)}
+  }
+  function markContainer(value){
+    if(!ordinary(value))throw Error('identity_shallow_container_required')
+    reactive.add(value)
+  }
+  function begin(resolveRoot){
+    const dependencies=[]
+    const record=(target,key,kind='value')=>{
+      if(!target||typeof target!=='object')throw Error('identity_dependency_target_required')
+      key=key===null?null:keyOf(key)
+      if(!dependencies.some(row=>row.target===target&&row.key===key&&row.kind===kind))dependencies.push({target,key,kind})
+    }
+    const root=name=>{const resolved=resolveRoot(name);record(resolved.target,resolved.key);
+      return resolved.read?resolved.read():resolved.value}
+    function get(value,key){
+      key=keyOf(key)
+      if(ordinary(value)){
+        const descriptor=Object.getOwnPropertyDescriptor(value,key)
+        if(descriptor&&!('value'in descriptor))throw Error('identity_accessor_scope_unproven')
+        if(!descriptor&&key in value)throw Error('identity_inherited_member_scope_unproven')
+        if(reactive.has(value))record(value,Array.isArray(value)&&key==='length'?null:key,
+          Array.isArray(value)&&key==='length'?'length':'value')
+        return descriptor?.value
+      }
+      if(value===null||value===undefined||typeof value==='object'||typeof value==='function')throw Error('identity_read_receiver_scope_unproven')
+      return value[key]
+    }
+    function iterate(value){
+      if(!Array.isArray(value)||!ordinary(value))throw Error('identity_array_iteration_required')
+      if(reactive.has(value))record(value,null,'iterate')
+      return Array.prototype.values.call(value)
+    }
+    const iteratingQueries=new Set(['filter','map','find','findIndex','some','every','reduce','reduceRight',
+      'includes','indexOf','lastIndexOf','join'])
+    const stringQueries=new Set(['includes','indexOf','lastIndexOf','toLowerCase','toUpperCase','trim','trimStart','trimEnd','localeCompare','replace','split','padStart','toString'])
+    const dateQueries=new Set(['getTime','getDate','getFullYear','getMonth','getDay','toISOString','toLocaleDateString','toLocaleTimeString','setHours'])
+    const mathQueries=new Set(['abs','min','max','round','floor','ceil','pow','sqrt'])
+    const primitive=value=>value===null||!['object','function','symbol'].includes(typeof value)
+    function invoke(value,key,args){
+      key=keyOf(key)
+      if(Array.isArray(value)&&ordinary(value)&&iteratingQueries.has(key)){
+        if(own(value,key))throw Error('identity_shadowed_array_query')
+        if(reactive.has(value))record(value,null,'iterate')
+        return Reflect.apply(Array.prototype[key],value,args)
+      }
+      if(value===Math&&mathQueries.has(key)&&args.every(primitive))return Math[key](...args)
+      if(value===Date&&key==='now'&&!args.length)return Date.now()
+      if(value instanceof Date&&Object.getPrototypeOf(value)===Date.prototype&&dateQueries.has(key)
+        &&!own(value,key)&&args.every(primitive))return Reflect.apply(Date.prototype[key],value,args)
+      if(typeof value==='string'&&stringQueries.has(key)&&args.every(primitive))return Reflect.apply(String.prototype[key],value,args)
+      if(typeof value==='number'&&['toString','toFixed'].includes(key)&&args.every(primitive))return Reflect.apply(Number.prototype[key],value,args)
+      throw Error('identity_query_receiver_unproven')
+    }
+    function traverse(value,seen=new Set()){
+      if(!ordinary(value)||seen.has(value))return
+      seen.add(value)
+      if(Array.isArray(value)){
+        const length=get(value,'length')
+        if(length>10000)throw Error('identity_traverse_capacity')
+        for(let i=0;i<length;i++)traverse(get(value,i),seen)
+      }else{
+        if(reactive.has(value))record(value,null,'keys')
+        for(const key of Object.keys(value))traverse(get(value,key),seen)
+      }
+    }
+    return {context:{root,get,invoke,iterate,traverse},dependencies,production_admission:false}
+  }
+  function commit(owner,frame){
+    committed.set(owner,[...frame.dependencies]);for(const row of frame.dependencies)observedTargets.add(row.target)
+  }
+  function remove(owner){committed.delete(owner)}
+  function affected(change){
+    if(!change.target||typeof change.target!=='object')throw Error('identity_source_mutation_target_required')
+    // A shallow prop can contain an ordinary but non-reactive external record.
+    // Mutating it has no Source dep/global-epoch notification.
+    if(!reactive.has(change.target))return []
+    if(deepOwned.has(change.target)){
+      if(change.type==='set')markOwned(change.value)
+      if(change.type==='splice')for(const value of change.insertions)markOwned(value)
+    }
+    let facts=null
+    function spliceFacts(){
+      if(facts)return facts
+      const after=change.target
+      if(!Array.isArray(after)||!ordinary(after)||after.length>10000||!Array.isArray(change.deleted)
+        ||!Number.isInteger(change.index)||!Array.isArray(change.insertions))throw Error('identity_original_splice_required')
+      const before=after.slice();before.splice(change.index,change.insertions.length,...change.deleted)
+      for(let i=0;i<change.deleted.length;i++)if(!own(change.deleted,i))delete before[change.index+i]
+      const changed=new Set()
+      for(let i=0;i<Math.max(before.length,after.length);i++)
+        if(own(after,i)?i>=before.length||!Object.is(before[i],after[i]):own(before,i))changed.add(String(i))
+      facts={changed,length:before.length!==after.length};return facts
+    }
+    const matches=row=>{
+      if(row.target!==change.target)return false
+      if(change.type==='splice'){
+        const facts=spliceFacts()
+        return row.kind==='iterate'?facts.changed.size>0||facts.length:row.kind==='length'?facts.length:
+          row.kind==='value'&&facts.changed.has(row.key)
+      }
+      const key=keyOf(change.key),array=Array.isArray(change.target),numeric=array&&index(key),
+        hadKey=numeric&&Number.isInteger(change.oldLength)?Number(key)<change.oldLength:change.hadKey,
+        changed=change.type==='delete'?change.hadKey:!hadKey||!Object.is(change.oldValue,change.value)
+      if(!changed)return false
+      if(array&&key==='length')return row.kind==='length'||row.kind==='iterate'||
+        row.kind==='value'&&index(row.key)&&Number(row.key)>=change.value
+      if(row.kind==='keys')return change.type==='delete'||!hadKey
+      if(row.kind==='iterate')return numeric
+      if(row.kind==='length')return numeric&&!hadKey&&change.type!=='delete'
+      return row.key===key
+    }
+    const owners=[...committed].filter(([,rows])=>rows.some(matches)).map(([owner])=>owner),
+      key=change.type==='splice'?null:keyOf(change.key),
+      hadKey=Array.isArray(change.target)&&index(key)&&Number.isInteger(change.oldLength)?Number(key)<change.oldLength:change.hadKey,
+      changed=change.type==='splice'?spliceFacts().changed.size>0||spliceFacts().length:
+        change.type==='delete'?change.hadKey:!hadKey||!Object.is(change.oldValue,change.value)
+    // Native Vue advances its global epoch for an actual observed dep trigger,
+    // or an object without a dep-map. An existing map with no matching key does
+    // not advance it. This matters after a nested getter throws during refresh.
+    if(changed&&(owners.length||!observedTargets.has(change.target)))revision++
+    return owners
+  }
+  function describe(frame){return frame.dependencies.map(row=>{
+    if(!labels.has(row.target))labels.set(row.target,'object-'+nextLabel++)
+    return {target:labels.get(row.target),key:row.key,kind:row.kind}
+  })}
+  function subscribers(target,key){return [...committed].filter(([,rows])=>rows.some(row=>row.target===target&&row.key===key)).map(([owner])=>owner)}
+  return {markOwned,markContainer,begin,commit,remove,affected,describe,subscribers,revision:()=>revision,production_admission:false,
+    source_owner_scope_or_scheduler_proven:false}
+}),__sourceOwners_ce3c3d45967926Cache=(function createIdentityReadonlyCache(resolveState,definitions,dependencies){
+  const tokens={},entries=new Map(Object.entries(definitions).map(([name,run])=>[name,
+    {name,run,dirty:true,possible:false,value:undefined,version:0,checkedRevision:-1,children:new Map(),active:false}]))
+  const binding=name=>({target:tokens,key:name,read:()=>get(name)})
+  function get(name){
+    const entry=entries.get(name)
+    if(!entry)throw Error('identity_cache_getter_required')
+    if(entry.active)throw Error('identity_cache_recursive_graph_unproven')
+    const revision=dependencies.revision()
+    if(entry.checkedRevision===revision)return entry.value
+    entry.checkedRevision=revision
+    entry.active=true
+    try{
+      if(!entry.dirty&&entry.possible){
+        for(const [child,version]of entry.children){
+          get(child)
+          if(entries.get(child).version!==version){entry.dirty=true;break}
+        }
+        entry.possible=false
+      }
+      if(!entry.dirty)return entry.value
+      const children=new Map(),frame=dependencies.begin(key=>{
+        if(!entries.has(key))return resolveState(key)
+        return {target:tokens,key,read(){
+          try{return get(key)}finally{children.set(key,entries.get(key).version)}
+        }}
+      })
+      entry.dirty=false;entry.possible=false
+      let value,failure
+      try{value=entry.run(frame.context)}catch(error){failure=error}
+      if(failure&&String(failure.message).startsWith('identity_')){
+        entry.dirty=true;entry.checkedRevision=-1;throw failure
+      }
+      dependencies.commit(entry,frame);entry.children=children
+      if(failure){entry.version++;throw failure}
+      if(entry.version===0||!Object.is(value,entry.value))entry.version++
+      entry.value=value
+      return value
+    }finally{entry.active=false}
+  }
+  function invalidate(affected){
+    const changed=new Set()
+    for(const entry of entries.values())if(affected.includes(entry)){entry.dirty=true;changed.add(entry.name)}
+    let again=true
+    while(again){again=false
+      for(const entry of entries.values())if(!changed.has(entry.name)&&[...entry.children.keys()].some(name=>changed.has(name))){
+        entry.possible=true;changed.add(entry.name);again=true
+      }
+    }
+    return {possible:[...changed],direct_owners:affected.filter(owner=>!entries.has(owner.name)||entries.get(owner.name)!==owner)}
+  }
+  function notify(change){return invalidate(dependencies.affected(change))}
+  return {get,notify,invalidate,binding,has:name=>entries.has(name),inspect(name){
+    const entry=entries.get(name);return entry&&{dirty:entry.dirty,possible:entry.possible,version:entry.version,
+      children:[...entry.children].map(([name,version])=>({name,version}))}
+  },dispose(){for(const entry of entries.values())dependencies.remove(entry);entries.clear()},
+  production_admission:false,source_scheduler_or_view_equivalence_proven:false}
+}),__sourceOwners_ce3c3d45967926Jobs=(function createSourceOwnerJobs(){
+  const queue=[],owners=new Set();let sequence=0,id=0,cursor=0,waiting=false,flushing=false,alive=true
+  const rank=job=>job.kind==='pre'?0:1,
+    before=(a,b)=>a.owner.id-b.owner.id||rank(a)-rank(b)||a.sequence-b.sequence
+  function enqueue(job){
+    if(!alive||!job.owner.alive||job.pending)return
+    job.pending=true;job.sequence=sequence++
+    let at=queue.length,floor=flushing?cursor+1:0
+    while(at>floor&&before(job,queue[at-1])<0)at--
+    queue.splice(at,0,job)
+    if(!waiting){waiting=true;Promise.resolve().then(flush)}
+  }
+  function flush(){
+    if(!alive)return
+    flushing=true
+    try{
+      const counts=new Map()
+      for(cursor=0;cursor<queue.length;cursor++){
+        const job=queue[cursor];job.pending=false
+        if(!job.owner.alive)continue
+        const count=(counts.get(job)??0)+1;counts.set(job,count)
+        if(count>100)throw Error('identity_owner_recursive_jobs_unproven')
+        job.run()
+      }
+    }finally{
+      for(const job of queue)job.pending=false
+      queue.length=0;cursor=0;waiting=false;flushing=false
+    }
+  }
+  function register(render){
+    const owner={id:id++,alive:true,jobs:new Map()};owners.add(owner)
+    const view={owner,kind:'render',pending:false,run:render}
+    return {render:()=>enqueue(view),pre(key,run){let job=owner.jobs.get(key)
+      if(!job){job={owner,kind:'pre',pending:false,run};owner.jobs.set(key,job)}else job.run=run
+      enqueue(job)
+    },dispose(){owner.alive=false;owners.delete(owner)}}
+  }
+  return {register,flush,dispose(){alive=false;for(const owner of owners)owner.alive=false;owners.clear();queue.length=0},production_admission:false}
+}),__sourceOwners_ce3c3d45967926Runtime=(function createIdentityOwnerRuntime(san,makeDependencies,makeCache,makeJobs){
+  const dependencies=makeDependencies(),jobs=makeJobs(),prepared=new WeakMap(),controllers=new Set(),scopes=new Map(),
+    own=(value,key)=>Object.prototype.hasOwnProperty.call(value,key),forbidden=new Set(['__proto__','constructor','prototype'])
+  const ordinary=value=>value!==null&&typeof value==='object'&&(Array.isArray(value)?Object.getPrototypeOf(value)===Array.prototype:
+    Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)
+  const keyOf=value=>{
+    if(!['string','number'].includes(typeof value)||forbidden.has(String(value)))throw Error('identity_owner_key_scope_unproven')
+    return String(value)
+  }
+  function emit(change){
+    const direct=dependencies.affected(change),affected=new Set(direct)
+    for(const controller of controllers){
+      const result=controller.cache.invalidate(direct)
+      for(const field of result.possible){const token=controller.cache.binding(field)
+        for(const owner of dependencies.subscribers(token.target,token.key))affected.add(owner)
+      }
+    }
+    for(const scope of affected){const item=scopes.get(scope);if(!item)continue
+      if(item.kind==='view'){if(direct.includes(scope))item.controller.direct=true;item.controller.owner.render()}
+      else item.controller.owner.pre(scope,()=>runWatcher(item))
+    }
+  }
+  function write(record,key,value,rootBucket=null){
+    key=keyOf(key)
+    if(!ordinary(record))throw Error('identity_owner_ordinary_record_required')
+    const descriptor=Object.getOwnPropertyDescriptor(record,key),hadKey=own(record,key),oldValue=descriptor?.value,
+      oldLength=Array.isArray(record)?record.length:undefined
+    if(descriptor&&(!('value'in descriptor)||!descriptor.writable)||!descriptor&&!Object.isExtensible(record))
+      throw Error('identity_owner_mutable_own_property_required')
+    record[key]=value
+    emit({type:'set',target:rootBucket??record,key,hadKey,oldValue,value,oldLength})
+    return value
+  }
+  function splice(array,args){
+    if(!Array.isArray(array)||!ordinary(array)||args.slice(0,2).some(value=>value!==null&&!['number','string','boolean','undefined'].includes(typeof value)))
+      throw Error('identity_owner_native_array_and_primitive_indexes_required')
+    const length=array.length,number=args.length?Number(args[0]):0,integer=Number.isNaN(number)?0:Math.trunc(number),
+      index=integer<0?Math.max(length+integer,0):Math.min(integer,length),deleted=Array.prototype.splice.apply(array,args)
+    if(deleted.length||args.length>2)emit({type:'splice',target:array,index,deleted,insertions:args.slice(2)})
+    return deleted
+  }
+  function prepare(component,spec){
+    if(prepared.has(component)||component.data)throw Error('identity_owner_prepare_before_native_data_required')
+    const holder={component,spec,cache:null,controller:null,renderers:[]}
+    component.computed={...component.computed}
+    for(const name of Object.keys(spec.computed??{}))component.computed[name]=()=>holder.cache?holder.cache.get(name):undefined
+    prepared.set(component,holder)
+    for(const [name,definition]of Object.entries(spec.renderer_methods??{})){
+      const original=component[name],wasOwn=Object.prototype.hasOwnProperty.call(component,name)
+      if(typeof original!=='function')throw Error('source_profile_native_method_receiver_required')
+      holder.renderers.push({name,original,wasOwn})
+      component[name]=function(...args){const frame=holder.controller?.frame
+        return frame?definition.run(frame.context,...args.slice(0,definition.arity)):original.apply(this,args)}
+    }
+  }
+  function observe(controller){
+    const versions=new Map(),frame=dependencies.begin(key=>{
+      if(!controller.cache.has(key))return controller.resolve(key)
+      const token=controller.cache.binding(key)
+      return {...token,read(){const value=token.read();versions.set(key,controller.cache.inspect(key).version);return value}}
+    })
+    controller.spec.observe(frame.context)
+    controller.frame=frame;controller.versions=versions
+  }
+  function commitView(controller){
+    if(controller.frame){dependencies.commit(controller.view,controller.frame);controller.frame=null}
+  }
+  function watchFrame(item){
+    const frame=dependencies.begin(item.controller.resolve),value=frame.context.root(item.spec.field)
+    if(item.spec.deep)frame.context.traverse(value)
+    dependencies.commit(item.scope,frame)
+    return value
+  }
+  function runWatcher(item){
+    if(item.controller.component.lifeCycle.disposed)return
+    const value=watchFrame(item)
+    if(item.spec.deep||!Object.is(item.previous,value)){
+      const previous=item.previous
+      // Pinned native Vue updates oldValue before invoking the callback, even
+      // when that callback throws. Keep that policy, not a successful-run-only
+      // approximation (the watch effect's subscriptions were refreshed above).
+      item.previous=value
+      item.spec.run.call(item.controller.component,value,previous)
+    }
+  }
+  function install(component){
+    const holder=prepared.get(component)
+    if(!holder||holder.cache||typeof component._update!=='function'||typeof component._dataChanger!=='function')
+      throw Error('identity_owner_native_san_instance_required')
+    const {spec}=holder,data=component.data,bucket={},fields=new Set(spec.fields),view={},
+      native={get:data.get,set:data.set,splice:data.splice,push:data.push,unshift:data.unshift,pop:data.pop,shift:data.shift},nativePhase=component._toPhase,
+      controller={component,spec,view,versions:new Map(),frame:null,direct:false,bucket,cache:null,owner:null,
+        resolve:key=>({target:bucket,key,value:data.raw[key]})}
+    dependencies.markContainer(bucket)
+    for(const field of spec.owned_fields)dependencies.markOwned(data.raw[field])
+    controller.cache=makeCache(controller.resolve,spec.computed??{},dependencies);holder.cache=controller.cache;holder.controller=controller
+    data.unlisten(component._dataChanger)
+    if(!component.lifeCycle.attached)component._dataChanges=null
+    component._toPhase=function(phase){if(phase==='attached'||phase==='updated')commitView(controller);return nativePhase.call(this,phase)}
+    const nativeUpdate=component._update
+    controller.owner=jobs.register(()=>{
+      if(component.lifeCycle.disposed)return
+      let changed=controller.direct
+      if(!changed)for(const [key,version]of controller.versions){controller.cache.get(key)
+        if(controller.cache.inspect(key).version!==version){changed=true;break}}
+      if(!changed)return
+      observe(controller);controller.direct=false
+      component._dataChanges=Object.keys(data.raw).map(field=>({type:1,expr:{type:4,paths:[{type:1,value:field}]},value:data.raw[field],option:{}}))
+      try{nativeUpdate.call(component)}finally{commitView(controller)}
+    })
+    function parts(expr){const ast=san.parseExpr(expr)
+      if(ast.type!==4||!ast.paths?.length)throw Error('identity_owner_accessor_required')
+      return ast.paths.map(part=>keyOf(part.value!==undefined?part.value:san.evalExpr(part,data,component)))
+    }
+    data.get=function(expr,callee){
+      // Only prime the literal root. Native Data.get owns dynamic index
+      // evaluation in its supplied callee scope (e.g. a ForNode's row alias).
+      if(expr){const ast=typeof expr==='object'?expr:san.parseExpr(expr),root=ast?.paths?.[0]?.value
+        if(controller.cache.has(root))data.raw[root]=controller.cache.get(root)}
+      return native.get.call(this,expr,callee)
+    }
+    data.set=function(expr,value,option){
+      const keys=parts(expr),root=keys[0]
+      if(!fields.has(root))return native.set.call(this,expr,value,option)
+      if(controller.cache.has(root))throw Error('identity_owner_readonly_computed_write_unproven')
+      if(option?.silent||option?.silence||option?.quiet)throw Error('identity_owner_silent_business_write_unproven')
+      if(keys.length===1){
+        if(spec.owned_fields.includes(root))dependencies.markOwned(value)
+        return write(data.raw,root,value,bucket)
+      }
+      if(!spec.nested_fields?.includes(root))throw Error('identity_owner_nested_write_not_source_proven')
+      let record=data.raw[root]
+      for(const key of keys.slice(1,-1)){
+        if(!ordinary(record)||!own(record,key))throw Error('identity_owner_nested_receiver_unproven')
+        const descriptor=Object.getOwnPropertyDescriptor(record,key)
+        if(!('value'in descriptor))throw Error('identity_owner_accessor_scope_unproven')
+        record=descriptor.value
+      }
+      return write(record,keys.at(-1),value)
+    }
+    data.splice=function(expr,args,option){
+      const keys=parts(expr)
+      if(!spec.array_fields?.includes(keys[0]))throw Error('identity_owner_array_write_not_source_proven')
+      if(option?.silent||option?.silence||option?.quiet)throw Error('identity_owner_silent_array_write_unproven')
+      return splice(data.get(expr),args)
+    }
+    data.push=function(expr,value,option){const array=data.get(expr);data.splice(expr,[array.length,0,value],option);return array.length}
+    data.unshift=function(expr,value,option){const array=data.get(expr);data.splice(expr,[0,0,value],option);return array.length}
+    data.pop=function(expr,option){const array=data.get(expr);return array.length?data.splice(expr,[array.length-1,1],option)[0]:undefined}
+    data.shift=function(expr,option){return data.splice(expr,[0,1],option)[0]}
+    controllers.add(controller);scopes.set(view,{kind:'view',controller})
+    const watches=[]
+    for(const watcher of spec.watchers??[]){
+      const scope={},item={scope,kind:'watch',spec:watcher,controller,previous:undefined};scopes.set(scope,item)
+      item.previous=watchFrame(item);watches.push(item)
+    }
+    observe(controller)
+    return {dispose(){
+      controller.owner.dispose();controller.cache.dispose();controllers.delete(controller);scopes.delete(view);dependencies.remove(view)
+      for(const item of watches){scopes.delete(item.scope);dependencies.remove(item.scope)}
+      for(const [key,fn]of Object.entries(native))data[key]=fn
+      component._toPhase=nativePhase
+      for(const row of holder.renderers){if(row.wasOwn)component[row.name]=row.original;else delete component[row.name]}
+    },production_admission:false,all_source_writers_lifecycles_and_artifact_proven:false}
+  }
+  return {notify:emit,prepare,install,set:write,splice:(array,...args)=>splice(array,args),push(array,...values){
+    splice(array,[array.length,0,...values]);return array.length
+  },dispose(){jobs.dispose();controllers.clear();scopes.clear()},production_admission:false,
+  source_template_and_writer_bindings_proven:false}
+}),__sourceIdentityProfile_ce3c3d45967926=(function evaluateIdentityProfile(context,plan,methods={},options={}){
+  const primitive=value=>value===null||!['object','function','symbol'].includes(typeof value)
+  const values=(args,locals)=>args.map(arg=>expression(arg,locals))
+  function expression(ir,locals){
+    const [op,...args]=ir
+    if(op==='literal')return args[0]
+    if(op==='undefined')return undefined
+    if(op==='number')return args[0]==='NaN'?NaN:Infinity
+    if(op==='root')return context.root(args[0])
+    if(op==='local'){if(!locals.has(args[0]))throw Error('identity_profile_local_required');return locals.get(args[0])}
+    if(op==='get')return context.get(expression(args[0],locals),expression(args[1],locals))
+    if(op==='args'){
+      if(values(args[0],locals).some(value=>!primitive(value)))throw Error('identity_profile_scalar_input_formatter_required')
+      return undefined
+    }
+    if(op==='deferred'){
+      const parameters=values(args[1],locals)
+      if(!methods[args[0]])throw Error('identity_profile_closed_method_required')
+      return options.defer_methods?undefined:methods[args[0]](context,...parameters)
+    }
+    if(op==='logical'){
+      const value=expression(args[1],locals)
+      return args[0]==='&&'?value?expression(args[2],locals):value:args[0]==='||'?value?value:expression(args[2],locals):value==null?expression(args[2],locals):value
+    }
+    if(op==='conditional')return expression(expression(args[0],locals)?args[1]:args[2],locals)
+    if(op==='array')return values(args[0],locals)
+    if(op==='object')return Object.fromEntries(args[0].map(([key,ir])=>[key,expression(ir,locals)]))
+    if(op==='unary'){
+      const value=expression(args[1],locals)
+      if(args[0]==='!')return !value
+      if(!primitive(value))throw Error('identity_profile_coercion_unproven')
+      return args[0]==='+'?+value:args[0]==='-'?-value:args[0]==='typeof'?typeof value:undefined
+    }
+    if(op==='binary'){
+      const a=expression(args[1],locals),b=expression(args[2],locals)
+      if(args[0]==='===')return a===b
+      if(args[0]==='!==')return a!==b
+      if(!primitive(a)||!primitive(b))throw Error('identity_profile_coercion_unproven')
+      const run={'+':()=>a+b,'-':()=>a-b,'*':()=>a*b,'/':()=>a/b,'%':()=>a%b,'**':()=>a**b,
+        '==':()=>a==b,'!=':()=>a!=b,'<':()=>a<b,'<=':()=>a<=b,'>':()=>a>b,'>=':()=>a>=b}[args[0]]
+      if(!run)throw Error('identity_profile_binary_unproven');return run()
+    }
+    if(op==='template'){
+      const inputs=values(args[1],locals)
+      if(inputs.some(value=>!primitive(value)))throw Error('identity_profile_template_coercion_unproven')
+      return args[0].map((text,index)=>text+(index<inputs.length?String(inputs[index]):'')).join('')
+    }
+    if(op==='native'||op==='math'){
+      const inputs=values(args[1],locals)
+      if(inputs.some(value=>!primitive(value)))throw Error('identity_profile_native_arguments_unproven')
+      return op==='native'?({Number,String,Boolean}[args[0]])(...inputs):context.invoke(Math,args[0],inputs)
+    }
+    if(op==='query')return context.invoke(expression(args[0],locals),args[1],values(args[2],locals))
+    throw Error('identity_profile_expression_unproven')
+  }
+  function run(rows,locals){
+    for(const row of rows){
+      if(row[0]==='read'||row[0]==='display'){
+        const value=expression(row[1],locals)
+        if(row[0]==='display'&&value!==null&&typeof value==='object')throw Error('identity_profile_object_display_unproven')
+      }else if(row[0]==='branches'){
+        for(const [test,body]of row[1])if(test===null||expression(test,locals)){run(body,locals);break}
+      }else if(row[0]==='for'){
+        const input=expression(row[1],locals)
+        if(input==null)continue
+        if(Array.isArray(input)){
+          let index=0
+          for(const item of context.iterate(input)){
+            const inner=new Map(locals);inner.set(row[2],item);if(row[3])inner.set(row[3],index++)
+            run(row[4],inner)
+          }
+        }else if(Number.isInteger(input)&&input>=0&&input<=10000){
+          for(let index=0;index<input;index++){const inner=new Map(locals);inner.set(row[2],index+1);if(row[3])inner.set(row[3],index);run(row[4],inner)}
+        }else throw Error('identity_profile_loop_input_unproven')
+      }else throw Error('identity_profile_statement_unproven')
+    }
+  }
+  run(plan,new Map())
+  return {production_admission:false,renderer_callback_composition_proven:false}
+}),__sourceOwners_ce3c3d45967926Lists=(function installNativeOwnedLists(component,san){
+  if(san.version!=='3.15.6'||typeof component._update!=='function'||typeof component._toPhase!=='function')
+    throw Error('native_owned_list_pinned_runtime_required')
+  const frames=new Map(),nativeUpdate=component._update,nativePhase=component._toPhase
+  let alive=true
+  const ordinary=value=>value!==null&&typeof value==='object'&&(Array.isArray(value)?Object.getPrototypeOf(value)===Array.prototype:
+    Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)
+  const own=(value,key)=>Object.prototype.hasOwnProperty.call(value,key),expr=key=>({type:4,paths:[{type:1,value:key}]}),
+    set=(key,value)=>({type:1,expr:expr(key),value,option:{}})
+  // Same ordinary-index LIS algorithm as pinned Vue's keyed reconciler (MIT).
+  // It is a standalone sequence utility, not a Vue runtime in the San target.
+  function sequence(array){
+    const previous=array.slice(),result=[0]
+    for(let index=0;index<array.length;index++){
+      const value=array[index]
+      if(value===0)continue
+      const last=result[result.length-1]
+      if(array[last]<value){previous[index]=last;result.push(index);continue}
+      let low=0,high=result.length-1
+      while(low<high){const middle=(low+high)>>1;if(array[result[middle]]<value)low=middle+1;else high=middle}
+      if(value<array[result[low]]){if(low>0)previous[index]=result[low-1];result[low]=index}
+    }
+    let count=result.length,last=result[count-1]
+    while(count-->0){result[count]=last;last=previous[last]}
+    return result
+  }
+  function keyPath(node){
+    const track=node.param.trackBy
+    if(!track)return null
+    if(track.type===4&&track.paths.length===1&&track.paths[0].value===node.param.index)return null
+    if(track.type!==4||track.paths[0]?.value!==node.param.item
+      ||track.paths.slice(1).some(part=>![1,2].includes(part.type)||['constructor','prototype','__proto__'].includes(String(part.value))))
+      throw Error('native_owned_list_static_item_key_required')
+    return track.paths.slice(1).map(part=>part.value)
+  }
+  function keys(values,path){
+    if(path===null)return values.map((_,index)=>index)
+    const seen=new Set()
+    return values.map(value=>{
+      for(const key of path){
+        if(!ordinary(value)||!own(value,key))throw Error('native_owned_list_ordinary_key_path_required')
+        const descriptor=Object.getOwnPropertyDescriptor(value,key)
+        if(!('value'in descriptor))throw Error('native_owned_list_accessor_key_unproven')
+        value=descriptor.value
+      }
+      if(value==null||!['string','number','boolean','bigint','symbol'].includes(typeof value)
+        ||typeof value==='number'&&Number.isNaN(value)||seen.has(value))throw Error('native_owned_list_unique_primitive_keys_required')
+      seen.add(value);return value
+    })
+  }
+  function captureNode(node){
+    if(!Array.isArray(node.listData)||node.children.length!==node.listData.length)throw Error('native_owned_list_array_frame_required')
+    if(node.aNode.forRinsed?.directives?.transition)throw Error('native_owned_list_transition_protocol_unproven')
+    const path=keyPath(node),old=frames.get(node)
+    if(!old){
+      const frame={path,keys:keys(node.listData,path),children:[...node.children],update:node._update}
+      frames.set(node,frame)
+      node._update=function(changes){return updateList(node,frame,changes)}
+    }else{old.path=path;old.keys=keys(node.listData,path);old.children=[...node.children]}
+  }
+  function capture(){
+    const visited=new Set()
+    function walk(node){
+      if(!node||visited.has(node)||node.nodeType===5&&node!==component)return
+      visited.add(node)
+      if(node.nodeType===3&&Array.isArray(node.listData))captureNode(node)
+      for(const child of node.children??[])walk(child)
+    }
+    if(component._rootNode)walk(component._rootNode);else for(const child of component.children??[])walk(child)
+    for(const node of frames.keys())if(!visited.has(node))frames.delete(node)
+  }
+  function rootElement(child){
+    if(!child.el||child.el.nodeType!==1||child._rootNode&&child._rootNode.nodeType!==4)
+      throw Error('native_owned_list_single_native_root_required')
+    return child.el
+  }
+  function createChild(node,item,index,example){
+    const a=node.aNode.forRinsed,scope=new example.Scope(node,item,index)
+    if(scope.parent!==node.scope||scope.raw[node.param.item]!==item)throw Error('native_owned_list_item_scope_constructor_unproven')
+    if(a.Clazz)return new a.Clazz(a,node,scope,node.owner)
+    if(a.elem)return new example.Constructor(a,node,scope,node.owner)
+    const Native=node.owner.components?.[a.tagName]
+    if(typeof Native!=='function')throw Error('native_owned_list_registered_native_constructor_required')
+    return new Native({source:a,owner:node.owner,scope,parent:node})
+  }
+  function updateList(node,frame,changes){
+    if(!alive)return frame.update.call(node,changes)
+    const value=san.evalExpr(node.param.value,node.scope,node.owner),values=value==null?[]:value
+    if(!Array.isArray(values))throw Error('native_owned_list_array_update_required')
+    const newKeys=keys(values,frame.path),oldChildren=frame.children,oldKeys=frame.keys
+    if(!oldChildren.length){frame.update.call(node,changes);captureNode(node);return}
+    if(oldChildren.length!==oldKeys.length)throw Error('native_owned_list_committed_frame_mismatch')
+    const byKey=new Map(oldKeys.map((key,index)=>[key,index])),next=new Array(values.length),indices=new Array(values.length).fill(0),
+      retained=new Set(),element=node.el.parentNode,
+      example={Scope:oldChildren[0].scope.constructor,Constructor:oldChildren[0].constructor}
+    // Preserve the old key values, not a re-read of mutable business records.
+    for(let index=0;index<values.length;index++){
+      const oldIndex=byKey.get(newKeys[index])
+      if(oldIndex!==undefined){next[index]=oldChildren[oldIndex];indices[index]=oldIndex+1;retained.add(oldIndex)}
+    }
+    for(let index=0;index<oldChildren.length;index++)if(!retained.has(index))oldChildren[index].dispose()
+    // Native nodes still evaluate attributes, propagate component props, and
+    // render their own DOM. Item SETs also cover in-place record mutations.
+    for(let index=0;index<values.length;index++)if(next[index]){
+      const child=next[index],scope=child.scope
+      scope.raw[node.param.item]=values[index];scope.raw[scope.indexName]=index
+      const notices=[...changes,set(node.param.item,values[index])]
+      if(node.param.index)notices.push(set(node.param.index,index))
+      child._update(notices)
+    }
+    const stable=sequence(indices);let at=stable.length-1,before=node.el
+    for(let index=values.length-1;index>=0;index--){
+      let child=next[index]
+      if(!child){child=next[index]=createChild(node,values[index],index,example);child.attach(element,before)}
+      else if(at<0||index!==stable[at])element.insertBefore(rootElement(child),before)
+      else at--
+      before=rootElement(child)
+    }
+    node.children=next;node.listData=value
+    frame.children=[...next];frame.keys=newKeys
+  }
+  component._update=function(changes){
+    const ownRender=Array.isArray(this._dataChanges)&&this._dataChanges.length>0
+    const result=nativeUpdate.call(this,changes)
+    if(ownRender)capture()
+    return result
+  }
+  component._toPhase=function(phase){if(phase==='attached')capture();return nativePhase.call(this,phase)}
+  return {dispose(){alive=false;for(const [node,frame]of frames)node._update=frame.update;frames.clear();component._update=nativeUpdate;component._toPhase=nativePhase},
+    production_admission:false,source_hook_or_render_exception_protocol_proven:false,whole_artifact_proven:false}
+}),__sourceOwners_ce3c3d45967926Bridge=(function createOwnedWriterBridge(group){
+  function array(method,value,args){
+    if(!Array.isArray(value)||Object.getPrototypeOf(value)!==Array.prototype||!Array.isArray(args))
+      throw Error('owned_writer_native_array_required')
+    switch(method){
+      case 'push':group.splice(value,value.length,0,...args);return value.length
+      case 'unshift':group.splice(value,0,0,...args);return value.length
+      case 'splice':return group.splice(value,...args)
+      case 'pop':if(args.length)throw Error('owned_writer_pop_arity');return value.length?group.splice(value,value.length-1,1)[0]:undefined
+      case 'shift':if(args.length)throw Error('owned_writer_shift_arity');return value.length?group.splice(value,0,1)[0]:undefined
+      case 'sort':
+      case 'reverse':{
+        if(typeof group.notify!=='function')throw Error('owned_writer_semantic_notice_required')
+        const previous=value.slice()
+        try{return Reflect.apply(Array.prototype[method],value,args)}
+        finally{group.notify({type:'splice',target:value,index:0,deleted:previous,insertions:value.slice()})}
+      }
+      default:throw Error('owned_writer_array_operation_unproven')
+    }
+  }
+  function updateValue(current,operator){
+    let next=current,previous
+    if(operator==='++')previous=next++
+    else if(operator==='--')previous=next--
+    else throw Error('owned_writer_update_operator_unproven')
+    return {previous,next}
+  }
+  return {set:group.set,array,update(record,key,operator,prefix){const value=updateValue(record[key],operator);group.set(record,key,value.next);return prefix?value.next:value.previous},
+    updateRoot(component,key,operator,prefix){const value=updateValue(component.data.get(key),operator);component.data.set(key,value.next);return prefix?value.next:value.previous},
+    production_admission:false,source_owner_hooks_and_whole_artifact_proven:false}
+});const __sourceOwners_ce3c3d45967926Make=()=>__sourceOwners_ce3c3d45967926Runtime(san,__sourceOwners_ce3c3d45967926Deps,__sourceOwners_ce3c3d45967926Cache,__sourceOwners_ce3c3d45967926Jobs),__sourceOwners_ce3c3d45967926Specs=[{fields:["availableTags","currentFilter","dragStartIndex","editingTask","filters","isCompactMode","isDarkMode","isModalOpen","notification","searchKeyword","selectedTask","settings","showSettings","statistics","storageKey","syncTimer","tasks","users"],owned_fields:["isDarkMode","isCompactMode","showSettings","isModalOpen","tasks","selectedTask","editingTask","currentFilter","searchKeyword","dragStartIndex","users","availableTags","statistics","filters","settings","notification","syncTimer","storageKey"],computed:{"filteredTasks":(function (__sourceReadTrace_v89) {
+  const __sourceMissingComputedHelper0 = task => {
+    if (__sourceReadTrace_v89.get(task, "completed") || !__sourceReadTrace_v89.get(task, "dueDate")) return false;
+    const dueDate = new Date(__sourceReadTrace_v89.get(task, "dueDate"));
+    const today = new Date();
+    __sourceReadTrace_v89.invoke(today, "setHours", [0, 0, 0, 0]);
+    return dueDate < today;
+  };
+  let result = [...__sourceReadTrace_v89.iterate(__sourceReadTrace_v89.root("tasks"))];
+  if (__sourceReadTrace_v89.root("currentFilter") !== 'all') {
+    result = __sourceReadTrace_v89.invoke(result, "filter", [task => {
+      switch (__sourceReadTrace_v89.root("currentFilter")) {
+        case 'active':
+          return !__sourceReadTrace_v89.get(task, "completed") && !__sourceMissingComputedHelper0(task);
+        case 'completed':
+          return __sourceReadTrace_v89.get(task, "completed");
+        case 'overdue':
+          return __sourceMissingComputedHelper0(task) && !__sourceReadTrace_v89.get(task, "completed");
+        case 'urgent':
+          return __sourceReadTrace_v89.get(task, "priority") === 'high' && !__sourceReadTrace_v89.get(task, "completed");
+        default:
+          return true;
+      }
+    }]);
+  }
+  if (__sourceReadTrace_v89.root("searchKeyword")) {
+    const keyword = __sourceReadTrace_v89.invoke(__sourceReadTrace_v89.root("searchKeyword"), "toLowerCase", []);
+    result = __sourceReadTrace_v89.invoke(result, "filter", [task => __sourceReadTrace_v89.invoke(__sourceReadTrace_v89.invoke(__sourceReadTrace_v89.get(task, "title"), "toLowerCase", []), "includes", [keyword]) || __sourceReadTrace_v89.get(task, "description") && __sourceReadTrace_v89.invoke(__sourceReadTrace_v89.invoke(__sourceReadTrace_v89.get(task, "description"), "toLowerCase", []), "includes", [keyword])]);
+  }
+  return result;
+})},renderer_methods:{"__sourceDependency_getTaskCount":{arity:1,run:(function(__sourceReadonlyMethodContext,filterValue){const __sourceReadonlyMethod_isOverdue=task=>{if(__sourceReadonlyMethodContext.get(task,"completed")||!__sourceReadonlyMethodContext.get(task,"dueDate"))return false;const dueDate=new Date(__sourceReadonlyMethodContext.get(task,"dueDate"));const today=new Date();__sourceReadonlyMethodContext.invoke(today,"setHours",[0,0,0,0]);return dueDate<today;};const __sourceReadonlyMethod_getTaskCount=filterValue=>{switch(filterValue){case'all':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root("tasks"),"length");case'active':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root("tasks"),"filter",[t=>!__sourceReadonlyMethodContext.get(t,"completed")&&!__sourceReadonlyMethod_isOverdue(t)]),"length");case'completed':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root("tasks"),"filter",[t=>__sourceReadonlyMethodContext.get(t,"completed")]),"length");case'overdue':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root("tasks"),"filter",[t=>__sourceReadonlyMethod_isOverdue(t)&&!__sourceReadonlyMethodContext.get(t,"completed")]),"length");case'urgent':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root("tasks"),"filter",[t=>__sourceReadonlyMethodContext.get(t,"priority")==='high'&&!__sourceReadonlyMethodContext.get(t,"completed")]),"length");default:return 0;}};return __sourceReadonlyMethod_getTaskCount(filterValue);})}},observe(context){__sourceIdentityProfile_ce3c3d45967926(context,[["read",["object",[["dark-theme",["root","isDarkMode"]],["compact-mode",["root","isCompactMode"]]]]],["read",["conditional",["root","isCompactMode"],["literal","展开模式"],["literal","紧凑模式"]]],["display",["conditional",["root","isCompactMode"],["literal","📐"],["literal","📏"]]],["read",["conditional",["root","isDarkMode"],["literal","亮色模式"],["literal","暗色模式"]]],["display",["conditional",["root","isDarkMode"],["literal","☀️"],["literal","🌙"]]],["read",["literal","导出数据"]],["read",["literal","设置"]],["for",["root","statistics"],"stat",null,[["read",["get",["local","stat"],["literal","id"]]],["read",["get",["local","stat"],["literal","label"]]],["read",["get",["local","stat"],["literal","value"]]],["read",["get",["local","stat"],["literal","icon"]]],["read",["get",["local","stat"],["literal","trend"]]],["read",["get",["local","stat"],["literal","color"]]]]],["read",["root","searchKeyword"]],["for",["root","filters"],"filter",null,[["read",["get",["local","filter"],["literal","value"]]],["read",["object",[["active",["binary","===",["root","currentFilter"],["get",["local","filter"],["literal","value"]]]]]]],["display",["get",["local","filter"],["literal","label"]]],["display",["deferred","getTaskCount",[["get",["local","filter"],["literal","value"]]]]]]],["for",["root","filteredTasks"],"task","index",[["read",["get",["local","task"],["literal","id"]]],["read",["local","task"]],["read",["local","index"]],["read",["literal",true]]]],["branches",[[["binary","===",["get",["root","filteredTasks"],["literal","length"]],["literal",0]],[]]]],["branches",[[["root","selectedTask"],[["read",["root","selectedTask"]]]]]],["branches",[[["root","isModalOpen"],[["display",["conditional",["root","editingTask"],["literal","编辑任务"],["literal","新建任务"]]],["read",["conditional",["root","editingTask"],["get",["root","editingTask"],["literal","id"]],["literal","new-task"]]],["read",["root","editingTask"]],["read",["root","users"]],["read",["root","availableTags"]]]]]],["branches",[[["root","showSettings"],[["read",["root","settings"]]]]]],["branches",[[["get",["root","notification"],["literal","show"]],[["read",["get",["root","notification"],["literal","type"]]],["display",["get",["root","notification"],["literal","message"]]]]]]]],{"getTaskCount":(function(__sourceReadonlyMethodContext,filterValue){const __sourceReadonlyMethod_isOverdue=task=>{if(__sourceReadonlyMethodContext.get(task,"completed")||!__sourceReadonlyMethodContext.get(task,"dueDate"))return false;const dueDate=new Date(__sourceReadonlyMethodContext.get(task,"dueDate"));const today=new Date();__sourceReadonlyMethodContext.invoke(today,"setHours",[0,0,0,0]);return dueDate<today;};const __sourceReadonlyMethod_getTaskCount=filterValue=>{switch(filterValue){case'all':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root("tasks"),"length");case'active':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root("tasks"),"filter",[t=>!__sourceReadonlyMethodContext.get(t,"completed")&&!__sourceReadonlyMethod_isOverdue(t)]),"length");case'completed':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root("tasks"),"filter",[t=>__sourceReadonlyMethodContext.get(t,"completed")]),"length");case'overdue':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root("tasks"),"filter",[t=>__sourceReadonlyMethod_isOverdue(t)&&!__sourceReadonlyMethodContext.get(t,"completed")]),"length");case'urgent':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root("tasks"),"filter",[t=>__sourceReadonlyMethodContext.get(t,"priority")==='high'&&!__sourceReadonlyMethodContext.get(t,"completed")]),"length");default:return 0;}};return __sourceReadonlyMethod_getTaskCount(filterValue);})},{defer_methods:true})}},{fields:["color","icon","label","trend","value"],owned_fields:[],computed:{},renderer_methods:{},observe(context){__sourceIdentityProfile_ce3c3d45967926(context,[["read",["object",[["background",["root","color"]]]]],["display",["root","icon"]],["display",["root","label"]],["display",["root","value"]],["read",["conditional",["binary",">=",["root","trend"],["literal",0]],["literal","positive"],["literal","negative"]]],["display",["conditional",["binary",">=",["root","trend"],["literal",0]],["literal","↑"],["literal","↓"]]],["display",["math","abs",[["root","trend"]]]]],{},{defer_methods:true})}},{fields:["draggable","index","task"],owned_fields:[],computed:{},renderer_methods:{},observe(context){__sourceIdentityProfile_ce3c3d45967926(context,[["read",["object",[["completed",["get",["root","task"],["literal","completed"]]],["urgent",["binary","===",["get",["root","task"],["literal","priority"]],["literal","high"]]]]]],["display",["conditional",["get",["root","task"],["literal","completed"]],["literal","☑"],["literal","☐"]]],["display",["get",["root","task"],["literal","title"]]],["read",["get",["root","task"],["literal","priority"]]],["display",["args",[["get",["root","task"],["literal","priority"]]]]],["display",["args",[["get",["root","task"],["literal","dueDate"]]]]],["for",["get",["root","task"],["literal","tags"]],"tag",null,[["read",["local","tag"]],["display",["local","tag"]]]]],{},{defer_methods:true})}},{fields:["newComment","task"],owned_fields:["newComment"],computed:{},renderer_methods:{},observe(context){__sourceIdentityProfile_ce3c3d45967926(context,[["display",["get",["root","task"],["literal","title"]]],["display",["logical","||",["get",["root","task"],["literal","description"]],["literal","无描述"]]],["read",["get",["root","task"],["literal","priority"]]],["display",["args",[["get",["root","task"],["literal","priority"]]]]],["display",["args",[["get",["root","task"],["literal","dueDate"]]]]],["for",["get",["root","task"],["literal","tags"]],"tag",null,[["read",["local","tag"]],["display",["local","tag"]]]],["for",["get",["root","task"],["literal","comments"]],"comment","idx",[["read",["local","idx"]],["display",["get",["local","comment"],["literal","user"]]],["display",["get",["local","comment"],["literal","text"]]],["display",["args",[["get",["local","comment"],["literal","time"]]]]]]],["read",["root","newComment"]]],{},{defer_methods:true})}},{fields:["formData","tags","task","users"],owned_fields:["formData"],computed:{},renderer_methods:{},observe(context){__sourceIdentityProfile_ce3c3d45967926(context,[["read",["get",["root","formData"],["literal","title"]]],["read",["get",["root","formData"],["literal","description"]]],["read",["get",["root","formData"],["literal","priority"]]],["read",["get",["root","formData"],["literal","dueDate"]]],["for",["root","tags"],"tag",null,[["read",["local","tag"]],["read",["object",[["selected",["query",["get",["root","formData"],["literal","tags"]],"includes",[["local","tag"]]]]]]],["display",["local","tag"]]]],["read",["get",["root","formData"],["literal","assignee"]]],["for",["root","users"],"user",null,[["read",["get",["local","user"],["literal","id"]]],["read",["get",["local","user"],["literal","name"]]],["display",["get",["local","user"],["literal","name"]]]]],["display",["conditional",["root","task"],["literal","更新"],["literal","创建"]]]],{},{defer_methods:true})}},{fields:["settings"],owned_fields:[],computed:{},renderer_methods:{},observe(context){__sourceIdentityProfile_ce3c3d45967926(context,[["read",["get",["root","settings"],["literal","defaultView"]]],["read",["get",["root","settings"],["literal","autoSave"]]],["read",["get",["root","settings"],["literal","notifications"]]],["read",["get",["root","settings"],["literal","syncInterval"]]]],{},{defer_methods:true})}}];
+const __sourceKey_291d2dc138c1_objects=new WeakMap(),__sourceKey_291d2dc138c1_symbols=new Map();let __sourceKey_291d2dc138c1_next=0;
+function __sourceKey_291d2dc138c1_token(value){if(value==null)return 'null';const type=typeof value;
+if(type==='object'||type==='function'){if(!__sourceKey_291d2dc138c1_objects.has(value))__sourceKey_291d2dc138c1_objects.set(value,++__sourceKey_291d2dc138c1_next);return 'object:'+__sourceKey_291d2dc138c1_objects.get(value)}
+if(type==='symbol'){if(!__sourceKey_291d2dc138c1_symbols.has(value))__sourceKey_291d2dc138c1_symbols.set(value,++__sourceKey_291d2dc138c1_next);return 'symbol:'+__sourceKey_291d2dc138c1_symbols.get(value)}
+if(type==='number'&&Number.isNaN(value))throw Error('source_nan_key_render_epoch_unsupported');return type+':'+String(value)}
+const san=require("san");const DataTypes=san.DataTypes;const StatCard=san.defineComponent({disposed(){this.__sourceOwners_ce3c3d45967926Off.dispose();this.__sourceOwners_ce3c3d45967926Lists.dispose();},inited(){this.__sourceOwners_ce3c3d45967926Lists=__sourceOwners_ce3c3d45967926Lists(this,san);this.__sourceOwners_ce3c3d45967926Off=this.__sourceOwners_ce3c3d45967926.install(this);},compiled(){this.__sourceOwners_ce3c3d45967926=this.parentComponent.__sourceOwners_ce3c3d45967926;this.__sourceOwnedWriter_ce3c3d45967926=__sourceOwners_ce3c3d45967926Bridge(this.__sourceOwners_ce3c3d45967926);this.__sourceOwners_ce3c3d45967926.prepare(this,__sourceOwners_ce3c3d45967926Specs[1]);},
+__sourceRenderCall_0(_operand0){return Math.abs(_operand0);},
+name:"StatCard",dataTypes: {"label": san.DataTypes.any, "value": san.DataTypes.any, "icon": san.DataTypes.any, "trend": san.DataTypes.any, "color": san.DataTypes.any},template:`<div data-v-cmce3c3d459679 class="stat-card" on-click="fire('click')"><div class="stat-card-icon" style="{{ 'background: ' + color + ';' }}">{{ icon }}</div><div class="stat-card-content"><div class="stat-card-label">{{ label }}</div><div class="stat-card-value">{{ value }}</div><div class="stat-card-trend {{ trend >= 0 ? 'positive' : 'negative' }}">{{ trend >= 0 ? '↑' : '↓' }} {{ __sourceRenderCall_0(trend) }}%</div></div></div>`});const TaskItem=san.defineComponent({disposed(){this.__sourceOwners_ce3c3d45967926Off.dispose();this.__sourceOwners_ce3c3d45967926Lists.dispose();},inited(){this.__sourceOwners_ce3c3d45967926Lists=__sourceOwners_ce3c3d45967926Lists(this,san);this.__sourceOwners_ce3c3d45967926Off=this.__sourceOwners_ce3c3d45967926.install(this);},compiled(){this.__sourceOwners_ce3c3d45967926=this.parentComponent.__sourceOwners_ce3c3d45967926;this.__sourceOwnedWriter_ce3c3d45967926=__sourceOwners_ce3c3d45967926Bridge(this.__sourceOwners_ce3c3d45967926);this.__sourceOwners_ce3c3d45967926.prepare(this,__sourceOwners_ce3c3d45967926Specs[2]);},
+__migrationNoopEvent() {},
+name:"TaskItem",dataTypes: {"task": san.DataTypes.any, "index": san.DataTypes.any, "draggable": san.DataTypes.any},template:`<div data-v-cmce3c3d459679 class="{{task.completed?task.priority==='high'?'task-item completed urgent':'task-item completed':task.priority==='high'?'task-item urgent':'task-item'}}" draggable="true" on-dragstart="onDragStart" on-dragover="prevent:__migrationNoopEvent($event)" on-drop="stop:onDrop" on-dragend="onDragEnd"><div class="task-checkbox" on-click="fire('toggle',task.id)"><span class="checkbox">{{ task.completed ? '☑' : '☐' }}</span></div><div class="task-content" on-click="fire('view',task)"><div class="task-title">{{ task.title }}</div><div class="task-meta"><span class="task-priority {{ task.priority }}">{{ getPriorityLabel(task.priority) }}</span><span class="task-due-date">📅 {{ formatDate(task.dueDate) }}</span></div><div class="task-tags"><span s-for="tag in task.tags trackby tag" class="task-tag">{{ tag }}</span></div></div><div class="task-actions"><button class="task-action-btn" on-click="stop:fire('edit',task)">✏️</button><button class="task-action-btn" on-click="stop:fire('delete',task.id)">🗑️</button></div></div>`,getPriorityLabel(priority) {
+  const labels = {
+    high: "高优先级",
+    medium: "中优先级",
+    low: "低优先级"
+  };
+  return labels[priority] || priority;
+},
+formatDate(date) {
+  if (!date) return "无截止日期";
+  const d = new Date(date);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+},
+onDragStart(e) {
+  if (!this.data.get("draggable")) return;
+  e.dataTransfer.setData("text/plain", this.data.get("index"));
+  e.dataTransfer.effectAllowed = "move";
+  this.fire("drag-start", this.data.get("index"));
+},
+onDrop() {
+  this.fire("drop-on", this.data.get("index"));
+},
+onDragEnd() {
+  this.fire("drag-end");
+}});const TaskDetail=san.defineComponent({disposed(){this.__sourceOwners_ce3c3d45967926Off.dispose();this.__sourceOwners_ce3c3d45967926Lists.dispose();},inited(){this.__sourceOwners_ce3c3d45967926Lists=__sourceOwners_ce3c3d45967926Lists(this,san);this.__sourceOwners_ce3c3d45967926Off=this.__sourceOwners_ce3c3d45967926.install(this);},compiled(){this.__sourceOwners_ce3c3d45967926=this.parentComponent.__sourceOwners_ce3c3d45967926;this.__sourceOwnedWriter_ce3c3d45967926=__sourceOwners_ce3c3d45967926Bridge(this.__sourceOwners_ce3c3d45967926);this.__sourceOwners_ce3c3d45967926.prepare(this,__sourceOwners_ce3c3d45967926Specs[3]);},
+__sourceDomEnter_0(event){if(event && (event.key ? event.key === 'Enter' : event.keyCode === 13)) this.addComment();},
+name:"TaskDetail",template:`<div data-v-cmce3c3d459679 class="task-detail"><div class="detail-header"><h3>任务详情</h3><div class="detail-actions"><button class="edit-detail" on-click="fire('update',task)">编辑</button><button class="close-detail" on-click="fire('close')">✕</button></div></div><div class="detail-content"><div class="detail-field"><label>标题</label><div class="field-value">{{ task.title }}</div></div><div class="detail-field"><label>描述</label><div class="field-value">{{ task.description || '无描述' }}</div></div><div class="detail-field"><label>优先级</label><div class="field-value {{ task.priority }}">{{ getPriorityLabel(task.priority) }}</div></div><div class="detail-field"><label>截止日期</label><div class="field-value">{{ formatDate(task.dueDate) }}</div></div><div class="detail-field"><label>标签</label><div class="field-value"><span s-for="tag in task.tags trackby tag" class="detail-tag">{{ tag }}</span></div></div><div class="detail-field"><label>评论</label><div class="comments-section"><div s-for="comment, idx in task.comments trackby idx" class="comment-item"><strong>{{ comment.user }}</strong>: {{ comment.text }}<small>{{ formatTime(comment.time) }}</small></div><div class="comment-input"><input on-keyup="__sourceDomEnter_0($event)" type="text" placeholder="添加评论..." value="{= newComment =}" /><button on-click="addComment">发送</button></div></div></div></div></div>`,dataTypes:{newComment:DataTypes.string,"task":san.DataTypes.any},initData(){return{newComment:""}},computed:{},getPriorityLabel(priority) {
+  const labels = {
+    high: "高优先级",
+    medium: "中优先级",
+    low: "低优先级"
+  };
+  return labels[priority] || priority;
+},formatDate(date) {
+  if (!date) return "无截止日期";
+  const d = new Date(date);
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+},formatTime(time) {
+  const d = new Date(time);
+  return d.toLocaleTimeString();
+},addComment() {
+  if (this.data.get("newComment").trim()) {
+    this.fire("comment", {
+      taskId: this.data.get("task").id,
+      text: this.data.get("newComment")
+    });
+    this.data.set("newComment", "");
+  }
+}});const TaskForm=san.defineComponent({disposed(){this.__sourceOwners_ce3c3d45967926Off.dispose();this.__sourceOwners_ce3c3d45967926Lists.dispose();},compiled(){this.__sourceOwners_ce3c3d45967926=this.parentComponent.__sourceOwners_ce3c3d45967926;this.__sourceOwnedWriter_ce3c3d45967926=__sourceOwners_ce3c3d45967926Bridge(this.__sourceOwners_ce3c3d45967926);this.__sourceOwners_ce3c3d45967926.prepare(this,__sourceOwners_ce3c3d45967926Specs[4]);},inited(){this.data.set("formData",this.createFormData(this.data.get("task")));this.watch("task",(task,__sourceChildChange)=>{if(__sourceChildChange.change.expr.paths.length===1){this.data.set("formData",this.createFormData(task));}});;this.__sourceOwners_ce3c3d45967926Lists=__sourceOwners_ce3c3d45967926Lists(this,san);this.__sourceOwners_ce3c3d45967926Off=this.__sourceOwners_ce3c3d45967926.install(this);},
+__sourceRenderCall_1(_operand0,_operand1){return _operand0.includes(_operand1);},
+name:"TaskForm",template:`<form data-v-cmce3c3d459679 class="task-form" on-submit="prevent:handleSubmit"><div class="form-group"><label>任务标题 *</label><input type="text" required placeholder="输入任务标题" value="{= formData.title =}" /></div><div class="form-group"><label>任务描述</label><textarea rows="3" placeholder="详细描述..." value="{= formData.description =}" ></textarea></div><div class="form-row"><div class="form-group"><label>优先级</label><select value="{= formData.priority =}" ><option value="low">低优先级</option><option value="medium">中优先级</option><option value="high">高优先级</option></select></div><div class="form-group"><label>截止日期</label><input type="date" value="{= formData.dueDate =}" /></div></div><div class="form-group"><label>标签</label><div class="tag-selector"><span s-for="tag in tags trackby tag" class="selectable-tag {{ __sourceRenderCall_1(formData.tags,tag) ? 'selected' : '' }}" on-click="toggleTag(tag)">{{ tag }}</span></div></div><div class="form-group"><label>负责人</label><select value="{= formData.assignee =}" ><option value="">未分配</option><option s-for="user in users trackby user.id" value="{{user.name}}">{{ user.name }}</option></select></div><div class="form-actions"><button type="button" class="cancel-btn" on-click="fire('cancel')">取消</button><button type="submit" class="submit-btn">{{ task ? '更新' : '创建' }}</button></div></form>`,dataTypes:{formData:DataTypes.object,"task":san.DataTypes.any,"users":san.DataTypes.any,"tags":san.DataTypes.any},initData(){return{formData:{
+  title: '',
+  description: '',
+  priority: 'medium',
+  dueDate: '',
+  tags: [],
+  assignee: ''
+}}},computed:{},createFormData(task) {
+  return task ? {
+    ...task,
+    tags: [...(task.tags || [])]
+  } : {
+    title: "",
+    description: "",
+    priority: "medium",
+    dueDate: "",
+    tags: [],
+    assignee: ""
+  };
+},toggleTag(tag) {
+  if (this.data.get("formData").tags.includes(tag)) {
+    this.__sourceOwnedWriter_ce3c3d45967926.set(this.data.get("formData"), "tags", this.data.get("formData").tags.filter(t => t !== tag));
+  } else {
+    this.__sourceOwnedWriter_ce3c3d45967926.array("push", this.data.get("formData").tags, [tag]);
+  }
+},handleSubmit() {
+  if (!this.data.get("formData").title.trim()) return;
+  this.fire("submit", this.data.get("formData"));
+}});const SettingsPanel=san.defineComponent({disposed(){this.__sourceOwners_ce3c3d45967926Off.dispose();this.__sourceOwners_ce3c3d45967926Lists.dispose();},inited(){this.__sourceOwners_ce3c3d45967926Lists=__sourceOwners_ce3c3d45967926Lists(this,san);this.__sourceOwners_ce3c3d45967926Off=this.__sourceOwners_ce3c3d45967926.install(this);},compiled(){this.__sourceOwners_ce3c3d45967926=this.parentComponent.__sourceOwners_ce3c3d45967926;this.__sourceOwnedWriter_ce3c3d45967926=__sourceOwners_ce3c3d45967926Bridge(this.__sourceOwners_ce3c3d45967926);this.__sourceOwners_ce3c3d45967926.prepare(this,__sourceOwners_ce3c3d45967926Specs[5]);},name:"SettingsPanel",dataTypes: {"settings": san.DataTypes.any},template:`<div data-v-cmce3c3d459679 class="settings-panel"><div class="setting-group"><label>默认视图</label><select value="{{settings.defaultView}}" VALUE="{{settings.defaultView}}" on-change="__sourceInlineEmit($event)"><option value="list">列表视图</option><option value="board">看板视图</option></select></div><div class="setting-group"><label>自动保存</label><input type="checkbox" checked="{{settings.autoSave===''||!!settings.autoSave}}" defaultChecked="{{settings.autoSave===''||!!settings.autoSave}}" on-change="__sourceInlineEmit1($event)"/></div><div class="setting-group"><label>通知提醒</label><input type="checkbox" checked="{{settings.notifications===''||!!settings.notifications}}" defaultChecked="{{settings.notifications===''||!!settings.notifications}}" on-change="__sourceInlineEmit2($event)"/></div><div class="setting-group"><label>数据同步间隔</label><select value="{{settings.syncInterval}}" VALUE="{{settings.syncInterval}}" on-change="__sourceInlineEmit3($event)"><option value="0">手动同步</option><option value="30">30秒</option><option value="60">1分钟</option><option value="300">5分钟</option></select></div></div>`,__sourceInlineEmit(event){this.fire("update",{key:'defaultView',value:event.target.value});},__sourceInlineEmit1(event){this.fire("update",{key:'autoSave',value:event.target.checked});},__sourceInlineEmit2(event){this.fire("update",{key:'notifications',value:event.target.checked});},__sourceInlineEmit3(event){this.fire("update",{key:'syncInterval',value:event.target.value});}});module.exports=san.defineComponent({inited(){this.__sourceOwners_ce3c3d45967926Lists=__sourceOwners_ce3c3d45967926Lists(this,san);this.__sourceOwners_ce3c3d45967926Off=this.__sourceOwners_ce3c3d45967926.install(this);},compiled(){this.__sourceOwners_ce3c3d45967926=__sourceOwners_ce3c3d45967926Make();this.__sourceOwnedWriter_ce3c3d45967926=__sourceOwners_ce3c3d45967926Bridge(this.__sourceOwners_ce3c3d45967926);this.__sourceOwners_ce3c3d45967926.prepare(this,__sourceOwners_ce3c3d45967926Specs[0]);},
+__sourceSet_showSettings_true() { this.data.set("showSettings", true); },
+__sourceSet_showSettings_false() { this.data.set("showSettings", false); },
+computed:{filteredTasks() {/*__sourceReadonlyComputed_v9:64e75728f3ceaac11b409071a00dfe2ea1cf6c1887e6515c0c4d99a64f42d4e3*/
+  const __sourceMissingComputedHelper0 = task => {
+    if (task.completed || !task.dueDate) return false;
+    const dueDate = new Date(task.dueDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return dueDate < today;
+  };
+  let result = [...this.data.get("tasks")];
+  if (this.data.get("currentFilter") !== 'all') {
+    result = result.filter(task => {
+      switch (this.data.get("currentFilter")) {
+        case 'active':
+          return !task.completed && !__sourceMissingComputedHelper0(task);
+        case 'completed':
+          return task.completed;
+        case 'overdue':
+          return __sourceMissingComputedHelper0(task) && !task.completed;
+        case 'urgent':
+          return task.priority === 'high' && !task.completed;
+        default:
+          return true;
+      }
+    });
+  }
+  if (this.data.get("searchKeyword")) {
+    const keyword = this.data.get("searchKeyword").toLowerCase();
+    result = result.filter(task => task.title.toLowerCase().includes(keyword) || task.description && task.description.toLowerCase().includes(keyword));
+  }
+  return result;
+},__sourceKey_291d2dc138c1_slots(){return [{key:__sourceKey_291d2dc138c1_token(this.data.get('editingTask')?this.data.get('editingTask').id:'new-task')}]}},
+
+__sourceDependency_isOverdue(task){if(task.completed||!task.dueDate)return false;const dueDate=new Date(task.dueDate);const today=new Date();today.setHours(0,0,0,0);return dueDate<today;},
+__sourceDependency_getTaskCount(filterValue,__sourceField_tasks){switch(filterValue){case'all':return __sourceField_tasks.length;case'active':return __sourceField_tasks.filter(t=>!t.completed&&!this.__sourceDependency_isOverdue(t)).length;case'completed':return __sourceField_tasks.filter(t=>t.completed).length;case'overdue':return __sourceField_tasks.filter(t=>this.__sourceDependency_isOverdue(t)&&!t.completed).length;case'urgent':return __sourceField_tasks.filter(t=>t.priority==='high'&&!t.completed).length;default:return 0;}},
+
+__sourceDomSelf_0(event){if(event && event.target === event.currentTarget) this.closeModal();},
+__sourceDomSelf_1(event){if(event && event.target === event.currentTarget) this.data.set("showSettings",false);},
+
+__migrationNoopEvent() {},
+name:"TaskManager",dataTypes:{isDarkMode:DataTypes.bool,isCompactMode:DataTypes.bool,showSettings:DataTypes.bool,isModalOpen:DataTypes.bool,tasks:DataTypes.array,selectedTask:DataTypes.any,editingTask:DataTypes.any,currentFilter:DataTypes.string,searchKeyword:DataTypes.string,dragStartIndex:DataTypes.any,users:DataTypes.array,availableTags:DataTypes.array,statistics:DataTypes.array,filters:DataTypes.array,settings:DataTypes.object,notification:DataTypes.object,syncTimer:DataTypes.any,storageKey:DataTypes.string},initData(){return{isDarkMode:false,isCompactMode:false,showSettings:false,isModalOpen:false,tasks:[],selectedTask:null,editingTask:null,currentFilter:"all",searchKeyword:"",dragStartIndex:null,users:[{id:1,name:"张三"},{id:2,name:"李四"},{id:3,name:"王五"}],availableTags:["工作","个人","紧急","学习","休闲","会议"],statistics:[{color:"#3b82f6",icon:"📊",id:1,label:"总任务",trend:12,value:0},{color:"#10b981",icon:"✅",id:2,label:"已完成",trend:8,value:0},{color:"#f59e0b",icon:"🔄",id:3,label:"进行中",trend:-3,value:0},{color:"#ef4444",icon:"⚠️",id:4,label:"逾期任务",trend:5,value:0}],filters:[{label:"全部",value:"all"},{label:"进行中",value:"active"},{label:"已完成",value:"completed"},{label:"已逾期",value:"overdue"},{label:"紧急",value:"urgent"}],settings:{defaultView:"list",autoSave:true,notifications:true,syncInterval:60},notification:{message:"",show:false,type:"info"},syncTimer:null,storageKey:"task_manager_data"}},components:{"stat-card":StatCard,"task-item":TaskItem,"task-detail":TaskDetail,"task-form":TaskForm,"settings-panel":SettingsPanel},attached(){this.loadInitialData();this.startAutoSync();this.showNotification("系统初始化完成","success")},disposed(){if(this.data.get("syncTimer")){clearInterval(this.data.get("syncTimer"))}this.saveToLocalStorage();this.__sourceOwners_ce3c3d45967926Off.dispose();this.__sourceOwners_ce3c3d45967926Lists.dispose();this.__sourceOwners_ce3c3d45967926.dispose();},loadInitialData() {
+  const saved = localStorage.getItem(this.data.get("storageKey"));
+  if (saved) {
+    try {
+      const data = JSON.parse(saved);
+      this.data.set("tasks", data.tasks || this.getSampleTasks());
+      this.data.set("settings", {
+        ...this.data.get("settings"),
+        ...data.settings
+      });
+    } catch (e) {
+      this.data.set("tasks", this.getSampleTasks());
+    }
+  } else {
+    this.data.set("tasks", this.getSampleTasks());
+  }
+  this.updateStatistics();
+},getSampleTasks(){return[{id:1,title:"完成项目报告",description:"编写Q4季度项目总结报告，包含数据分析和改进建议",priority:"high",dueDate:new Date(Date.now()+2*86400000).toISOString().split("T")[0],tags:["工作","紧急"],completed:false,comments:[],assignee:"张三"},{id:2,title:"学习Vue高级特性",description:"深入学习Vue3组合式API和响应式原理",priority:"medium",dueDate:new Date(Date.now()+5*86400000).toISOString().split("T")[0],tags:["学习"],completed:false,comments:[],assignee:"李四"},{id:3,title:"团队会议",description:"周例会，讨论项目进展和下周计划",priority:"medium",dueDate:new Date(Date.now()-1*86400000).toISOString().split("T")[0],tags:["工作","会议"],completed:true,comments:[{user:"张三",text:"会议纪要已更新",time:Date.now()-86400000}],assignee:"王五"}]},updateStatistics() {
+  const completed = this.data.get("tasks").filter(t => t.completed).length;
+  const active = this.data.get("tasks").filter(t => !t.completed && !this.isOverdue(t)).length;
+  const overdue = this.data.get("tasks").filter(t => this.isOverdue(t) && !t.completed).length;
+  this.data.set("statistics", [{
+    ...this.data.get("statistics")[0],
+    value: this.data.get("tasks").length
+  }, {
+    ...this.data.get("statistics")[1],
+    value: completed
+  }, {
+    ...this.data.get("statistics")[2],
+    value: active
+  }, {
+    ...this.data.get("statistics")[3],
+    value: overdue
+  }]);
+},isOverdue(task){if(task.completed||!task.dueDate)return false;const dueDate=new Date(task.dueDate);const today=new Date();today.setHours(0,0,0,0);return dueDate<today},openTaskModal() {
+  this.data.set("editingTask", null);
+  this.data.set("isModalOpen", true);
+},editTask(task) {
+  this.data.set("editingTask", {
+    ...task
+  });
+  this.data.set("isModalOpen", true);
+},selectTask(task) {
+  this.data.set("selectedTask", task);
+},handleTaskSubmit(formData) {
+  if (this.data.get("editingTask")) {
+    const index = this.data.get("tasks").findIndex(t => t.id === this.data.get("editingTask").id);
+    if (index !== -1) {
+      this.__sourceOwnedWriter_ce3c3d45967926.set(this.data.get("tasks"), index, {
+        ...this.data.get("tasks")[index],
+        ...formData,
+        updatedAt: Date.now()
+      });
+      this.showNotification("任务更新成功", "success");
+    }
+  } else {
+    const newTask = {
+      ...formData,
+      id: Date.now(),
+      completed: false,
+      comments: [],
+      createdAt: Date.now()
+    };
+    this.__sourceOwnedWriter_ce3c3d45967926.array("unshift", this.data.get("tasks"), [newTask]);
+    this.showNotification("任务创建成功", "success");
+  }
+  this.closeModal();
+},toggleTaskStatus(taskId) {
+  const task = this.data.get("tasks").find(t => t.id === taskId);
+  if (task) {
+    this.__sourceOwnedWriter_ce3c3d45967926.set(task, "completed", !task.completed);
+    this.showNotification(task.completed ? "任务已完成" : "任务已恢复", "info");
+  }
+},deleteTask(taskId) {
+  if (confirm("确定删除此任务吗？")) {
+    this.data.set("tasks", this.data.get("tasks").filter(t => t.id !== taskId));
+    if (this.data.get("selectedTask")?.id === taskId) {
+      this.data.set("selectedTask", null);
+    }
+    this.showNotification("任务已删除", "warning");
+  }
+},updateTask(updatedData){this.editTask(updatedData)},addComment(commentData) {
+  const task = this.data.get("tasks").find(t => t.id === commentData.taskId);
+  if (task) {
+    this.__sourceOwnedWriter_ce3c3d45967926.set(task, "comments", task.comments || []);
+    this.__sourceOwnedWriter_ce3c3d45967926.array("push", task.comments, [{
+      user: "当前用户",
+      text: commentData.text,
+      time: Date.now()
+    }]);
+    this.showNotification("评论已添加", "success");
+  }
+},closeDetail() {
+  this.data.set("selectedTask", null);
+},onDragStart(index) {
+  this.data.set("dragStartIndex", index);
+},onDropOnTask(dropIndex){this.moveTask(this.data.get("dragStartIndex"),dropIndex)},onDropToEnd(){this.moveTask(this.data.get("dragStartIndex"),this.data.get("filteredTasks").length-1,true)},onDragEnd() {
+  this.data.set("dragStartIndex", null);
+},moveTask(fromFilteredIndex, toFilteredIndex, insertAfter = false) {
+  if (fromFilteredIndex === null || fromFilteredIndex === undefined) return;
+  const draggedTask = this.data.get("filteredTasks")[fromFilteredIndex];
+  const isMovingDown = fromFilteredIndex < toFilteredIndex;
+  const targetTask = this.data.get("filteredTasks")[toFilteredIndex];
+  if (!draggedTask || !targetTask || draggedTask.id === targetTask.id) return;
+  const originalIndex = this.data.get("tasks").findIndex(t => t.id === draggedTask.id);
+  let targetOriginalIndex = this.data.get("tasks").findIndex(t => t.id === targetTask.id);
+  if (originalIndex !== -1 && targetOriginalIndex !== -1) {
+    const [movedTask] = this.__sourceOwnedWriter_ce3c3d45967926.array("splice", this.data.get("tasks"), [originalIndex, 1]);
+    if (originalIndex < targetOriginalIndex) {
+      targetOriginalIndex -= 1;
+    }
+    if (insertAfter || isMovingDown) {
+      targetOriginalIndex += 1;
+    }
+    this.__sourceOwnedWriter_ce3c3d45967926.array("splice", this.data.get("tasks"), [targetOriginalIndex, 0, movedTask]);
+    this.data.set("dragStartIndex", null);
+    this.showNotification("任务顺序已更新", "info");
+  }
+},setFilter(filter) {
+  this.data.set("currentFilter", filter);
+  this.showNotification(`已筛选：${this.data.get("filters").find(f => f.value === filter).label}`, "info");
+},onSearchChange(){if(this.data.get("searchKeyword")){this.showNotification(`搜索：${this.data.get("searchKeyword")}`,"info")}},getTaskCount(filterValue){switch(filterValue){case"all":return this.data.get("tasks").length;case"active":return this.data.get("tasks").filter(t=>!t.completed&&!this.isOverdue(t)).length;case"completed":return this.data.get("tasks").filter(t=>t.completed).length;case"overdue":return this.data.get("tasks").filter(t=>this.isOverdue(t)&&!t.completed).length;case"urgent":return this.data.get("tasks").filter(t=>t.priority==="high"&&!t.completed).length;default:return 0}},toggleTheme() {
+  this.data.set("isDarkMode", !this.data.get("isDarkMode"));
+  this.showNotification(`已切换到${this.data.get("isDarkMode") ? "暗色" : "亮色"}主题`, "info");
+},toggleCompactMode() {
+  this.data.set("isCompactMode", !this.data.get("isCompactMode"));
+  this.showNotification(`已切换到${this.data.get("isCompactMode") ? "紧凑" : "展开"}模式`, "info");
+},closeModal() {
+  this.data.set("isModalOpen", false);
+  this.data.set("editingTask", null);
+},onStatClick(stat){if(stat.id===1)this.setFilter("all");else if(stat.id===2)this.setFilter("completed");else if(stat.id===3)this.setFilter("active");else if(stat.id===4)this.setFilter("overdue");this.showNotification(`查看${stat.label}`,"info")},updateSettings(key, value) {
+  this.__sourceOwnedWriter_ce3c3d45967926.set(this.data.get("settings"), key, key === "syncInterval" ? Number(value) : value);
+  this.showNotification(`设置已更新：${key}`, "success");
+},saveToLocalStorage(){const data={tasks:this.data.get("tasks"),settings:this.data.get("settings"),lastSave:Date.now()};localStorage.setItem(this.data.get("storageKey"),JSON.stringify(data))},exportData(){const data={tasks:this.data.get("tasks"),statistics:this.data.get("statistics"),exportTime:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`task_export_${Date.now()}.json`;a.click();URL.revokeObjectURL(url);this.showNotification("数据已导出","success")},startAutoSync(){this.updateSyncInterval()},updateSyncInterval() {
+  if (this.data.get("syncTimer")) {
+    clearInterval(this.data.get("syncTimer"));
+  }
+  if (this.data.get("settings").syncInterval > 0) {
+    this.data.set("syncTimer", setInterval(() => {
+      this.autoSync();
+    }, this.data.get("settings").syncInterval * 1000));
+  }
+},autoSync(){this.showNotification("正在同步云端数据...","info");return new Promise(resolve=>setTimeout(resolve,500)).then(()=>{this.showNotification("数据同步完成","success")})},showNotification(message, type = "info") {
+  this.data.set("notification", {
+    show: true,
+    message,
+    type
+  });
+  setTimeout(() => {
+    this.hideNotification();
+  }, 3000);
+},hideNotification() {
+  this.__sourceOwnedWriter_ce3c3d45967926.set(this.data.get("notification"), "show", false);
+},watchers:{tasks:function(){this.updateStatistics();if(this.data.get("settings").autoSave){this.saveToLocalStorage()}},settings:function(){if(this.data.get("settings").autoSave){this.saveToLocalStorage()}this.updateSyncInterval()}}});</script><style>
+/* 主容器 */
+.task-manager[data-v-cmce3c3d459679] {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #f7f9fc;
+  min-height: 100vh;
+  transition: all 0.3s ease;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.task-manager.dark-theme[data-v-cmce3c3d459679] {
+  background: #1a1a2e;
+  color: #e0e0e0;
+}
+.task-manager.compact-mode[data-v-cmce3c3d459679] {
+  padding: 12px;
+}
+
+/* 头部 */
+.app-header[data-v-cmce3c3d459679] {
+  background: white;
+  border-radius: 12px;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.dark-theme .app-header[data-v-cmce3c3d459679] {
+  background: #16213e;
+}
+.logo-area[data-v-cmce3c3d459679] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo[data-v-cmce3c3d459679] {
+  font-size: 32px;
+}
+.title[data-v-cmce3c3d459679] {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.version[data-v-cmce3c3d459679] {
+  font-size: 12px;
+  color: #94a3b8;
+}
+.header-actions[data-v-cmce3c3d459679] {
+  display: flex;
+  gap: 8px;
+}
+.icon-btn[data-v-cmce3c3d459679] {
+  padding: 8px 12px;
+  background: #f1f5f9;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  transition: all 0.2s;
+}
+.dark-theme .icon-btn[data-v-cmce3c3d459679] {
+  background: #1e293b;
+}
+.icon-btn[data-v-cmce3c3d459679]:hover {
+  transform: translateY(-2px);
+}
+
+/* 统计卡片 */
+.stats-section[data-v-cmce3c3d459679] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card[data-v-cmce3c3d459679] {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.dark-theme .stat-card[data-v-cmce3c3d459679] {
+  background: #16213e;
+}
+.stat-card[data-v-cmce3c3d459679]:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.stat-card-icon[data-v-cmce3c3d459679] {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+.stat-card-content[data-v-cmce3c3d459679] {
+  flex: 1;
+}
+.stat-card-label[data-v-cmce3c3d459679] {
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+.stat-card-value[data-v-cmce3c3d459679] {
+  font-size: 28px;
+  font-weight: 700;
+}
+.stat-card-trend[data-v-cmce3c3d459679] {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.stat-card-trend.positive[data-v-cmce3c3d459679] {
+  color: #10b981;
+}
+.stat-card-trend.negative[data-v-cmce3c3d459679] {
+  color: #ef4444;
+}
+
+/* 主要工作区 */
+.main-workspace[data-v-cmce3c3d459679] {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 24px;
+}
+.tasks-panel[data-v-cmce3c3d459679], .detail-panel[data-v-cmce3c3d459679] {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.dark-theme .tasks-panel[data-v-cmce3c3d459679],
+.dark-theme .detail-panel[data-v-cmce3c3d459679] {
+  background: #16213e;
+}
+.panel-header[data-v-cmce3c3d459679] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.panel-header h2[data-v-cmce3c3d459679] {
+  font-size: 20px;
+  margin: 0;
+}
+.task-controls[data-v-cmce3c3d459679] {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.primary-btn[data-v-cmce3c3d459679] {
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: transform 0.2s;
+}
+.primary-btn[data-v-cmce3c3d459679]:hover {
+  transform: translateY(-2px);
+}
+.search-box[data-v-cmce3c3d459679] {
+  position: relative;
+}
+.search-box input[data-v-cmce3c3d459679] {
+  padding: 8px 12px 8px 32px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  width: 200px;
+}
+.dark-theme .search-box input[data-v-cmce3c3d459679] {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e0e0e0;
+}
+.search-icon[data-v-cmce3c3d459679] {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* 过滤标签 */
+.filter-tabs[data-v-cmce3c3d459679] {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.filter-tab[data-v-cmce3c3d459679] {
+  padding: 6px 12px;
+  background: #f1f5f9;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+.dark-theme .filter-tab[data-v-cmce3c3d459679] {
+  background: #1e293b;
+  color: #e0e0e0;
+}
+.filter-tab.active[data-v-cmce3c3d459679] {
+  background: #667eea;
+  color: white;
+}
+.filter-tab .count[data-v-cmce3c3d459679] {
+  margin-left: 4px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* 任务列表 */
+.task-list[data-v-cmce3c3d459679] {
+  max-height: 600px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.task-item[data-v-cmce3c3d459679] {
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.2s;
+  cursor: grab;
+}
+.dark-theme .task-item[data-v-cmce3c3d459679] {
+  background: #1e293b;
+}
+.task-item[data-v-cmce3c3d459679]:active {
+  cursor: grabbing;
+}
+.task-item.completed .task-title[data-v-cmce3c3d459679] {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.task-item.urgent[data-v-cmce3c3d459679] {
+  border-left: 4px solid #ef4444;
+}
+.task-checkbox[data-v-cmce3c3d459679] {
+  cursor: pointer;
+}
+.checkbox[data-v-cmce3c3d459679] {
+  font-size: 20px;
+}
+.task-content[data-v-cmce3c3d459679] {
+  flex: 1;
+  cursor: pointer;
+}
+.task-title[data-v-cmce3c3d459679] {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.task-meta[data-v-cmce3c3d459679] {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.task-priority[data-v-cmce3c3d459679] {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+.task-priority.high[data-v-cmce3c3d459679] {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.task-priority.medium[data-v-cmce3c3d459679] {
+  background: #fef3c7;
+  color: #92400e;
+}
+.task-priority.low[data-v-cmce3c3d459679] {
+  background: #dcfce7;
+  color: #166534;
+}
+.task-tags[data-v-cmce3c3d459679] {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.task-tag[data-v-cmce3c3d459679] {
+  font-size: 10px;
+  padding: 2px 6px;
+  background: #e2e8f0;
+  border-radius: 4px;
+}
+.task-actions[data-v-cmce3c3d459679] {
+  display: flex;
+  gap: 8px;
+}
+.task-action-btn[data-v-cmce3c3d459679] {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+.task-action-btn[data-v-cmce3c3d459679]:hover {
+  background: #e2e8f0;
+}
+
+/* 任务详情 */
+.task-detail[data-v-cmce3c3d459679] {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.detail-header[data-v-cmce3c3d459679] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.detail-header h3[data-v-cmce3c3d459679] {
+  margin: 0;
+}
+.close-detail[data-v-cmce3c3d459679] {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+.detail-content[data-v-cmce3c3d459679] {
+  flex: 1;
+}
+.detail-field[data-v-cmce3c3d459679] {
+  margin-bottom: 16px;
+}
+.detail-field label[data-v-cmce3c3d459679] {
+  font-weight: 600;
+  font-size: 12px;
+  color: #64748b;
+  display: block;
+  margin-bottom: 4px;
+}
+.field-value[data-v-cmce3c3d459679] {
+  font-size: 14px;
+}
+.detail-tag[data-v-cmce3c3d459679] {
+  display: inline-block;
+  padding: 4px 8px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  font-size: 12px;
+  margin-right: 4px;
+}
+.comments-section[data-v-cmce3c3d459679] {
+  max-height: 200px;
+  overflow-y: auto;
+}
+.comment-item[data-v-cmce3c3d459679] {
+  padding: 8px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.comment-item small[data-v-cmce3c3d459679] {
+  color: #94a3b8;
+  margin-left: 8px;
+}
+.comment-input[data-v-cmce3c3d459679] {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.comment-input input[data-v-cmce3c3d459679] {
+  flex: 1;
+  padding: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+.comment-input button[data-v-cmce3c3d459679] {
+  padding: 6px 12px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* 模态框 */
+.modal-overlay[data-v-cmce3c3d459679] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal-content[data-v-cmce3c3d459679] {
+  background: white;
+  border-radius: 16px;
+  width: 500px;
+  max-width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.dark-theme .modal-content[data-v-cmce3c3d459679] {
+  background: #1e293b;
+}
+.modal-header[data-v-cmce3c3d459679] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.close-btn[data-v-cmce3c3d459679] {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* 表单 */
+.task-form[data-v-cmce3c3d459679] {
+  padding: 20px;
+}
+.form-group[data-v-cmce3c3d459679] {
+  margin-bottom: 16px;
+}
+.form-group label[data-v-cmce3c3d459679] {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  font-size: 14px;
+}
+.form-group input[data-v-cmce3c3d459679],
+.form-group textarea[data-v-cmce3c3d459679],
+.form-group select[data-v-cmce3c3d459679] {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.dark-theme .form-group input[data-v-cmce3c3d459679],
+.dark-theme .form-group textarea[data-v-cmce3c3d459679],
+.dark-theme .form-group select[data-v-cmce3c3d459679] {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e0e0e0;
+}
+.form-row[data-v-cmce3c3d459679] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.tag-selector[data-v-cmce3c3d459679] {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.selectable-tag[data-v-cmce3c3d459679] {
+  padding: 4px 12px;
+  background: #f1f5f9;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+.selectable-tag.selected[data-v-cmce3c3d459679] {
+  background: #667eea;
+  color: white;
+}
+.form-actions[data-v-cmce3c3d459679] {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.cancel-btn[data-v-cmce3c3d459679] {
+  padding: 8px 16px;
+  background: #f1f5f9;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.submit-btn[data-v-cmce3c3d459679] {
+  padding: 8px 16px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* 设置面板 */
+.settings-panel[data-v-cmce3c3d459679] {
+  padding: 20px;
+}
+.setting-group[data-v-cmce3c3d459679] {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.setting-group label[data-v-cmce3c3d459679] {
+  font-weight: 500;
+}
+.setting-group select[data-v-cmce3c3d459679] {
+  padding: 6px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+/* 消息提示 */
+.notification[data-v-cmce3c3d459679] {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 2000;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  animation: slideIn-cmce3c3d459679 0.3s ease;
+}
+.notification.success[data-v-cmce3c3d459679] {
+  background: #10b981;
+  color: white;
+}
+.notification.error[data-v-cmce3c3d459679] {
+  background: #ef4444;
+  color: white;
+}
+.notification.warning[data-v-cmce3c3d459679] {
+  background: #f59e0b;
+  color: white;
+}
+.notification.info[data-v-cmce3c3d459679] {
+  background: #3b82f6;
+  color: white;
+}
+.notification button[data-v-cmce3c3d459679] {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* 空状态 */
+.empty-state[data-v-cmce3c3d459679] {
+  text-align: center;
+  padding: 60px 20px;
+  color: #94a3b8;
+}
+.empty-icon[data-v-cmce3c3d459679] {
+  font-size: 48px;
+  display: block;
+  margin-bottom: 16px;
+}
+@keyframes slideIn-cmce3c3d459679 {
+from {
+    transform: translateX(100%);
+    opacity: 0;
+}
+to {
+    transform: translateX(0);
+    opacity: 1;
+}
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+.main-workspace[data-v-cmce3c3d459679] {
+    grid-template-columns: 1fr;
+}
+.stats-section[data-v-cmce3c3d459679] {
+    grid-template-columns: repeat(2, 1fr);
+}
+.panel-header[data-v-cmce3c3d459679] {
+    flex-direction: column;
+}
+.task-controls[data-v-cmce3c3d459679] {
+    width: 100%;
+    flex-direction: column;
+}
+.search-box input[data-v-cmce3c3d459679] {
+    width: 100%;
+}
+}
+</style>

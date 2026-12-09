@@ -29,12 +29,14 @@ function defaultExpression(p, type) {
   // A direct object/array Vue default may be shared across instances. Only
   // literal-returning factories prove the fresh-per-instance contract here.
   if (plainLiteral(n) && !t.isArrayExpression(n) && !t.isObjectExpression(n)) return n;
-  if (!['Array', 'Object'].includes(type) || !t.isFunction(n) || n.async || n.generator || n.params.length) return null;
+  if (!t.isFunction(n) || n.async || n.generator || n.params.length) return null;
   if (t.isBlockStatement(n.body)) {
     if (n.body.body.length !== 1 || !t.isReturnStatement(n.body.body[0])) return null;
     n = n.body.body[0].argument;
   } else n = n.body;
-  return plainLiteral(n) && (type === 'Array' ? t.isArrayExpression(n) : t.isObjectExpression(n)) ? n : null;
+  if(type==='Number'&&t.isCallExpression(n)&&!n.optional&&n.arguments.length===0
+      &&member(n.callee,'Date','now'))return n;
+  return plainLiteral(n) && (type === 'Array' ? t.isArrayExpression(n) : type === 'Object' && t.isObjectExpression(n)) ? n : null;
 }
 function targetFactoryObject(factory, scope) {
   if (!t.isObjectMethod(factory) || factory.kind !== 'method' || factory.async || factory.generator
@@ -87,18 +89,22 @@ function sourceContracts(vue) {
     }
     if (!t.isIdentifier(type) || !types[type.name] || exports[0].scope.getBinding(type.name)) return null;
     const expression = def && defaultExpression(def, type.name);
-    if (def && !expression) return null;
+    // One unsupported factory must not disable unrelated literal defaults.
+    // Its own missing-default diagnostic remains; no guessed fallback.
+    const clock=expression&&t.isCallExpression(expression)&&member(expression.callee,'Date','now');
     // Type/default conflicts are not silently repaired by guessing coercions.
     if (expression && !t.isNullLiteral(expression)) {
       const matches = type.name === 'Array' ? t.isArrayExpression(expression)
         : type.name === 'Object' ? t.isObjectExpression(expression)
         : type.name === 'String' ? t.isStringLiteral(expression)
         : type.name === 'Boolean' ? t.isBooleanLiteral(expression)
-        : type.name === 'Number' ? (t.isNumericLiteral(expression) || t.isUnaryExpression(expression)) : false;
+        : type.name === 'Number' ? (t.isNumericLiteral(expression) || t.isUnaryExpression(expression) || clock) : false;
       if (!matches) return null;
     }
     contracts.push({name: key(prop), type: types[type.name], required,
-      default_code: expression ? generate(expression, {comments: false}).code : null});
+      default_code: expression ? generate(expression, {comments: false}).code : null,
+      ...(def&&!expression?{default_review_reason:'unsupported_factory_preserved_for_model_repair'}:{}),
+      ...(clock?{native_globals:['Date'],default_kind:'source_clock_factory'}:{})});
   }
   return contracts;
 }
@@ -147,8 +153,22 @@ function run(input) {
   const missingSchema = !schemaBlocked && (!schema || (t.isObjectProperty(schema) && unambiguous(schemaObject)))
     ? contracts.filter(c => !schema || !one(schemaObject, c.name)) : [];
   if (schemaBlocked) result.schema_review_reason = 'existing_alternative_schema_container_requires_review';
+  const sourceAst=parser.parse(parseSFC(input.vue).descriptor.script.content,{sourceType:'unambiguous'});
+  const clockSafe=tree=>{
+    let safe=true;
+    traverse(tree,{Scope(p){if(p.scope.hasOwnBinding('Date'))safe=false;},
+      ReferencedIdentifier(p){if(p.node.name==='Date'&&!(p.parentPath.isNewExpression()
+        &&p.parentPath.node.callee===p.node)&&!(p.parentPath.isMemberExpression()
+        &&p.parentPath.node.object===p.node&&!p.parentPath.node.computed
+        &&p.parentPath.node.property.name==='now'&&p.parentPath.parentPath.isCallExpression()
+        &&p.parentPath.parentPath.node.callee===p.parentPath.node))safe=false;},
+      AssignmentExpression(p){let n=p.node.left;while(t.isMemberExpression(n))n=n.object;
+        if(t.isIdentifier(n,{name:'Date'}))safe=false;}});
+    return safe;
+  };
   const missingDefaults = unambiguous(factoryObject)
-    ? contracts.filter(c => c.default_code !== null && !one(factoryObject, c.name)) : [];
+    ? contracts.filter(c => c.default_code !== null && !one(factoryObject, c.name)
+        &&(!c.native_globals||clockSafe(sourceAst)&&clockSafe(ast))) : [];
   const alias = path.scope.getBinding('DataTypes');
   const aliasValid = !alias || (alias.constant && alias.path.isVariableDeclarator()
     && alias.path.parentPath.node.kind === 'const' && member(alias.path.node.init, 'san', 'DataTypes'));

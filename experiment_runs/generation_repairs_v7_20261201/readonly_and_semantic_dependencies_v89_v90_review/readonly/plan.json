@@ -1,0 +1,23 @@
+{
+  "callback": "function (__sourceReadTrace_v89) {\n  const __sourceMissingComputedHelper0 = task => {\n    if (__sourceReadTrace_v89.get(task, \"completed\") || !__sourceReadTrace_v89.get(task, \"dueDate\")) return false;\n    const dueDate = new Date(__sourceReadTrace_v89.get(task, \"dueDate\"));\n    const today = new Date();\n    __sourceReadTrace_v89.invoke(today, \"setHours\", [0, 0, 0, 0]);\n    return dueDate < today;\n  };\n  let result = [...__sourceReadTrace_v89.iterate(__sourceReadTrace_v89.root(\"tasks\"))];\n  if (__sourceReadTrace_v89.root(\"currentFilter\") !== 'all') {\n    result = __sourceReadTrace_v89.invoke(result, \"filter\", [task => {\n      switch (__sourceReadTrace_v89.root(\"currentFilter\")) {\n        case 'active':\n          return !__sourceReadTrace_v89.get(task, \"completed\") && !__sourceMissingComputedHelper0(task);\n        case 'completed':\n          return __sourceReadTrace_v89.get(task, \"completed\");\n        case 'overdue':\n          return __sourceMissingComputedHelper0(task) && !__sourceReadTrace_v89.get(task, \"completed\");\n        case 'urgent':\n          return __sourceReadTrace_v89.get(task, \"priority\") === 'high' && !__sourceReadTrace_v89.get(task, \"completed\");\n        default:\n          return true;\n      }\n    }]);\n  }\n  if (__sourceReadTrace_v89.root(\"searchKeyword\")) {\n    const keyword = __sourceReadTrace_v89.invoke(__sourceReadTrace_v89.root(\"searchKeyword\"), \"toLowerCase\", []);\n    result = __sourceReadTrace_v89.invoke(result, \"filter\", [task => __sourceReadTrace_v89.invoke(__sourceReadTrace_v89.invoke(__sourceReadTrace_v89.get(task, \"title\"), \"toLowerCase\", []), \"includes\", [keyword]) || __sourceReadTrace_v89.get(task, \"description\") && __sourceReadTrace_v89.invoke(__sourceReadTrace_v89.invoke(__sourceReadTrace_v89.get(task, \"description\"), \"toLowerCase\", []), \"includes\", [keyword])]);\n  }\n  return result;\n}",
+  "computed_cache_equivalence_proven": false,
+  "contract": "source_landed_readonly_getter_dependency_trace_v89",
+  "eligible": true,
+  "helpers": [
+    "isOverdue"
+  ],
+  "limitations": [
+    "Normal evaluation reads only; not computed cache/scheduler equivalence.",
+    "Runtime requires ordinary own-data records/arrays and native query methods."
+  ],
+  "name": "filteredTasks",
+  "production_admission": false,
+  "roots": [
+    "tasks",
+    "currentFilter",
+    "searchKeyword"
+  ],
+  "source_body_sha256": "64e75728f3ceaac11b409071a00dfe2ea1cf6c1887e6515c0c4d99a64f42d4e3",
+  "source_component_generated": false,
+  "target_code_rewritten": false
+}

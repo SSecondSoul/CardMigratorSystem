@@ -1,0 +1,35 @@
+test_changed_caller_value_is_not_overwritten_with_source (test_internal_call_composition_v7.InternalCallCompositionTests.test_changed_caller_value_is_not_overwritten_with_source) ... FAIL
+test_extra_setter_side_effect_is_not_erased (test_internal_call_composition_v7.InternalCallCompositionTests.test_extra_setter_side_effect_is_not_erased) ... ok
+test_helper_result_used_as_value_is_not_rewritten (test_internal_call_composition_v7.InternalCallCompositionTests.test_helper_result_used_as_value_is_not_rewritten) ... ok
+test_literal_record_caller_normalizes_then_existing_contract_proves_it (test_internal_call_composition_v7.InternalCallCompositionTests.test_literal_record_caller_normalizes_then_existing_contract_proves_it) ... FAIL
+test_native_filter_caller_preserves_notify_and_all_flag_writes (test_internal_call_composition_v7.InternalCallCompositionTests.test_native_filter_caller_preserves_notify_and_all_flag_writes) ... FAIL
+test_unknown_caller_key_is_not_inferred (test_internal_call_composition_v7.InternalCallCompositionTests.test_unknown_caller_key_is_not_inferred) ... ok
+
+======================================================================
+FAIL: test_changed_caller_value_is_not_overwritten_with_source (test_internal_call_composition_v7.InternalCallCompositionTests.test_changed_caller_value_is_not_overwritten_with_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system/tests\test_internal_call_composition_v7.py", line 43, in test_changed_caller_value_is_not_overwritten_with_source
+    self.assertIn('"wrong"', result['code'])
+AssertionError: '"wrong"' not found in '<template><div>{{draft.label}} {{rows.length}}</div></template><script>\nconst san=require(\'san\');module.exports=san.defineComponent({initData(){return {draft:{label:\'\'},rows:[],dirty:false}},\nassignState(key,value){this.data.set(key,value)},send(name,payload){this.fire(name,payload)},\nedit(field,event){\n  this.assignState(\'draft\', Object.assign({}, this.data.get("draft"), {\n    [field]: event.target.value\n  }));\n},\nremove(id){const next=this.data.get(\'rows\').filter(item=>item.id!==id);this.assignState(\'rows\',next);this.assignState(\'dirty\',true);this.notify(next)},\nnotify(rows){this.fire(\'change\',rows)}})</script>'
+
+======================================================================
+FAIL: test_literal_record_caller_normalizes_then_existing_contract_proves_it (test_internal_call_composition_v7.InternalCallCompositionTests.test_literal_record_caller_normalizes_then_existing_contract_proves_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system/tests\test_internal_call_composition_v7.py", line 22, in test_literal_record_caller_normalizes_then_existing_contract_proves_it
+    self.assertIn('normalized_complete_source_internal_callers_v7', repaired['changes'])
+AssertionError: 'normalized_complete_source_internal_callers_v7' not found in []
+
+======================================================================
+FAIL: test_native_filter_caller_preserves_notify_and_all_flag_writes (test_internal_call_composition_v7.InternalCallCompositionTests.test_native_filter_caller_preserves_notify_and_all_flag_writes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system/tests\test_internal_call_composition_v7.py", line 30, in test_native_filter_caller_preserves_notify_and_all_flag_writes
+    self.assertNotIn('source_filter_method_not_landed', [x['code'] for x in checked['findings']])
+AssertionError: 'source_filter_method_not_landed' unexpectedly found in ['source_record_update_not_landed', 'source_filter_method_not_landed']
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.075s
+
+FAILED (failures=3)

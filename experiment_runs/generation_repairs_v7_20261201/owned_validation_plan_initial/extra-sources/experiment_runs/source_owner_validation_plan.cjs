@@ -1,0 +1,75 @@
+'use strict';
+// A new, explicit contract for the native identity queue, not a blanket list
+// of diagnostic codes to ignore. Factory initialization remains independently
+// checked by the existing pure-factory analyzer on an analysis-only projection.
+const path=require('node:path'),cp=require('node:child_process'),engine=require('node:module').createRequire(path.join(__dirname,'../migration_system/engine/package.json')),
+  {parse}=engine('@vue/compiler-sfc'),parser=engine('@babel/parser'),t=engine('@babel/types'),
+  h=engine('./migration_pipeline/utils/source_render_call_semantics.cjs'),{parentOf,key}=engine('./migration_pipeline/utils/inline_identifier_recovery.cjs'),
+  {normalize}=engine('./migration_pipeline/utils/source_parent_watch_semantics.cjs'),
+  {inspection}=engine('./migration_pipeline/utils/owners/plans/writer-plan.cjs'),artifact=engine('./migration_pipeline/utils/owners/artifact.cjs'),
+  initialization=require('./source_owner_initialization_projection.cjs');
+function run(source,code){
+  const result={eligible:false,production_admission:false,findings:[],watch_contracts:[],transaction_contracts:[],initialization_contracts:[],source_rewritten:false};
+  const owned=artifact.inspect(source,code);if(!owned.landed)return {...result,reason:owned.reason};
+  try{
+    const init=initialization.run(source,code);
+    if(!init.eligible)throw Error('owned_factory_analysis_projection_unavailable:'+init.reason);
+    const checked=cp.spawnSync(process.execPath,[path.join(__dirname,'../migration_system/engine/migration_pipeline/utils/source_child_initialization_semantics.cjs')],
+      {input:JSON.stringify({vue:source,code:init.projection,repair:false}),encoding:'utf8',timeout:20000,maxBuffer:12*1024*1024});
+    if(checked.status!==0)throw Error('owned_factory_independent_analyzer_failed');
+    const factories=JSON.parse(checked.stdout);if(factories.error)throw Error('owned_factory_independent_analyzer_unavailable');
+    result.initialization_contracts=factories.proofs.filter(row=>row.factory_landed).map(row=>({...row,
+      callback_proof_source:'complete_owned_runtime_regeneration',analysis_representation_not_runtime: true}));
+    const sa=parser.parse(parse(source).descriptor.script.content,{sourceType:'unambiguous'}),
+      ta=parser.parse(parse(owned.projection).descriptor.script.content,{sourceType:'unambiguous'}),
+      queue=[[h.sourceParent(sa),parentOf(ta),'parent']];
+    for(const [s,o,route]of queue){
+      const proof=owned.owner_contracts.find(row=>row.path===route),fields=h.declared(s,true),compiled=h.one(o,'compiled'),initHook=h.one(o,'inited');
+      if(!proof)throw Error('owned_validation_owner_witness_missing');
+      if(['beforeCreate','created','beforeMount','beforeUpdate','updated','errorCaptured','activated','deactivated',
+        'serverPrefetch','render','setup','mixins','extends'].some(name=>h.one(s,name)))throw Error('owned_validation_lifecycle_scope_unproven:'+route);
+      if(compiled){
+        if(!t.isObjectMethod(compiled)||compiled.async||compiled.generator||compiled.params.length)throw Error('owned_validation_compiled_shape_unproven');
+        for(const statement of compiled.body.body){
+          const n=statement.expression,c=n?.right?.callee,left=n?.left;
+          if(!t.isExpressionStatement(statement)||!t.isAssignmentExpression(n,{operator:'='})||!t.isMemberExpression(left)
+            ||left.computed||!t.isThisExpression(left.object)||!proof.source_bound_methods.includes(left.property.name)
+            ||!t.isCallExpression(n.right)||!t.isMemberExpression(c)||c.computed||c.property.name!=='bind'
+            ||!h.same(c.object,left)||n.right.arguments.length!==1||!t.isThisExpression(n.right.arguments[0]))
+            throw Error('owned_validation_unknown_pre_data_effect:'+route);
+        }
+      }
+      if(initHook?.body.body.length){
+        const tag=route.split('.components.').at(-1),factory=result.initialization_contracts.find(row=>row.registered_tag===tag);
+        if(route==='parent'||!factory)throw Error('owned_validation_first_prop_initialization_unproven:'+route);
+      }
+      const cleanup=['beforeDestroy','destroyed','beforeUnmount','unmounted'].map(label=>h.one(s,label)).filter(Boolean),target=h.one(o,'disposed');
+      for(const getter of h.one(s,'computed')?.value?.properties??[])fields.add(key(getter));
+      if(cleanup.length>1)throw Error('owned_validation_multiple_cleanup_phases_unproven:'+route);
+      if(cleanup.length){
+        if(!t.isObjectMethod(cleanup[0])||!t.isObjectMethod(target)||cleanup[0].async||target.async||cleanup[0].params.length||target.params.length
+          ||inspection.canonical(normalize(cleanup[0],fields))!==inspection.canonical(inspection.restored(target,fields,cleanup[0])))
+          throw Error('owned_validation_complete_cleanup_body_unproven:'+route);
+      }else if(target?.body?.body?.length)throw Error('owned_validation_unmatched_cleanup_effect:'+route);
+      if(proof.default_watch_fields.length)result.watch_contracts.push({owner:route,fields:proof.default_watch_fields,
+        contract:'source_default_async_native_identity_owner_v1',landed:true,source_sha256:owned.source_sha256,
+        artifact_sha256:owned.artifact_sha256,complete_callback_and_effect_bodies_bound:true,
+        native_identity_invalidation_and_owner_order:true,cleanup_body_and_job_cancellation_bound:true,
+        error_scope:'standalone_browser_no_ancestor_capture_default_global_reporting_v1',arbitrary_external_observers_proven:false});
+      const registry=h.one(s,'components')?.value;
+      for(const entry of registry?.properties??[]){const tag=key(entry).replace(/([a-z0-9])([A-Z])/g,'$1-$2').toLowerCase(),a=h.registered(sa,s,tag,false),b=h.registered(ta,o,tag,true);
+        if(!a||!b)throw Error('owned_validation_registered_pair_missing');queue.push([a.object,b.object,route+'.components.'+tag]);}
+    }
+    result.transaction_contracts=owned.compiler_methods.filter(row=>row.path==='parent'
+      &&row.operations.filter(operation=>operation.kind==='owned_array_splice').length>=2).map(row=>({
+        owner:row.path,name:row.method,contract:'source_complete_body_native_identity_transaction_v1',landed:true,
+        source_sha256:owned.source_sha256,artifact_sha256:owned.artifact_sha256,
+        operations:row.operations,complete_source_target_body_match:row.complete_source_target_body_match,
+        detached_copy_equivalence_claim:false}));
+    return {...result,eligible:true,source_sha256:owned.source_sha256,artifact_sha256:owned.artifact_sha256,
+      initialization_findings:factories.findings.filter(row=>row.code==='source_child_factory_not_landed'),
+      code_unchanged:true,scope:'configured_standalone_browser_ordinary_internal_state_not_arbitrary_public_api'};
+  }catch(error){return {...result,watch_contracts:[],transaction_contracts:[],initialization_contracts:[],reason:error.message};}
+}
+exports.run=run;
+if(require.main===module){const input=JSON.parse(require('node:fs').readFileSync(0,'utf8'));process.stdout.write(JSON.stringify(run(input.source,input.code)));}

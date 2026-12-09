@@ -1,0 +1,2 @@
+<template><main><button class="sort" on-click="sort">sort</button><button class="refresh" on-click="refresh">refresh</button><b>{{loading}}</b><p s-for="row in rows trackby row.id">{{row.value}}</p></main></template><script>
+const san=require('san');module.exports=san.defineComponent({initData(){return {rows:[{id:'a',value:3},{id:'b',value:1},{id:'c',value:2}],loading:false}},sort(){this.data.get('rows').sort((a,b)=>a.value-b.value)},refresh(){this.data.set('loading',true);setTimeout(()=>{this.data.set('loading',false)},10)}})</script>

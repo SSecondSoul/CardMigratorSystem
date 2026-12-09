@@ -1,0 +1,47 @@
+<template><section data-v-cme5a0cb515f91 class="delivery-route-timeline"><header data-v-cme5a0cb515f91><h2 data-v-cme5a0cb515f91>{{routeName}}</h2><span data-v-cme5a0cb515f91>完成 {{completedCount}}/{{stops.length}}</span></header><div data-v-cme5a0cb515f91 class="route-layout"><ol data-v-cme5a0cb515f91><li data-v-cme5a0cb515f91 s-for="stop in stops trackby stop.id" class="{{stop.status}}" on-click="select(stop.id)"><i data-v-cme5a0cb515f91></i><div data-v-cme5a0cb515f91><strong data-v-cme5a0cb515f91>{{stop.name}}</strong><span data-v-cme5a0cb515f91>预计 +{{stop.eta}} 分钟</span></div></li></ol><aside data-v-cme5a0cb515f91 s-if="selectedStop"><h3 data-v-cme5a0cb515f91>{{selectedStop.name}}</h3><label data-v-cme5a0cb515f91>增加延误<input data-v-cme5a0cb515f91 type="number" value="{{delay}}" VALUE="{{delay}}" on-input="updateDelay"></label><button data-v-cme5a0cb515f91 on-click="applyDelay">应用延误</button><button data-v-cme5a0cb515f91 class="primary" on-click="advance">到达并前往下一站</button></aside></div></section></template><script>const san=require("san");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:"DeliveryRouteTimeline",dataTypes:{routeName:DataTypes.string,initialStops:DataTypes.array},initData(){return {
+routeName: "城西配送线",
+initialStops: [{
+  "id": 1,
+  "name": "分拨中心",
+  "eta": 0,
+  "status": "done"
+}, {
+  "id": 2,
+  "name": "大学城",
+  "eta": 25,
+  "status": "active"
+}, {
+  "id": 3,
+  "name": "科技园",
+  "eta": 55,
+  "status": "waiting"
+}],
+stops:[],selectedId:2,delay:0}},inited(){
+  this.setValue('stops', this.data.get("initialStops").map(item => Object.assign({}, item)));
+},computed:{completedCount(){return this.data.get("stops").filter(item=>item.status==="done").length;},selectedStop(){const stops=this.data.get("stops");const selectedId=this.data.get("selectedId");return stops.find(item=>item.id===selectedId)||null;}},setValue(key,value){this.data.set(key,value);},emitEvent(name,payload){this.fire(name,payload);},select(id){this.data.set("selectedId",id);},advance(){
+  const index = this.data.get("stops").findIndex(item => item.status === 'active');
+  if (index < 0) return;
+  const next = this.data.get("stops").map((item, i) => Object.assign({}, item, {
+    status: i === index ? 'done' : i === index + 1 ? 'active' : item.status
+  }));
+  this.setValue('stops', next);
+  this.emitEvent('status', next);
+},updateDelay(event){this.data.set("delay",Number(event.target.value)||0);},applyDelay(){
+  const selected = this.data.get("selectedStop");
+  if (!selected || !this.data.get("delay")) return;
+  this.setValue('stops', this.data.get("stops").map(item => item.eta >= selected.eta ? Object.assign({}, item, {
+    eta: item.eta + this.data.get("delay")
+  }) : item));
+  this.setValue('delay', 0);
+}});</script><style>
+.delivery-route-timeline[data-v-cme5a0cb515f91]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}
+.delivery-route-timeline[data-v-cme5a0cb515f91] *{box-sizing:border-box}
+.delivery-route-timeline h2[data-v-cme5a0cb515f91],.delivery-route-timeline h3[data-v-cme5a0cb515f91],.delivery-route-timeline p[data-v-cme5a0cb515f91]{margin-top:0}
+.delivery-route-timeline button[data-v-cme5a0cb515f91]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}
+.delivery-route-timeline button.primary[data-v-cme5a0cb515f91]{border-color:#0284c7;background:#0284c7;color:#fff}
+.delivery-route-timeline button[data-v-cme5a0cb515f91]:disabled{opacity:.45;cursor:not-allowed}
+.delivery-route-timeline input[data-v-cme5a0cb515f91],.delivery-route-timeline select[data-v-cme5a0cb515f91],.delivery-route-timeline textarea[data-v-cme5a0cb515f91]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}
+.delivery-route-timeline .muted[data-v-cme5a0cb515f91]{color:#71808e;font-size:12px}
+.delivery-route-timeline .toolbar[data-v-cme5a0cb515f91],.delivery-route-timeline .actions[data-v-cme5a0cb515f91]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header[data-v-cme5a0cb515f91]{display:flex;justify-content:space-between}.route-layout[data-v-cme5a0cb515f91]{display:grid;grid-template-columns:1fr 220px;gap:16px}ol[data-v-cme5a0cb515f91]{padding:0;list-style:none}li[data-v-cme5a0cb515f91]{display:flex;gap:10px;padding:11px;border-left:4px solid #cbd5e1}li i[data-v-cme5a0cb515f91]{width:13px;height:13px;border-radius:50%;background:#cbd5e1}li.done[data-v-cme5a0cb515f91]{border-color:#16a34a}li.active[data-v-cme5a0cb515f91]{border-color:#0284c7;background:#f0f9ff}li span[data-v-cme5a0cb515f91]{display:block}aside[data-v-cme5a0cb515f91]{display:grid;gap:9px;padding:12px;background:#f8fafc}aside label[data-v-cme5a0cb515f91]{display:grid}
+</style>

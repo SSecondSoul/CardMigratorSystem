@@ -1,5 +1,6 @@
-"""Source-scoped inline render-call lifting with explicit reactive operands."""
+"""Source-scoped parent/child render-call lifting with explicit operands."""
 import json
+import re
 import subprocess
 from functools import lru_cache
 from pathlib import Path
@@ -18,7 +19,11 @@ def _run(code, vue, ssm_json, repair):
     try:
         metadata = json.loads(ssm_json)
         options = (metadata.get('script') or {}).get('options') or {}
-        if not options.get('components'):
+        # Root render bindings do not require an inline-component SSM table.
+        # A cheap syntax prefilter avoids a Node call when neither path applies;
+        # the AST/source ownership checks still decide every actual repair.
+        if not options.get('components') and not re.search(
+            r'\.\s*(?:join|toUpperCase|toLowerCase|trim|trimStart|trimEnd|toFixed|toPrecision)\s*\(',code):
             return fallback
         proc = subprocess.run(['node', str(Path(__file__).with_suffix('.cjs'))],
             input=json.dumps({'code': code, 'vue': vue, 'ssm': metadata, 'repair': repair}),

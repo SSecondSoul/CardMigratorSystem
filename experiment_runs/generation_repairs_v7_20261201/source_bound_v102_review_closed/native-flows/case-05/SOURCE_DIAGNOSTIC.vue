@@ -1,0 +1,3 @@
+<template><main><button class="move" @click="move">move</button><button class="rename" @click="rename">rename</button><row-view v-for="row in rows" :key="row.id" :task="row"/></main></template><script>
+const Row={props:{task:Object},data(){return {draft:this.task.title}},template:`<section :data-row="task.title"><b>{{task.title}}</b><input class="draft" v-model="draft"/></section>`};
+module.exports={components:{'row-view':Row},data(){return {rows:[{id:'a',title:'alpha'},{id:'b',title:'beta'},{id:'c',title:'gamma'}]}},methods:{move(){const first=this.rows.shift();this.rows.push(first)},rename(){this.rows[0].id=this.rows[0].id+'x'}}}</script>

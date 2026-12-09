@@ -1,8 +1,9 @@
 // Exact parent source method + closed local two-splice transaction only.
 const fs=require('fs'),parser=require('@babel/parser'),t=require('@babel/types');
+const {createHash}=require('crypto');
 const traverse=require('@babel/traverse').default,{parse}=require('@vue/compiler-sfc');
 const {parentOf,key}=require('./inline_identifier_recovery.cjs');
-const {one,safe,declared,arrayPath,print,same,sourceParent,walk}=require('./source_render_call_semantics.cjs');
+const {one,safe,declared,arrayPath,print,clean,same,sourceParent,walk}=require('./source_render_call_semantics.cjs');
 const own=(n,name)=>t.isMemberExpression(n)&&!n.computed&&t.isThisExpression(n.object)&&(!name||t.isIdentifier(n.property,{name}));
 const store=(n,name)=>t.isCallExpression(n)&&!n.optional&&t.isMemberExpression(n.callee)&&!n.callee.computed
  &&own(n.callee.object,'data')&&t.isIdentifier(n.callee.property,{name});
@@ -40,6 +41,56 @@ function sourceArrayField(original,field){
  return t.isCallExpression(value)&&!value.optional&&value.arguments.length===1
   &&t.isMemberExpression(value.callee)&&!value.callee.computed&&t.isIdentifier(value.callee.property,{name:'map'})
   &&own(value.callee.object)&&arrayPath(original,[value.callee.object.property.name]);
+}
+// A generated method may project the complete Source method correctly but use
+// data.get(root) at every read, leaving no local alias for the transaction rule.
+// Introduce an alias only after whole-method, binding-aware equality.  This is
+// merely a preparation step: the normal closed two-splice copy/commit proof
+// below must subsequently succeed, including all guards and following effects.
+function methodPath(ast){let found;traverse(ast,{ObjectMethod(p){found=p;p.stop();}});return found;}
+function boundNames(ast){
+ const found=[];traverse(ast,{Scope(p){for(const b of Object.values(p.scope.bindings))if(!found.includes(b))found.push(b);}});
+ return found.sort((a,b)=>(a.identifier.start??0)-(b.identifier.start??0));
+}
+function alpha(m,prefix){
+ const ast=tree(m);boundNames(ast).forEach((b,i)=>b.scope.rename(b.identifier.name,prefix+i));
+ return print(clean(methodPath(ast).node));
+}
+function alignBindings(source,target,used){
+ const ast=tree(target),left=boundNames(tree(source)),right=boundNames(ast);
+ if(left.length!==right.length)return null;
+ let prefix='__sourceTransactionAlign_';while([...used].some(n=>n.startsWith(prefix)))prefix+='_';
+ right.forEach((b,i)=>b.scope.rename(b.identifier.name,prefix+i));
+ right.forEach((b,i)=>b.scope.rename(prefix+i,left[i].identifier.name));
+ return methodPath(ast).node;
+}
+function directAliasPreparation(original,parent,methods,fields,ids,offset,used){
+ const edits=[],proofs=[];
+ let prefix='__sourceTransactionBound_';while([...used].some(n=>n.startsWith(prefix)))prefix+='_';
+ for(const source of methods.properties){
+  const name=key(source),target=method(parent,name);
+  if(!method(methods,name)||!target)continue;
+  const expected=normalize(source,true,fields,ids),actual=normalize(target,false,fields,ids);
+  const roots=[...fields].filter(f=>sourceArrayField(original,f)&&transaction(expected,ids.get(f)));
+  if(roots.length!==1||alpha(expected,prefix)!==alpha(actual,prefix))continue;
+  const field=roots[0],aligned=alignBindings(source,target,used);
+  if(!aligned)continue;
+  const ast=tree(aligned),root=methodPath(ast),reads=[];
+  root.traverse({CallExpression(p){if(get(p.node)===field)reads.push(p);}});
+  // Already-aliased methods are handled by the original rule unchanged.
+  // Direct reads must only be the closed transaction's native operations.
+  if(reads.length<2||reads.some(p=>!p.parentPath.isMemberExpression()||p.parent.computed
+   ||p.parent.object!==p.node||!['findIndex','splice'].includes(p.parent.property.name)))continue;
+  let first=reads[0];while(first.parentPath&&first.parentPath!==root.get('body'))first=first.parentPath;
+  if(!first.isVariableDeclaration()||!first.inList||first.parentPath!==root.get('body'))continue;
+  const alias=root.scope.generateUidIdentifier('sourceTransaction_'+field);
+  reads.forEach(p=>p.replaceWith(t.cloneNode(alias)));
+  first.insertBefore(t.variableDeclaration('const',[t.variableDeclarator(alias,
+   parser.parseExpression('this.data.get('+JSON.stringify(field)+')'))]));
+  edits.push({start:offset+target.start,end:offset+target.end,text:print(root.node)});
+  proofs.push({method:name,field,full_source_projection_equal:true,bound_identifiers_aligned:true,direct_reads:reads.length});
+ }
+ return {edits,proofs};
 }
 function transaction(m,field){
  const body=m.body.body,success=body.at(-1);
@@ -87,8 +138,9 @@ function run(input){
  const parent=parentOf(ast),original=sourceParent(srcAst),methods=one(original,'methods')?.value;
  if(!safe(parent)||!safe(original)||!safe(methods)||one(original,'mixins')||one(original,'extends')||one(parent,'mixins')||one(parent,'extends'))return result;
  let binding,unsafe=false;
- traverse(ast,{Program(p){binding=p.scope.getBinding('san');}});
- if(!binding?.constant||!binding.path.isVariableDeclarator()||!t.isCallExpression(binding.path.node.init)
+ traverse(ast,{Program(p){binding=p.scope.getBinding('san');if(p.scope.getBinding('require')||p.scope.getBinding('module'))unsafe=true;}});
+ traverse(srcAst,{Program(p){if(p.scope.getBinding('module'))unsafe=true;}});
+ if(binding?.kind!=='const'||!binding.constant||!binding.path.isVariableDeclarator()||!t.isCallExpression(binding.path.node.init)
   ||!t.isIdentifier(binding.path.node.init.callee,{name:'require'})||binding.path.node.init.arguments.length!==1
   ||!t.isStringLiteral(binding.path.node.init.arguments[0],{value:'san'}))return result;
  for(const a of [ast,srcAst]){
@@ -97,11 +149,30 @@ function run(input){
    while(t.isMemberExpression(root))root=root.object;
    if(t.isIdentifier(root,{name:'Array'}))unsafe=true;});
  }
+ if(['data','watch','fire'].some(k=>one(parent,k)))unsafe=true;
+ walk(ast,n=>{if(!t.isAssignmentExpression(n)&&!t.isUpdateExpression(n))return;
+  let root=t.isAssignmentExpression(n)?n.left:n.argument;
+  while(t.isMemberExpression(root))root=root.object;
+  if(t.isIdentifier(root,{name:'san'}))unsafe=true;
+ });
  if(unsafe)return result;
  const fields=declared(original,true);for(const p of one(original,'computed')?.value?.properties||[])if(key(p))fields.add(key(p));
  if([...fields].some(f=>!/^[A-Za-z_$][\w$]*$/.test(f)||['__proto__','prototype','constructor'].includes(f)))return result;
  const used=new Set([...script.matchAll(/[A-Za-z_$][\w$]*/g),...src.descriptor.script.content.matchAll(/[A-Za-z_$][\w$]*/g)].map(m=>m[0]));
  const ids=new Map([...fields].map(f=>{let name='__sourceArrayField_'+f;while(used.has(name))name+='_';used.add(name);return [f,name];}));
+ if(input.repair&&!input._directAliasPrepared){
+  const preparation=directAliasPreparation(original,parent,methods,fields,ids,offset,used);
+  if(preparation.edits.length){
+   let prepared=input.code;
+   for(const e of preparation.edits.sort((a,b)=>b.start-a.start))prepared=prepared.slice(0,e.start)+e.text+prepared.slice(e.end);
+   const repaired=run({...input,code:prepared,_directAliasPrepared:true});
+   const verified=run({...input,code:repaired.code,repair:false,_directAliasPrepared:true});
+   const admitted=preparation.proofs.every(p=>verified.proofs.some(v=>v.method===p.method&&v.field===p.field
+    &&v.copied_before_mutation&&v.commit_immediately_after_last_splice));
+   if(admitted&&!verified.findings.length)return {...repaired,
+    changes:['synthesized_exact_source_transaction_alias',...repaired.changes],preparation_proofs:preparation.proofs};
+  }
+ }
  const edits=[];
  for(const s of methods.properties){const name=key(s);if(!method(methods,name))continue;
   const normalizedSource=normalize(s,true,fields,ids),candidates=[...fields].filter(f=>sourceArrayField(original,f)&&transaction(normalizedSource,ids.get(f)));
@@ -199,6 +270,11 @@ function run(input){
   const proof={contract,method:name,field,alias:aliasName,splice_count:2,copied_before_mutation:!!alias.copy,
     single_use_borrowed_alias:!!alias.upstream,
     commit_immediately_after_last_splice:committed,mode:sourceTransaction.mode,
+    landed:!!alias.copy&&committed,name,covered_mutation_fields:[field],
+    array_elements_not_mutated:true,full_source_projection_proven:true,target_scope:'script.exported_parent',
+    source_method_sha256:createHash('sha256').update(print(clean(s))).digest('hex'),
+    target_body_utf8_offset:Buffer.byteLength(script.slice(0,target.body.start+1),'utf8'),
+    target_body_sha256:createHash('sha256').update(script.slice(target.body.start+1,target.body.end-1)).digest('hex'),
     proof:'exact_source_method_and_closed_two_splice_transaction'};
   result.proofs.push(proof);
   if(alias.copy&&committed)continue;

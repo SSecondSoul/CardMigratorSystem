@@ -1,0 +1,20 @@
+test_ignored_watchers_is_only_unblocked_for_syntax_not_silently_removed (test_terminal_option_syntax_v7.TerminalOptionSyntaxTests.test_ignored_watchers_is_only_unblocked_for_syntax_not_silently_removed) ... ok
+test_missing_outer_close_after_registered_child_method_wrapper_is_syntax_only (test_terminal_option_syntax_v7.TerminalOptionSyntaxTests.test_missing_outer_close_after_registered_child_method_wrapper_is_syntax_only) ... FAIL
+test_registered_child_terminal_lifecycle_option_closes_at_source_owned_boundary (test_terminal_option_syntax_v7.TerminalOptionSyntaxTests.test_registered_child_terminal_lifecycle_option_closes_at_source_owned_boundary) ... ok
+test_unknown_owner_last_role_or_runtime_is_not_guessed (test_terminal_option_syntax_v7.TerminalOptionSyntaxTests.test_unknown_owner_last_role_or_runtime_is_not_guessed) ... ok
+
+======================================================================
+FAIL: test_missing_outer_close_after_registered_child_method_wrapper_is_syntax_only (test_terminal_option_syntax_v7.TerminalOptionSyntaxTests.test_missing_outer_close_after_registered_child_method_wrapper_is_syntax_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_terminal_option_syntax_v7.py", line 40, in test_missing_outer_close_after_registered_child_method_wrapper_is_syntax_only
+    self.assertEqual(r['after']['status'],'pass',r)
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': "<template><main><tiny-card/></main></template><script>const san=require('san');const child=san.defineComponent({template:'<b>{{n}}</b>',initData(){return {n:1}},methods:{cleanup(){return 1},disposed(){this.cleanup()}});module.exports=san.defineComponent({components:{'tiny-card':child}})</script>", 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token, expected "," (1:163)', 'location': {'offset': 217, 'line': 1, 'column': 218}, 'location_precision': 'exact', 'excerpt': "ate:'<b>{{n}}</b>',initData(){return {n:1}},methods:{cleanup(){return 1},disposed(){this.cleanup()}});module.exports=san.defineComponent({components:{'tiny-card':child}})</script>"}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token, expected "," (1:163)', 'location': {'offset': 217, 'line': 1, 'column': 218}, 'location_precision': 'exact', 'excerpt': "ate:'<b>{{n}}</b>',initData(){return {n:1}},methods:{cleanup(){return 1},disposed(){this.cleanup()}});module.exports=san.defineComponent({components:{'tiny-card':child}})</script>"}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+----------------------------------------------------------------------
+Ran 4 tests in 8.774s
+
+FAILED (failures=1)

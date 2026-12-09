@@ -1,0 +1,26 @@
+<template><section data-v-cm7b5a1d3365f5 class="poll-results"><header data-v-cm7b5a1d3365f5><h2 data-v-cm7b5a1d3365f5>{{question}}</h2><button data-v-cm7b5a1d3365f5 on-click="toggleResults">{{showResults ? '隐藏结果' : '查看结果'}}</button></header><div data-v-cm7b5a1d3365f5 class="poll-list"><article data-v-cm7b5a1d3365f5 s-for="item in results trackby item.id" class="{{item.id === selectedId ? 'chosen' : ''}}" className="{{item.id === selectedId ? 'chosen' : ''}}"><button data-v-cm7b5a1d3365f5 on-click="vote(item.id)">{{item.label}}</button><div data-v-cm7b5a1d3365f5 class="result-line" s-if="showResults"><span data-v-cm7b5a1d3365f5 style="{{item.bar}}"></span><strong data-v-cm7b5a1d3365f5>{{item.percent}}%</strong></div></article></div><footer data-v-cm7b5a1d3365f5>{{totalVotes}} 票 <button data-v-cm7b5a1d3365f5 on-click="reset">重置</button></footer></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({name: 'PollResults',dataTypes: {question: DataTypes.string,initialOptions: DataTypes.array},initData() {return {question: '下次分享主题？',initialOptions: [{id: 1,label: '性能优化',votes: 8},{id: 2,label: '测试策略',votes: 5},{id: 3,label: '组件设计',votes: 7}],options: [],selectedId: null,showResults: false};},inited() {this.data.set('options', this.data.get('initialOptions').map(item => Object.assign({}, item)));},computed: {totalVotes() {return this.data.get('options').reduce((sum, item) => sum + item.votes, 0);},results() {const total = this.data.get('totalVotes') || 1;return this.data.get('options').map(item => Object.assign({}, item, {percent: Math.round(item.votes / total * 100),bar: 'width:' + (item.votes / total * 100) + '%'}));}},setValue(key, value) {this.data.set(key, value);},emitEvent(name, payload) {this.fire(name, payload);},vote(id) {const old = this.data.get('selectedId');const next = this.data.get('options').map(item => Object.assign({}, item, {votes: item.votes + (item.id === id ? 1 : 0) - (item.id === old ? 1 : 0)}));this.data.set('options', next);this.data.set('selectedId', old === id ? null : id);this.emitEvent('vote', id);},toggleResults() {this.data.set('showResults', !this.data.get('showResults'));},reset() {this.data.set('options', this.data.get('initialOptions').map(item => Object.assign({}, item)));this.data.set('selectedId', null);}});</script><style>
+.poll-results[data-v-cm7b5a1d3365f5] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;
+}
+.poll-results[data-v-cm7b5a1d3365f5] * { box-sizing: border-box;
+}
+.poll-results h2[data-v-cm7b5a1d3365f5], .poll-results h3[data-v-cm7b5a1d3365f5], .poll-results p[data-v-cm7b5a1d3365f5] { margin-top: 0;
+}
+.poll-results h2[data-v-cm7b5a1d3365f5] { margin-bottom: 14px; font-size: 21px;
+}
+.poll-results button[data-v-cm7b5a1d3365f5] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;
+}
+.poll-results button.primary[data-v-cm7b5a1d3365f5] { border-color: #7c3aed; background: #7c3aed; color: #fff;
+}
+.poll-results button[data-v-cm7b5a1d3365f5]:disabled { opacity: .45; cursor: not-allowed;
+}
+.poll-results input[data-v-cm7b5a1d3365f5], .poll-results select[data-v-cm7b5a1d3365f5], .poll-results textarea[data-v-cm7b5a1d3365f5] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;
+}
+.poll-results .toolbar[data-v-cm7b5a1d3365f5], .poll-results .summary[data-v-cm7b5a1d3365f5], .poll-results .actions[data-v-cm7b5a1d3365f5] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.poll-results .muted[data-v-cm7b5a1d3365f5] { color: #71808e; font-size: 12px;
+}
+.poll-results .empty[data-v-cm7b5a1d3365f5] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;
+}
+header[data-v-cm7b5a1d3365f5],footer[data-v-cm7b5a1d3365f5]{display:flex;justify-content:space-between;align-items:center}.poll-list article[data-v-cm7b5a1d3365f5]{padding:9px;border-bottom:1px solid #e4e8ec}.poll-list article.chosen[data-v-cm7b5a1d3365f5]{background:#f5f3ff}.result-line[data-v-cm7b5a1d3365f5]{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center;margin-top:6px;background:#eee}.result-line span[data-v-cm7b5a1d3365f5]{height:7px;background:#7c3aed}
+
+</style>

@@ -3,6 +3,8 @@ const fs=require('fs'),parser=require('@babel/parser'),t=require('@babel/types')
 const traverse=require('@babel/traverse').default,{parse}=require('@vue/compiler-sfc');
 const {parentOf,key}=require('./inline_identifier_recovery.cjs');
 const {one,safe,declared,print,same,walk,sourceParent}=require('./source_render_call_semantics.cjs');
+const sourceKeyDomain=require('./source_internal_key_domain_semantics.cjs');
+const {createHash}=require('crypto');
 const MARK='__sourceParentWatchDispose_v1';
 const globals=new Set(['Date','JSON','Object','localStorage','setInterval','clearInterval','setTimeout','clearTimeout','Promise','Number','undefined']);
 const own=(n,name)=>t.isMemberExpression(n)&&!n.computed&&t.isThisExpression(n.object)&&(!name||t.isIdentifier(n.property,{name}));
@@ -101,17 +103,18 @@ function graph(spec,roots,target){
  for(const root of roots)for(const name of inspect(root))visit(name);
  return {ok:!reason,reason,methods:[...visited].sort()};
 }
-function callbacks(spec,target){
- // A closure per instance, stable declared order, native Promise microtask, no captured stale values.
+function callbacks(spec,target,legacyDeclarationOrder=false){
+ // Vue 3 same-instance pre watchers preserve enqueue order, not declaration
+ // order. The legacy shape is recognized only for an explicit physical upgrade.
  const body=`({inited(){
  let alive=true,waiting=false,flushing=false,cursor=0;
  const queue=[],pending=[],handlers=[];
  const reset=()=>{queue.length=0;pending.length=0;waiting=false;flushing=false;cursor=0;};
- const flush=()=>{if(!alive){reset();return;}flushing=true;queue.sort((a,b)=>a-b);
+ const flush=()=>{if(!alive){reset();return;}flushing=true;${legacyDeclarationOrder?'queue.sort((a,b)=>a-b);':''}
  try{for(cursor=0;cursor<queue.length;cursor++){if(!alive)break;const index=queue[cursor];pending[index]=false;handlers[index]();}}
  finally{reset();}};
  const enqueue=index=>{if(!alive||pending[index])return;pending[index]=true;
- if(!flushing)queue.push(index);else{let at=queue.length-1;while(at>cursor&&queue[at]>index)at--;queue.splice(at+1,0,index);}
+ ${legacyDeclarationOrder?'if(!flushing)queue.push(index);else{let at=queue.length-1;while(at>cursor&&queue[at]>index)at--;queue.splice(at+1,0,index);}':'queue.push(index);'}
  if(!waiting){waiting=true;Promise.resolve().then(flush);}};
  this.${MARK}=()=>{alive=false;queue.length=0;pending.length=0;};
  }})`;
@@ -150,7 +153,7 @@ function cloneWriters(spec,parent){const rows=[];
   const fixed=t.cloneNode(target,true);fixed.body.body[3]=t.ifStatement(guard,t.blockStatement([expectedWrite]));
   rows[slot]={name:key(source),field,target,fixed,landed:guarded,unsupported:false};
  }return rows;}
-function scopeBoundaries(spec,contract){
+function scopeBoundaries(spec,contract,keyPlan=null,keyWitnesses=[]){
  const findings=[],seen=new Set(),storage=new Set(),dynamic=new Set();
  // Inspect source callbacks independently of target recognition. A malformed target
  // must not hide a pre-existing source boundary until a later normalization.
@@ -176,7 +179,17 @@ function scopeBoundaries(spec,contract){
    let value=one(initial,parts.shift())?.value;
    for(const property of parts){if(!t.isObjectExpression(value)||!one(value,String(property))){unknown=true;break;}
     value=one(value,String(property)).value;}
-   if(unknown)dynamic.add(key(method)+':'+rootField(leaf));
+   if(unknown){
+    const record=one(initial,rootField(leaf))?.value;
+    const proof=keyPlan?.eligible&&keyPlan.writers.find(w=>w.proven&&w.assignment===n.start+':'+n.end
+      &&w.method===key(method)&&w.field===rootField(leaf)&&w.function_binding.kind===method.type
+      &&w.function_binding.start===method.start&&w.function_binding.end===method.end
+      &&t.isAssignmentExpression(n,{operator:'='})&&w.keys.length&&w.keys.every(k=>t.isObjectProperty(one(record,k))));
+    if(proof)keyWitnesses.push({method:proof.method,field:proof.field,keys:proof.keys,assignment:proof.assignment,
+      function_binding:proof.function_binding,source_sha256:keyPlan.source_sha256,
+      scope:keyPlan.scope,arbitrary_external_public_keys_proven:false,target_writer_equivalence_proven:false});
+    else dynamic.add(key(method)+':'+rootField(leaf));
+   }
   });
  });
  if(storage.size)findings.push({code:'source_parent_watch_exception_policy_unproven',location:contract+'/exception-policy',
@@ -192,10 +205,13 @@ function run(input){
  const script=block[1],offset=block.index+block[0].indexOf('>')+1,ast=parser.parse(script,{sourceType:'unambiguous'}),srcAst=parser.parse(source.descriptor.script.content,{sourceType:'unambiguous'});
  const original=sourceParent(srcAst),parent=parentOf(ast),spec=sourceSpec(original);if(!spec||!safe(parent))return result;
  const contract='script.parent.watch@'+spec.rows.map(r=>r.field).join(',');result.mapped_contracts.push(contract);
- const boundaries=scopeBoundaries(spec,contract);
+ const plannedKeys=sourceKeyDomain.analyze(input.vue),keyWitnesses=[];
+ const keyPlan=plannedKeys.source_sha256===createHash('sha256').update(input.vue).digest('hex')?plannedKeys:null;
+ const boundaries=scopeBoundaries(spec,contract,keyPlan,keyWitnesses);
+ result.key_domain_proofs=keyWitnesses;
  result.findings.push(...boundaries);result.blocked_boundaries=boundaries.map(f=>({code:f.code,location:f.location}));
  const issue=()=>result.findings.push({code:'source_parent_watch_not_landed',location:contract,
-  message:'Default-async source root deep watchers must register before startup, coalesce in declaration order, read latest state and cancel pending work on disposal.'});
+  message:'Default-async source root deep watchers must register before startup, coalesce in Vue 3 same-instance enqueue order, read latest state and cancel pending work on disposal.'});
  let binding,unsafe=false;traverse(ast,{Program(p){binding=p.scope.getBinding('san');},Scope(p){
   if([...globals].some(name=>p.scope.hasOwnBinding(name)))unsafe=true;
  }});
@@ -209,6 +225,7 @@ function run(input){
  const expectedInit=callbacks(spec,parent);
  const cancel=parser.parse(`this.${MARK}();`).program.body[0];
  const already=!!init&&same(init,expectedInit);
+ const legacy=!!init&&!already&&same(init,callbacks(spec,parent,true));
  const disposeBody=disposed?.body.body||[],hasCancel=!!disposeBody.length&&same(disposeBody[0],cancel);
  const plainDispose=disposed&&t.cloneNode(disposed,true);if(hasCancel)plainDispose.body.body.shift();
  const registrations=[],otherWatch=[];let hookBody=attach?.body.body||[];
@@ -244,14 +261,15 @@ function run(input){
   if(['watch','created','compiled','beforeCreate','beforeMount','mixins','extends',MARK].includes(key(prop)))outside=true;
   walk(prop,n=>{if(own(n,'watch')||own(n,MARK)||(t.isMemberExpression(n)&&n.computed&&t.isThisExpression(n.object)))outside=true;});
  }
- if(!already){if(init?.body.body.some(s=>!registrations.some(r=>r.hook===init&&r.statement===s)))outside=true;
+ if(!already&&!legacy){if(init?.body.body.some(s=>!registrations.some(r=>r.hook===init&&r.statement===s)))outside=true;
   if(script.includes(MARK))outside=true;
  }
- const recoverable=!unsafe&&!outside&&phaseMatches&&effects.ok&&writers.every(w=>!w.unsupported)&&(already||targetCallbacks);
+ const recoverable=!unsafe&&!outside&&phaseMatches&&effects.ok&&writers.every(w=>!w.unsupported)&&(already||legacy||targetCallbacks);
  const landed=recoverable&&already&&hasCancel&&registrations.filter(r=>r.hook===attach).length===0&&writers.every(w=>w.landed);
  if(!landed)issue();
  if(!recoverable){result.reviews.push({contract,reason:effects.reason||'unknown_phase_registration_scope_or_source_body'});return result;}
  result.proofs.push({contract,landed,fields:spec.rows.map(r=>r.field),effect_methods:effects.methods,
+  queue_order:'vue3_same_instance_pre_enqueue_fifo',legacy_queue_requires_physical_upgrade:!!legacy,
   proof_scope:'normal_flow_only',automatic_repair_eligible:boundaries.length===0,
   proof:'full_source_data_lifecycle_callback_and_transitive_method_match_default_async_root_group',
   source_nested_clone_writers:writers.map(w=>({method:w.name,field:w.field,same_value_guard:w.landed})),

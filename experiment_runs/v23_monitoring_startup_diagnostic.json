@@ -1,0 +1,63 @@
+{
+  "contract": "v23_monitoring_startup_independent_proposal_v1",
+  "scope": "独立开发提案；未修改生产核心、现有测试、冻结 Source、已有 candidate 或阈值；未访问数据库、未调用模型、未运行 capture_generation_v7_tests。",
+  "inputs": {
+    "corpus": "experiment_runs/generation_repairs_v7_20261201/before/corpus.json",
+    "sample_id": "MonitoringDashboard",
+    "batch": "real_system_experiment70_v6_20261130",
+    "frozen_source": "experiment_runs/real_system_experiment70_v6_20261130/inputs/048_MonitoringDashboard/MonitoringDashboard.vue",
+    "source_sha256": "f669fc59619a30ce94cf8188b57124ae7e7084aa65d84604751391e73ab0ae4b",
+    "ssm": "experiment_runs/real_system_experiment70_v6_20261130/samples/048_MonitoringDashboard/artifacts/ssm.json",
+    "candidate": "experiment_runs/generation_repairs_v7_20261201/frontend_v21_remaining_three/MonitoringDashboard/candidate.san",
+    "candidate_sha256": "2cbe9066f0984a41356ef2f2c8e099d45c3d2054c96147442d95690dddc4927a",
+    "static": "experiment_runs/generation_repairs_v7_20261201/frontend_v21_remaining_three/MonitoringDashboard/static.json"
+  },
+  "findings": [
+    {
+      "kind": "child_prop_derived_initialization",
+      "source_evidence": "冻结 Source 488-492 行：SettingsForm.data() 只将 localSettings 初始化为 { ...this.settings }，没有 child watch；SSM.sub_components 对应 inline_definition.source_code 保留同一代码。",
+      "target_evidence": "候选将 localSettings 写成非空纯字面量对象，省略 inited()；传入非默认 settings 时首次状态错误。",
+      "baseline_result": "inlineInitialStateEdits(source,candidate,require) 返回 []。",
+      "root_cause": "现有 copyPlaceholder 只接受 null、空对象、propRead 或 spread(propRead)；非空纯字面量普通对象触发 derived 分支拒绝。",
+      "proposal": "在现有规则所有解析、注册、命名空间及生命周期守卫保持时，额外接受 safe(n) && literal(n)。沿用现有源拥有 shallow-copy 修复：initData.localSettings = {}，inited() 中 this.data.set('localSettings', { ...this.data.get('settings') })。",
+      "staged_result": "2 个已有规则 source_registered_child_shallow_prop_initialization_v1 edit；没有新增组件专属规则。第二次归一化返回 []。",
+      "watch_semantics": "不添加 child watch；Vue data() 的源语义是一次浅拷贝，后续 prop 替换不会重置 localSettings。static missing_watch_migration 的 settings 对应 parent watch。"
+    },
+    {
+      "kind": "startup_sequence",
+      "source_evidence": "冻结 Source 613-620 行 mounted() 先调用 initData()，再启动计时器/模拟、按 settings.autoRefresh 启动刷新、通知。633-641 行 business initData() 顺序调用 7 个现存方法。",
+      "target_evidence": "候选已有 initDataImpl() 保留 7 个方法的顺序；attached() 仅内联两条日期写入后进入其余启动序列，缺少图表、请求、告警、日志、服务和设置加载。",
+      "baseline_result": "sourceReservedStartupEdits(source,candidate,require) 返回 []。",
+      "root_cause": "现有规则在 one(d,'initDataImpl') 已存在时拒绝；无 collision 分支又要求 mounted 降级后与 attached 全体闭合。",
+      "decision": "本提案未放宽启动规则：简单补 initDataImpl() 将重复已有日期副作用，日期内联用了两个 new Date()，与源 updateDateTime() 单个 Date 的完整替代不能由现有闭合规则直接证明。需要单独实现 source-owned 丢失调用/内联前缀消除的时序证明。"
+    }
+  ],
+  "proposal_artifacts": {
+    "stage": "experiment_runs/v23_monitoring_startup_literal_placeholder_stage.mjs",
+    "tests": "experiment_runs/v23_monitoring_startup_literal_placeholder.test.mjs",
+    "baseline_inline_initial_state_sha256": "1b7295c815a231dad4e6409822fc9758ce731c528a8a34f8d2320e822397ea9f",
+    "proposed_in_memory_module_sha256": "a9f18806bf39198ed154401a12598531b43b5057e8b7ceb8ba18b0af92aa86ed",
+    "implementation": "读取生产 inline-initial-state.mjs，只在内存应用一个精确字符串 delta；要求原 predicate 恰好匹配一次，否则报 review_required。未写入生产目录。"
+  },
+  "verification": {
+    "command": "node --test experiment_runs/v23_monitoring_startup_literal_placeholder.test.mjs",
+    "tests": 20,
+    "pass": 20,
+    "fail": 0,
+    "coverage": [
+      "真实冻结生成候选 baseline 无 edit、stage 精确 2 edit",
+      "真实 San 构造传入非默认 props，初始状态与浅拷贝隔离正确",
+      "props 后续替换不增加 source 不存在的 watcher",
+      "再次归一化不产生 edit",
+      "保持父组件启动和选项、子组件模板/事件/方法、顶层 template/style",
+      "拒绝调用、对象展开、getter、计算键、危险键、数组、标量",
+      "保留 source/target computed/watch、早期钩子、非空 inited、方法命名冲突、mixin 的拒绝"
+    ]
+  },
+  "remaining_boundaries": [
+    "本提案仅解决 child 初次 prop 派生状态，不声称 MonitoringDashboard 整体通过；尚有启动丢失、parent settings watch、self/events、nested mutations 和 DOM order。",
+    "未运行浏览器截图或综合回放；已运行真实 San 无 DOM 构造与 AST/幂等性检查。",
+    "该 delta 依赖现有 inlineInitialStateEdits 的守卫；需要由主线程统一接入生产文件、manifest 后再进入冻结回归。",
+    "Source SettingsForm 没有 watch；不得把 parent settings 的静态 watcher 诊断误归给 child。"
+  ]
+}

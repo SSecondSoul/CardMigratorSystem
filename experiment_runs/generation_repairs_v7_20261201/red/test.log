@@ -1,0 +1,64 @@
+test_source_clock_default_factory_keeps_call_per_instance (test_generation_failure_closure_v7.DefaultFactoryClosureTests.test_source_clock_default_factory_keeps_call_per_instance) ... FAIL
+test_target_shadowed_clock_refuses_clock_but_keeps_missing_literal (test_generation_failure_closure_v7.DefaultFactoryClosureTests.test_target_shadowed_clock_refuses_clock_but_keeps_missing_literal) ... FAIL
+test_unknown_default_does_not_disable_unrelated_literal_defaults (test_generation_failure_closure_v7.DefaultFactoryClosureTests.test_unknown_default_does_not_disable_unrelated_literal_defaults) ... FAIL
+test_syntax_neutral_rule_changes_do_not_consume_the_only_repair_round (test_generation_failure_closure_v7.SyntaxRoundClosureTests.test_syntax_neutral_rule_changes_do_not_consume_the_only_repair_round) ... FAIL
+test_matching_redundant_loop_key_removed_without_dropping_trackby (test_generation_failure_closure_v7.TemplateClosureTests.test_matching_redundant_loop_key_removed_without_dropping_trackby) ... FAIL
+test_nonmatching_loop_key_is_retained_for_review (test_generation_failure_closure_v7.TemplateClosureTests.test_nonmatching_loop_key_is_retained_for_review) ... ok
+test_raw_directive_datastore_read_becomes_source_field (test_generation_failure_closure_v7.TemplateClosureTests.test_raw_directive_datastore_read_becomes_source_field) ... FAIL
+test_raw_directive_different_source_condition_is_not_guessed (test_generation_failure_closure_v7.TemplateClosureTests.test_raw_directive_different_source_condition_is_not_guessed) ... ok
+
+======================================================================
+FAIL: test_source_clock_default_factory_keeps_call_per_instance (test_generation_failure_closure_v7.DefaultFactoryClosureTests.test_source_clock_default_factory_keeps_call_per_instance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system/tests\test_generation_failure_closure_v7.py", line 60, in test_source_clock_default_factory_keeps_call_per_instance
+    self.assertIn('Date.now()', result['code'])
+AssertionError: 'Date.now()' not found in '<template><p>{{stamp}} {{icon}}</p></template><script>const san=require("san");module.exports=san.defineComponent({initData(){return {}},dataTypes:{stamp:san.DataTypes.number,icon:san.DataTypes.string}})</script><style></style>'
+
+======================================================================
+FAIL: test_target_shadowed_clock_refuses_clock_but_keeps_missing_literal (test_generation_failure_closure_v7.DefaultFactoryClosureTests.test_target_shadowed_clock_refuses_clock_but_keeps_missing_literal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system/tests\test_generation_failure_closure_v7.py", line 69, in test_target_shadowed_clock_refuses_clock_but_keeps_missing_literal
+    self.assertIn('icon', result.get('addable_default_fields', []))
+AssertionError: 'icon' not found in []
+
+======================================================================
+FAIL: test_unknown_default_does_not_disable_unrelated_literal_defaults (test_generation_failure_closure_v7.DefaultFactoryClosureTests.test_unknown_default_does_not_disable_unrelated_literal_defaults)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system/tests\test_generation_failure_closure_v7.py", line 76, in test_unknown_default_does_not_disable_unrelated_literal_defaults
+    self.assertIn('icon', result.get('addable_default_fields', []))
+AssertionError: 'icon' not found in []
+
+======================================================================
+FAIL: test_syntax_neutral_rule_changes_do_not_consume_the_only_repair_round (test_generation_failure_closure_v7.SyntaxRoundClosureTests.test_syntax_neutral_rule_changes_do_not_consume_the_only_repair_round)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system/tests\test_generation_failure_closure_v7.py", line 97, in test_syntax_neutral_rule_changes_do_not_consume_the_only_repair_round
+    self.assertEqual(report['status'], 'finished')
+AssertionError: 'failed' != 'finished'
+- failed
++ finished
+
+
+======================================================================
+FAIL: test_matching_redundant_loop_key_removed_without_dropping_trackby (test_generation_failure_closure_v7.TemplateClosureTests.test_matching_redundant_loop_key_removed_without_dropping_trackby)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system/tests\test_generation_failure_closure_v7.py", line 39, in test_matching_redundant_loop_key_removed_without_dropping_trackby
+    self.assertNotIn(' key=', result['code'])
+AssertionError: ' key=' unexpectedly found in '<template><ul><li s-for="row in rows trackby row.id" key="{{row.id}}">{{row.id}}</li></ul></template><script>const san=require("san");module.exports=san.defineComponent({initData(){return {rows:[]}}})</script><style></style>'
+
+======================================================================
+FAIL: test_raw_directive_datastore_read_becomes_source_field (test_generation_failure_closure_v7.TemplateClosureTests.test_raw_directive_datastore_read_becomes_source_field)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system/tests\test_generation_failure_closure_v7.py", line 26, in test_raw_directive_datastore_read_becomes_source_field
+    self.assertIn('s-if="!locked"', result['code'])
+AssertionError: 's-if="!locked"' not found in '<template><div><p s-if="!this.data.get(\'locked\')">A</p></div></template><script>const san=require("san");module.exports=san.defineComponent({initData(){return {locked:false}}})</script><style></style>'
+
+----------------------------------------------------------------------
+Ran 8 tests in 11.992s
+
+FAILED (failures=6)

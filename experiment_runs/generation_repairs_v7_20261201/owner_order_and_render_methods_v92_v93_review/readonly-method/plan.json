@@ -1,0 +1,22 @@
+{
+  "callback": "function(__sourceReadonlyMethodContext,filterValue){const __sourceReadonlyMethod_isOverdue=task=>{if(__sourceReadonlyMethodContext.get(task,\"completed\")||!__sourceReadonlyMethodContext.get(task,\"dueDate\"))return false;const dueDate=new Date(__sourceReadonlyMethodContext.get(task,\"dueDate\"));const today=new Date();__sourceReadonlyMethodContext.invoke(today,\"setHours\",[0,0,0,0]);return dueDate<today;};const __sourceReadonlyMethod_getTaskCount=filterValue=>{switch(filterValue){case'all':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root(\"tasks\"),\"length\");case'active':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root(\"tasks\"),\"filter\",[t=>!__sourceReadonlyMethodContext.get(t,\"completed\")&&!__sourceReadonlyMethod_isOverdue(t)]),\"length\");case'completed':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root(\"tasks\"),\"filter\",[t=>__sourceReadonlyMethodContext.get(t,\"completed\")]),\"length\");case'overdue':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root(\"tasks\"),\"filter\",[t=>__sourceReadonlyMethod_isOverdue(t)&&!__sourceReadonlyMethodContext.get(t,\"completed\")]),\"length\");case'urgent':return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root(\"tasks\"),\"filter\",[t=>__sourceReadonlyMethodContext.get(t,\"priority\")==='high'&&!__sourceReadonlyMethodContext.get(t,\"completed\")]),\"length\");default:return 0;}};return __sourceReadonlyMethod_getTaskCount(filterValue);}",
+  "computed_boundaries": [],
+  "contract": "existing_source_readonly_render_graph_observer_v93",
+  "eligible": true,
+  "fields": [
+    "tasks"
+  ],
+  "methods": [
+    "isOverdue",
+    "getTaskCount"
+  ],
+  "parameters": [
+    "filterValue"
+  ],
+  "production_admission": false,
+  "source_component_generated": false,
+  "source_method_graph_sha256": "7c7a05157e6589ddf8b3f534cbc008a8a9676e0e6a482966096c3202878bed03",
+  "source_or_target_rewritten": false,
+  "source_view_or_scheduler_equivalence_proven": false,
+  "target_render_binding_equivalence_proven": false
+}

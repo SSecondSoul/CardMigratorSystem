@@ -1,0 +1,19 @@
+test_actual_frozen_sequential_refresh_is_detected_without_name_special_cases (test_sequential_async_staging_v44.SequentialAsyncStageTests.test_actual_frozen_sequential_refresh_is_detected_without_name_special_cases) ... ok
+test_changed_order_effects_timer_resolver_and_shadowed_runtime_are_not_rewritten (test_sequential_async_staging_v44.SequentialAsyncStageTests.test_changed_order_effects_timer_resolver_and_shadowed_runtime_are_not_rewritten) ... ok
+test_existing_async_caller_with_only_lost_waits_uses_the_same_full_match (test_sequential_async_staging_v44.SequentialAsyncStageTests.test_existing_async_caller_with_only_lost_waits_uses_the_same_full_match) ... ok
+test_full_existing_caller_restores_sequential_waits_and_finally_without_changing_callees (test_sequential_async_staging_v44.SequentialAsyncStageTests.test_full_existing_caller_restores_sequential_waits_and_finally_without_changing_callees) ... ok
+test_real_pending_operations_start_in_order_and_finally_waits_for_second (test_sequential_async_staging_v44.SequentialAsyncStageTests.test_real_pending_operations_start_in_order_and_finally_waits_for_second) ... FAIL
+test_real_rejection_enters_catch_without_starting_later_operation (test_sequential_async_staging_v44.SequentialAsyncStageTests.test_real_rejection_enters_catch_without_starting_later_operation) ... ok
+
+======================================================================
+FAIL: test_real_pending_operations_start_in_order_and_finally_waits_for_second (test_sequential_async_staging_v44.SequentialAsyncStageTests.test_real_pending_operations_start_in_order_and_finally_waits_for_second)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_sequential_async_staging_v44.py", line 87, in test_real_pending_operations_start_in_order_and_finally_waits_for_second
+    self.assertNotIn('second',str(raw['san']['snapshots'][1]['dom']))
+AssertionError: 'second' unexpectedly found in "{'label': 'div|', 'tag': 'div', 'attributes': {}, 'children': [{'label': 'main|', 'tag': 'main', 'attributes': {}, 'children': [{'label': 'button|class=start', 'tag': 'button', 'attributes': {'class': 'start'}, 'children': [{'label': '#text:start', 'children': []}]}, {'label': 'button|class=first', 'tag': 'button', 'attributes': {'class': 'first'}, 'children': [{'label': '#text:first', 'children': []}]}, {'label': 'button|class=second', 'tag': 'button', 'attributes': {'class': 'second'}, 'children': [{'label': '#text:second', 'children': []}]}, {'label': 'button|class=reject', 'tag': 'button', 'attributes': {'class': 'reject'}, 'children': [{'label': '#text:reject', 'children': []}]}, {'label': 'p|', 'tag': 'p', 'attributes': {}, 'children': [{'label': '#text:loading|start|first', 'children': []}]}]}]}"
+
+----------------------------------------------------------------------
+Ran 6 tests in 28.755s
+
+FAILED (failures=1)

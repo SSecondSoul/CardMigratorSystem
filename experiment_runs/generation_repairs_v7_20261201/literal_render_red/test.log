@@ -1,0 +1,24 @@
+test_literal_keys_preserve_lookup_and_public_signature (test_literal_render_graph_v7.LiteralRenderGraphTests.test_literal_keys_preserve_lookup_and_public_signature) ... FAIL
+test_real_browser_reactive_lookup_after_state_change (test_literal_render_graph_v7.LiteralRenderGraphTests.test_real_browser_reactive_lookup_after_state_change) ... FAIL
+test_wrong_lookup_value_prototype_and_script_callers_are_not_equivalent (test_literal_render_graph_v7.LiteralRenderGraphTests.test_wrong_lookup_value_prototype_and_script_callers_are_not_equivalent) ... ok
+
+======================================================================
+FAIL: test_literal_keys_preserve_lookup_and_public_signature (test_literal_render_graph_v7.LiteralRenderGraphTests.test_literal_keys_preserve_lookup_and_public_signature)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_literal_render_graph_v7.py", line 17, in test_literal_keys_preserve_lookup_and_public_signature
+    self.assertIn('public_signature_restored',str(result['proofs']))
+AssertionError: 'public_signature_restored' not found in '[]'
+
+======================================================================
+FAIL: test_real_browser_reactive_lookup_after_state_change (test_literal_render_graph_v7.LiteralRenderGraphTests.test_real_browser_reactive_lookup_after_state_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_literal_render_graph_v7.py", line 32, in test_real_browser_reactive_lookup_after_state_change
+    self.assertIn('__sourceDependency_label',r['code'])
+AssertionError: '__sourceDependency_label' not found in '<template><main><b>{{label(phase)}}</b><button on-click="next">next</button></main></template><script>const san=require(\'san\');module.exports=san.defineComponent({initData(){return {phase:\'draft\'}},label(phase){return {\'draft\':\'Draft\',\'live\':\'Live\'}[phase]},next(){this.data.set(\'phase\',\'live\')}})</script>'
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.953s
+
+FAILED (failures=2)

@@ -6,7 +6,12 @@ const fs=require('fs'),parser=require('@babel/parser'),t=require('@babel/types')
 const generate=require('@babel/generator').default,dom=require('@vue/compiler-dom');
 const {key,component,parentOf}=require('./inline_identifier_recovery.cjs');
 const one=(o,k)=>{const ps=o?.properties?.filter(p=>key(p)===k)||[];return ps.length===1?ps[0]:null;};
-const print=n=>generate(n,{compact:true,comments:false,jsescOption:{quotes:'single'}}).code;
+// Source locations and original JS quote spelling are not expression semantics.
+// Canonicalize only parser metadata; never discard operators, keys or operands.
+function canonicalNode(n){return Array.isArray(n)?n.map(canonicalNode):n&&typeof n==='object'?Object.fromEntries(Object.entries(n)
+ .filter(([k])=>!['loc','start','end','extra','leadingComments','trailingComments','innerComments'].includes(k))
+ .map(([k,v])=>[k,canonicalNode(v)])):n;}
+const print=n=>generate(canonicalNode(n),{compact:true,comments:false,jsescOption:{quotes:'single'}}).code;
 const expr=s=>parser.parseExpression(s),same=(a,b)=>print(a)===print(b),elements=n=>(n.children||[]).filter(c=>c.type===1);
 // Shared with the native serializer: finite ordered branches, <=16 leaves.
 // A class proof must accept exactly the form emitted by a source-proven repair,
@@ -28,6 +33,14 @@ function finiteLeaves(n){return n.text!==undefined?1:finiteLeaves(n.yes)+finiteL
 function finiteClass(n,names,limit={count:0}){
  if(++limit.count>160)return null;
  if(t.isStringLiteral(n)&&/^[\w\- \t\r\n]*$/.test(n.value))return {text:n.value};
+ if(t.isArrayExpression(n)&&n.elements.length<=8&&n.elements.every(e=>e&&!t.isSpreadElement(e))){
+  let result={text:''};
+  const join=(a,b)=>a.text!==undefined?(b.text!==undefined?{text:[a.text.trim(),b.text.trim()].filter(Boolean).join(' ')}:
+   {test:b.test,yes:join(a,b.yes),no:join(a,b.no)}):{test:a.test,yes:join(a.yes,b),no:join(a.no,b)};
+  for(const item of n.elements){const next=finiteClass(item,names,limit);
+   if(!next||finiteLeaves(result)*finiteLeaves(next)>16)return null;result=join(result,next);}
+  return result;
+ }
  if(t.isConditionalExpression(n)&&pureClassRead(n.test,names)){
   const yes=finiteClass(n.consequent,names,limit),no=finiteClass(n.alternate,names,limit);
   return yes&&no?{test:n.test,yes,no}:null;
@@ -59,6 +72,16 @@ const shape=(a,b)=>elements(a).length===elements(b).length&&elements(a).every((n
 const tag=s=>s.replace(/([a-z\d])([A-Z])/g,'$1-$2').toLowerCase();
 const attr=(n,name)=>{const p=n.props.filter(p=>p.type===6&&p.name===name);return p.length===1?p[0]:null;};
 const bind=n=>{const p=n.props.filter(p=>p.type===7&&p.name==='bind'&&p.arg?.isStatic&&p.arg.content==='class'&&!p.modifiers.length);return p.length===1?p[0].exp?.content:null;};
+// Vue merges duplicate static/dynamic class contributions in attribute order.
+// Class token order can be observed by application code and CSS selectors;
+// emit the matching bytes instead of weakening the DOM comparison policy.
+function sourceClassExpression(node,dynamic,staticText){
+ const fixed=attr(node,'class');
+ if(!fixed)return dynamic;
+ const bound=node.props.find(p=>p.type===7&&p.name==='bind'&&p.arg?.content==='class');
+ return t.arrayExpression(fixed.loc.start.offset<bound.loc.start.offset?
+  [t.stringLiteral(staticText),dynamic]:[dynamic,t.stringLiteral(staticText)]);
+}
 const parseTemplate=text=>{const errors=[];return {text,ast:dom.parse(text,{onError:e=>errors.push(e)}),errors};};
 function sourceParent(ast){const found=[];traverse(ast,{
  ExportDefaultDeclaration(p){if(p.parentPath.isProgram())found.push(p.node.declaration);},
@@ -174,6 +197,7 @@ function analyze(input){
  if(!/(?:^|[^\w-])(?:class|:class|v-bind:class)\s*=/.test(code+'\n'+(input.vue||'')))return none;
  const script=/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i.exec(code),outer=/<template\b[^>]*>([\s\S]*?)<\/template\s*>/i.exec(code);
  const scopes=[];let ast=null,targetParent=null,sourceRoot=null,sourceAst=null;
+ const helperInsertions=new Map();
  if(script){ast=parser.parse(script[1],{sourceType:'unambiguous'});targetParent=parentOf(ast);}
  if(input.vue){const block=/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i.exec(input.vue);
   if(block){sourceAst=parser.parse(block[1],{sourceType:'unambiguous'});sourceRoot=sourceParent(sourceAst);}}
@@ -187,7 +211,7 @@ function analyze(input){
   const text=t.isTemplateLiteral(value)&&!value.expressions.length?value.quasis[0].value.cooked:t.isStringLiteral(value)?value.value:null;
   if(typeof text!=='string')return;
   const raw=script[1].slice(value.start+1,value.end-1);
-  const row={id:'script.'+(p.parentPath.isVariableDeclarator()?p.parentPath.node.id.name:'parent')+'.template',
+   const row={id:'script.'+(p.parentPath.isVariableDeclarator()?p.parentPath.node.id.name:'parent')+'.template',
    text,offset:script.index+script[0].indexOf('>')+1+value.start+1,editable:raw===text,target:o,declaration:p.parentPath.isVariableDeclarator()?p.parentPath:null};
   scopes.push(row);inline.push(row);
  }});
@@ -216,11 +240,153 @@ function analyze(input){
    }elements(n).forEach((c,i)=>inspect(c,path+'/'+c.tag+'['+i+']'));
   }inspect(target.ast,'');
   if(!source||source.errors.length||target.errors.length||!shape(source.ast,target.ast)||opaque(row.source)||opaque(row.target))continue;
-  const knownSource=fields(row.source,true),knownTarget=fields(row.target,false);
+  const knownSource=fields(row.source,true),knownTarget=fields(row.target,false),checkedHelpers=new Set();
   function pair(s,n,path,aliases,valid){
    const ss=scope(s,true),ns=scope(n,false);valid=valid&&!!ss&&!!ns&&ss.signature===ns.signature;
    const local=[...aliases,...(ns?.aliases||[])];
-   if(valid){const binding=bind(s),attrs=n.props.filter(p=>p.type===6&&p.name==='class'),sourceStatic=attr(s,'class')?.value?.content||'';
+   if(valid){let binding=bind(s);const attrs=n.props.filter(p=>p.type===6&&p.name==='class'),sourceStatic=attr(s,'class')?.value?.content||'';
+    // s-class is not a San class directive. It can survive compilation while
+    // silently dropping the Source's actual class values. A source-owned
+    // finite map/string is emitted physically. Dynamic array members use the
+    // same recursive string/array/object normalization as Vue, with every
+    // reactive operand passed explicitly by the existing San template.
+    const ignored=n.props.filter(p=>p.type===6&&p.name==='s-class');
+    const sourceHasSClass=s.props.some(p=>p.type===6&&p.name==='s-class'||p.type===7&&p.name==='bind'&&p.arg?.content==='s-class');
+    const helperName='__sourceClassValue_'+require('crypto').createHash('sha256').update((input.vue||'')+'\0'+row.id+path).digest('hex').slice(0,16);
+    const existingHelper=one(row.target,helperName);
+    if(binding&&!sourceHasSClass&&ignored.length)finding('source_class_binding_not_landed',row.id+path+'@class',
+     'The target uses ignored s-class instead of a real San class binding; unsupported Source expressions must remain diagnostic.');
+    if(binding&&!sourceHasSClass&&(ignored.length||existingHelper))try{
+     checkedHelpers.add(helperName);
+     const location=row.id+path+'@class',src=expr(binding),allowed=new Set([...knownSource].filter(v=>knownTarget.has(v)));
+     local.forEach(v=>allowed.add(v));
+     const finite=finiteClass(src,allowed),emit=n=>n.text!==undefined?t.stringLiteral(n.text.trim()):t.conditionalExpression(t.cloneNode(n.test,true),emit(n.yes),emit(n.no));
+     const joined=finite&&finiteClass(sourceClassExpression(s,src,sourceStatic),allowed);
+     const ordinary=n=>t.isIdentifier(n)?allowed.has(n.name)&&!['__proto__','constructor','prototype'].includes(n.name)
+      :t.isMemberExpression(n)&&!n.optional&&!n.computed&&t.isIdentifier(n.property)
+       &&!['__proto__','constructor','prototype'].includes(n.property.name)&&ordinary(n.object);
+     const array=n=>t.isStringLiteral(n)||ordinary(n)||t.isArrayExpression(n)&&n.elements.every(v=>v&&!t.isSpreadElement(v)&&array(v));
+     const dynamic=!joined&&t.isArrayExpression(src)&&array(src);
+     let expression=joined?print(emit(joined)):null,helper=null,previousHelper=null;
+     if(dynamic){
+      // Vue's normalizeClass semantics: recursively flatten arrays, enumerate
+      // truthy object keys, and trim the combined string. Plain interpolation
+      // or Array.join would turn objects into [object Object] instead.
+      const prefix=helperName+`(value){function normalize(value){let res='';if(typeof value==='string')res=value;else if(Array.isArray(value)){for(let i=0;i<value.length;i++){const next=normalize(value[i]);if(next)res+=next+' ';}}else if(value&&typeof value==='object'){for(const name in value){if(value[name])res+=name+' ';}}return res.trim();}return normalize([`,
+       fixed=attr(s,'class'),bound=s.props.find(p=>p.type===7&&p.name==='bind'&&p.arg?.content==='class'),
+       literal=JSON.stringify(sourceStatic).replace(/</g,'\\u003c'),dynamicFirst=fixed&&bound&&fixed.loc.start.offset>bound.loc.start.offset;
+      previousHelper=prefix+literal+`,value]);}`;
+      helper=dynamicFirst?prefix+'value,'+literal+']);}':previousHelper;
+      let nativeUnsafe=false;
+      for(const tree of [ast,sourceAst])traverse(tree,{Scope(p){if(p.scope.hasOwnBinding('Array'))nativeUnsafe=true;},AssignmentExpression(p){let v=p.node.left;while(t.isMemberExpression(v))v=v.object;
+       if(t.isIdentifier(v)&&['Array','globalThis','window','self'].includes(v.name))nativeUnsafe=true;},UpdateExpression(p){let v=p.node.argument;while(t.isMemberExpression(v))v=v.object;
+       if(t.isIdentifier(v)&&['Array','globalThis','window','self'].includes(v.name))nativeUnsafe=true;}});
+      if(nativeUnsafe)throw Error('class_normalizer_native_binding_unproven');
+      if((input.vue||'').includes(helperName))throw Error('class_normalizer_source_namespace');
+      expression=helperName+'('+print(src)+')';
+     }
+     if(!expression||attrs.length>1||ignored.length>1||!row.target)throw Error('ignored_class_source_grammar_unproven');
+     const replacement='class="{{'+expression+'}}"';
+     if(expression.includes('"')||expression.includes('<')||expression.includes('&'))throw Error('class_attribute_quote_unproven');
+     if(existingHelper){
+      const expected=parser.parseExpression('({'+helper+'})').properties[0];
+      const previous=previousHelper&&parser.parseExpression('({'+previousHelper+'})').properties[0];
+      if(helper&&previousHelper!==helper&&previous&&t.isObjectMethod(existingHelper)
+        &&print(existingHelper)===print(previous)&&!ignored.length&&attrs.length===1
+        &&attrs[0].loc.source===replacement&&row.editable!==false){
+       const base=script.index+script[0].indexOf('>')+1;
+       edits.push({start:base+existingHelper.start,end:base+existingHelper.end,text:helper});
+       finding('source_class_binding_not_landed',location,'The exact old generated helper uses static-first merging, unlike the Source attribute order.');
+       changes.push('source_recursive_class_attribute_order_restored');
+       proofs.push({location,proof:'complete_previous_generated_helper_and_source_attribute_order',business_methods_changed:false});
+       binding=null;
+      }else
+      if(!helper||!t.isObjectMethod(existingHelper)||print(existingHelper)!==print(expected)
+        ||ignored.length||attrs.length!==1||attrs[0].loc.source!==replacement){
+       finding('source_class_binding_not_landed',location,'Source-owned class normalizer, call operands or placement changed; exact regeneration is required.');
+       binding=null;
+      }else{mapped_bindings.push(location);proofs.push({location,proof:'fresh_source_owned_recursive_class_normalizer',reactive_operands_explicit:true});binding=null;}
+     }else if(ignored.length===1){
+      finding('source_class_binding_not_landed',location,'The target uses ignored s-class instead of a real San class binding.');
+      if(row.editable===false)throw Error('ignored_class_template_literal_spelling');
+      const current=attrs[0],currentValue=current?.value?.content??'';
+      const parts=chunks(currentValue);
+      const right=parts?.map(p=>p.text!==undefined?t.stringLiteral(p.text):expr(p.expression)).reduce((a,b)=>t.binaryExpression('+',a,b),t.stringLiteral(''));
+      const already=joined&&right&&equivalentFiniteClass(joined,finiteClass(right,allowed));
+      const sourceLiterals=node=>t.isStringLiteral(node)?[node.value]:t.isArrayExpression(node)?node.elements.flatMap(sourceLiterals):[];
+      const sourceStaticTokens=[sourceStatic,...sourceLiterals(src)].map(v=>v.trim()).filter(Boolean).join(' ');
+      if(!already&&![sourceStatic.trim(),sourceStaticTokens].includes(currentValue.trim()))throw Error('ignored_class_unmatched_existing_tokens');
+      const remove=ignored[0];edits.push({start:row.offset+remove.loc.start.offset,end:row.offset+remove.loc.end.offset,text:''});
+      if(!already||current.loc.source!==replacement){
+       if(current)edits.push({start:row.offset+current.loc.start.offset,end:row.offset+current.loc.end.offset,text:replacement});
+       else edits.push({start:row.offset+remove.loc.start.offset,end:row.offset+remove.loc.start.offset,text:replacement});
+       if(helper){
+        const at=script.index+script[0].indexOf('>')+1+row.target.start+1;
+        helperInsertions.set(at,(helperInsertions.get(at)||'')+helper+',');
+       }
+      }
+      changes.push('source_owned_ignored_class_directive_v62');
+      proofs.push({location,proof:dynamic?'source_owned_recursive_class_normalizer':'source_ordered_finite_class_string_leaves',
+       registered_owner_and_scope_proven:true,reactive_operands_explicit:true,existing_business_methods_changed:false,dom_metric_filtering:false});
+      binding=null;
+     }
+    }catch(e){reviews.push({location:row.id+path+'@class',reason:e.message});}
+    // Restore only complete source-matched class reads, not arbitrary template
+    // API stripping or a rewrite of unrelated tokens/conditions.
+    if(binding&&attrs.length===1&&attrs[0].value&&row.editable!==false)try{
+     const p=attrs[0],raw=p.value.loc.source,quote=raw[0],value=p.value.content,parts=chunks(value);
+     const allowed=new Set([...knownSource].filter(name=>knownTarget.has(name)&&!local.includes(name)));
+     const ordinary=name=>/^[A-Za-z][\w$]*$/.test(name)&&!['__proto__','constructor','prototype'].includes(name);
+     let changed=false;
+     const lower=node=>{
+      if(!node||typeof node!=='object')return node;
+      if(Array.isArray(node))return node.map(lower);
+      if(t.isCallExpression(node)&&!node.optional&&t.isMemberExpression(node.callee)&&!node.callee.computed
+       &&t.isIdentifier(node.callee.property,{name:'get'})&&t.isMemberExpression(node.callee.object)
+       &&!node.callee.object.computed&&t.isThisExpression(node.callee.object.object)
+       &&t.isIdentifier(node.callee.object.property,{name:'data'})&&node.arguments.length===1
+       &&t.isStringLiteral(node.arguments[0])){
+       const keys=node.arguments[0].value.split('.');
+       if(!keys.every(ordinary)||!allowed.has(keys[0]))throw Error('unproven_class_read');
+       changed=true;return keys.slice(1).reduce((n,k)=>t.memberExpression(n,t.identifier(k)),t.identifier(keys[0]));
+      }
+      const result={...node};for(const [k,v]of Object.entries(node))if(v&&typeof v==='object'
+       &&!['loc','extra','comments'].includes(k))result[k]=lower(v);return result;
+     };
+     const transformed=parts?.map(part=>part.text!==undefined?part:{expression:print(lower(expr(part.expression)))});
+     const sourceNode=expr(binding),right=transformed?.map(part=>part.text!==undefined?t.stringLiteral(part.text):expr(part.expression))
+      .reduce((a,b)=>t.binaryExpression('+',a,b),t.stringLiteral(''));
+     const left=sourceClassExpression(s,sourceNode,sourceStatic);
+     let matches=changed&&right&&equivalentFiniteClass(finiteClass(left,new Set([...allowed,...local])),finiteClass(right,new Set([...allowed,...local])));
+     if(!matches&&changed&&transformed){
+      const terms=sourceMap(sourceNode,new Set([...allowed,...local]));
+      matches=!!terms&&JSON.stringify(signature(transformed))===JSON.stringify({statics:sourceStatic.split(/\s+/).filter(Boolean),terms});
+     }
+     if(!matches&&changed&&transformed){
+      const terms=transformed.filter(part=>part.expression!==undefined),literals=transformed.filter(part=>part.text!==undefined).map(part=>part.text).join('');
+      const ref=n=>t.isIdentifier(n)&&allowed.has(n.name)||t.isMemberExpression(n)&&!n.computed&&!n.optional&&ordinary(n.property.name)&&ref(n.object);
+      matches=ref(sourceNode)&&terms.length===1&&same(expr(terms[0].expression),sourceNode)
+       &&literals.trim()===sourceStatic.trim()&&(!sourceStatic||/\s$/.test(literals));
+     }
+     let replacement=transformed?.map(part=>part.text!==undefined?part.text:'{{'+part.expression+'}}').join('');
+     if(matches&&t.isObjectExpression(sourceNode)){
+      const tree=finiteClass(left,new Set([...allowed,...local]));
+      const emit=n=>n.text!==undefined?t.stringLiteral(n.text.trim()):t.conditionalExpression(t.cloneNode(n.test,true),emit(n.yes),emit(n.no));
+      if(!tree)throw Error('unproven_source_class_tree');
+      replacement='{{'+print(emit(tree))+'}}';
+     }
+     if(matches&&['"',"'"].includes(quote)&&raw.at(-1)===quote&&raw.slice(1,-1)===value
+      &&!/[&\\]/.test(value)&&!replacement.includes(quote)){
+      const start=row.offset+p.value.loc.start.offset+1;edits.push({start,end:start+value.length,text:replacement});
+      finding('source_class_binding_not_landed',row.id+path+'@class',
+       'Source class conditions and fields match, but the target template still calls the script-only data-store API.');
+      changes.push('source_matched_class_data_store_reads_v21');
+      proofs.push({location:row.id+path+'@class',proof:'full_source_class_conditions_tokens_and_owned_field_paths',
+       unknown_calls_or_fields_accepted:false,public_methods_changed:false});
+      binding=null;
+     }
+    }catch(_){/* Incomplete reads, classes or source/target scope proof stay diagnostic. */}
+
     // Duplicate attributes remain the existing source-template contract's job;
     // do not emit a second incompatible finding for its partial repairs.
     if(binding&&attrs.length<=1){
@@ -270,11 +436,32 @@ function analyze(input){
       const expected={statics:sourceStatic.split(/\s+/).filter(Boolean),terms};
       let finiteMatched=false;
       if(terms&&parts)try{
-       const left=sourceStatic?t.binaryExpression('+',t.stringLiteral(sourceStatic+' '),src):src;
+       const left=sourceClassExpression(s,src,sourceStatic);
        const right=parts.map(p=>p.text!==undefined?t.stringLiteral(p.text):expr(p.expression)).reduce((a,b)=>t.binaryExpression('+',a,b),t.stringLiteral(''));
        finiteMatched=equivalentFiniteClass(finiteClass(left,allowed),finiteClass(right,allowed));
       }catch(_){/* Full unmatched expressions retain the existing finding. */}
-      if(terms&&(finiteMatched||sig&&JSON.stringify(sig)===JSON.stringify(expected)))mapped_bindings.push(row.id+path+'@class');
+      if(terms&&(finiteMatched||sig&&JSON.stringify(sig)===JSON.stringify(expected))){
+       mapped_bindings.push(row.id+path+'@class');
+       // The tokens/conditions can be right while concatenation leaves extra
+       // spaces in the real class attribute. Emit Source-ordered finite strings
+       // physically; keep DOM comparison strict and scripts byte-for-byte.
+       if(p?.value&&row.editable!==false)try{
+        const raw=p.value.loc.source,quote=raw[0];
+        const left=sourceClassExpression(s,src,sourceStatic);
+        const tree=finiteClass(left,allowed);
+        const emit=n=>n.text!==undefined?t.stringLiteral(n.text.trim()):t.conditionalExpression(t.cloneNode(n.test,true),emit(n.yes),emit(n.no));
+        const replacement=tree?'{{'+print(emit(tree))+'}}':null;
+        if(replacement&&replacement!==value&&['"',"'"].includes(quote)&&raw.at(-1)===quote
+          &&raw.slice(1,-1)===value&&!/[&\\]/.test(value)&&!replacement.includes(quote)){
+         const start=row.offset+p.value.loc.start.offset+1;
+         edits.push({start,end:start+value.length,text:replacement});
+         finding('source_class_binding_not_landed',row.id+path+'@class','Source class map conditions/tokens match, but target string whitespace is not Source-normalized.');
+         changes.push('source_ordered_class_string_normalization_v33');
+         proofs.push({location:row.id+path+'@class',proof:'source_ordered_finite_class_string_leaves',
+           conditions_tokens_and_scope_proven:true,dom_metric_filtering:false,public_methods_changed:false});
+        }
+       }catch(_){/* Unknown finite source/target scope stays unchanged. */}
+      }
       else{
        // Unsupported but syntactically string-valued source expressions are
        // explicitly reviewed, not claimed to be mapped or blindly rewritten.
@@ -285,7 +472,35 @@ function analyze(input){
        const raw=p?.value?.loc.source||'',quote=raw[0],rawValue=raw.slice(1,-1);
        const node=maps.length===1&&objectForm(maps[0].expression);
        const missingMap=maps.length===0,matchedMap=node&&same(node,src);
-       if(p?.value&&terms&&(missingMap||matchedMap)&&staticText===sourceStatic.trim()&&row.editable!==false
+       // Recover a fully finite but incorrect target condition only when its
+       // complete class-token universe equals this source-owned map. Keep the
+       // original independent tests: x>=0 and x<0 are NOT complements for NaN.
+       let recoveredFinite=false;
+       if(p?.value&&terms&&parts&&row.editable!==false&&['"',"'"].includes(quote)
+           &&raw.at(-1)===quote&&rawValue===value&&!/[&\\]/.test(rawValue))try{
+        const left=sourceClassExpression(s,src,sourceStatic);
+        const right=parts.map(p=>p.text!==undefined?t.stringLiteral(p.text):expr(p.expression))
+          .reduce((a,b)=>t.binaryExpression('+',a,b),t.stringLiteral(''));
+        const a=finiteClass(left,allowed),b=finiteClass(right,allowed),tokens=tree=>{
+         const set=new Set();const go=n=>{if(n.text!==undefined)n.text.trim().split(/\s+/).filter(Boolean).forEach(v=>set.add(v));
+          else{go(n.yes);go(n.no);}};go(tree);return [...set].sort();};
+        const tests=tree=>{const values=new Set();const go=n=>{if(n.text!==undefined)return;
+          values.add(print(n.test));go(n.yes);go(n.no);};go(tree);return values;};
+        const sourceTests=a&&tests(a),targetTests=b&&tests(b);
+        if(a&&b&&targetTests.size&&[...targetTests].every(test=>sourceTests.has(test))
+            &&JSON.stringify(tokens(a))===JSON.stringify(tokens(b))){
+         const emit=n=>n.text!==undefined?t.stringLiteral(n.text.trim()):t.conditionalExpression(t.cloneNode(n.test,true),emit(n.yes),emit(n.no));
+         const replacement='{{'+print(emit(a))+'}}';
+         if(!replacement.includes(quote)){
+          const start=row.offset+p.value.loc.start.offset+1;
+          edits.push({start,end:start+rawValue.length,text:replacement});
+          changes.push('restored_source_finite_conditional_class_map_v7');
+          proofs.push({location:row.id+path+'@class',proof:'source_ordered_independent_conditions_and_exact_finite_tokens',
+           source_conditions_not_collapsed_to_complements:true});recoveredFinite=true;
+         }
+        }
+       }catch(_){/* Unknown calls, tokens, leaves or scopes remain diagnostic. */}
+       if(!recoveredFinite&&p?.value&&terms&&(missingMap||matchedMap)&&staticText===sourceStatic.trim()&&row.editable!==false
         &&['"',"'"].includes(quote)&&raw.at(-1)===quote&&rawValue===value&&!/[&]|[\\]/.test(rawValue)){
         const literalQuote=quote==='"'?"'":'"';
         const safeValue=(sourceStatic?sourceStatic+' ':'')+terms.map(v=>'{{ '+v.condition+' ? '+literalQuote+v.name+literalQuote+' : '+literalQuote+literalQuote+' }}').join(' ');
@@ -297,19 +512,25 @@ function analyze(input){
           source_expression_matched:!!matchedMap,source_missing_binding_recovered:missingMap,
           scope_fields_and_static_tokens_proven:true});
         }
-       }else reviews.push({location:row.id+path+'@class',reason:'No complete source/path/scope/static/condition proof; unchanged.'});
+       }else if(!recoveredFinite)reviews.push({location:row.id+path+'@class',reason:'No complete source/path/scope/static/condition proof; unchanged.'});
       }
      }
     }
    }const sa=elements(s),na=elements(n);sa.forEach((c,i)=>pair(c,na[i],path+'/'+c.tag+'['+i+']',local,valid));
   }
   const sa=elements(source.ast),na=elements(target.ast);sa.forEach((s,i)=>pair(s,na[i],'/'+s.tag+'['+i+']',[],true));
+  for(const p of row.target.properties){const name=key(p);
+   if(/^__sourceClassValue_[a-f0-9]{16}$/.test(name)&&!(input.vue||'').includes(name)&&!checkedHelpers.has(name))
+    finding('source_class_binding_unproven',row.id+'@'+name,'Generated class helper no longer has a fresh matching Source owner/element/binding proof.');
+  }
  }
- edits.sort((a,b)=>b.start-a.start);for(let i=1;i<edits.length;i++)if(edits[i].end>edits[i-1].start)throw Error('Overlapping class edits');
+ for(const [start,text] of helperInsertions)edits.push({start,end:start,text});
+ edits.sort((a,b)=>b.start-a.start||b.end-a.end);for(let i=1;i<edits.length;i++)if(edits[i].end>edits[i-1].start)throw Error('Overlapping class edits');
  let next=code;if(input.repair)for(const e of edits)next=next.slice(0,e.start)+e.text+next.slice(e.end);
  return {code:next,findings,changes:input.repair?[...new Set(changes)]:[],proofs,reviews,mapped_bindings,
   boundary:'Literal-key maps and unchanged identifier/member class token separators; matching registry, DOM shape, loop/conditional scope, fields, static classes and conditions. Separator proof does not certify arbitrary runtime dynamic types. Unknown cases remain diagnostics.'};
 }
+
 module.exports={analyze,finiteClass,finiteLeaves,equivalentFiniteClass,pureClassRead};
 if(require.main===module){try{process.stdout.write(JSON.stringify(analyze(JSON.parse(fs.readFileSync(0,'utf8')))));}
  catch(e){process.stdout.write(JSON.stringify({error:e.message}));}}

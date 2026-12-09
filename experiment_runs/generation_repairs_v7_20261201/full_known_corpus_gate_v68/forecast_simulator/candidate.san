@@ -1,0 +1,82 @@
+<template><main data-v-cm89c66c8913b4 class="forecast-simulator"><header data-v-cm89c66c8913b4 class="simulator-header"><div data-v-cm89c66c8913b4><span data-v-cm89c66c8913b4 class="eyebrow">情景推演</span><h1 data-v-cm89c66c8913b4>{{title}}</h1><p data-v-cm89c66c8913b4>调整经营假设并比较预测结果</p></div><div data-v-cm89c66c8913b4 class="header-actions"><button data-v-cm89c66c8913b4 class="secondary" type="button" on-click="reset">恢复基线</button><button data-v-cm89c66c8913b4 type="button" on-click="runSimulation" disabled="{{running}}">{{running ? '计算中' : '运行模拟'}}</button></div></header><section data-v-cm89c66c8913b4 class="simulator-layout"><aside data-v-cm89c66c8913b4 class="assumption-panel"><div data-v-cm89c66c8913b4 class="panel-title"><strong data-v-cm89c66c8913b4>模型参数</strong><small data-v-cm89c66c8913b4>{{scenarioName}}</small></div><label data-v-cm89c66c8913b4>初始月收入<input data-v-cm89c66c8913b4 type="number" min="1000" value="{{assumptions.baseRevenue}}" VALUE="{{assumptions.baseRevenue}}" on-input="updateAssumption('baseRevenue', $event)"></label><label data-v-cm89c66c8913b4>月增长率 %<input data-v-cm89c66c8913b4 type="number" min="-20" max="50" value="{{assumptions.monthlyGrowth}}" VALUE="{{assumptions.monthlyGrowth}}" on-input="updateAssumption('monthlyGrowth', $event)"></label><label data-v-cm89c66c8913b4>客户流失率 %<input data-v-cm89c66c8913b4 type="number" min="0" max="30" value="{{assumptions.churn}}" VALUE="{{assumptions.churn}}" on-input="updateAssumption('churn', $event)"></label><label data-v-cm89c66c8913b4>营销投入<input data-v-cm89c66c8913b4 type="number" min="0" value="{{assumptions.marketing}}" VALUE="{{assumptions.marketing}}" on-input="updateAssumption('marketing', $event)"></label><label data-v-cm89c66c8913b4>单位服务成本<input data-v-cm89c66c8913b4 type="number" min="0" value="{{assumptions.unitCost}}" VALUE="{{assumptions.unitCost}}" on-input="updateAssumption('unitCost', $event)"></label><button data-v-cm89c66c8913b4 class="save-scenario" type="button" on-click="saveScenario">保存当前情景</button><p data-v-cm89c66c8913b4 class="error-message" s-if="error">{{error}}</p></aside><section data-v-cm89c66c8913b4 class="forecast-panel"><div data-v-cm89c66c8913b4 class="metric-tabs"><button data-v-cm89c66c8913b4 type="button" s-for="metric in metrics trackby metric.key" class="{{selectedMetric===metric.key?'active':''}}" className="{{ selectedMetric === metric.key ? 'active' : '' }}" on-click="selectMetric(metric.key)">{{metric.label}}</button></div><div data-v-cm89c66c8913b4 class="forecast-chart"><div data-v-cm89c66c8913b4 class="bar-column" s-for="point in chartBars trackby point.month"><span data-v-cm89c66c8913b4 class="bar-value">{{point.label}}</span><span data-v-cm89c66c8913b4 class="bar" style="height: {{point.height}}%"></span><small data-v-cm89c66c8913b4>M{{point.month}}</small></div></div><div data-v-cm89c66c8913b4 class="forecast-summary"><article data-v-cm89c66c8913b4><span data-v-cm89c66c8913b4>累计收入</span><strong data-v-cm89c66c8913b4>¥{{formatNumber(totalRevenue)}}</strong></article><article data-v-cm89c66c8913b4><span data-v-cm89c66c8913b4>峰值月份</span><strong data-v-cm89c66c8913b4>M{{peakMonth}}</strong></article><article data-v-cm89c66c8913b4><span data-v-cm89c66c8913b4>期末客户</span><strong data-v-cm89c66c8913b4>{{endingCustomers}}</strong></article><article data-v-cm89c66c8913b4><span data-v-cm89c66c8913b4>预计利润</span><strong data-v-cm89c66c8913b4>¥{{formatNumber(totalProfit)}}</strong></article></div><details data-v-cm89c66c8913b4 class="data-table"><summary data-v-cm89c66c8913b4>查看月度明细</summary><table data-v-cm89c66c8913b4><thead data-v-cm89c66c8913b4><tr data-v-cm89c66c8913b4><th data-v-cm89c66c8913b4>月份</th><th data-v-cm89c66c8913b4>收入</th><th data-v-cm89c66c8913b4>客户</th><th data-v-cm89c66c8913b4>成本</th><th data-v-cm89c66c8913b4>利润</th></tr></thead><tbody data-v-cm89c66c8913b4><tr data-v-cm89c66c8913b4 s-for="row in series trackby row.month"><td data-v-cm89c66c8913b4>M{{row.month}}</td><td data-v-cm89c66c8913b4>{{row.revenue}}</td><td data-v-cm89c66c8913b4>{{row.customers}}</td><td data-v-cm89c66c8913b4>{{row.cost}}</td><td data-v-cm89c66c8913b4>{{row.profit}}</td></tr></tbody></table></details></section></section><section data-v-cm89c66c8913b4 class="scenario-panel"><div data-v-cm89c66c8913b4><strong data-v-cm89c66c8913b4>已保存情景</strong><span data-v-cm89c66c8913b4>选择最多两个用于对比</span></div><div data-v-cm89c66c8913b4 class="scenario-list"><article data-v-cm89c66c8913b4 s-for="scenario in savedScenarios trackby scenario.id" class="{{ isCompared(scenario.id, compareIds) ? 'compared' : '' }}" className="{{ isCompared(scenario.id, compareIds) ? 'compared' : '' }}"><div data-v-cm89c66c8913b4><strong data-v-cm89c66c8913b4>{{scenario.name}}</strong><small data-v-cm89c66c8913b4>累计 ¥{{formatNumber(scenario.totalRevenue)}}</small></div><button data-v-cm89c66c8913b4 type="button" on-click="toggleCompare(scenario.id)">{{isCompared(scenario.id, compareIds) ? '取消对比' : '加入对比'}}</button><button data-v-cm89c66c8913b4 class="remove" type="button" on-click="removeScenario(scenario.id)">删除</button></article></div><p data-v-cm89c66c8913b4 class="empty-state" s-if="!savedScenarios.length">尚未保存情景</p></section><footer data-v-cm89c66c8913b4 class="simulator-footer"><span data-v-cm89c66c8913b4>当前指标：{{selectedMetricLabel}}</span><span data-v-cm89c66c8913b4>最后运行：{{lastRun || '尚未运行'}}</span></footer></main></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({name: 'ForecastSimulator',dataTypes: {title: DataTypes.string,scenarioName: DataTypes.string,horizon: DataTypes.number,initialAssumptions: DataTypes.object},initData() {return {title: '订阅业务预测',scenarioName: '基础情景',horizon: 12,initialAssumptions: {baseRevenue: 80000,monthlyGrowth: 6,churn: 2,marketing: 12000,unitCost: 35},assumptions: {},series: [],savedScenarios: [],selectedMetric: 'revenue',compareIds: [],running: false,error: '',lastRun: '',simulationTimer: null,nextScenarioId: 1,metrics: [{key: 'revenue',label: '收入'},{key: 'customers',label: '客户'},{key: 'profit',label: '利润'}]};},inited() {const initialAssumptions = this.data.get('initialAssumptions');this.data.set('assumptions', Object.assign({}, initialAssumptions));this.watch('initialAssumptions', value => {this.data.set('assumptions', Object.assign({}, value));});this.watch('horizon', () => {if (this.data.get('running')) {this.runSimulation();}});this.watch('assumptions', () => {if (this.data.get('running')) {this.runSimulation();}});},attached() {this.runSimulation();},disposed() {clearTimeout(this.data.get('simulationTimer'));},updateAssumption(key, event) {const assumptions = this.data.get('assumptions');const newAssumptions = Object.assign({}, assumptions, {[key]: Number(event.target.value)});this.data.set('assumptions', newAssumptions);},buildSeries() {const rows = [];let revenue = this.data.get('assumptions').baseRevenue;let customers = Math.max(1, Math.round(revenue / 400));for (let month = 1; month <= this.data.get('horizon'); month += 1) {const acquired = Math.round(this.data.get('assumptions').marketing / 120);customers = Math.max(1, Math.round(customers * (1 - this.data.get('assumptions').churn / 100) + acquired));revenue = Math.round(revenue * (1 + this.data.get('assumptions').monthlyGrowth / 100) + acquired * 90);const cost = Math.round(customers * this.data.get('assumptions').unitCost + this.data.get('assumptions').marketing);rows.push({month: month,revenue: revenue,customers: customers,cost: cost,profit: revenue - cost});}return rows;},runSimulation() {if (this.data.get('assumptions').baseRevenue <= 0 || this.data.get('horizon') < 1) {this.data.set('error', '请输入有效的收入与预测周期');return;}this.data.set('running', true);this.data.set('error', '');return new Promise(resolve => {this.data.set('simulationTimer', setTimeout(resolve, 120));}).then(() => {this.data.set('series', this.buildSeries());this.data.set('lastRun', new Date().toLocaleTimeString('zh-CN', {hour: '2-digit',minute: '2-digit'}));this.data.set('running', false);this.fire('run', this.data.get('series').slice());});},selectMetric(key) {this.data.set('selectedMetric', key);},saveScenario() {const scenario = {id: this.data.get('nextScenarioId')++,name: `${this.data.get('scenarioName')} ${this.data.get('savedScenarios').length + 1}`,totalRevenue: this.data.get('totalRevenue'),assumptions: Object.assign({}, this.data.get('assumptions'))};this.data.set('savedScenarios', [...this.data.get('savedScenarios'), scenario]);},removeScenario(id) {this.data.set('savedScenarios', this.data.get('savedScenarios').filter(scenario => scenario.id !== id));this.data.set('compareIds', this.data.get('compareIds').filter(item => item !== id));},toggleCompare(id) {if (this.data.get('compareIds').indexOf(id) >= 0) {this.data.set('compareIds', this.data.get('compareIds').filter(item => item !== id));} else {this.data.set('compareIds', [...this.data.get('compareIds'), id].slice(-2));}},formatNumber(value) {return Number(value).toLocaleString('zh-CN');},isCompared(id, compareIds) {return compareIds.indexOf(id) >= 0;},reset() {const initialAssumptions = this.data.get('initialAssumptions');this.data.set('assumptions', Object.assign({}, initialAssumptions));this.data.set('compareIds', []);this.runSimulation();},computed: {totalRevenue() {return this.data.get('series').reduce((sum, row) => sum + row.revenue, 0);},totalProfit() {return this.data.get('series').reduce((sum, row) => sum + row.profit, 0);},peakMonth() {if (!this.data.get('series').length) return '--';return this.data.get('series').reduce((best, row) => row.revenue > best.revenue ? row : best, this.data.get('series')[0]).month;},endingCustomers() {return this.data.get('series').length ? this.data.get('series')[this.data.get('series').length - 1].customers : 0;},chartBars() {const values = this.data.get('series').map(row => row[this.data.get('selectedMetric')]);const max = Math.max.apply(null, values.concat(1));return this.data.get('series').map(row => ({month: row.month,height: Math.max(4, Math.round((row[this.data.get('selectedMetric')] / max) * 100)),label: row[this.data.get('selectedMetric')]}));},selectedMetricLabel() {const metric = this.data.get('metrics').find(item => item.key === this.data.get('selectedMetric'));return metric ? metric.label : '';}}});</script><style>
+.forecast-simulator[data-v-cm89c66c8913b4] { width: 900px; padding: 24px; border: 1px solid #cbd5e1; border-radius: 7px; background: #f8fafc; color: #172026; font-family: Arial, sans-serif;
+}
+.simulator-header[data-v-cm89c66c8913b4] { display: flex; justify-content: space-between; gap: 24px;
+}
+.simulator-header h1[data-v-cm89c66c8913b4] { margin: 3px 0; font-size: 24px;
+}
+.simulator-header p[data-v-cm89c66c8913b4], .eyebrow[data-v-cm89c66c8913b4] { color: #64748b; font-size: 12px;
+}
+.header-actions[data-v-cm89c66c8913b4] { display: flex; gap: 8px;
+}
+.forecast-simulator button[data-v-cm89c66c8913b4] { padding: 8px 11px; border: 1px solid #7c2d12; border-radius: 4px; background: #7c2d12; color: #ffffff; cursor: pointer;
+}
+.forecast-simulator button.secondary[data-v-cm89c66c8913b4] { border-color: #94a3b8; background: #ffffff; color: #334155;
+}
+.simulator-layout[data-v-cm89c66c8913b4] { display: grid; grid-template-columns: 230px 1fr; gap: 16px; margin-top: 20px;
+}
+.assumption-panel[data-v-cm89c66c8913b4] { display: grid; gap: 11px; padding: 16px; border: 1px solid #d6d3d1; background: #fff7ed;
+}
+.panel-title[data-v-cm89c66c8913b4] { display: flex; justify-content: space-between; gap: 14px;
+}
+.panel-title small[data-v-cm89c66c8913b4], .panel-title span[data-v-cm89c66c8913b4] { color: #78716c; font-size: 12px;
+}
+.assumption-panel label[data-v-cm89c66c8913b4] { display: grid; gap: 5px; color: #57534e; font-size: 12px;
+}
+.assumption-panel input[data-v-cm89c66c8913b4] { padding: 8px; border: 1px solid #a8a29e; background: #ffffff;
+}
+.save-scenario[data-v-cm89c66c8913b4] { margin-top: 4px;
+}
+.error-message[data-v-cm89c66c8913b4] { color: #b91c1c; font-size: 12px;
+}
+.forecast-panel[data-v-cm89c66c8913b4] { padding: 16px; border: 1px solid #d1d5db; background: #ffffff;
+}
+.metric-tabs[data-v-cm89c66c8913b4] { display: flex; gap: 5px;
+}
+.metric-tabs button[data-v-cm89c66c8913b4] { background: #ffffff; color: #57534e; border-color: #d6d3d1;
+}
+.metric-tabs button.active[data-v-cm89c66c8913b4] { background: #ffedd5; border-color: #c2410c; color: #9a3412;
+}
+.forecast-chart[data-v-cm89c66c8913b4] { height: 230px; display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; gap: 5px; margin: 18px 0; padding-top: 22px; border-bottom: 1px solid #a8a29e;
+}
+.bar-column[data-v-cm89c66c8913b4] { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0;
+}
+.bar[data-v-cm89c66c8913b4] { width: 70%; min-height: 4px; background: #c2410c; transition: height 0.25s ease;
+}
+.bar-value[data-v-cm89c66c8913b4] { overflow: hidden; width: 100%; color: #78716c; font-size: 9px; text-align: center;
+}
+.bar-column small[data-v-cm89c66c8913b4] { font-size: 10px;
+}
+.forecast-summary[data-v-cm89c66c8913b4] { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+}
+.forecast-summary article[data-v-cm89c66c8913b4] { padding: 10px; border-left: 3px solid #c2410c; background: #fff7ed;
+}
+.forecast-summary span[data-v-cm89c66c8913b4] { display: block; color: #78716c; font-size: 11px;
+}
+.forecast-summary strong[data-v-cm89c66c8913b4] { font-size: 16px;
+}
+.data-table[data-v-cm89c66c8913b4] { margin-top: 14px;
+}
+.data-table table[data-v-cm89c66c8913b4] { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 12px;
+}
+.data-table th[data-v-cm89c66c8913b4], .data-table td[data-v-cm89c66c8913b4] { padding: 7px; border: 1px solid #e7e5e4;
+}
+.scenario-panel[data-v-cm89c66c8913b4] { margin-top: 16px; padding: 16px; border: 1px solid #d1d5db; background: #ffffff;
+}
+.scenario-list[data-v-cm89c66c8913b4] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+}
+.scenario-list article[data-v-cm89c66c8913b4] { padding: 10px; border: 1px solid #d6d3d1;
+}
+.scenario-list article.compared[data-v-cm89c66c8913b4] { border-color: #c2410c; background: #fff7ed;
+}
+.scenario-list small[data-v-cm89c66c8913b4] { display: block; margin: 4px 0 9px; color: #78716c;
+}
+.scenario-list button[data-v-cm89c66c8913b4] { padding: 5px 7px; font-size: 11px;
+}
+.scenario-list button.remove[data-v-cm89c66c8913b4] { border-color: #a8a29e; background: #ffffff; color: #991b1b;
+}
+.empty-state[data-v-cm89c66c8913b4] { text-align: center; color: #a8a29e;
+}
+.simulator-footer[data-v-cm89c66c8913b4] { display: flex; justify-content: space-between; margin-top: 14px; color: #64748b; font-size: 12px;
+}
+</style>

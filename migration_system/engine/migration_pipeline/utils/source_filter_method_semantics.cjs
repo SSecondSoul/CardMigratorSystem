@@ -1,6 +1,6 @@
 // Complete source-native filter methods only; never rewrite a shared helper.
 const parser=require('@babel/parser'),t=require('@babel/types'),traverse=require('@babel/traverse').default;
-const {one,safe,method,same,print,walk}=require('./source_render_call_semantics.cjs');
+const {one,safe,method,same,print,clean,walk}=require('./source_render_call_semantics.cjs');
 const reserved=new Set(['data','watch','fire','initData','inited','attached','created','computed','components','template','dataTypes','constructor','prototype','__proto__','Array','Object','san']);
 const nameOK=n=>typeof n==='string'&&/^[A-Za-z][\w$]*$/.test(n)&&!reserved.has(n);
 const own=(n,k)=>t.isMemberExpression(n)&&!n.computed&&t.isThisExpression(n.object)&&t.isIdentifier(n.property)&&(!k||n.property.name===k);
@@ -51,12 +51,24 @@ function definition(b){return b?.constant&&b.path.isFunctionDeclaration()&&b.pat
  &&b.referencePaths.every(p=>p.parentPath.isCallExpression()&&p.parentPath.node.callee===p.node)?b.path.node:null;}
 function alpha(fn){const ast=t.file(t.program([t.expressionStatement(t.functionExpression(null,fn.params.map(p=>t.cloneNode(p)),t.cloneNode(fn.body,true)))]));
  let unsafe=false;const bindings=[];traverse(ast,{Identifier(p){if(p.node.name.startsWith('__filterProof'))unsafe=true;},BindingIdentifier(p){const b=p.scope.getBinding(p.node.name);if(b&&!bindings.includes(b))bindings.push(b);}});
- if(unsafe)return null;bindings.forEach((b,i)=>b.scope.rename(b.identifier.name,'__filterProof'+i));return print(ast);}
+ if(unsafe)return null;bindings.forEach((b,i)=>b.scope.rename(b.identifier.name,'__filterProof'+i));return print(clean(ast));}
 function dense(ast,node,name){const fn=definition(binding(ast,node,name));return !!fn&&alpha(fn)===alpha(parser.parseExpression(
  'function(a,p){const r=[];for(let i=0;i<a.length;i++){if(p(a[i],i,a)){r.push(a[i]);}}return r;}'));}
 // Prove the entire source event-only chain AND every target forwarding method.
 function notification(ctx,src,methods,name){const active=new Set();
  if(one(methods,'$emit')||one(src.object,'$emit')||one(dataObject(src.object,'data'),'$emit')||one(one(src.object,'props')?.value,'$emit')||one(one(src.object,'computed')?.value,'$emit'))return null;
+ function sourceLeaf(name,args,seen=new Set()){
+  if(seen.has(name)||!nameOK(name))return null;seen.add(name);
+  const fn=method(methods,name);
+  if(!fn||fn.params.length!==args.length||fn.params.some(p=>!t.isIdentifier(p))
+      ||fn.body.directives?.length||fn.body.body.length!==1)return null;
+  const statement=fn.body.body[0],call=t.isExpressionStatement(statement)&&statement.expression;
+  if(!t.isCallExpression(call)||call.optional||!own(call.callee))return null;
+  const names=fn.params.map(p=>p.name);
+  if(!call.arguments.every(a=>t.isStringLiteral(a)||t.isIdentifier(a)&&names.includes(a.name)))return null;
+  const values=call.arguments.map(a=>t.isIdentifier(a)?t.cloneNode(args[names.indexOf(a.name)],true):t.cloneNode(a,true));
+  return call.callee.property.name==='$emit'?(values.length===2?values:null):sourceLeaf(call.callee.property.name,values,seen);
+ }
  function visit(name,args){if(active.has(name)||!nameOK(name))return null;active.add(name);
   const a=method(methods,name),b=method(ctx.parent,name)||(ctx.input.repair&&ctx.pending_event_forwarders?.get(name));if(!a||!b||a.body.directives?.length||a.body.body.length!==1||a.params.length!==args.length
    ||one(dataObject(src.object,'data'),name)||one(one(src.object,'props')?.value,name)||one(one(src.object,'computed')?.value,name)
@@ -66,7 +78,15 @@ function notification(ctx,src,methods,name){const active=new Set();
   const ps=a.params.map(p=>p.name);if(!c.arguments.every(x=>t.isStringLiteral(x)||t.isIdentifier(x)&&ps.includes(x.name)))return null;
   const output=t.cloneNode(a,true),leaf=c.callee.property.name==='$emit';
   if(leaf)output.body.body[0].expression.callee.property=t.identifier('fire');
-  if(!same(output,b))return null;
+  if(!same(output,b)){
+   // A complete effect-free source forwarding chain may already be inlined.
+   // Compare the entire target body/signature, not just the event name or
+   // number of calls. Extra guards, writes, returns and notifications fail.
+   const direct=sourceLeaf(name,a.params),expected=t.cloneNode(a,true);
+   if(!direct)return null;
+   expected.body=t.blockStatement([t.expressionStatement(t.callExpression(parser.parseExpression('this.fire'),direct))]);
+   return same(expected,b)?sourceLeaf(name,args):null;
+  }
   const passed=c.arguments.map(x=>t.isIdentifier(x)?args[ps.indexOf(x.name)]:x);
   if(leaf)return passed;
   return visit(c.callee.property.name,passed);
@@ -133,3 +153,4 @@ module.exports=function filterMethods(ctx,src,methods){
   if(ctx.input.repair&&eligible){ctx.edit(ctx.offset+current.start,ctx.offset+current.end,print(s.output));ctx.changes.push('restored_source_native_filter_method');}
  }
 };
+module.exports.proveNotification = notification;

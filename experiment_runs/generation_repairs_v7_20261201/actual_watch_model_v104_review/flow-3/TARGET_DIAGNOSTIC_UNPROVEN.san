@@ -1,0 +1,1853 @@
+<template><div data-v-cmf669fc59619a class="{{isDarkMode?'monitoring-dashboard dark-mode':'monitoring-dashboard'}}" ><div data-v-cmf669fc59619a class="status-bar"><div data-v-cmf669fc59619a class="system-status"><span data-v-cmf669fc59619a class="status-indicator {{systemHealth}}"></span><span data-v-cmf669fc59619a class="status-text">系统状态：{{systemHealthText}}</span></div><div data-v-cmf669fc59619a class="time-display"><span data-v-cmf669fc59619a>📅 {{currentDate}}</span><span data-v-cmf669fc59619a>⏰ {{currentTime}}</span></div><div data-v-cmf669fc59619a class="action-buttons"><button data-v-cmf669fc59619a class="icon-btn" on-click="toggleTheme">🌓</button><button data-v-cmf669fc59619a class="icon-btn" on-click="exportReport">📊</button><button data-v-cmf669fc59619a class="icon-btn" on-click="__sourceSet_showSettings_true">⚙️</button></div></div><div data-v-cmf669fc59619a class="kpi-grid"><kpi-card  title="{{kpi.title}}" value="{{kpi.value}}" unit="{{kpi.unit}}" trend="{{kpi.trend}}" status="{{kpi.status}}" icon="{{kpi.icon}}" on-click="onKPIClick(kpi)" s-for="kpi in kpiData trackby kpi.id"></kpi-card></div><div data-v-cmf669fc59619a class="charts-grid"><div data-v-cmf669fc59619a class="chart-card"><div data-v-cmf669fc59619a class="chart-header"><h3 data-v-cmf669fc59619a>实时 CPU / 内存 使用率</h3><div data-v-cmf669fc59619a class="chart-controls"><button data-v-cmf669fc59619a class="{{selectedPeriod===period.value?'period-btn active':'period-btn'}}" on-click="changePeriod(period.value)" s-for="period in timePeriods trackby period.value">{{period.label}}</button></div></div><real-time-chart data="{{cpuHistory}}" height="{{250}}" color="#3b82f6" loading="{{isChartLoading}}"></real-time-chart><real-time-chart data="{{memoryHistory}}" height="{{250}}" color="#10b981" loading="{{isChartLoading}}"></real-time-chart></div><div data-v-cmf669fc59619a class="chart-card"><h3 data-v-cmf669fc59619a>服务请求统计</h3><request-chart data="{{requestStats}}" height="{{300}}" on-bar-click="onBarClick"></request-chart></div></div><div data-v-cmf669fc59619a class="events-grid"><div data-v-cmf669fc59619a class="alerts-panel"><div data-v-cmf669fc59619a class="panel-header"><h3 data-v-cmf669fc59619a>🚨 实时告警</h3><span data-v-cmf669fc59619a class="alert-count">{{activeAlerts.length}}</span><button data-v-cmf669fc59619a class="clear-btn" on-click="clearAlerts" s-if="activeAlerts.length">清空</button></div><alert-list alerts="{{activeAlerts}}" on-acknowledge="acknowledgeAlert" on-resolve="resolveAlert"></alert-list></div><div data-v-cmf669fc59619a class="logs-panel"><div data-v-cmf669fc59619a class="panel-header"><h3 data-v-cmf669fc59619a>📋 系统日志</h3><div data-v-cmf669fc59619a class="log-filters"><select data-v-cmf669fc59619a on-change="filterLogs" value="{= logFilter =}"><option data-v-cmf669fc59619a value="all">全部</option><option data-v-cmf669fc59619a value="info">信息</option><option data-v-cmf669fc59619a value="warning">警告</option><option data-v-cmf669fc59619a value="error">错误</option></select><button data-v-cmf669fc59619a class="clear-btn" on-click="clearLogs">清空</button></div></div><log-list logs="{{filteredLogs}}" loading="{{isLogLoading}}" on-log-click="onLogClick"></log-list></div></div><div data-v-cmf669fc59619a class="services-panel"><div data-v-cmf669fc59619a class="panel-header"><h3 data-v-cmf669fc59619a>🔗 服务健康检查</h3><button data-v-cmf669fc59619a class="refresh-btn" on-click="refreshServices" disabled="{{isRefreshingServices}}">{{isRefreshingServices ? '刷新中...' : '刷新'}}</button></div><service-grid services="{{services}}" on-service-click="onServiceClick"></service-grid></div><div data-v-cmf669fc59619a class="modal-overlay" s-if="showSettings" on-click="__sourceDomSelf_0($event)"><div data-v-cmf669fc59619a class="modal-content"><div data-v-cmf669fc59619a class="modal-header"><h3 data-v-cmf669fc59619a>系统设置</h3><button data-v-cmf669fc59619a class="close-btn" on-click="__sourceSet_showSettings_false">✕</button></div><settings-form settings="{{settings}}" on-save="saveSettings" on-cancel="__sourceSet_showSettings_false"></settings-form></div></div><div data-v-cmf669fc59619a class="notification {{notification.type}}" s-if="notification.show"><span data-v-cmf669fc59619a>{{notification.message}}</span><button data-v-cmf669fc59619a on-click="hideNotification">✕</button></div></div></template><script>
+const __sourceOwners_f669fc59619a30Deps=(function createIdentityDependencies(){
+  const reactive=new WeakSet(),deepOwned=new WeakSet(),committed=new Map(),labels=new WeakMap(),observedTargets=new WeakSet()
+  let nextLabel=0,revision=0
+  const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key)
+  const ordinary=value=>value!==null&&typeof value==='object'&&(Array.isArray(value)?Object.getPrototypeOf(value)===Array.prototype:
+    Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)
+  const blocked=new Set(['__proto__','prototype','constructor'])
+  const keyOf=key=>{
+    if(typeof key==='symbol'||typeof key==='object'&&key!==null||typeof key==='function')throw Error('identity_primitive_key_required')
+    const value=String(key);if(blocked.has(value))throw Error('identity_reflective_key_unproven');return value
+  }
+  const index=key=>/^(?:0|[1-9]\d*)$/.test(key)&&Number(key)<4294967295
+  function markOwned(value,seen=new Set()){
+    if(value===null||typeof value!=='object')return
+    if(value instanceof Date&&Object.getPrototypeOf(value)===Date.prototype)return
+    if(!ordinary(value))throw Error('identity_ordinary_owned_graph_required')
+    if(seen.has(value))return;seen.add(value)
+    if(seen.size>5000)throw Error('identity_graph_capacity')
+    for(const key of Reflect.ownKeys(value)){
+      if(typeof key==='symbol'||blocked.has(key))throw Error('identity_owned_key_scope_unproven')
+      const descriptor=Object.getOwnPropertyDescriptor(value,key)
+      if(!('value'in descriptor))throw Error('identity_accessor_scope_unproven')
+      if(key!=='length'||!Array.isArray(value))markOwned(descriptor.value,seen)
+    }
+    // A failed graph traversal must not publish partial reactive ownership.
+    if(arguments.length<2)for(const record of seen){reactive.add(record);deepOwned.add(record)}
+  }
+  function markContainer(value){
+    if(!ordinary(value))throw Error('identity_shallow_container_required')
+    reactive.add(value)
+  }
+  function begin(resolveRoot){
+    const dependencies=[]
+    const record=(target,key,kind='value')=>{
+      if(!target||typeof target!=='object')throw Error('identity_dependency_target_required')
+      key=key===null?null:keyOf(key)
+      if(!dependencies.some(row=>row.target===target&&row.key===key&&row.kind===kind))dependencies.push({target,key,kind})
+    }
+    const root=name=>{const resolved=resolveRoot(name);record(resolved.target,resolved.key);
+      return resolved.read?resolved.read():resolved.value}
+    function get(value,key){
+      key=keyOf(key)
+      if(ordinary(value)){
+        const descriptor=Object.getOwnPropertyDescriptor(value,key)
+        if(descriptor&&!('value'in descriptor))throw Error('identity_accessor_scope_unproven')
+        if(!descriptor&&key in value)throw Error('identity_inherited_member_scope_unproven')
+        if(reactive.has(value))record(value,Array.isArray(value)&&key==='length'?null:key,
+          Array.isArray(value)&&key==='length'?'length':'value')
+        return descriptor?.value
+      }
+      if(value===null||value===undefined||typeof value==='object'||typeof value==='function')throw Error('identity_read_receiver_scope_unproven')
+      return value[key]
+    }
+    function iterate(value){
+      if(!Array.isArray(value)||!ordinary(value))throw Error('identity_array_iteration_required')
+      if(reactive.has(value))record(value,null,'iterate')
+      return Array.prototype.values.call(value)
+    }
+    const iteratingQueries=new Set(['filter','map','find','findIndex','some','every','reduce','reduceRight',
+      'includes','indexOf','lastIndexOf','join'])
+    const stringQueries=new Set(['includes','indexOf','lastIndexOf','toLowerCase','toUpperCase','trim','trimStart','trimEnd','localeCompare','replace','split','padStart','toString'])
+    const dateQueries=new Set(['getTime','getDate','getFullYear','getMonth','getDay','toISOString','toLocaleDateString','toLocaleTimeString','setHours'])
+    const mathQueries=new Set(['abs','min','max','round','floor','ceil','pow','sqrt'])
+    const primitive=value=>value===null||!['object','function','symbol'].includes(typeof value)
+    function invoke(value,key,args){
+      key=keyOf(key)
+      if(Array.isArray(value)&&ordinary(value)&&iteratingQueries.has(key)){
+        if(own(value,key))throw Error('identity_shadowed_array_query')
+        if(reactive.has(value))record(value,null,'iterate')
+        return Reflect.apply(Array.prototype[key],value,args)
+      }
+      if(value===Math&&mathQueries.has(key)&&args.every(primitive))return Math[key](...args)
+      if(value===Date&&key==='now'&&!args.length)return Date.now()
+      if(value instanceof Date&&Object.getPrototypeOf(value)===Date.prototype&&dateQueries.has(key)
+        &&!own(value,key)&&args.every(primitive))return Reflect.apply(Date.prototype[key],value,args)
+      if(typeof value==='string'&&stringQueries.has(key)&&args.every(primitive))return Reflect.apply(String.prototype[key],value,args)
+      if(typeof value==='number'&&['toString','toFixed'].includes(key)&&args.every(primitive))return Reflect.apply(Number.prototype[key],value,args)
+      throw Error('identity_query_receiver_unproven')
+    }
+    function traverse(value,seen=new Set()){
+      if(!ordinary(value)||seen.has(value))return
+      seen.add(value)
+      if(Array.isArray(value)){
+        const length=get(value,'length')
+        if(length>10000)throw Error('identity_traverse_capacity')
+        for(let i=0;i<length;i++)traverse(get(value,i),seen)
+      }else{
+        if(reactive.has(value))record(value,null,'keys')
+        for(const key of Object.keys(value))traverse(get(value,key),seen)
+      }
+    }
+    return {context:{root,get,invoke,iterate,traverse},dependencies,production_admission:false}
+  }
+  function commit(owner,frame){
+    committed.set(owner,[...frame.dependencies]);for(const row of frame.dependencies)observedTargets.add(row.target)
+  }
+  function remove(owner){committed.delete(owner)}
+  function affected(change){
+    if(!change.target||typeof change.target!=='object')throw Error('identity_source_mutation_target_required')
+    // A shallow prop can contain an ordinary but non-reactive external record.
+    // Mutating it has no Source dep/global-epoch notification.
+    if(!reactive.has(change.target))return []
+    if(deepOwned.has(change.target)){
+      if(change.type==='set')markOwned(change.value)
+      if(change.type==='splice')for(const value of change.insertions)markOwned(value)
+    }
+    let facts=null
+    function spliceFacts(){
+      if(facts)return facts
+      const after=change.target
+      if(!Array.isArray(after)||!ordinary(after)||after.length>10000||!Array.isArray(change.deleted)
+        ||!Number.isInteger(change.index)||!Array.isArray(change.insertions))throw Error('identity_original_splice_required')
+      const before=after.slice();before.splice(change.index,change.insertions.length,...change.deleted)
+      for(let i=0;i<change.deleted.length;i++)if(!own(change.deleted,i))delete before[change.index+i]
+      const changed=new Set()
+      for(let i=0;i<Math.max(before.length,after.length);i++)
+        if(own(after,i)?i>=before.length||!Object.is(before[i],after[i]):own(before,i))changed.add(String(i))
+      facts={changed,length:before.length!==after.length};return facts
+    }
+    const matches=row=>{
+      if(row.target!==change.target)return false
+      if(change.type==='splice'){
+        const facts=spliceFacts()
+        return row.kind==='iterate'?facts.changed.size>0||facts.length:row.kind==='length'?facts.length:
+          row.kind==='value'&&facts.changed.has(row.key)
+      }
+      const key=keyOf(change.key),array=Array.isArray(change.target),numeric=array&&index(key),
+        hadKey=numeric&&Number.isInteger(change.oldLength)?Number(key)<change.oldLength:change.hadKey,
+        changed=change.type==='delete'?change.hadKey:!hadKey||!Object.is(change.oldValue,change.value)
+      if(!changed)return false
+      if(array&&key==='length')return row.kind==='length'||row.kind==='iterate'||
+        row.kind==='value'&&index(row.key)&&Number(row.key)>=change.value
+      if(row.kind==='keys')return change.type==='delete'||!hadKey
+      if(row.kind==='iterate')return numeric
+      if(row.kind==='length')return numeric&&!hadKey&&change.type!=='delete'
+      return row.key===key
+    }
+    const owners=[...committed].filter(([,rows])=>rows.some(matches)).map(([owner])=>owner),
+      key=change.type==='splice'?null:keyOf(change.key),
+      hadKey=Array.isArray(change.target)&&index(key)&&Number.isInteger(change.oldLength)?Number(key)<change.oldLength:change.hadKey,
+      changed=change.type==='splice'?spliceFacts().changed.size>0||spliceFacts().length:
+        change.type==='delete'?change.hadKey:!hadKey||!Object.is(change.oldValue,change.value)
+    // Native Vue advances its global epoch for an actual observed dep trigger,
+    // or an object without a dep-map. An existing map with no matching key does
+    // not advance it. This matters after a nested getter throws during refresh.
+    if(changed&&(owners.length||!observedTargets.has(change.target)))revision++
+    return owners
+  }
+  function describe(frame){return frame.dependencies.map(row=>{
+    if(!labels.has(row.target))labels.set(row.target,'object-'+nextLabel++)
+    return {target:labels.get(row.target),key:row.key,kind:row.kind}
+  })}
+  function subscribers(target,key){return [...committed].filter(([,rows])=>rows.some(row=>row.target===target&&row.key===key)).map(([owner])=>owner)}
+  return {markOwned,markContainer,begin,commit,remove,affected,describe,subscribers,revision:()=>revision,production_admission:false,
+    source_owner_scope_or_scheduler_proven:false}
+}),__sourceOwners_f669fc59619a30Cache=(function createIdentityReadonlyCache(resolveState,definitions,dependencies){
+  const tokens={},entries=new Map(Object.entries(definitions).map(([name,run])=>[name,
+    {name,run,dirty:true,possible:false,value:undefined,version:0,checkedRevision:-1,children:new Map(),active:false}]))
+  const binding=name=>({target:tokens,key:name,read:()=>get(name)})
+  function get(name){
+    const entry=entries.get(name)
+    if(!entry)throw Error('identity_cache_getter_required')
+    if(entry.active)throw Error('identity_cache_recursive_graph_unproven')
+    const revision=dependencies.revision()
+    if(entry.checkedRevision===revision)return entry.value
+    entry.checkedRevision=revision
+    entry.active=true
+    try{
+      if(!entry.dirty&&entry.possible){
+        for(const [child,version]of entry.children){
+          get(child)
+          if(entries.get(child).version!==version){entry.dirty=true;break}
+        }
+        entry.possible=false
+      }
+      if(!entry.dirty)return entry.value
+      const children=new Map(),frame=dependencies.begin(key=>{
+        if(!entries.has(key))return resolveState(key)
+        return {target:tokens,key,read(){
+          try{return get(key)}finally{children.set(key,entries.get(key).version)}
+        }}
+      })
+      entry.dirty=false;entry.possible=false
+      let value,failure
+      try{value=entry.run(frame.context)}catch(error){failure=error}
+      if(failure&&String(failure.message).startsWith('identity_')){
+        entry.dirty=true;entry.checkedRevision=-1;throw failure
+      }
+      dependencies.commit(entry,frame);entry.children=children
+      if(failure){entry.version++;throw failure}
+      if(entry.version===0||!Object.is(value,entry.value))entry.version++
+      entry.value=value
+      return value
+    }finally{entry.active=false}
+  }
+  function invalidate(affected){
+    const changed=new Set()
+    for(const entry of entries.values())if(affected.includes(entry)){entry.dirty=true;changed.add(entry.name)}
+    let again=true
+    while(again){again=false
+      for(const entry of entries.values())if(!changed.has(entry.name)&&[...entry.children.keys()].some(name=>changed.has(name))){
+        entry.possible=true;changed.add(entry.name);again=true
+      }
+    }
+    return {possible:[...changed],direct_owners:affected.filter(owner=>!entries.has(owner.name)||entries.get(owner.name)!==owner)}
+  }
+  function notify(change){return invalidate(dependencies.affected(change))}
+  return {get,notify,invalidate,binding,has:name=>entries.has(name),inspect(name){
+    const entry=entries.get(name);return entry&&{dirty:entry.dirty,possible:entry.possible,version:entry.version,
+      children:[...entry.children].map(([name,version])=>({name,version}))}
+  },dispose(){for(const entry of entries.values())dependencies.remove(entry);entries.clear()},
+  production_admission:false,source_scheduler_or_view_equivalence_proven:false}
+}),__sourceOwners_f669fc59619a30Jobs=(function createSourceOwnerJobs(){
+  const queue=[],owners=new Set();let sequence=0,id=0,cursor=0,waiting=false,flushing=false,alive=true
+  const rank=job=>job.kind==='pre'?0:1,
+    before=(a,b)=>a.owner.id-b.owner.id||rank(a)-rank(b)||a.sequence-b.sequence
+  function enqueue(job){
+    if(!alive||!job.owner.alive||job.pending)return
+    job.pending=true;job.sequence=sequence++
+    let at=queue.length,floor=flushing?cursor+1:0
+    while(at>floor&&before(job,queue[at-1])<0)at--
+    queue.splice(at,0,job)
+    if(!waiting){waiting=true;Promise.resolve().then(flush)}
+  }
+  function flush(){
+    if(!alive)return
+    flushing=true
+    try{
+      const counts=new Map()
+      for(cursor=0;cursor<queue.length;cursor++){
+        const job=queue[cursor];job.pending=false
+        if(!job.owner.alive)continue
+        const count=(counts.get(job)??0)+1;counts.set(job,count)
+        if(count>100)throw Error('identity_owner_recursive_jobs_unproven')
+        job.run()
+      }
+    }finally{
+      for(const job of queue)job.pending=false
+      queue.length=0;cursor=0;waiting=false;flushing=false
+    }
+  }
+  function register(render){
+    const owner={id:id++,alive:true,jobs:new Map()};owners.add(owner)
+    const view={owner,kind:'render',pending:false,run:render}
+    return {render:()=>enqueue(view),pre(key,run){let job=owner.jobs.get(key)
+      if(!job){job={owner,kind:'pre',pending:false,run};owner.jobs.set(key,job)}else job.run=run
+      enqueue(job)
+    },dispose(){owner.alive=false;owners.delete(owner)}}
+  }
+  return {register,flush,dispose(){alive=false;for(const owner of owners)owner.alive=false;owners.clear();queue.length=0},production_admission:false}
+}),__sourceOwners_f669fc59619a30Runtime=(function createIdentityOwnerRuntime(san,makeDependencies,makeCache,makeJobs){
+  const dependencies=makeDependencies(),jobs=makeJobs(),prepared=new WeakMap(),controllers=new Set(),scopes=new Map(),
+    own=(value,key)=>Object.prototype.hasOwnProperty.call(value,key),forbidden=new Set(['__proto__','constructor','prototype'])
+  const ordinary=value=>value!==null&&typeof value==='object'&&(Array.isArray(value)?Object.getPrototypeOf(value)===Array.prototype:
+    Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)
+  const keyOf=value=>{
+    if(!['string','number'].includes(typeof value)||forbidden.has(String(value)))throw Error('identity_owner_key_scope_unproven')
+    return String(value)
+  }
+  function emit(change){
+    const direct=dependencies.affected(change),affected=new Set(direct)
+    for(const controller of controllers){
+      const result=controller.cache.invalidate(direct)
+      for(const field of result.possible){const token=controller.cache.binding(field)
+        for(const owner of dependencies.subscribers(token.target,token.key))affected.add(owner)
+      }
+    }
+    for(const scope of affected){const item=scopes.get(scope);if(!item)continue
+      if(item.kind==='view'){if(direct.includes(scope))item.controller.direct=true;item.controller.owner.render()}
+      else item.controller.owner.pre(scope,()=>runWatcher(item))
+    }
+  }
+  function write(record,key,value,rootBucket=null){
+    key=keyOf(key)
+    if(!ordinary(record))throw Error('identity_owner_ordinary_record_required')
+    const descriptor=Object.getOwnPropertyDescriptor(record,key),hadKey=own(record,key),oldValue=descriptor?.value,
+      oldLength=Array.isArray(record)?record.length:undefined
+    if(descriptor&&(!('value'in descriptor)||!descriptor.writable)||!descriptor&&!Object.isExtensible(record))
+      throw Error('identity_owner_mutable_own_property_required')
+    record[key]=value
+    emit({type:'set',target:rootBucket??record,key,hadKey,oldValue,value,oldLength})
+    return value
+  }
+  function splice(array,args){
+    if(!Array.isArray(array)||!ordinary(array)||args.slice(0,2).some(value=>value!==null&&!['number','string','boolean','undefined'].includes(typeof value)))
+      throw Error('identity_owner_native_array_and_primitive_indexes_required')
+    const length=array.length,number=args.length?Number(args[0]):0,integer=Number.isNaN(number)?0:Math.trunc(number),
+      index=integer<0?Math.max(length+integer,0):Math.min(integer,length),deleted=Array.prototype.splice.apply(array,args)
+    if(deleted.length||args.length>2)emit({type:'splice',target:array,index,deleted,insertions:args.slice(2)})
+    return deleted
+  }
+  function prepare(component,spec){
+    if(prepared.has(component)||component.data)throw Error('identity_owner_prepare_before_native_data_required')
+    const holder={component,spec,cache:null,controller:null,renderers:[]}
+    component.computed={...component.computed}
+    for(const name of Object.keys(spec.computed??{}))component.computed[name]=()=>holder.cache?holder.cache.get(name):undefined
+    prepared.set(component,holder)
+    for(const [name,definition]of Object.entries(spec.renderer_methods??{})){
+      const original=component[name],wasOwn=Object.prototype.hasOwnProperty.call(component,name)
+      if(typeof original!=='function')throw Error('source_profile_native_method_receiver_required')
+      holder.renderers.push({name,original,wasOwn})
+      component[name]=function(...args){const frame=holder.controller?.frame
+        return frame?definition.run(frame.context,...args.slice(0,definition.arity)):original.apply(this,args)}
+    }
+  }
+  function observe(controller){
+    const versions=new Map(),frame=dependencies.begin(key=>{
+      if(!controller.cache.has(key))return controller.resolve(key)
+      const token=controller.cache.binding(key)
+      return {...token,read(){const value=token.read();versions.set(key,controller.cache.inspect(key).version);return value}}
+    })
+    controller.spec.observe(frame.context)
+    controller.frame=frame;controller.versions=versions
+  }
+  function commitView(controller){
+    if(controller.frame){dependencies.commit(controller.view,controller.frame);controller.frame=null}
+  }
+  function watchFrame(item){
+    const frame=dependencies.begin(item.controller.resolve),value=frame.context.root(item.spec.field)
+    if(item.spec.deep)frame.context.traverse(value)
+    dependencies.commit(item.scope,frame)
+    return value
+  }
+  function runWatcher(item){
+    if(item.controller.component.lifeCycle.disposed)return
+    const value=watchFrame(item)
+    if(item.spec.deep||!Object.is(item.previous,value)){
+      const previous=item.previous
+      // Pinned native Vue updates oldValue before invoking the callback, even
+      // when that callback throws. Keep that policy, not a successful-run-only
+      // approximation (the watch effect's subscriptions were refreshed above).
+      item.previous=value
+      item.spec.run.call(item.controller.component,value,previous)
+    }
+  }
+  function install(component){
+    const holder=prepared.get(component)
+    if(!holder||holder.cache||typeof component._update!=='function'||typeof component._dataChanger!=='function')
+      throw Error('identity_owner_native_san_instance_required')
+    const {spec}=holder,data=component.data,bucket={},fields=new Set(spec.fields),view={},
+      native={get:data.get,set:data.set,splice:data.splice,push:data.push,unshift:data.unshift,pop:data.pop,shift:data.shift},nativePhase=component._toPhase,
+      controller={component,spec,view,versions:new Map(),frame:null,direct:false,bucket,cache:null,owner:null,
+        resolve:key=>({target:bucket,key,value:data.raw[key]})}
+    dependencies.markContainer(bucket)
+    for(const field of spec.owned_fields)dependencies.markOwned(data.raw[field])
+    controller.cache=makeCache(controller.resolve,spec.computed??{},dependencies);holder.cache=controller.cache;holder.controller=controller
+    data.unlisten(component._dataChanger)
+    if(!component.lifeCycle.attached)component._dataChanges=null
+    component._toPhase=function(phase){if(phase==='attached'||phase==='updated')commitView(controller);return nativePhase.call(this,phase)}
+    const nativeUpdate=component._update
+    controller.owner=jobs.register(()=>{
+      if(component.lifeCycle.disposed)return
+      let changed=controller.direct
+      if(!changed)for(const [key,version]of controller.versions){controller.cache.get(key)
+        if(controller.cache.inspect(key).version!==version){changed=true;break}}
+      if(!changed)return
+      observe(controller);controller.direct=false
+      component._dataChanges=Object.keys(data.raw).map(field=>({type:1,expr:{type:4,paths:[{type:1,value:field}]},value:data.raw[field],option:{}}))
+      try{nativeUpdate.call(component)}finally{commitView(controller)}
+    })
+    function parts(expr){const ast=san.parseExpr(expr)
+      if(ast.type!==4||!ast.paths?.length)throw Error('identity_owner_accessor_required')
+      return ast.paths.map(part=>keyOf(part.value!==undefined?part.value:san.evalExpr(part,data,component)))
+    }
+    data.get=function(expr,callee){
+      // Only prime the literal root. Native Data.get owns dynamic index
+      // evaluation in its supplied callee scope (e.g. a ForNode's row alias).
+      if(expr){const ast=typeof expr==='object'?expr:san.parseExpr(expr),root=ast?.paths?.[0]?.value
+        if(controller.cache.has(root))data.raw[root]=controller.cache.get(root)}
+      return native.get.call(this,expr,callee)
+    }
+    data.set=function(expr,value,option){
+      const keys=parts(expr),root=keys[0]
+      if(!fields.has(root))return native.set.call(this,expr,value,option)
+      if(controller.cache.has(root))throw Error('identity_owner_readonly_computed_write_unproven')
+      if(option?.silent||option?.silence||option?.quiet)throw Error('identity_owner_silent_business_write_unproven')
+      if(keys.length===1){
+        if(spec.owned_fields.includes(root))dependencies.markOwned(value)
+        return write(data.raw,root,value,bucket)
+      }
+      if(!spec.nested_fields?.includes(root)&&!spec.nested_paths?.some(path=>path.length===keys.length&&path.every((part,index)=>String(part)===keys[index])))throw Error('identity_owner_nested_write_not_source_proven')
+      let record=data.raw[root]
+      for(const key of keys.slice(1,-1)){
+        if(!ordinary(record)||!own(record,key))throw Error('identity_owner_nested_receiver_unproven')
+        const descriptor=Object.getOwnPropertyDescriptor(record,key)
+        if(!('value'in descriptor))throw Error('identity_owner_accessor_scope_unproven')
+        record=descriptor.value
+      }
+      return write(record,keys.at(-1),value)
+    }
+    data.splice=function(expr,args,option){
+      const keys=parts(expr)
+      if(!spec.array_fields?.includes(keys[0]))throw Error('identity_owner_array_write_not_source_proven')
+      if(option?.silent||option?.silence||option?.quiet)throw Error('identity_owner_silent_array_write_unproven')
+      return splice(data.get(expr),args)
+    }
+    data.push=function(expr,value,option){const array=data.get(expr);data.splice(expr,[array.length,0,value],option);return array.length}
+    data.unshift=function(expr,value,option){const array=data.get(expr);data.splice(expr,[0,0,value],option);return array.length}
+    data.pop=function(expr,option){const array=data.get(expr);return array.length?data.splice(expr,[array.length-1,1],option)[0]:undefined}
+    data.shift=function(expr,option){return data.splice(expr,[0,1],option)[0]}
+    controllers.add(controller);scopes.set(view,{kind:'view',controller})
+    const watches=[]
+    for(const watcher of spec.watchers??[]){
+      const scope={},item={scope,kind:'watch',spec:watcher,controller,previous:undefined};scopes.set(scope,item)
+      item.previous=watchFrame(item);watches.push(item)
+    }
+    observe(controller)
+    return {dispose(){
+      controller.owner.dispose();controller.cache.dispose();controllers.delete(controller);scopes.delete(view);dependencies.remove(view)
+      for(const item of watches){scopes.delete(item.scope);dependencies.remove(item.scope)}
+      for(const [key,fn]of Object.entries(native))data[key]=fn
+      component._toPhase=nativePhase
+      for(const row of holder.renderers){if(row.wasOwn)component[row.name]=row.original;else delete component[row.name]}
+    },production_admission:false,all_source_writers_lifecycles_and_artifact_proven:false}
+  }
+  return {notify:emit,prepare,install,set:write,splice:(array,...args)=>splice(array,args),push(array,...values){
+    splice(array,[array.length,0,...values]);return array.length
+  },dispose(){jobs.dispose();controllers.clear();scopes.clear()},production_admission:false,
+  source_template_and_writer_bindings_proven:false}
+}),__sourceIdentityProfile_f669fc59619a30=(function evaluateIdentityProfile(context,plan,methods={},options={}){
+  const primitive=value=>value===null||!['object','function','symbol'].includes(typeof value)
+  const values=(args,locals)=>args.map(arg=>expression(arg,locals))
+  function expression(ir,locals){
+    const [op,...args]=ir
+    if(op==='literal')return args[0]
+    if(op==='undefined')return undefined
+    if(op==='number')return args[0]==='NaN'?NaN:Infinity
+    if(op==='root')return context.root(args[0])
+    if(op==='local'){if(!locals.has(args[0]))throw Error('identity_profile_local_required');return locals.get(args[0])}
+    if(op==='get')return context.get(expression(args[0],locals),expression(args[1],locals))
+    if(op==='args'){
+      if(values(args[0],locals).some(value=>!primitive(value)))throw Error('identity_profile_scalar_input_formatter_required')
+      return undefined
+    }
+    if(op==='deferred'){
+      const parameters=values(args[1],locals)
+      if(!methods[args[0]])throw Error('identity_profile_closed_method_required')
+      return options.defer_methods?undefined:methods[args[0]](context,...parameters)
+    }
+    if(op==='logical'){
+      const value=expression(args[1],locals)
+      return args[0]==='&&'?value?expression(args[2],locals):value:args[0]==='||'?value?value:expression(args[2],locals):value==null?expression(args[2],locals):value
+    }
+    if(op==='conditional')return expression(expression(args[0],locals)?args[1]:args[2],locals)
+    if(op==='array')return values(args[0],locals)
+    if(op==='object')return Object.fromEntries(args[0].map(([key,ir])=>[key,expression(ir,locals)]))
+    if(op==='unary'){
+      const value=expression(args[1],locals)
+      if(args[0]==='!')return !value
+      if(!primitive(value))throw Error('identity_profile_coercion_unproven')
+      return args[0]==='+'?+value:args[0]==='-'?-value:args[0]==='typeof'?typeof value:undefined
+    }
+    if(op==='binary'){
+      const a=expression(args[1],locals),b=expression(args[2],locals)
+      if(args[0]==='===')return a===b
+      if(args[0]==='!==')return a!==b
+      if(!primitive(a)||!primitive(b))throw Error('identity_profile_coercion_unproven')
+      const run={'+':()=>a+b,'-':()=>a-b,'*':()=>a*b,'/':()=>a/b,'%':()=>a%b,'**':()=>a**b,
+        '==':()=>a==b,'!=':()=>a!=b,'<':()=>a<b,'<=':()=>a<=b,'>':()=>a>b,'>=':()=>a>=b}[args[0]]
+      if(!run)throw Error('identity_profile_binary_unproven');return run()
+    }
+    if(op==='template'){
+      const inputs=values(args[1],locals)
+      if(inputs.some(value=>!primitive(value)))throw Error('identity_profile_template_coercion_unproven')
+      return args[0].map((text,index)=>text+(index<inputs.length?String(inputs[index]):'')).join('')
+    }
+    if(op==='native'||op==='math'){
+      const inputs=values(args[1],locals)
+      if(inputs.some(value=>!primitive(value)))throw Error('identity_profile_native_arguments_unproven')
+      return op==='native'?({Number,String,Boolean}[args[0]])(...inputs):context.invoke(Math,args[0],inputs)
+    }
+    if(op==='query')return context.invoke(expression(args[0],locals),args[1],values(args[2],locals))
+    throw Error('identity_profile_expression_unproven')
+  }
+  function run(rows,locals){
+    for(const row of rows){
+      if(row[0]==='read'||row[0]==='display'){
+        const value=expression(row[1],locals)
+        if(row[0]==='display'&&value!==null&&typeof value==='object')throw Error('identity_profile_object_display_unproven')
+      }else if(row[0]==='branches'){
+        for(const [test,body]of row[1])if(test===null||expression(test,locals)){run(body,locals);break}
+      }else if(row[0]==='for'){
+        const input=expression(row[1],locals)
+        if(input==null)continue
+        if(Array.isArray(input)){
+          let index=0
+          for(const item of context.iterate(input)){
+            const inner=new Map(locals);inner.set(row[2],item);if(row[3])inner.set(row[3],index++)
+            run(row[4],inner)
+          }
+        }else if(Number.isInteger(input)&&input>=0&&input<=10000){
+          for(let index=0;index<input;index++){const inner=new Map(locals);inner.set(row[2],index+1);if(row[3])inner.set(row[3],index);run(row[4],inner)}
+        }else throw Error('identity_profile_loop_input_unproven')
+      }else throw Error('identity_profile_statement_unproven')
+    }
+  }
+  run(plan,new Map())
+  return {production_admission:false,renderer_callback_composition_proven:false}
+}),__sourceOwners_f669fc59619a30Lists=(function installNativeOwnedLists(component,san){
+  if(san.version!=='3.15.6'||typeof component._update!=='function'||typeof component._toPhase!=='function')
+    throw Error('native_owned_list_pinned_runtime_required')
+  const frames=new Map(),nativeUpdate=component._update,nativePhase=component._toPhase
+  let alive=true
+  const ordinary=value=>value!==null&&typeof value==='object'&&(Array.isArray(value)?Object.getPrototypeOf(value)===Array.prototype:
+    Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)
+  const own=(value,key)=>Object.prototype.hasOwnProperty.call(value,key),expr=key=>({type:4,paths:[{type:1,value:key}]}),
+    set=(key,value)=>({type:1,expr:expr(key),value,option:{}})
+  // Same ordinary-index LIS algorithm as pinned Vue's keyed reconciler (MIT).
+  // It is a standalone sequence utility, not a Vue runtime in the San target.
+  function sequence(array){
+    const previous=array.slice(),result=[0]
+    for(let index=0;index<array.length;index++){
+      const value=array[index]
+      if(value===0)continue
+      const last=result[result.length-1]
+      if(array[last]<value){previous[index]=last;result.push(index);continue}
+      let low=0,high=result.length-1
+      while(low<high){const middle=(low+high)>>1;if(array[result[middle]]<value)low=middle+1;else high=middle}
+      if(value<array[result[low]]){if(low>0)previous[index]=result[low-1];result[low]=index}
+    }
+    let count=result.length,last=result[count-1]
+    while(count-->0){result[count]=last;last=previous[last]}
+    return result
+  }
+  function keyPath(node){
+    const track=node.param.trackBy
+    if(!track)return null
+    if(track.type===4&&track.paths.length===1&&track.paths[0].value===node.param.index)return null
+    if(track.type!==4||track.paths[0]?.value!==node.param.item
+      ||track.paths.slice(1).some(part=>![1,2].includes(part.type)||['constructor','prototype','__proto__'].includes(String(part.value))))
+      throw Error('native_owned_list_static_item_key_required')
+    return track.paths.slice(1).map(part=>part.value)
+  }
+  function keys(values,path){
+    if(path===null)return values.map((_,index)=>index)
+    const seen=new Set()
+    return values.map(value=>{
+      for(const key of path){
+        if(!ordinary(value)||!own(value,key))throw Error('native_owned_list_ordinary_key_path_required')
+        const descriptor=Object.getOwnPropertyDescriptor(value,key)
+        if(!('value'in descriptor))throw Error('native_owned_list_accessor_key_unproven')
+        value=descriptor.value
+      }
+      if(value==null||!['string','number','boolean','bigint','symbol'].includes(typeof value)
+        ||typeof value==='number'&&Number.isNaN(value)||seen.has(value))throw Error('native_owned_list_unique_primitive_keys_required')
+      seen.add(value);return value
+    })
+  }
+  function captureNode(node){
+    if(!Array.isArray(node.listData)||node.children.length!==node.listData.length)throw Error('native_owned_list_array_frame_required')
+    if(node.aNode.forRinsed?.directives?.transition)throw Error('native_owned_list_transition_protocol_unproven')
+    const path=keyPath(node),old=frames.get(node)
+    if(!old){
+      const frame={path,keys:keys(node.listData,path),children:[...node.children],update:node._update}
+      frames.set(node,frame)
+      node._update=function(changes){return updateList(node,frame,changes)}
+    }else{old.path=path;old.keys=keys(node.listData,path);old.children=[...node.children]}
+  }
+  function capture(){
+    const visited=new Set()
+    function walk(node){
+      if(!node||visited.has(node)||node.nodeType===5&&node!==component)return
+      visited.add(node)
+      if(node.nodeType===3&&Array.isArray(node.listData))captureNode(node)
+      for(const child of node.children??[])walk(child)
+    }
+    if(component._rootNode)walk(component._rootNode);else for(const child of component.children??[])walk(child)
+    for(const node of frames.keys())if(!visited.has(node))frames.delete(node)
+  }
+  function rootElement(child){
+    if(!child.el||child.el.nodeType!==1||child._rootNode&&child._rootNode.nodeType!==4)
+      throw Error('native_owned_list_single_native_root_required')
+    return child.el
+  }
+  function createChild(node,item,index,example){
+    const a=node.aNode.forRinsed,scope=new example.Scope(node,item,index)
+    if(scope.parent!==node.scope||scope.raw[node.param.item]!==item)throw Error('native_owned_list_item_scope_constructor_unproven')
+    if(a.Clazz)return new a.Clazz(a,node,scope,node.owner)
+    if(a.elem)return new example.Constructor(a,node,scope,node.owner)
+    const Native=node.owner.components?.[a.tagName]
+    if(typeof Native!=='function')throw Error('native_owned_list_registered_native_constructor_required')
+    return new Native({source:a,owner:node.owner,scope,parent:node})
+  }
+  function updateList(node,frame,changes){
+    if(!alive)return frame.update.call(node,changes)
+    const value=san.evalExpr(node.param.value,node.scope,node.owner),values=value==null?[]:value
+    if(!Array.isArray(values))throw Error('native_owned_list_array_update_required')
+    const newKeys=keys(values,frame.path),oldChildren=frame.children,oldKeys=frame.keys
+    if(!oldChildren.length){frame.update.call(node,changes);captureNode(node);return}
+    if(oldChildren.length!==oldKeys.length)throw Error('native_owned_list_committed_frame_mismatch')
+    const byKey=new Map(oldKeys.map((key,index)=>[key,index])),next=new Array(values.length),indices=new Array(values.length).fill(0),
+      retained=new Set(),element=node.el.parentNode,
+      example={Scope:oldChildren[0].scope.constructor,Constructor:oldChildren[0].constructor}
+    // Preserve the old key values, not a re-read of mutable business records.
+    for(let index=0;index<values.length;index++){
+      const oldIndex=byKey.get(newKeys[index])
+      if(oldIndex!==undefined){next[index]=oldChildren[oldIndex];indices[index]=oldIndex+1;retained.add(oldIndex)}
+    }
+    for(let index=0;index<oldChildren.length;index++)if(!retained.has(index))oldChildren[index].dispose()
+    // Native nodes still evaluate attributes, propagate component props, and
+    // render their own DOM. Item SETs also cover in-place record mutations.
+    for(let index=0;index<values.length;index++)if(next[index]){
+      const child=next[index],scope=child.scope
+      scope.raw[node.param.item]=values[index];scope.raw[scope.indexName]=index
+      const notices=[...changes,set(node.param.item,values[index])]
+      if(node.param.index)notices.push(set(node.param.index,index))
+      child._update(notices)
+    }
+    const stable=sequence(indices);let at=stable.length-1,before=node.el
+    for(let index=values.length-1;index>=0;index--){
+      let child=next[index]
+      if(!child){child=next[index]=createChild(node,values[index],index,example);child.attach(element,before)}
+      else if(at<0||index!==stable[at])element.insertBefore(rootElement(child),before)
+      else at--
+      before=rootElement(child)
+    }
+    node.children=next;node.listData=value
+    frame.children=[...next];frame.keys=newKeys
+  }
+  component._update=function(changes){
+    const ownRender=Array.isArray(this._dataChanges)&&this._dataChanges.length>0
+    const result=nativeUpdate.call(this,changes)
+    if(ownRender)capture()
+    return result
+  }
+  component._toPhase=function(phase){if(phase==='attached')capture();return nativePhase.call(this,phase)}
+  return {dispose(){alive=false;for(const [node,frame]of frames)node._update=frame.update;frames.clear();component._update=nativeUpdate;component._toPhase=nativePhase},
+    production_admission:false,source_hook_or_render_exception_protocol_proven:false,whole_artifact_proven:false}
+}),__sourceOwners_f669fc59619a30Bridge=(function createOwnedWriterBridge(group){
+  function array(method,value,args){
+    if(!Array.isArray(value)||Object.getPrototypeOf(value)!==Array.prototype||!Array.isArray(args))
+      throw Error('owned_writer_native_array_required')
+    switch(method){
+      case 'push':group.splice(value,value.length,0,...args);return value.length
+      case 'unshift':group.splice(value,0,0,...args);return value.length
+      case 'splice':return group.splice(value,...args)
+      case 'pop':if(args.length)throw Error('owned_writer_pop_arity');return value.length?group.splice(value,value.length-1,1)[0]:undefined
+      case 'shift':if(args.length)throw Error('owned_writer_shift_arity');return value.length?group.splice(value,0,1)[0]:undefined
+      case 'sort':
+      case 'reverse':{
+        if(typeof group.notify!=='function')throw Error('owned_writer_semantic_notice_required')
+        const previous=value.slice()
+        try{return Reflect.apply(Array.prototype[method],value,args)}
+        finally{group.notify({type:'splice',target:value,index:0,deleted:previous,insertions:value.slice()})}
+      }
+      default:throw Error('owned_writer_array_operation_unproven')
+    }
+  }
+  function updateValue(current,operator){
+    let next=current,previous
+    if(operator==='++')previous=next++
+    else if(operator==='--')previous=next--
+    else throw Error('owned_writer_update_operator_unproven')
+    return {previous,next}
+  }
+  return {set:group.set,array,update(record,key,operator,prefix){const value=updateValue(record[key],operator);group.set(record,key,value.next);return prefix?value.next:value.previous},
+    updateRoot(component,key,operator,prefix){const value=updateValue(component.data.get(key),operator);component.data.set(key,value.next);return prefix?value.next:value.previous},
+    production_admission:false,source_owner_hooks_and_whole_artifact_proven:false}
+});const __sourceOwners_f669fc59619a30Make=()=>__sourceOwners_f669fc59619a30Runtime(san,__sourceOwners_f669fc59619a30Deps,__sourceOwners_f669fc59619a30Cache,__sourceOwners_f669fc59619a30Jobs),__sourceOwners_f669fc59619a30Specs=[{
+  fields: ["activeAlerts", "alertHistory", "alertIdCounter", "cpuHistory", "currentDate", "currentTime", "dataGenerator", "isChartLoading", "isDarkMode", "isLogLoading", "isRefreshingServices", "kpiData", "logFilter", "memoryHistory", "notification", "notificationTimer", "refreshTimer", "requestStats", "selectedPeriod", "services", "settings", "showSettings", "systemLogs", "timePeriods", "timeTimer"],
+  owned_fields: ["isDarkMode", "showSettings", "selectedPeriod", "isChartLoading", "isLogLoading", "isRefreshingServices", "currentDate", "currentTime", "timePeriods", "kpiData", "cpuHistory", "memoryHistory", "requestStats", "activeAlerts", "alertHistory", "systemLogs", "logFilter", "services", "settings", "notification", "refreshTimer", "timeTimer", "notificationTimer", "dataGenerator", "alertIdCounter"],
+  computed: {
+    "systemHealth": function (__sourceReadTrace_v89) {
+      const avgCpu = __sourceReadTrace_v89.get(__sourceReadTrace_v89.get(__sourceReadTrace_v89.root('kpiData'), 0), "value");
+      if (avgCpu > 80) return 'critical';
+      if (avgCpu > 60) return 'warning';
+      return 'healthy';
+    },
+    "systemHealthText": function (__sourceReadTrace_v89) {
+      const texts = {
+        healthy: '健康',
+        warning: '警告',
+        critical: '严重'
+      };
+      return __sourceReadTrace_v89.get(texts, __sourceReadTrace_v89.root('systemHealth'));
+    },
+    "filteredLogs": function (__sourceReadTrace_v89) {
+      if (__sourceReadTrace_v89.root('logFilter') === 'all') return __sourceReadTrace_v89.root('systemLogs');
+      return __sourceReadTrace_v89.invoke(__sourceReadTrace_v89.root('systemLogs'), "filter", [log => __sourceReadTrace_v89.get(log, "level") === __sourceReadTrace_v89.root('logFilter')]);
+    }
+  },
+  renderer_methods: {},
+  observe(context) {
+    __sourceIdentityProfile_f669fc59619a30(context, [["read", ["object", [["dark-mode", ["root", "isDarkMode"]]]]], ["read", ["root", "systemHealth"]], ["display", ["root", "systemHealthText"]], ["display", ["root", "currentDate"]], ["display", ["root", "currentTime"]], ["for", ["root", "kpiData"], "kpi", null, [["read", ["get", ["local", "kpi"], ["literal", "id"]]], ["read", ["get", ["local", "kpi"], ["literal", "title"]]], ["read", ["get", ["local", "kpi"], ["literal", "value"]]], ["read", ["get", ["local", "kpi"], ["literal", "unit"]]], ["read", ["get", ["local", "kpi"], ["literal", "trend"]]], ["read", ["get", ["local", "kpi"], ["literal", "status"]]], ["read", ["get", ["local", "kpi"], ["literal", "icon"]]]]], ["for", ["root", "timePeriods"], "period", null, [["read", ["get", ["local", "period"], ["literal", "value"]]], ["read", ["object", [["active", ["binary", "===", ["root", "selectedPeriod"], ["get", ["local", "period"], ["literal", "value"]]]]]]], ["display", ["get", ["local", "period"], ["literal", "label"]]]]], ["read", ["root", "cpuHistory"]], ["read", ["literal", 250]], ["read", ["literal", "#3b82f6"]], ["read", ["root", "isChartLoading"]], ["read", ["root", "memoryHistory"]], ["read", ["literal", 250]], ["read", ["literal", "#10b981"]], ["read", ["root", "isChartLoading"]], ["read", ["root", "requestStats"]], ["read", ["literal", 300]], ["display", ["get", ["root", "activeAlerts"], ["literal", "length"]]], ["branches", [[["get", ["root", "activeAlerts"], ["literal", "length"]], []]]], ["read", ["root", "activeAlerts"]], ["read", ["root", "logFilter"]], ["read", ["root", "filteredLogs"]], ["read", ["root", "isLogLoading"]], ["read", ["root", "isRefreshingServices"]], ["display", ["conditional", ["root", "isRefreshingServices"], ["literal", "刷新中..."], ["literal", "刷新"]]], ["read", ["root", "services"]], ["branches", [[["root", "showSettings"], [["read", ["root", "settings"]]]]]], ["branches", [[["get", ["root", "notification"], ["literal", "show"]], [["read", ["get", ["root", "notification"], ["literal", "type"]]], ["display", ["get", ["root", "notification"], ["literal", "message"]]]]]]]], {}, {
+      defer_methods: true
+    });
+  },
+  nested_paths: [],
+  watchers: [{
+    field: "settings",
+    deep: true,
+    run: function (newVal) {
+      if (newVal.autoRefresh && !this.data.get("refreshTimer")) {
+        this.startAutoRefresh();
+      } else if (!newVal.autoRefresh && this.data.get("refreshTimer")) {
+        this.stopAutoRefresh();
+      }
+      localStorage.setItem('dashboard_settings', JSON.stringify(newVal));
+    }
+  }]
+},{
+  fields: ["icon", "status", "title", "trend", "unit", "value"],
+  owned_fields: [],
+  computed: {},
+  renderer_methods: {},
+  observe(context) {
+    __sourceIdentityProfile_f669fc59619a30(context, [["read", ["root", "status"]], ["display", ["root", "icon"]], ["display", ["root", "title"]], ["display", ["root", "value"]], ["display", ["root", "unit"]], ["read", ["conditional", ["binary", ">=", ["root", "trend"], ["literal", 0]], ["literal", "up"], ["literal", "down"]]], ["display", ["conditional", ["binary", ">=", ["root", "trend"], ["literal", 0]], ["literal", "▲"], ["literal", "▼"]]], ["display", ["math", "abs", [["root", "trend"]]]]], {}, {
+      defer_methods: true
+    });
+  },
+  nested_paths: [],
+  watchers: []
+},{
+  fields: ["color", "data", "height", "loading", "width"],
+  owned_fields: ["width"],
+  computed: {
+    "gradientId": function (__sourceIdentityRead_v97) {
+      return `gradient-${__sourceIdentityRead_v97.invoke(__sourceIdentityRead_v97.root("color"), "replace", ['#', ''])}`;
+    },
+    "dataPoints": function (__sourceIdentityRead_v97) {
+      return __sourceIdentityRead_v97.invoke(__sourceIdentityRead_v97.root("data"), "map", [d => __sourceIdentityRead_v97.get(d, "value")]);
+    },
+    "maxValue": function (__sourceIdentityRead_v97) {
+      const points = __sourceIdentityRead_v97.root("dataPoints");
+      return __sourceIdentityRead_v97.invoke(Math, "max", [...__sourceIdentityRead_v97.iterate(points), 100]);
+    },
+    "minValue": function (__sourceIdentityRead_v97) {
+      const points = __sourceIdentityRead_v97.root("dataPoints");
+      return __sourceIdentityRead_v97.invoke(Math, "min", [...__sourceIdentityRead_v97.iterate(points), 0]);
+    },
+    "linePoints": function (__sourceIdentityRead_v97) {
+      const __sourceComputedHelper0 = index => {
+        if (__sourceIdentityRead_v97.get(__sourceIdentityRead_v97.root("dataPoints"), "length") <= 1) return __sourceIdentityRead_v97.root("width") / 2;
+        return index / (__sourceIdentityRead_v97.get(__sourceIdentityRead_v97.root("dataPoints"), "length") - 1) * __sourceIdentityRead_v97.root("width");
+      };
+      const __sourceComputedHelper1 = value => {
+        const range = __sourceIdentityRead_v97.root("maxValue") - __sourceIdentityRead_v97.root("minValue");
+        if (range === 0) return __sourceIdentityRead_v97.root("height") / 2;
+        return __sourceIdentityRead_v97.root("height") - (value - __sourceIdentityRead_v97.root("minValue")) / range * __sourceIdentityRead_v97.root("height");
+      };
+      return __sourceIdentityRead_v97.invoke(__sourceIdentityRead_v97.invoke(__sourceIdentityRead_v97.root("dataPoints"), "map", [(val, idx) => `${__sourceComputedHelper0(idx)},${__sourceComputedHelper1(val)}`]), "join", [' ']);
+    },
+    "areaPoints": function (__sourceIdentityRead_v97) {
+      const __sourceComputedHelper0 = index => {
+        if (__sourceIdentityRead_v97.get(__sourceIdentityRead_v97.root("dataPoints"), "length") <= 1) return __sourceIdentityRead_v97.root("width") / 2;
+        return index / (__sourceIdentityRead_v97.get(__sourceIdentityRead_v97.root("dataPoints"), "length") - 1) * __sourceIdentityRead_v97.root("width");
+      };
+      const __sourceComputedHelper1 = value => {
+        const range = __sourceIdentityRead_v97.root("maxValue") - __sourceIdentityRead_v97.root("minValue");
+        if (range === 0) return __sourceIdentityRead_v97.root("height") / 2;
+        return __sourceIdentityRead_v97.root("height") - (value - __sourceIdentityRead_v97.root("minValue")) / range * __sourceIdentityRead_v97.root("height");
+      };
+      const points = __sourceIdentityRead_v97.invoke(__sourceIdentityRead_v97.root("dataPoints"), "map", [(val, idx) => `${__sourceComputedHelper0(idx)},${__sourceComputedHelper1(val)}`]);
+      return `0,${__sourceIdentityRead_v97.root("height")} ${__sourceIdentityRead_v97.invoke(points, "join", [' '])} ${__sourceIdentityRead_v97.root("width")},${__sourceIdentityRead_v97.root("height")}`;
+    }
+  },
+  renderer_methods: {
+    "__sourceDependency_getX_": {
+      arity: 1,
+      run: function (__sourceReadonlyMethodContext, index) {
+        const __sourceReadonlyMethod_getX = index => {
+          if (__sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root("dataPoints"), "length") <= 1) return __sourceReadonlyMethodContext.root("width") / 2;
+          return index / (__sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root("dataPoints"), "length") - 1) * __sourceReadonlyMethodContext.root("width");
+        };
+        return __sourceReadonlyMethod_getX(index);
+      }
+    },
+    "__sourceDependency_getY": {
+      arity: 1,
+      run: function (__sourceReadonlyMethodContext, value) {
+        const __sourceReadonlyMethod_getY = value => {
+          const range = __sourceReadonlyMethodContext.root("maxValue") - __sourceReadonlyMethodContext.root("minValue");
+          if (range === 0) return __sourceReadonlyMethodContext.root("height") / 2;
+          return __sourceReadonlyMethodContext.root("height") - (value - __sourceReadonlyMethodContext.root("minValue")) / range * __sourceReadonlyMethodContext.root("height");
+        };
+        return __sourceReadonlyMethod_getY(value);
+      }
+    }
+  },
+  observe(context) {
+    __sourceIdentityProfile_f669fc59619a30(context, [["read", ["object", [["loading", ["root", "loading"]]]]], ["read", ["literal", "100%"]], ["read", ["root", "height"]], ["read", ["binary", "+", ["binary", "+", ["binary", "+", ["literal", "0 0 "], ["root", "width"]], ["literal", " "]], ["root", "height"]]], ["read", ["root", "gradientId"]], ["read", ["root", "color"]], ["read", ["root", "color"]], ["for", ["literal", 4], "i", null, [["read", ["binary", "+", ["literal", "grid-"], ["local", "i"]]], ["read", ["literal", 0]], ["read", ["binary", "*", ["local", "i"], ["binary", "/", ["root", "height"], ["literal", 4]]]], ["read", ["root", "width"]], ["read", ["binary", "*", ["local", "i"], ["binary", "/", ["root", "height"], ["literal", 4]]]]]], ["read", ["root", "areaPoints"]], ["read", ["binary", "+", ["binary", "+", ["literal", "url(#"], ["root", "gradientId"]], ["literal", ")"]]], ["read", ["root", "linePoints"]], ["read", ["root", "color"]], ["for", ["root", "dataPoints"], "point", "idx", [["read", ["binary", "+", ["literal", "point-"], ["local", "idx"]]], ["read", ["deferred", "getX", [["local", "idx"]]]], ["read", ["deferred", "getY", [["local", "point"]]]], ["read", ["root", "color"]]]]], {
+      "getX": function (__sourceReadonlyMethodContext, index) {
+        const __sourceReadonlyMethod_getX = index => {
+          if (__sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root("dataPoints"), "length") <= 1) return __sourceReadonlyMethodContext.root("width") / 2;
+          return index / (__sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root("dataPoints"), "length") - 1) * __sourceReadonlyMethodContext.root("width");
+        };
+        return __sourceReadonlyMethod_getX(index);
+      },
+      "getY": function (__sourceReadonlyMethodContext, value) {
+        const __sourceReadonlyMethod_getY = value => {
+          const range = __sourceReadonlyMethodContext.root("maxValue") - __sourceReadonlyMethodContext.root("minValue");
+          if (range === 0) return __sourceReadonlyMethodContext.root("height") / 2;
+          return __sourceReadonlyMethodContext.root("height") - (value - __sourceReadonlyMethodContext.root("minValue")) / range * __sourceReadonlyMethodContext.root("height");
+        };
+        return __sourceReadonlyMethod_getY(value);
+      }
+    }, {
+      defer_methods: true
+    });
+  },
+  nested_paths: [],
+  watchers: []
+},{
+  fields: ["data", "height"],
+  owned_fields: [],
+  computed: {
+    "barWidth": function (__sourceIdentityRead_v97) {
+      return 800 / __sourceIdentityRead_v97.get(__sourceIdentityRead_v97.root("data"), "length") - 4;
+    },
+    "maxCount": function (__sourceIdentityRead_v97) {
+      const counts = __sourceIdentityRead_v97.invoke(__sourceIdentityRead_v97.root("data"), "map", [d => __sourceIdentityRead_v97.get(d, "count")]);
+      return __sourceIdentityRead_v97.invoke(Math, "max", [...__sourceIdentityRead_v97.iterate(counts), 100]);
+    },
+    "statusTypes": function (__sourceIdentityRead_v97) {
+      return [{
+        type: 'success',
+        label: '成功',
+        color: '#10b981'
+      }, {
+        type: 'warning',
+        label: '警告',
+        color: '#f59e0b'
+      }, {
+        type: 'error',
+        label: '错误',
+        color: '#ef4444'
+      }];
+    }
+  },
+  renderer_methods: {
+    "__sourceDependency_getX": {
+      arity: 1,
+      run: function (__sourceReadonlyMethodContext, index) {
+        const __sourceReadonlyMethod_getX = index => {
+          return index * 800 / __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root("data"), "length") + 2;
+        };
+        return __sourceReadonlyMethod_getX(index);
+      }
+    },
+    "__sourceDependency_getHeight": {
+      arity: 1,
+      run: function (__sourceReadonlyMethodContext, count) {
+        const __sourceReadonlyMethod_getHeight = count => {
+          return count / __sourceReadonlyMethodContext.root("maxCount") * 280;
+        };
+        return __sourceReadonlyMethod_getHeight(count);
+      }
+    }
+  },
+  observe(context) {
+    __sourceIdentityProfile_f669fc59619a30(context, [["read", ["literal", "100%"]], ["read", ["root", "height"]], ["for", ["root", "data"], "item", "idx", [["read", ["local", "idx"]], ["read", ["deferred", "getX", [["local", "idx"]]]], ["read", ["root", "barWidth"]], ["read", ["deferred", "getHeight", [["get", ["local", "item"], ["literal", "count"]]]]], ["read", ["args", [["get", ["local", "item"], ["literal", "status"]]]]], ["read", ["binary", "+", ["deferred", "getX", [["local", "idx"]]], ["binary", "/", ["root", "barWidth"], ["literal", 2]]]], ["display", ["get", ["local", "item"], ["literal", "hour"]]]]], ["for", ["root", "statusTypes"], "status", null, [["read", ["get", ["local", "status"], ["literal", "type"]]], ["read", ["object", [["background", ["get", ["local", "status"], ["literal", "color"]]]]]], ["display", ["get", ["local", "status"], ["literal", "label"]]]]]], {
+      "getX": function (__sourceReadonlyMethodContext, index) {
+        const __sourceReadonlyMethod_getX = index => {
+          return index * 800 / __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root("data"), "length") + 2;
+        };
+        return __sourceReadonlyMethod_getX(index);
+      },
+      "getHeight": function (__sourceReadonlyMethodContext, count) {
+        const __sourceReadonlyMethod_getHeight = count => {
+          return count / __sourceReadonlyMethodContext.root("maxCount") * 280;
+        };
+        return __sourceReadonlyMethod_getHeight(count);
+      }
+    }, {
+      defer_methods: true
+    });
+  },
+  nested_paths: [],
+  watchers: []
+},{
+  fields: ["alerts"],
+  owned_fields: [],
+  computed: {},
+  renderer_methods: {},
+  observe(context) {
+    __sourceIdentityProfile_f669fc59619a30(context, [["for", ["root", "alerts"], "alert", null, [["read", ["get", ["local", "alert"], ["literal", "id"]]], ["read", ["get", ["local", "alert"], ["literal", "severity"]]], ["display", ["conditional", ["binary", "===", ["get", ["local", "alert"], ["literal", "severity"]], ["literal", "critical"]], ["literal", "🔴"], ["conditional", ["binary", "===", ["get", ["local", "alert"], ["literal", "severity"]], ["literal", "warning"]], ["literal", "🟡"], ["literal", "🔵"]]]], ["display", ["get", ["local", "alert"], ["literal", "title"]]], ["display", ["get", ["local", "alert"], ["literal", "description"]]], ["display", ["args", [["get", ["local", "alert"], ["literal", "timestamp"]]]]]]], ["branches", [[["binary", "===", ["get", ["root", "alerts"], ["literal", "length"]], ["literal", 0]], []]]]], {}, {
+      defer_methods: true
+    });
+  },
+  nested_paths: [],
+  watchers: []
+},{
+  fields: ["loading", "logs"],
+  owned_fields: [],
+  computed: {},
+  renderer_methods: {},
+  observe(context) {
+    __sourceIdentityProfile_f669fc59619a30(context, [["branches", [[["root", "loading"], []], [null, [["for", ["root", "logs"], "log", null, [["read", ["get", ["local", "log"], ["literal", "id"]]], ["display", ["args", [["get", ["local", "log"], ["literal", "timestamp"]]]]], ["read", ["get", ["local", "log"], ["literal", "level"]]], ["display", ["query", ["get", ["local", "log"], ["literal", "level"]], "toUpperCase", []]], ["display", ["get", ["local", "log"], ["literal", "message"]]], ["display", ["get", ["local", "log"], ["literal", "source"]]]]], ["branches", [[["binary", "===", ["get", ["root", "logs"], ["literal", "length"]], ["literal", 0]], []]]]]]]]], {}, {
+      defer_methods: true
+    });
+  },
+  nested_paths: [],
+  watchers: []
+},{
+  fields: ["services"],
+  owned_fields: [],
+  computed: {},
+  renderer_methods: {},
+  observe(context) {
+    __sourceIdentityProfile_f669fc59619a30(context, [["for", ["root", "services"], "service", null, [["read", ["get", ["local", "service"], ["literal", "id"]]], ["display", ["get", ["local", "service"], ["literal", "name"]]], ["read", ["get", ["local", "service"], ["literal", "status"]]], ["display", ["args", [["get", ["local", "service"], ["literal", "status"]]]]], ["display", ["get", ["local", "service"], ["literal", "responseTime"]]], ["display", ["get", ["local", "service"], ["literal", "availability"]]], ["read", ["object", [["width", ["binary", "+", ["get", ["local", "service"], ["literal", "availability"]], ["literal", "%"]]], ["background", ["args", [["get", ["local", "service"], ["literal", "availability"]]]]]]]]]]], {}, {
+      defer_methods: true
+    });
+  },
+  nested_paths: [],
+  watchers: []
+},{
+  fields: ["localSettings", "settings"],
+  owned_fields: ["localSettings"],
+  computed: {},
+  renderer_methods: {},
+  observe(context) {
+    __sourceIdentityProfile_f669fc59619a30(context, [["read", ["get", ["root", "localSettings"], ["literal", "refreshInterval"]]], ["read", ["get", ["root", "localSettings"], ["literal", "alertThreshold"]]], ["read", ["get", ["root", "localSettings"], ["literal", "logRetention"]]], ["read", ["get", ["root", "localSettings"], ["literal", "autoRefresh"]]], ["read", ["get", ["root", "localSettings"], ["literal", "desktopNotifications"]]]], {}, {
+      defer_methods: true
+    });
+  },
+  nested_paths: [["localSettings", "refreshInterval"], ["localSettings", "alertThreshold"], ["localSettings", "logRetention"], ["localSettings", "autoRefresh"], ["localSettings", "desktopNotifications"]],
+  watchers: []
+}];
+const san=require("san");const DataTypes=san.DataTypes;const KPICard=san.defineComponent({disposed(){this.__sourceOwners_f669fc59619a30Off.dispose();this.__sourceOwners_f669fc59619a30Lists.dispose();},inited(){this.__sourceOwners_f669fc59619a30Lists=__sourceOwners_f669fc59619a30Lists(this,san);this.__sourceOwners_f669fc59619a30Off=this.__sourceOwners_f669fc59619a30.install(this);},compiled(){this.__sourceOwners_f669fc59619a30=this.parentComponent.__sourceOwners_f669fc59619a30;this.__sourceOwnedWriter_f669fc59619a30=__sourceOwners_f669fc59619a30Bridge(this.__sourceOwners_f669fc59619a30);this.__sourceOwners_f669fc59619a30.prepare(this,__sourceOwners_f669fc59619a30Specs[1]);},
+__sourceRenderCall_0(_operand0){return Math.abs(_operand0);},
+name:"KPICard",dataTypes:{title:DataTypes.string,value:DataTypes.number,unit:DataTypes.string,trend:DataTypes.number,status:DataTypes.string,icon:DataTypes.string},initData(){return {title:"",value:0,unit:"",trend:0,status:"",icon:""}},template:`<div data-v-cmf669fc59619a class="kpi-card {{status}}" on-click="fire('click')"><div class="kpi-icon">{{ icon }}</div><div class="kpi-content"><div class="kpi-title">{{ title }}</div><div class="kpi-value">{{ value }}<span class="kpi-unit">{{ unit }}</span></div><div class="kpi-trend{{ trend >= 0 ? ' up' : ' down' }}">{{ trend >= 0 ? '▲' : '▼' }} {{ __sourceRenderCall_0(trend) }}%</div></div></div>`});const RealTimeChart=san.defineComponent({inited(){this.__sourceOwners_f669fc59619a30Lists=__sourceOwners_f669fc59619a30Lists(this,san);this.__sourceOwners_f669fc59619a30Off=this.__sourceOwners_f669fc59619a30.install(this);},compiled(){this.__sourceOwners_f669fc59619a30=this.parentComponent.__sourceOwners_f669fc59619a30;this.__sourceOwnedWriter_f669fc59619a30=__sourceOwners_f669fc59619a30Bridge(this.__sourceOwners_f669fc59619a30);this.__sourceOwners_f669fc59619a30.prepare(this,__sourceOwners_f669fc59619a30Specs[2]);},
+__sourceDependency_getX_(index,__sourceField_dataPoints,__sourceField_width){if(__sourceField_dataPoints.length<=1)return __sourceField_width/2;return index/(__sourceField_dataPoints.length-1)*__sourceField_width;},
+__sourceDependency_getY(value,__sourceField_height,__sourceField_maxValue,__sourceField_minValue){const range=__sourceField_maxValue-__sourceField_minValue;if(range===0)return __sourceField_height/2;return __sourceField_height-(value-__sourceField_minValue)/range*__sourceField_height;},
+name:"RealTimeChart",dataTypes:{data:DataTypes.array,height:DataTypes.any,color:DataTypes.string,loading:DataTypes.bool},initData(){return {
+  data: [],
+  height: 0,
+  color: "",
+  loading: false,
+  width: 600
+}},template:`<div data-v-cmf669fc59619a class="{{loading?'chart-wrapper loading':'chart-wrapper'}}"><svg width="100%" height="{{height}}" viewBox="0 0 {{width}} {{height}}"><defs><linearGradient id="{{gradientId}}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="{{color}}" stop-opacity="0.3"/><stop offset="100%" stop-color="{{color}}" stop-opacity="0.0"/></linearGradient></defs><g s-for="i in [1,2,3,4] trackby i"><line x1="0" y1="{{i * (height / 4)}}" x2="{{width}}" y2="{{i * (height / 4)}}" stroke="#e2e8f0" stroke-width="0.5" stroke-dasharray="3,3"/></g><polygon points="{{areaPoints}}" fill="{{'url(#' + gradientId + ')'}}"/><polyline points="{{linePoints}}" fill="none" stroke="{{color}}" stroke-width="2" stroke-linecap="round"/><circle cx="{{__sourceDependency_getX_(idx,dataPoints,width)}}" cy="{{__sourceDependency_getY(point,height,maxValue,minValue)}}" r="3" fill="{{color}}" stroke="white" stroke-width="2" s-for="point, idx in dataPoints trackby idx"/></svg></div>`,computed:{gradientId(){return `gradient-${this.data.get('color').replace('#', '')}`},dataPoints(){return this.data.get('data').map(d=>d.value)},maxValue(){const points=this.data.get('dataPoints');return Math.max(...points,100)},minValue(){const points=this.data.get('dataPoints');return Math.min(...points,0)},linePoints() {/*__sourceReadonlyComputed_v16:97a0509c6e27eb095f35d06d291729b4a35bccb6729735035f683203bf1eb4ab*/
+  const __sourceComputedHelper0 = index => {
+    if (this.data.get("dataPoints").length <= 1) return this.data.get("width") / 2;
+    return index / (this.data.get("dataPoints").length - 1) * this.data.get("width");
+  };
+  const __sourceComputedHelper1 = value => {
+    const range = this.data.get("maxValue") - this.data.get("minValue");
+    if (range === 0) return this.data.get("height") / 2;
+    return this.data.get("height") - (value - this.data.get("minValue")) / range * this.data.get("height");
+  };
+  return this.data.get("dataPoints").map((val, idx) => `${__sourceComputedHelper0(idx)},${__sourceComputedHelper1(val)}`).join(' ');
+},areaPoints() {/*__sourceReadonlyMapProjection_v81:a2081b9699fec6eba8c48a8199a64db836715c610b4aa236b2792a27d1c67d7b:6ff138c305e02cdc7ec913d8a57f1bfbb82b288621b6e2476a4364e12d7f157b*/
+  const __sourceComputedHelper0 = index => {
+    if (this.data.get("dataPoints").length <= 1) return this.data.get("width") / 2;
+    return index / (this.data.get("dataPoints").length - 1) * this.data.get("width");
+  };
+  const __sourceComputedHelper1 = value => {
+    const range = this.data.get("maxValue") - this.data.get("minValue");
+    if (range === 0) return this.data.get("height") / 2;
+    return this.data.get("height") - (value - this.data.get("minValue")) / range * this.data.get("height");
+  };
+  const points = this.data.get("dataPoints").map((val, idx) => `${__sourceComputedHelper0(idx)},${__sourceComputedHelper1(val)}`);
+  return `0,${this.data.get("height")} ${points.join(' ')} ${this.data.get("width")},${this.data.get("height")}`;
+}},updateWidth() {
+  if (this.el) {
+    this.data.set("width", this.el.clientWidth - 20);
+  }
+},
+getX(index){const points=this.data.get('dataPoints');if(points.length<=1)return this.data.get('width')/2;return (index/(points.length-1))*this.data.get('width')},
+getY(value){const range=this.data.get('maxValue')-this.data.get('minValue');if(range===0)return this.data.get('height')/2;return this.data.get('height')-((value-this.data.get('minValue'))/range)*this.data.get('height')},
+attached(){this.updateWidth();window.addEventListener('resize',this.updateWidth)},
+disposed(){window.removeEventListener('resize',this.updateWidth);this.__sourceOwners_f669fc59619a30Off.dispose();this.__sourceOwners_f669fc59619a30Lists.dispose();}});const RequestChart=san.defineComponent({disposed(){this.__sourceOwners_f669fc59619a30Off.dispose();this.__sourceOwners_f669fc59619a30Lists.dispose();},inited(){this.__sourceOwners_f669fc59619a30Lists=__sourceOwners_f669fc59619a30Lists(this,san);this.__sourceOwners_f669fc59619a30Off=this.__sourceOwners_f669fc59619a30.install(this);},compiled(){this.__sourceOwners_f669fc59619a30=this.parentComponent.__sourceOwners_f669fc59619a30;this.__sourceOwnedWriter_f669fc59619a30=__sourceOwners_f669fc59619a30Bridge(this.__sourceOwners_f669fc59619a30);this.__sourceOwners_f669fc59619a30.prepare(this,__sourceOwners_f669fc59619a30Specs[3]);},
+__sourceDependency_getX(index,__sourceField_data){return index*800/__sourceField_data.length+2;},
+__sourceDependency_getHeight(count,__sourceField_maxCount){return count/__sourceField_maxCount*280;},
+name:"RequestChart",dataTypes:{data:DataTypes.array,height:DataTypes.any},initData(){return {data:[],height:0}},template:`<div data-v-cmf669fc59619a class="request-chart"><svg width="100%" height="{{height}}" viewBox="0 0 800 300"><g s-for="item, idx in data trackby idx"><rect x="{{__sourceDependency_getX(idx,data)}}" y="0" width="{{barWidth}}" height="{{__sourceDependency_getHeight(item.count,maxCount)}}" fill="{{getColor(item.status)}}" on-click="fire('bar-click', item)" style="cursor: pointer;"/><text x="{{__sourceDependency_getX(idx,data) + barWidth / 2}}" y="290" text-anchor="middle" font-size="10" fill="#64748b">{{ item.hour }}</text></g></svg><div class="chart-legend"><span class="legend-item" s-for="status in statusTypes trackby status.type"><span class="legend-color" style="{{'background: ' + status.color}}"></span>{{ status.label }}</span></div></div>`,computed:{barWidth(){return 800/this.data.get('data').length-4},maxCount(){const counts=this.data.get('data').map(d=>d.count);return Math.max(...counts,100)},statusTypes(){return [{type:'success',label:'成功',color:'#10b981'},{type:'warning',label:'警告',color:'#f59e0b'},{type:'error',label:'错误',color:'#ef4444'}]}},getX(index){return (index*800)/this.data.get('data').length+2},getHeight(count){return (count/this.data.get('maxCount'))*280},getColor(status){const colors={success:'#10b981',warning:'#f59e0b',error:'#ef4444'};return colors[status]||'#3b82f6'},events:['bar-click']});const AlertList=san.defineComponent({disposed(){this.__sourceOwners_f669fc59619a30Off.dispose();this.__sourceOwners_f669fc59619a30Lists.dispose();},inited(){this.__sourceOwners_f669fc59619a30Lists=__sourceOwners_f669fc59619a30Lists(this,san);this.__sourceOwners_f669fc59619a30Off=this.__sourceOwners_f669fc59619a30.install(this);},compiled(){this.__sourceOwners_f669fc59619a30=this.parentComponent.__sourceOwners_f669fc59619a30;this.__sourceOwnedWriter_f669fc59619a30=__sourceOwners_f669fc59619a30Bridge(this.__sourceOwners_f669fc59619a30);this.__sourceOwners_f669fc59619a30.prepare(this,__sourceOwners_f669fc59619a30Specs[4]);},name:"AlertList",dataTypes:{alerts:DataTypes.array},initData(){return {alerts:[]}},template:`<div data-v-cmf669fc59619a class="alert-list"><div class="alert-item {{alert.severity}}" s-for="alert in alerts trackby alert.id"><div class="alert-icon">{{ alert.severity === 'critical' ? '🔴' : (alert.severity === 'warning' ? '🟡' : '🔵') }}</div><div class="alert-content"><div class="alert-title">{{ alert.title }}</div><div class="alert-desc">{{ alert.description }}</div><div class="alert-time">{{ formatTime(alert.timestamp) }}</div></div><div class="alert-actions"><button on-click="fire('acknowledge',alert.id)" class="alert-btn">确认</button><button on-click="fire('resolve',alert.id)" class="alert-btn resolve">解决</button></div></div><div class="empty-alerts" s-if="alerts.length === 0">✅ 暂无告警，系统运行正常</div></div>`,formatTime(timestamp){const date=new Date(timestamp);return date.toLocaleTimeString()},events:['acknowledge','resolve']});const LogList=san.defineComponent({disposed(){this.__sourceOwners_f669fc59619a30Off.dispose();this.__sourceOwners_f669fc59619a30Lists.dispose();},inited(){this.__sourceOwners_f669fc59619a30Lists=__sourceOwners_f669fc59619a30Lists(this,san);this.__sourceOwners_f669fc59619a30Off=this.__sourceOwners_f669fc59619a30.install(this);},compiled(){this.__sourceOwners_f669fc59619a30=this.parentComponent.__sourceOwners_f669fc59619a30;this.__sourceOwnedWriter_f669fc59619a30=__sourceOwners_f669fc59619a30Bridge(this.__sourceOwners_f669fc59619a30);this.__sourceOwners_f669fc59619a30.prepare(this,__sourceOwners_f669fc59619a30Specs[5]);},__sourceLiteralRenderMember_0(_operand0){return _operand0.toUpperCase();},name:"LogList",dataTypes:{logs:DataTypes.array,loading:DataTypes.bool},initData(){return {logs:[],loading:false}},template:`<div data-v-cmf669fc59619a class="log-list"><div class="log-loading" s-if="loading">加载日志中...</div><div s-else><div class="log-item" s-for="log in logs trackby log.id" on-click="fire('log-click',log)"><span class="log-time">{{ formatTime(log.timestamp) }}</span><span class="log-level {{log.level}}">{{ __sourceLiteralRenderMember_0(log.level) }}</span><span class="log-message">{{ log.message }}</span><span class="log-source">{{ log.source }}</span></div><div class="empty-logs" s-if="logs.length === 0">暂无日志记录</div></div></div>`,formatTime(timestamp){const date=new Date(timestamp);return `${date.getHours().toString().padStart(2,'0')}:${date.getMinutes().toString().padStart(2,'0')}:${date.getSeconds().toString().padStart(2,'0')}`},events:['log-click']});const ServiceGrid=san.defineComponent({disposed(){this.__sourceOwners_f669fc59619a30Off.dispose();this.__sourceOwners_f669fc59619a30Lists.dispose();},inited(){this.__sourceOwners_f669fc59619a30Lists=__sourceOwners_f669fc59619a30Lists(this,san);this.__sourceOwners_f669fc59619a30Off=this.__sourceOwners_f669fc59619a30.install(this);},compiled(){this.__sourceOwners_f669fc59619a30=this.parentComponent.__sourceOwners_f669fc59619a30;this.__sourceOwnedWriter_f669fc59619a30=__sourceOwners_f669fc59619a30Bridge(this.__sourceOwners_f669fc59619a30);this.__sourceOwners_f669fc59619a30.prepare(this,__sourceOwners_f669fc59619a30Specs[6]);},name:"ServiceGrid",dataTypes:{services:DataTypes.array},initData(){return {services:[]}},template:`<div data-v-cmf669fc59619a class="service-grid"><div class="service-card" s-for="service in services trackby service.id" on-click="fire('service-click',service)"><div class="service-header"><span class="service-name">{{ service.name }}</span><span class="service-status {{service.status}}">{{ getStatusText(service.status) }}</span></div><div class="service-metrics"><div class="metric"><span class="metric-label">响应时间</span><span class="metric-value">{{ service.responseTime }}ms</span></div><div class="metric"><span class="metric-label">可用性</span><span class="metric-value">{{ service.availability }}%</span></div></div><div class="service-progress"><div class="progress-bar" style="{{'width: ' + service.availability + '%; background: ' + getProgressColor(service.availability)}}"></div></div></div></div>`,getStatusText(status){const texts={healthy:'健康',warning:'警告',down:'离线'};return texts[status]||status},getProgressColor(availability){if(availability>=95)return '#10b981';if(availability>=80)return '#f59e0b';return '#ef4444'},events:['service-click']});const SettingsForm=san.defineComponent({disposed(){this.__sourceOwners_f669fc59619a30Off.dispose();this.__sourceOwners_f669fc59619a30Lists.dispose();},compiled(){this.__sourceOwners_f669fc59619a30=this.parentComponent.__sourceOwners_f669fc59619a30;this.__sourceOwnedWriter_f669fc59619a30=__sourceOwners_f669fc59619a30Bridge(this.__sourceOwners_f669fc59619a30);this.__sourceOwners_f669fc59619a30.prepare(this,__sourceOwners_f669fc59619a30Specs[7]);},name:"SettingsForm",dataTypes:{settings:DataTypes.object},initData(){return {
+  settings: {},
+  localSettings: {}
+}},template:"<form data-v-cmf669fc59619a on-submit=\"prevent:handleSubmit\" class=\"settings-form\"><div class=\"form-group\"><label>刷新间隔 (秒)</label><input type=\"number\" value=\"{= localSettings.refreshInterval =}\" min=\"1\" max=\"60\"/></div><div class=\"form-group\"><label>告警阈值 (%)</label><input type=\"number\" value=\"{= localSettings.alertThreshold =}\" min=\"0\" max=\"100\"/></div><div class=\"form-group\"><label>日志保留天数</label><select value=\"{= localSettings.logRetention =}\"><option value=\"1\">1天</option><option value=\"7\">7天</option><option value=\"30\">30天</option></select></div><div class=\"form-group\"><label><input type=\"checkbox\" checked=\"{= localSettings.autoRefresh =}\"/> 自动刷新数据</label></div><div class=\"form-group\"><label><input type=\"checkbox\" checked=\"{= localSettings.desktopNotifications =}\"/> 桌面通知</label></div><div class=\"form-actions\"><button type=\"button\" on-click=\"fire('cancel')\" class=\"cancel-btn\">取消</button><button type=\"submit\" class=\"submit-btn\">保存设置</button></div></form>",handleSubmit(){this.fire('save',this.data.get('localSettings'))},events:['save','cancel'],inited() {
+  this.data.set("localSettings", {
+    ...this.data.get("settings")
+  });
+;this.__sourceOwners_f669fc59619a30Lists=__sourceOwners_f669fc59619a30Lists(this,san);this.__sourceOwners_f669fc59619a30Off=this.__sourceOwners_f669fc59619a30.install(this);}});module.exports=san.defineComponent({inited(){this.__sourceOwners_f669fc59619a30Lists=__sourceOwners_f669fc59619a30Lists(this,san);this.__sourceOwners_f669fc59619a30Off=this.__sourceOwners_f669fc59619a30.install(this);},compiled(){this.__sourceOwners_f669fc59619a30=__sourceOwners_f669fc59619a30Make();this.__sourceOwnedWriter_f669fc59619a30=__sourceOwners_f669fc59619a30Bridge(this.__sourceOwners_f669fc59619a30);this.__sourceOwners_f669fc59619a30.prepare(this,__sourceOwners_f669fc59619a30Specs[0]);},
+__sourceSet_showSettings_true() { this.data.set("showSettings", true); },
+__sourceSet_showSettings_false() { this.data.set("showSettings", false); },
+
+__sourceDomSelf_0(event){if(event && event.target === event.currentTarget) this.data.set("showSettings",false);},
+name:"MonitoringDashboard",dataTypes:{isDarkMode:DataTypes.bool,showSettings:DataTypes.bool,selectedPeriod:DataTypes.string,isChartLoading:DataTypes.bool,isLogLoading:DataTypes.bool,isRefreshingServices:DataTypes.bool,currentDate:DataTypes.string,currentTime:DataTypes.string,timePeriods:DataTypes.array,kpiData:DataTypes.array,cpuHistory:DataTypes.array,memoryHistory:DataTypes.array,requestStats:DataTypes.array,activeAlerts:DataTypes.array,alertHistory:DataTypes.array,systemLogs:DataTypes.array,logFilter:DataTypes.string,services:DataTypes.array,settings:DataTypes.object,notification:DataTypes.object,refreshTimer:DataTypes.any,timeTimer:DataTypes.any,notificationTimer:DataTypes.any,dataGenerator:DataTypes.any,alertIdCounter:DataTypes.number},initData(){return {isDarkMode:false,showSettings:false,selectedPeriod:"1h",isChartLoading:false,isLogLoading:false,isRefreshingServices:false,currentDate:"",currentTime:"",timePeriods:[{value:"1h",label:"1小时"},{value:"6h",label:"6小时"},{value:"24h",label:"24小时"}],kpiData:[{id:1,title:"CPU使用率",value:45,unit:"%",trend:-5,status:"healthy",icon:"💻"},{id:2,title:"内存使用率",value:62,unit:"%",trend:8,status:"warning",icon:"🧠"},{id:3,title:"请求成功率",value:98.5,unit:"%",trend:1.2,status:"healthy",icon:"✅"},{id:4,title:"平均响应时间",value:156,unit:"ms",trend:-12,status:"healthy",icon:"⚡"}],cpuHistory:[],memoryHistory:[],requestStats:[],activeAlerts:[],alertHistory:[],systemLogs:[],logFilter:"all",services:[],settings:{refreshInterval:5,alertThreshold:80,logRetention:"7",autoRefresh:true,desktopNotifications:false},notification:{show:false,message:"",type:"info"},refreshTimer:null,timeTimer:null,notificationTimer:null,dataGenerator:null,alertIdCounter:100}},components:{'kpi-card':KPICard,'real-time-chart':RealTimeChart,'request-chart':RequestChart,'alert-list':AlertList,'log-list':LogList,'service-grid':ServiceGrid,'settings-form':SettingsForm},computed:{systemHealth(){const avgCpu=this.data.get('kpiData')[0].value;if(avgCpu>80)return 'critical';if(avgCpu>60)return 'warning';return 'healthy'},systemHealthText(){const texts={healthy:'健康',warning:'警告',critical:'严重'};return texts[this.data.get('systemHealth')]},filteredLogs(){if(this.data.get('logFilter')==='all')return this.data.get('systemLogs');return this.data.get('systemLogs').filter(log=>log.level===this.data.get('logFilter'))}},attached(){this.initDataImpl();this.startTimeUpdate();this.startDataSimulation();if(this.data.get('settings').autoRefresh){this.startAutoRefresh()}this.showNotification('监控仪表盘已启动','success')},disposed(){this.stopAutoRefresh();this.stopTimeUpdate();this.stopDataSimulation();if(this.data.get('notificationTimer')){clearTimeout(this.data.get('notificationTimer'));this.data.set('notificationTimer',null)};this.__sourceOwners_f669fc59619a30Off.dispose();this.__sourceOwners_f669fc59619a30Lists.dispose();this.__sourceOwners_f669fc59619a30.dispose();},initDataImpl(){this.updateDateTime();this.initChartData();this.initRequestStats();this.initAlerts();this.initLogs();this.initServices();this.loadSettings()},initChartData() {
+  const now = Date.now();
+  for (let i = 0; i < 60; i++) {
+    this.__sourceOwnedWriter_f669fc59619a30.array("push", this.data.get("cpuHistory"), [{
+      time: now - (60 - i) * 60000,
+      value: 30 + Math.random() * 40
+    }]);
+    this.__sourceOwnedWriter_f669fc59619a30.array("push", this.data.get("memoryHistory"), [{
+      time: now - (60 - i) * 60000,
+      value: 40 + Math.random() * 30
+    }]);
+  }
+},initRequestStats() {
+  this.data.set("requestStats", []);
+  for (let i = 0; i < 12; i++) {
+    const hour = `${i.toString().padStart(2, '0')}:00`;
+    const total = Math.floor(500 + Math.random() * 500);
+    this.__sourceOwnedWriter_f669fc59619a30.array("push", this.data.get("requestStats"), [{
+      hour,
+      count: total,
+      success: Math.floor(total * (0.9 + Math.random() * 0.09)),
+      warning: Math.floor(total * (0.05 + Math.random() * 0.03)),
+      error: Math.floor(total * (0.02 + Math.random() * 0.02)),
+      status: Math.random() > 0.9 ? 'error' : Math.random() > 0.8 ? 'warning' : 'success'
+    }]);
+  }
+},initAlerts() {
+  this.data.set("activeAlerts", [{
+    id: 1,
+    title: 'CPU使用率过高',
+    description: 'CPU使用率已超过80%阈值，建议扩容',
+    severity: 'warning',
+    timestamp: Date.now() - 1800000
+  }, {
+    id: 2,
+    title: 'API响应超时',
+    description: '用户服务API响应时间超过3秒',
+    severity: 'critical',
+    timestamp: Date.now() - 3600000
+  }]);
+},initLogs() {
+  const levels = ['info', 'warning', 'error'];
+  const messages = ['用户登录成功', '数据库查询慢', 'API请求失败', '缓存命中', '服务重启', '配置更新', '磁盘空间不足', '网络延迟增加'];
+  const sources = ['API Gateway', 'Auth Service', 'Database', 'Cache', 'Worker'];
+  for (let i = 0; i < 50; i++) {
+    const level = levels[Math.floor(Math.random() * levels.length)];
+    this.__sourceOwnedWriter_f669fc59619a30.array("push", this.data.get("systemLogs"), [{
+      id: i,
+      level,
+      message: messages[Math.floor(Math.random() * messages.length)],
+      source: sources[Math.floor(Math.random() * sources.length)],
+      timestamp: Date.now() - Math.random() * 86400000
+    }]);
+  }
+  this.__sourceOwnedWriter_f669fc59619a30.array("sort", this.data.get("systemLogs"), [(a, b) => b.timestamp - a.timestamp]);
+},initServices() {
+  this.data.set("services", [{
+    id: 1,
+    name: 'API Gateway',
+    status: 'healthy',
+    responseTime: 45,
+    availability: 99.9
+  }, {
+    id: 2,
+    name: 'Auth Service',
+    status: 'healthy',
+    responseTime: 67,
+    availability: 99.8
+  }, {
+    id: 3,
+    name: 'User Service',
+    status: 'warning',
+    responseTime: 234,
+    availability: 95.2
+  }, {
+    id: 4,
+    name: 'Payment Service',
+    status: 'healthy',
+    responseTime: 89,
+    availability: 99.5
+  }, {
+    id: 5,
+    name: 'Database',
+    status: 'healthy',
+    responseTime: 12,
+    availability: 99.99
+  }, {
+    id: 6,
+    name: 'Cache Service',
+    status: 'warning',
+    responseTime: 156,
+    availability: 97.3
+  }]);
+},loadSettings() {
+  const saved = localStorage.getItem('dashboard_settings');
+  if (saved) {
+    try {
+      const loaded = JSON.parse(saved);
+      this.data.set("settings", {
+        ...this.data.get("settings"),
+        ...loaded
+      });
+    } catch (e) {
+      console.error('加载设置失败', e);
+    }
+  }
+},startDataSimulation() {
+  this.data.set("dataGenerator", setInterval(() => {
+    this.simulateDataUpdate();
+  }, 2000));
+},stopDataSimulation(){if(this.data.get('dataGenerator')){clearInterval(this.data.get('dataGenerator'))}},simulateDataUpdate() {
+  this.__sourceOwnedWriter_f669fc59619a30.set(this.data.get("kpiData")[0], "value", Math.max(5, Math.min(95, this.data.get("kpiData")[0].value + (Math.random() - 0.5) * 3)));
+  this.__sourceOwnedWriter_f669fc59619a30.set(this.data.get("kpiData")[1], "value", Math.max(30, Math.min(90, this.data.get("kpiData")[1].value + (Math.random() - 0.5) * 2)));
+  this.__sourceOwnedWriter_f669fc59619a30.set(this.data.get("kpiData")[2], "value", Math.max(95, Math.min(100, this.data.get("kpiData")[2].value + (Math.random() - 0.5) * 0.5)));
+  this.__sourceOwnedWriter_f669fc59619a30.set(this.data.get("kpiData")[3], "value", Math.max(50, Math.min(500, this.data.get("kpiData")[3].value + (Math.random() - 0.5) * 10)));
+  const newCpuValue = 30 + Math.random() * 50;
+  const newMemoryValue = 40 + Math.random() * 40;
+  this.__sourceOwnedWriter_f669fc59619a30.array("push", this.data.get("cpuHistory"), [{
+    time: Date.now(),
+    value: newCpuValue
+  }]);
+  this.__sourceOwnedWriter_f669fc59619a30.array("push", this.data.get("memoryHistory"), [{
+    time: Date.now(),
+    value: newMemoryValue
+  }]);
+  if (this.data.get("cpuHistory").length > 60) this.__sourceOwnedWriter_f669fc59619a30.array("shift", this.data.get("cpuHistory"), []);
+  if (this.data.get("memoryHistory").length > 60) this.__sourceOwnedWriter_f669fc59619a30.array("shift", this.data.get("memoryHistory"), []);
+  if (newCpuValue > 85 && Math.random() > 0.7) {
+    this.addAlert('CPU使用率异常', `CPU使用率达到 ${newCpuValue.toFixed(1)}%`, 'critical');
+  }
+  if (newMemoryValue > 85 && Math.random() > 0.8) {
+    this.addAlert('内存使用率过高', `内存使用率达到 ${newMemoryValue.toFixed(1)}%`, 'warning');
+  }
+  if (Math.random() > 0.7) {
+    const levels = ['info', 'warning', 'error'];
+    const level = levels[Math.floor(Math.random() * levels.length)];
+    this.addLog(level, `系统运行状态更新`, 'Monitor');
+  }
+},async refreshAllData() {
+  this.data.set("isChartLoading", true);
+  this.data.set("isRefreshingServices", true);
+  this.showNotification('正在刷新数据...', 'info');
+  await new Promise(resolve => setTimeout(resolve, 1000));
+  this.initRequestStats();
+  this.initServices();
+  this.data.set("isChartLoading", false);
+  this.data.set("isRefreshingServices", false);
+  this.showNotification('数据刷新完成', 'success');
+},refreshServices(){this.refreshAllData()},startAutoRefresh() {
+  this.stopAutoRefresh();
+  this.data.set("refreshTimer", setInterval(() => {
+    this.refreshAllData();
+  }, this.data.get("settings").refreshInterval * 1000));
+},stopAutoRefresh() {
+  if (this.data.get("refreshTimer")) {
+    clearInterval(this.data.get("refreshTimer"));
+    this.data.set("refreshTimer", null);
+  }
+},startTimeUpdate() {
+  this.data.set("timeTimer", setInterval(() => {
+    this.updateDateTime();
+  }, 1000));
+},stopTimeUpdate(){if(this.data.get('timeTimer')){clearInterval(this.data.get('timeTimer'))}},updateDateTime() {
+  const now = new Date();
+  this.data.set("currentDate", now.toLocaleDateString('zh-CN'));
+  this.data.set("currentTime", now.toLocaleTimeString('zh-CN'));
+},changePeriod(period) {
+  this.data.set("selectedPeriod", period);
+  this.showNotification(`切换到 ${period} 视图`, 'info');
+},addAlert(title, description, severity) {
+  const newAlert = {
+    id: this.__sourceOwnedWriter_f669fc59619a30.updateRoot(this, "alertIdCounter", "++", true),
+    title,
+    description,
+    severity,
+    timestamp: Date.now()
+  };
+  this.__sourceOwnedWriter_f669fc59619a30.array("unshift", this.data.get("activeAlerts"), [newAlert]);
+  this.showNotification(`新告警: ${title}`, 'warning');
+  if (this.data.get("settings").desktopNotifications && Notification.permission === 'granted') {
+    new Notification(title, {
+      body: description
+    });
+  }
+},acknowledgeAlert(alertId) {
+  const alert = this.data.get("activeAlerts").find(a => a.id === alertId);
+  if (alert) {
+    this.__sourceOwnedWriter_f669fc59619a30.set(alert, "acknowledged", true);
+    this.showNotification(`已确认告警: ${alert.title}`, 'info');
+  }
+},resolveAlert(alertId) {
+  const index = this.data.get("activeAlerts").findIndex(a => a.id === alertId);
+  if (index !== -1) {
+    const resolved = this.__sourceOwnedWriter_f669fc59619a30.array("splice", this.data.get("activeAlerts"), [index, 1])[0];
+    this.__sourceOwnedWriter_f669fc59619a30.array("push", this.data.get("alertHistory"), [{
+      ...resolved,
+      resolvedAt: Date.now()
+    }]);
+    this.showNotification(`已解决告警: ${resolved.title}`, 'success');
+  }
+},clearAlerts() {
+  this.data.set("activeAlerts", []);
+  this.showNotification('已清空所有告警', 'info');
+},addLog(level, message, source) {
+  const newLog = {
+    id: Date.now(),
+    level,
+    message,
+    source,
+    timestamp: Date.now()
+  };
+  this.__sourceOwnedWriter_f669fc59619a30.array("unshift", this.data.get("systemLogs"), [newLog]);
+  if (this.data.get("systemLogs").length > 500) {
+    this.data.set("systemLogs", this.data.get("systemLogs").slice(0, 500));
+  }
+},filterLogs(){this.showNotification(`筛选日志: ${this.data.get('logFilter')}`,'info')},clearLogs() {
+  this.data.set("systemLogs", []);
+  this.showNotification('日志已清空', 'info');
+},onKPIClick(kpi){this.showNotification(`查看详情: ${kpi.title}`,'info');this.addLog('info',`查看KPI指标: ${kpi.title}`,'Dashboard')},onBarClick(data){this.showNotification(`查看时段: ${data.hour} 请求量 ${data.count}`,'info')},onLogClick(log){this.showNotification(`日志详情: ${log.message}`,'info')},onServiceClick(service){this.showNotification(`服务详情: ${service.name} (${service.status})`,'info')},exportReport(){const report={exportTime:(new Date()).toISOString(),kpi:this.data.get('kpiData'),alerts:this.data.get('activeAlerts'),services:this.data.get('services'),summary:{totalAlerts:this.data.get('activeAlerts').length,healthyServices:this.data.get('services').filter(s=>s.status==='healthy').length,avgCpu:this.data.get('kpiData')[0].value,avgMemory:this.data.get('kpiData')[1].value}};const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`monitoring_report_${Date.now()}.json`;a.click();URL.revokeObjectURL(url);this.showNotification('报告导出成功','success')},saveSettings(settings) {
+  this.stopAutoRefresh();
+  this.data.set("settings", {
+    ...settings
+  });
+  if (this.data.get("settings").autoRefresh) {
+    this.startAutoRefresh();
+  }
+  this.data.set("showSettings", false);
+  this.showNotification('设置已保存', 'success');
+},toggleTheme() {
+  this.data.set("isDarkMode", !this.data.get("isDarkMode"));
+  this.showNotification(`已切换到${this.data.get("isDarkMode") ? '暗色' : '亮色'}模式`, 'info');
+},showNotification(message, type) {
+  if (this.data.get("notificationTimer")) {
+    clearTimeout(this.data.get("notificationTimer"));
+  }
+  this.data.set("notification", {
+    show: true,
+    message,
+    type
+  });
+  this.data.set("notificationTimer", setTimeout(() => {
+    this.hideNotification();
+    this.data.set("notificationTimer", null);
+  }, 3000));
+},hideNotification() {
+  this.__sourceOwnedWriter_f669fc59619a30.set(this.data.get("notification"), "show", false);
+},
+requestNotificationPermission() {
+  if ('Notification' in window && this.data.get("settings").desktopNotifications) {
+    Notification.requestPermission();
+  }
+}
+});</script><style>
+/* 主容器 */
+.monitoring-dashboard[data-v-cmf669fc59619a] {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #f1f5f9;
+  min-height: 100vh;
+  transition: all 0.3s ease;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.monitoring-dashboard.dark-mode[data-v-cmf669fc59619a] {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+/* 状态栏 */
+.status-bar[data-v-cmf669fc59619a] {
+  background: white;
+  border-radius: 12px;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.dark-mode .status-bar[data-v-cmf669fc59619a] {
+  background: #1e293b;
+}
+.system-status[data-v-cmf669fc59619a] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.status-indicator[data-v-cmf669fc59619a] {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.status-indicator.healthy[data-v-cmf669fc59619a] {
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+.status-indicator.warning[data-v-cmf669fc59619a] {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+}
+.status-indicator.critical[data-v-cmf669fc59619a] {
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+}
+.time-display[data-v-cmf669fc59619a] {
+  display: flex;
+  gap: 16px;
+  font-family: monospace;
+}
+.action-buttons[data-v-cmf669fc59619a] {
+  display: flex;
+  gap: 8px;
+}
+.icon-btn[data-v-cmf669fc59619a] {
+  padding: 6px 12px;
+  background: #f1f5f9;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.dark-mode .icon-btn[data-v-cmf669fc59619a] {
+  background: #334155;
+  color: #e2e8f0;
+}
+.icon-btn[data-v-cmf669fc59619a]:hover {
+  transform: translateY(-2px);
+}
+
+/* KPI网格 */
+.kpi-grid[data-v-cmf669fc59619a] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.kpi-card[data-v-cmf669fc59619a] {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.dark-mode .kpi-card[data-v-cmf669fc59619a] {
+  background: #1e293b;
+}
+.kpi-card[data-v-cmf669fc59619a]:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.kpi-card.healthy[data-v-cmf669fc59619a] {
+  border-left: 4px solid #10b981;
+}
+.kpi-card.warning[data-v-cmf669fc59619a] {
+  border-left: 4px solid #f59e0b;
+}
+.kpi-card.critical[data-v-cmf669fc59619a] {
+  border-left: 4px solid #ef4444;
+}
+.kpi-icon[data-v-cmf669fc59619a] {
+  font-size: 32px;
+}
+.kpi-content[data-v-cmf669fc59619a] {
+  flex: 1;
+}
+.kpi-title[data-v-cmf669fc59619a] {
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+.kpi-value[data-v-cmf669fc59619a] {
+  font-size: 28px;
+  font-weight: 700;
+}
+.kpi-unit[data-v-cmf669fc59619a] {
+  font-size: 14px;
+  margin-left: 4px;
+}
+.kpi-trend[data-v-cmf669fc59619a] {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.kpi-trend.up[data-v-cmf669fc59619a] {
+  color: #10b981;
+}
+.kpi-trend.down[data-v-cmf669fc59619a] {
+  color: #ef4444;
+}
+
+/* 图表区域 */
+.charts-grid[data-v-cmf669fc59619a] {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.chart-card[data-v-cmf669fc59619a] {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.dark-mode .chart-card[data-v-cmf669fc59619a] {
+  background: #1e293b;
+}
+.chart-header[data-v-cmf669fc59619a] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.chart-header h3[data-v-cmf669fc59619a] {
+  margin: 0;
+  font-size: 16px;
+}
+.chart-controls[data-v-cmf669fc59619a] {
+  display: flex;
+  gap: 8px;
+}
+.period-btn[data-v-cmf669fc59619a] {
+  padding: 4px 12px;
+  background: #f1f5f9;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.dark-mode .period-btn[data-v-cmf669fc59619a] {
+  background: #334155;
+  color: #e2e8f0;
+}
+.period-btn.active[data-v-cmf669fc59619a] {
+  background: #3b82f6;
+  color: white;
+}
+.chart-wrapper[data-v-cmf669fc59619a] {
+  position: relative;
+  margin-bottom: 16px;
+}
+.chart-wrapper.loading[data-v-cmf669fc59619a] {
+  opacity: 0.5;
+}
+
+/* 请求图表 */
+.request-chart[data-v-cmf669fc59619a] {
+  margin-top: 16px;
+}
+.chart-legend[data-v-cmf669fc59619a] {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 16px;
+}
+.legend-item[data-v-cmf669fc59619a] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.legend-color[data-v-cmf669fc59619a] {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+/* 事件区域 */
+.events-grid[data-v-cmf669fc59619a] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.alerts-panel[data-v-cmf669fc59619a], .logs-panel[data-v-cmf669fc59619a] {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.dark-mode .alerts-panel[data-v-cmf669fc59619a],
+.dark-mode .logs-panel[data-v-cmf669fc59619a] {
+  background: #1e293b;
+}
+.panel-header[data-v-cmf669fc59619a] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.panel-header h3[data-v-cmf669fc59619a] {
+  margin: 0;
+  font-size: 16px;
+}
+.alert-count[data-v-cmf669fc59619a] {
+  background: #ef4444;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.clear-btn[data-v-cmf669fc59619a] {
+  padding: 4px 8px;
+  background: none;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.log-filters[data-v-cmf669fc59619a] {
+  display: flex;
+  gap: 8px;
+}
+.log-filters select[data-v-cmf669fc59619a] {
+  padding: 4px 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+}
+
+/* 告警列表 */
+.alert-list[data-v-cmf669fc59619a] {
+  max-height: 300px;
+  overflow-y: auto;
+}
+.alert-item[data-v-cmf669fc59619a] {
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  display: flex;
+  gap: 12px;
+  background: #f8fafc;
+}
+.dark-mode .alert-item[data-v-cmf669fc59619a] {
+  background: #334155;
+}
+.alert-item.critical[data-v-cmf669fc59619a] {
+  border-left: 4px solid #ef4444;
+}
+.alert-item.warning[data-v-cmf669fc59619a] {
+  border-left: 4px solid #f59e0b;
+}
+.alert-item.info[data-v-cmf669fc59619a] {
+  border-left: 4px solid #3b82f6;
+}
+.alert-icon[data-v-cmf669fc59619a] {
+  font-size: 20px;
+}
+.alert-content[data-v-cmf669fc59619a] {
+  flex: 1;
+}
+.alert-title[data-v-cmf669fc59619a] {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.alert-desc[data-v-cmf669fc59619a] {
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+.alert-time[data-v-cmf669fc59619a] {
+  font-size: 10px;
+  color: #94a3b8;
+}
+.alert-actions[data-v-cmf669fc59619a] {
+  display: flex;
+  gap: 8px;
+}
+.alert-btn[data-v-cmf669fc59619a] {
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.alert-btn.resolve[data-v-cmf669fc59619a] {
+  background: #10b981;
+  color: white;
+}
+.empty-alerts[data-v-cmf669fc59619a] {
+  text-align: center;
+  padding: 40px;
+  color: #94a3b8;
+}
+
+/* 日志列表 */
+.log-list[data-v-cmf669fc59619a] {
+  max-height: 300px;
+  overflow-y: auto;
+}
+.log-item[data-v-cmf669fc59619a] {
+  padding: 8px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 12px;
+}
+.log-item[data-v-cmf669fc59619a]:hover {
+  background: #f8fafc;
+}
+.log-time[data-v-cmf669fc59619a] {
+  font-family: monospace;
+  color: #64748b;
+}
+.log-level[data-v-cmf669fc59619a] {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 10px;
+}
+.log-level.info[data-v-cmf669fc59619a] {
+  background: #dbeafe;
+  color: #1e40af;
+}
+.log-level.warning[data-v-cmf669fc59619a] {
+  background: #fef3c7;
+  color: #92400e;
+}
+.log-level.error[data-v-cmf669fc59619a] {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.log-message[data-v-cmf669fc59619a] {
+  flex: 1;
+}
+.log-source[data-v-cmf669fc59619a] {
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+/* 服务面板 */
+.services-panel[data-v-cmf669fc59619a] {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.dark-mode .services-panel[data-v-cmf669fc59619a] {
+  background: #1e293b;
+}
+.refresh-btn[data-v-cmf669fc59619a] {
+  padding: 4px 12px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.refresh-btn[data-v-cmf669fc59619a]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.service-grid[data-v-cmf669fc59619a] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.service-card[data-v-cmf669fc59619a] {
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.service-card[data-v-cmf669fc59619a]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+.service-header[data-v-cmf669fc59619a] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.service-name[data-v-cmf669fc59619a] {
+  font-weight: 600;
+}
+.service-status[data-v-cmf669fc59619a] {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.service-status.healthy[data-v-cmf669fc59619a] {
+  background: #dcfce7;
+  color: #166534;
+}
+.service-status.warning[data-v-cmf669fc59619a] {
+  background: #fef3c7;
+  color: #92400e;
+}
+.service-status.down[data-v-cmf669fc59619a] {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.service-metrics[data-v-cmf669fc59619a] {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.metric[data-v-cmf669fc59619a] {
+  text-align: center;
+}
+.metric-label[data-v-cmf669fc59619a] {
+  font-size: 11px;
+  color: #64748b;
+  display: block;
+  margin-bottom: 4px;
+}
+.metric-value[data-v-cmf669fc59619a] {
+  font-weight: 600;
+  font-size: 14px;
+}
+.service-progress[data-v-cmf669fc59619a] {
+  background: #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+  height: 6px;
+}
+.progress-bar[data-v-cmf669fc59619a] {
+  height: 100%;
+  transition: width 0.3s;
+}
+
+/* 模态框 */
+.modal-overlay[data-v-cmf669fc59619a] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal-content[data-v-cmf669fc59619a] {
+  background: white;
+  border-radius: 12px;
+  width: 400px;
+  max-width: 90%;
+}
+.dark-mode .modal-content[data-v-cmf669fc59619a] {
+  background: #1e293b;
+}
+.modal-header[data-v-cmf669fc59619a] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.close-btn[data-v-cmf669fc59619a] {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+.settings-form[data-v-cmf669fc59619a] {
+  padding: 20px;
+}
+.form-group[data-v-cmf669fc59619a] {
+  margin-bottom: 16px;
+}
+.form-group label[data-v-cmf669fc59619a] {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.form-group input[type="number"][data-v-cmf669fc59619a],
+.form-group select[data-v-cmf669fc59619a] {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+.form-group input[type="checkbox"][data-v-cmf669fc59619a] {
+  margin-right: 8px;
+}
+.form-actions[data-v-cmf669fc59619a] {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.cancel-btn[data-v-cmf669fc59619a], .submit-btn[data-v-cmf669fc59619a] {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.cancel-btn[data-v-cmf669fc59619a] {
+  background: #f1f5f9;
+}
+.submit-btn[data-v-cmf669fc59619a] {
+  background: #3b82f6;
+  color: white;
+}
+
+/* 通知 */
+.notification[data-v-cmf669fc59619a] {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  z-index: 2000;
+  animation: slideIn-cmf669fc59619a 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.notification.success[data-v-cmf669fc59619a] {
+  background: #10b981;
+  color: white;
+}
+.notification.error[data-v-cmf669fc59619a] {
+  background: #ef4444;
+  color: white;
+}
+.notification.warning[data-v-cmf669fc59619a] {
+  background: #f59e0b;
+  color: white;
+}
+.notification.info[data-v-cmf669fc59619a] {
+  background: #3b82f6;
+  color: white;
+}
+.notification button[data-v-cmf669fc59619a] {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+
+/* 响应式 */
+@media (max-width: 1024px) {
+.charts-grid[data-v-cmf669fc59619a] {
+    grid-template-columns: 1fr;
+}
+.events-grid[data-v-cmf669fc59619a] {
+    grid-template-columns: 1fr;
+}
+.service-grid[data-v-cmf669fc59619a] {
+    grid-template-columns: 1fr;
+}
+}
+@media (max-width: 768px) {
+.status-bar[data-v-cmf669fc59619a] {
+    flex-direction: column;
+    gap: 12px;
+}
+.kpi-grid[data-v-cmf669fc59619a] {
+    grid-template-columns: repeat(2, 1fr);
+}
+}
+@keyframes slideIn-cmf669fc59619a {
+from {
+    transform: translateX(100%);
+    opacity: 0;
+}
+to {
+    transform: translateX(0);
+    opacity: 1;
+}
+}
+</style>

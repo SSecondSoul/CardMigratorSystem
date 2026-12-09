@@ -1,0 +1,3 @@
+<template><main><button class="resize" @click="send">resize</button><button class="hide" @click="hide">hide</button><p>{{trace}}</p><row-view v-if="visible" @measure="record"/></main></template><script>
+const Row={data(){return {width:0}},mounted(){this.measure();window.addEventListener('resize',this.measure)},beforeUnmount(){window.removeEventListener('resize',this.measure)},methods:{measure(){this.width=window.innerWidth;this.$emit('measure',this.width)}},template:`<section>{{width}}</section>`};
+module.exports={components:{'row-view':Row},data(){return {trace:0,visible:true}},methods:{record(value){this.trace=this.trace+1},send(){window.dispatchEvent(new Event('resize'))},hide(){this.visible=false}}}</script>

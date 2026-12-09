@@ -50,7 +50,10 @@ def _default_recovery_binding(settings,request,result,*,initialization=False):
         return {'contract':('source_pure_data_initialization_runtime_recovery_v1' if initialization
                             else 'source_prop_defaults_runtime_recovery_v1'),'complete':complete,
                 'code_sha256':digest(request['code']),'normalized_sha256':digest(normalized),'changes':changes,
-                'input_sha256':digest(json.dumps({k:request[k] for k in ('source','props','actions','browser')},sort_keys=True)),
+                'input_sha256':digest(json.dumps({**{k:request[k] for k in ('source','props','actions','browser')},
+                    'evaluation_inputs':request.get('evaluation_inputs'),
+                    'observed_input_policy':{k:result.get('comparison_runtime_inputs',{}).get(k)
+                        for k in ('policy','mode','seed','effective_initial_settle_ms','capture_schedule')}},sort_keys=True)),
                 'runtime_sha256':digest(json.dumps(files,sort_keys=True)+result.get('browser_version',''))}
     except (OSError,ValueError,KeyError,TypeError,subprocess.TimeoutExpired):return None
 
@@ -90,9 +93,38 @@ class SourceContractError(SourceDiagnosticError):
 class BrowserEvaluator:
     def __init__(self,settings,profile): self.settings,self.profile=settings,profile
 
-    def syntax(self,source,code,*,normalize=False):
+    def syntax(self,source,code,*,normalize=False,finalize_styles=True):
         from .syntax import target_syntax
-        return target_syntax(self.settings,source,code,normalize=normalize)
+        return target_syntax(self.settings,source,code,normalize=normalize,finalize_styles=finalize_styles)
+
+    def normalize_styles(self,source,code):
+        from .syntax import target_syntax
+        return target_syntax(self.settings,source,code,styles_only=True)
+
+    def normalize_owned(self,source,code):
+        """Propose a source-bound repair; ordinary evaluation still decides.
+
+        Unavailable, incomplete or altered contracts retain the current code.
+        This never substitutes rule generation for the LLM generation stage.
+        """
+        unchanged={'code':code,'changed':False,'changes':[],'model_calls':0}
+        helper=self.settings.repository_root/'migration_pipeline/utils/owners/validation.cjs'
+        try:
+            proc=subprocess.run(['node',str(helper)],
+                input=json.dumps({'action':'propose','source':source,'code':code}).encode(),
+                capture_output=True,timeout=45,env=_environment(),cwd=self.settings.repository_root)
+            if proc.returncode or len(proc.stdout)>12*1024*1024:return unchanged
+            result=json.loads(proc.stdout)
+            if not isinstance(result,dict):return unchanged
+            if not result.get('changed'):return unchanged
+            candidate=result.get('code');proof=result.get('proof',{})
+            if (not isinstance(proof,dict) or not isinstance(candidate,str) or candidate==code
+                    or result.get('changes')!=['restored_source_bound_native_identity_owners']
+                    or result.get('model_calls')!=0
+                    or proof.get('source_sha256')!=sha256(source.encode()).hexdigest()
+                    or proof.get('artifact_sha256')!=sha256(candidate.encode()).hexdigest()):return unchanged
+            return result
+        except (OSError,ValueError,TypeError,subprocess.TimeoutExpired):return unchanged
 
     def preflight(self,source):
         return self.evaluate(source,'',{},[],action='source-preflight')
@@ -106,6 +138,7 @@ class BrowserEvaluator:
         if not executable:raise ServiceError('browser_executable_missing')
         request={'repository':str(self.settings.repository_root),'project':str(self.settings.project_root),
             'source':source,'code':code,'props':props,'actions':actions,'browser':browser,'executable':executable,'action':action}
+        if action=='evaluate':request['evaluation_inputs']={'policy':'paired_rng_native_time_v1'}
         try:
             proc=subprocess.run(['node',str(self.settings.project_root/'browser/evaluate.mjs')],
                 input=json.dumps(request).encode(),capture_output=True,timeout=90,env=_environment(),

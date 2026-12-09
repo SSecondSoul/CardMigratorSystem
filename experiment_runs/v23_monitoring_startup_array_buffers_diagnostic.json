@@ -1,0 +1,84 @@
+{
+  "contract": "v23_source_internal_array_content_buffer_proposal_v1",
+  "scope": "只证明Source内部最终数组内容投影及原生调用顺序；不证明完整方法等价，也不免除identity/observer/reactivity等其他gate。核心、已有测试、Source和candidate未改。",
+  "inputs": {
+    "source": "experiment_runs/real_system_experiment70_v6_20261130/inputs/048_MonitoringDashboard/MonitoringDashboard.vue",
+    "source_sha256": "f669fc59619a30ce94cf8188b57124ae7e7084aa65d84604751391e73ab0ae4b",
+    "candidate": "experiment_runs/generation_repairs_v7_20261201/frontend_v21_remaining_three/MonitoringDashboard/candidate.san",
+    "candidate_sha256": "2cbe9066f0984a41356ef2f2c8e099d45c3d2054c96147442d95690dddc4927a"
+  },
+  "content_findings": [
+    {
+      "method": "initChartData",
+      "shape": "Source push → Target spread+data.set；循环及所有值表达式整方法AST归一闭合。",
+      "content_projection_complete": true,
+      "identity_and_observer_complete": false,
+      "whole_method_equivalence_complete": false
+    },
+    {
+      "method": "initRequestStats",
+      "shape": "Source先reset[]，循环push → Target局部const stats=[]，同循环push，唯一tail data.set；去除配对reset/buffer/commit后整方法内容AST相同。",
+      "content_projection_complete": true,
+      "identity_and_observer_complete": false,
+      "whole_method_equivalence_complete": false
+    },
+    {
+      "method": "initLogs",
+      "shape": "Source append到现存systemLogs，随后sort；Target空logs buffer缺失旧前缀。其余局部常量、循环、push值、sort comparator均AST相同。",
+      "content_projection_complete_before": false,
+      "content_projection_complete_after_proposed_seed_repair": true,
+      "identity_and_observer_complete": false,
+      "whole_method_equivalence_complete": false,
+      "edit": {"start": 18026, "end": 18028, "replacement": "[...this.data.get(\"systemLogs\")]", "rule": "source_owned_array_buffer_prefix_v23"}
+    }
+  ],
+  "source_internal_identity_evidence": {
+    "cpuHistory": {
+      "raw_prop_boundary": "父模板直接传<real-time-chart :data=cpuHistory>。",
+      "script_reads": "initChartData.push；simulateDataUpdate.push/length/shift。",
+      "conclusion": "Source root被子组件prop持有，不能仅以不承诺外部identity为由放行内部identity。"
+    },
+    "memoryHistory": {
+      "raw_prop_boundary": "父模板直接传<real-time-chart :data=memoryHistory>。",
+      "script_reads": "initChartData.push；simulateDataUpdate.push/length/shift。",
+      "conclusion": "同样存在Source内部raw-array prop边界。"
+    },
+    "requestStats": {
+      "raw_prop_boundary": "父模板直接传<request-chart :data=requestStats>。",
+      "script_reads": "initRequestStats.reset/push。",
+      "conclusion": "Source先将新root传入响应式路径后逐次push，Target尾commit时机不同；内部观察顺序尚未证明。"
+    },
+    "systemLogs": {
+      "raw_prop_boundary": "Source filteredLogs在logFilter==='all'分支直接return this.systemLogs；父模板再传<log-list :logs=filteredLogs>。",
+      "script_reads": "filteredLogs直接return/filter；initLogs.push/sort；addLog.unshift/length/slice-root-replace；clearLogs.root-replace。",
+      "conclusion": "存在computed别名再传子prop的间接root逃逸，不是仅有copy/filter读取。"
+    },
+    "explicit_local_alias_and_closure_scan": "本Source四字段未检测到const retained=this.array的显式旧root局部别名或闭包capture；这不能抵销已确认的子prop/computed root边界，更不是不逃逸证明。",
+    "persistent_diagnostic": "每个内容proof同时保留source_array_identity_observer_unproven finding，repairable=false；即使seed已修复也不消失。"
+  },
+  "generic_guards": [
+    "Source/Target父methods及San绑定唯一、无mixins/extends；原生Array/Math/Date无局部shadow或显式改写。",
+    "buffer为唯一const，所有引用仅限push/sort和唯一tail commit；不得逃逸、重赋值或跨后续副作用。",
+    "Source reset与append模式区分；只有append模式空buffer可提议补现存prefix，reset模式不得保留旧项。",
+    "归一后整方法内容AST必须相同；未知component read/call、任意外部call、mutator返回值逃逸、未知sort comparator、intermediate root read均拒绝。",
+    "Source字段watch或Target动态/字段watch出现时拒绝内容交易proof。",
+    "身份/observer单独保留未证明诊断，不用内容proof替代。"
+  ],
+  "artifacts": {
+    "stage": "experiment_runs/v23_monitoring_startup_array_buffers_stage.mjs",
+    "tests": "experiment_runs/v23_monitoring_startup_array_buffers.test.mjs",
+    "command": "node --test experiment_runs/v23_monitoring_startup_array_buffers.test.mjs",
+    "latest_result": {"tests": 20, "pass": 20, "fail": 0}
+  },
+  "test_evidence": [
+    "真实候选仅[]→[...data.get(systemLogs)]的一条物理edit，二次无seed edit；3条identity/observer finding仍保留。",
+    "真实3个helper用固定RNG/Date.now连续调用2次，带非空既有数组；修复后state与原生调用序列逐项等于Source，长度cpuHistory=121、memoryHistory=121、requestStats=12、systemLogs=101。",
+    "正向append/reset/direct-spread内容闭合；负例覆盖逃逸、watch、unknown effect、错误reset模式、改值、重赋值、未知比较器、commit跨副作用。",
+    "Source显式root别名与nested closure、直接child rawprop、computed raw-return→child prop均记录为identity边界，不提升wholemethod gate。"
+  ],
+  "production_integration_advice": {
+    "alias_rule": "在browser normalizeTarget的sourceReservedStartupEdits之后用新鲜offset独立调用alias-prefix规则；现有validator照常重跑，不做diagnostic清除。",
+    "lifecycle_diagnostic": "缺少business initData调用这一lifecycle诊断应在物理恢复后由现有检查自然消失。helper语义问题应保留独立finding；不能把call-chain闭合误写成helper全等证明。",
+    "array_seed_rule": "可作为Source array semantic repair的窄initializer修正；只有seed finding可因物理修复自然消除。现有identity/observer/reactivity gates不得因内容proof被豁免。"
+  }
+}

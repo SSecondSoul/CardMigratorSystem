@@ -1,5 +1,6 @@
 import re
 import json
+from hashlib import sha256
 from dataclasses import asdict, dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
@@ -16,9 +17,14 @@ from migration_pipeline.utils.source_payload_semantics import source_payload_sem
 from migration_pipeline.utils.source_render_call_semantics import source_render_call_semantics
 from migration_pipeline.utils.source_render_dependency_semantics import source_render_dependency_semantics
 from migration_pipeline.utils.source_array_transaction_semantics import source_array_transaction_semantics
+from migration_pipeline.utils.source_internal_store_observation import source_internal_store_observation
+from migration_pipeline.utils.source_literal_range_semantics import source_literal_range_semantics
+from migration_pipeline.utils.source_literal_binding_semantics import source_literal_binding_semantics
+from migration_pipeline.utils.source_owned_primitive_watch import source_owned_primitive_watch
 from migration_pipeline.utils.source_child_initialization_semantics import source_child_initialization_semantics
 from migration_pipeline.utils.source_native_drag_semantics import source_native_drag_semantics
 from migration_pipeline.utils.source_parent_watch_semantics import source_parent_watch_semantics
+from migration_pipeline.utils.source_owned_component_semantics import source_owned_component_semantics, discharges_finding
 from migration_pipeline.utils.detached_record_semantics import proven_record_copies
 from migration_pipeline.utils.source_event_semantics import (
     native_drag_misbindings, unguarded_self_clicks,
@@ -198,6 +204,26 @@ class ValidateStage:
         ssm = stage_input.ssm or {}
         issues: list[ValidationIssue] = []
         checks: list[ValidationCheck] = []
+        source_path = Path(stage_input.vue_file_path) if stage_input.vue_file_path else None
+        # Owned namespace hashes bind the uploaded bytes, including CRLF.
+        raw_vue = source_path.read_bytes().decode('utf8') if source_path and source_path.is_file() else ''
+        owned = source_owned_component_semantics(code, raw_vue)
+        refined_owned_findings = []
+        if owned.get('present') and not owned.get('eligible'):
+            issues.append(ValidationIssue(code='source_owned_runtime_contract_unproven', location='script',
+                message='The owned runtime does not match its complete source-bound regeneration or supported initialization/lifecycle contract.',
+                details={'reason': owned.get('reason', 'unproven')},
+                suggestion='Keep this candidate unaccepted; restore the complete current source-bound artifact, not only its marker.'))
+            if not owned.get('runtime_verified'):
+                # Unknown/tampered generated infrastructure is already blocked.
+                # Do not run expensive business-copy analysis on an untrusted
+                # runtime and turn a precise failure into a worker timeout.
+                return ValidateStageResult(validation_passed=False,
+                    validation_errors=[issue.to_dict() for issue in issues],validation_warnings=[],
+                    validation_checks=[ValidationCheck(name='owned_runtime_complete_regeneration',passed=False,
+                        message='Complete owned runtime proof required before semantic reentry.').to_dict()],
+                    generated_file_path=stage_input.generated_file_path,source_file=stage_input.source_file,
+                    validation_summary='Owned runtime contract unproven; remaining static checks were not run.')
 
         blocks = self._extract_blocks(code)
         self._validate_sfc_blocks(blocks, issues, checks)
@@ -278,14 +304,43 @@ class ValidateStage:
         self._validate_inline_template_duplicate_classes(
             blocks.get("script", ""), issues, checks
         )
-        self._validate_nested_state_mutations(blocks.get("script", ""), issues, checks)
         self._validate_dom_child_order(code, stage_input, issues, checks)
         self._validate_style_rules(blocks.get("style", ""), issues, checks, strict=stage_input.strict)
         san_compile_result = self._validate_san_compile(code, stage_input, issues, checks)
         source_check = {}
         source_dom = {}
+        transactions = {'proofs': []}
+        internal_stores = {'proofs': []}
+        literal_ranges = {'proofs': []}
+        literal_bindings = {'proofs': []}
+        primitive_watch = {'proofs': []}
+        parent_watch = {'key_domain_proofs': []}
         if stage_input.vue_file_path and Path(stage_input.vue_file_path).is_file():
             vue = Path(stage_input.vue_file_path).read_text(encoding="utf-8")
+            literal_bindings = source_literal_binding_semantics(code, vue)
+            if literal_bindings.get('error'):
+                issues.append(ValidationIssue(code='source_literal_binding_analysis_unavailable', location='template/script.template',
+                    message='Source child literal and single-color binding analysis unavailable; typed values and color operands remain unproven.',
+                    suggestion='Restore fresh Source/registered-owner/template analysis; do not treat a failed analysis as binding equivalence.'))
+            for finding in literal_bindings['findings']:
+                issues.append(ValidationIssue(**finding,
+                    suggestion='Keep the exact Source literal type as a one-way component binding, preserve untyped Source props, and repair only the matched color expression. Do not guess unrelated bindings or edit an unverified owned runtime.'))
+            primitive_watch = source_owned_primitive_watch(code, vue)
+            if primitive_watch.get('error'):
+                issues.append(ValidationIssue(code='source_native_primitive_watch_analysis_unavailable', location='script.parent.watch',
+                    message='Source-owned native primitive watcher analysis unavailable; registration and render publication are unproven.',
+                    suggestion='Restore fresh Source/Target artifact analysis; do not infer async equivalence from literal watch calls alone.'))
+            for finding in primitive_watch['findings']:
+                issues.append(ValidationIssue(**finding,
+                    suggestion='Preserve exact Source callbacks, ordinary internal boolean/string writers, dependency roots and failure/recovery publication. Do not edit the owned runtime or waive shared-store checks.'))
+            literal_ranges = source_literal_range_semantics(code, vue)
+            if literal_ranges.get('error'):
+                issues.append(ValidationIssue(code='source_literal_range_analysis_unavailable', location='template/script.template',
+                    message='Literal Source iteration analysis unavailable; a San numeric RHS is not a Vue range proof.',
+                    suggestion='Restore Source/Target template analysis; do not infer loop equivalence from matching directive names.'))
+            for finding in literal_ranges['findings']:
+                issues.append(ValidationIssue(**finding,
+                    suggestion='Preserve the proved Source 1..N literal sequence and zero-based index in an actual San array iterable; keep the Source key as an inline trackby clause, not a rendered attribute.'))
             source_check = inspect_semantics(code, vue, ssm=ssm)
             if source_check.get('error'):
                 issues.append(ValidationIssue(code='source_semantic_analysis_unavailable',
@@ -327,11 +382,15 @@ class ValidateStage:
                 issues.append(ValidationIssue(**finding,
                     suggestion='Preserve public source methods; prove the complete readonly call graph and pass all transitive fields to a private template-only render copy.'))
             transactions = source_array_transaction_semantics(code, vue)
+            internal_stores = source_internal_store_observation(code, vue)
             if transactions.get('error'):
                 issues.append(ValidationIssue(code='source_array_transaction_analysis_unavailable',location='script',
                     message='Source array transaction analysis unavailable; detachment and commit order are unproven.',
                     suggestion='Restore supported source analysis; do not waive the mutation/commit contract.'))
             for finding in transactions['findings']:
+                if discharges_finding(owned, finding):
+                    refined_owned_findings.append(finding)
+                    continue
                 issues.append(ValidationIssue(**finding,
                     suggestion='Prove the full source move method; detach one local array and commit once immediately after final insertion, before following state writes/notifications.'))
             child_startup = source_child_initialization_semantics(code, vue)
@@ -340,6 +399,9 @@ class ValidateStage:
                     message='Registered source child factory and watcher analysis unavailable; startup parity is unproven.',
                     suggestion='Restore supported source analysis; do not waive first-prop initialization or reserved watch overrides.'))
             for finding in child_startup['findings']:
+                if discharges_finding(owned, finding):
+                    refined_owned_findings.append(finding)
+                    continue
                 issues.append(ValidationIssue(**finding,
                     suggestion='Restore the exact pure source factory as a callable method, initialize from first props in inited, then register the proven shallow watcher using San built-in watch.'))
             native_drag = source_native_drag_semantics(code, vue)
@@ -356,9 +418,12 @@ class ValidateStage:
                     message='Source async parent watcher analysis unavailable; scheduling and disposal remain unproven.',
                     suggestion='Restore complete source lifecycle/callback/effect analysis; do not waive watcher timing.'))
             for finding in parent_watch['findings']:
+                if discharges_finding(owned, finding):
+                    refined_owned_findings.append(finding)
+                    continue
                 boundary_suggestions = {
                     'source_parent_watch_exception_policy_unproven': 'Require an evidenced runtime error propagation and continuation contract; do not swallow storage errors or infer exception equivalence from normal-flow tests.',
-                    'source_parent_watch_dynamic_key_unproven': 'Prove the complete dynamic-key and own-property/prototype contract before rewriting. Do not delete unknown keys, force Vue2 new-property reactivity or waive this diagnostic.',
+                    'source_parent_watch_dynamic_key_unproven': 'Prove exact Source-internal UI/caller keys and ordinary own data properties under the declared scope. Do not invent an external-key whitelist, delete unknown keys or treat this as arbitrary public-API equivalence.',
                 }
                 issues.append(ValidationIssue(**finding,
                     suggestion=boundary_suggestions.get(finding['code'], 'Prove source data, hooks and transitive effects before registering early with per-instance ordered async coalescing, latest reads and disposal cancellation. Do not merely move synchronous watchers.')))
@@ -368,6 +433,12 @@ class ValidateStage:
                     if finding["code"] == "source_class_binding_not_landed":
                         issues.append(ValidationIssue(**finding,
                             suggestion="Merge or close only the class binding proven by the source expression and element/loop scope; do not guess delimiters."))
+        self._validate_nested_state_mutations(blocks.get("script", ""), issues, checks,
+            [*([*source_check.get('shared_record_contracts', []), *source_check.get('live_array_contracts', [])]
+               if not source_check.get('error') else []),
+             *(transactions.get('proofs', []) if not transactions.get('error') else []),
+             *(internal_stores.get('proofs', []) if not internal_stores.get('error') else [])],
+             trusted_runtime_spans=owned.get('trusted_header_utf8_spans',[]) if owned.get('runtime_verified') else [])
         self._validate_ssm_consistency(code, blocks, ssm, issues, checks,
                                        parent_metadata=source_check.get('parent_methods'))
         if not source_dom and (self._expected_event_handlers(ssm) or self._expected_event_expressions(ssm)):
@@ -383,7 +454,9 @@ class ValidateStage:
                                          parent_metadata=source_check.get('parent_methods'))
         self._validate_event_binding_completeness(blocks.get("template", ""), ssm, issues, checks,
                 event_metadata=source_dom.get('event_metadata'), native_guards=source_dom.get('native_guards', []))
-        self._validate_computed_watch_migration(blocks.get("script", ""), ssm, issues, checks)
+        self._validate_computed_watch_migration(blocks.get("script", ""), ssm, issues, checks,
+            owned_watch_fields={field for row in owned.get('watch_contracts', [])
+                if owned.get('eligible') and row.get('owner') == 'parent' for field in row['fields']})
         self._validate_migration_hints_landing(blocks, ssm, issues, checks)
 
         errors = [issue.to_dict() for issue in issues if issue.severity == "error"]
@@ -400,7 +473,32 @@ class ValidateStage:
             source_file=stage_input.source_file,
             validation_summary=summary,
             san_compile_result=san_compile_result,
-            source_method_contracts=source_check.get('method_contracts', []),
+            source_method_contracts=[*source_check.get('method_contracts', []),
+                *[{'family': 'source_native_identity_owner', **row,
+                   'refined_legacy_findings': refined_owned_findings}
+                  for row in ([*owned.get('watch_contracts', []), *owned.get('transaction_contracts', []),
+                               *owned.get('initialization_contracts', [])] if owned.get('eligible') else [])],
+                *[{'family': 'source_shared_record_transaction', **row}
+                  for row in source_check.get('shared_record_contracts', [])],
+                *[{'family': 'source_live_array_transaction', **row}
+                  for row in source_check.get('live_array_contracts', [])],
+                *[{'family': 'source_closed_array_transaction', **row}
+                  for row in transactions.get('proofs', []) if not transactions.get('error')],
+                *[{'family': 'source_internal_unobserved_store', **row}
+                  for row in internal_stores.get('proofs', []) if not internal_stores.get('error')],
+                *[{'family': 'source_literal_numeric_range', **row}
+                  for row in literal_ranges.get('proofs', []) if not literal_ranges.get('error')],
+                *[{'family': 'source_literal_binding', **row}
+                  for row in literal_bindings.get('proofs', []) if not literal_bindings.get('error')],
+                *[{'family': 'source_native_primitive_watch', **row}
+                  for row in primitive_watch.get('proofs', []) if not primitive_watch.get('error')],
+                *[{'family':'source_internal_key_domain',**row}
+                  for row in parent_watch.get('key_domain_proofs',[]) if not parent_watch.get('error')],
+                *[{'family': 'source_readonly_computed', **row}
+                  for row in source_check.get('computed_collection_contracts', [])
+                  if row.get('contract') in {'source_owned_missing_readonly_getter_v9',
+                                            'source_owned_existing_readonly_getter_v16',
+                                            'source_owned_map_projection_getter_v81'}]],
         )
 
     def run_from_state(self, state: dict[str, Any]) -> dict[str, Any]:
@@ -1603,10 +1701,72 @@ class ValidateStage:
         script: str,
         issues: list[ValidationIssue],
         checks: list[ValidationCheck],
+        source_contracts: list[dict[str, Any]] | None = None,
+        *, trusted_runtime_spans: list[list[int]] | None = None,
     ) -> None:
         findings: dict[str, set[str]] = {}
+        # A source-proven shared-record transaction is NOT a detached-copy
+        # exemption. Bind the exact parent body bytes and location, then cover
+        # only its proved roots. Same-named child/other methods remain strict.
+        commits = [row for row in (source_contracts or [])
+            if row.get('landed') is True and row.get('reactive_commit_proven') is True
+            and row.get('derived_projection_proven') is True
+            and row.get('proof') == 'exact_source_shared_swap_then_shallow_projection_and_ordered_root_commits']
+        commits += [row for row in (source_contracts or [])
+            if row.get('contract') == 'source_owned_live_array_method_v11'
+            and row.get('proof') == 'exact_source_live_array_method_with_native_commits_v11'
+            and all(row.get(flag) is True for flag in (
+                'landed', 'reactive_commit_proven', 'full_source_body_preserved',
+                'commit_before_following_source_effects', 'fresh_top_level_records_proven',
+                'cross_state_record_aliases_absent', 'shared_computed_record_views_absent',
+                'source_observers_absent', 'array_and_record_identity_preserved'))
+            and row.get('arbitrary_external_observers_proven') is False
+            and (row.get('mutation_kind'), row.get('notification_contract')) in (
+                ('selected_record_leaf', 'san_public_Data_fire_SET_v1'),
+                ('root_array_push', 'same_reference_root_force_set_v1'))
+            and row.get('covered_mutation_fields') == [row.get('field')]
+            and isinstance(row.get('source_method_sha256'), str)
+            and re.fullmatch(r'[0-9a-f]{64}', row['source_method_sha256'])]
+        # A shallow detached array is sufficient for a proven two-splice move:
+        # its records are only compared/read and reinserted, never mutated.
+        # Do not confuse this with a blanket record-detachment exemption. The
+        # independent AST rule proves the whole method and exact parent bytes;
+        # the loop below still requires offset + hash and covers one root only.
+        commits += [row for row in (source_contracts or [])
+            if row.get('proof') == 'exact_source_method_and_closed_two_splice_transaction'
+            and row.get('target_scope') == 'script.exported_parent'
+            and row.get('splice_count') == 2
+            and all(row.get(flag) is True for flag in (
+                'landed', 'copied_before_mutation', 'commit_immediately_after_last_splice',
+                'array_elements_not_mutated', 'full_source_projection_proven'))
+            and row.get('covered_mutation_fields') == [row.get('field')]
+            and isinstance(row.get('source_method_sha256'), str)
+            and re.fullmatch(r'[0-9a-f]{64}', row['source_method_sha256'])]
 
-        for method_name, method_body in self._iter_method_bodies(script):
+        # A plain internal cache/history store with no Source reactive reader
+        # needs no UI notification. This is a fresh whole-method + owner proof,
+        # not permission to mutate rendered/observed objects or external aliases.
+        # It does not suppress independent method/initial-value/watch checks.
+        commits += [row for row in (source_contracts or [])
+            if row.get('contract') == 'source_internal_unobserved_store_v50'
+            and row.get('proof') == 'exact_source_internal_store_without_reactive_consumers'
+            and all(row.get(flag) is True for flag in (
+                'source_render_consumer_absent', 'source_computed_consumer_absent',
+                'source_watch_consumer_absent', 'source_root_escape_absent',
+                'nested_value_mutation_absent', 'full_source_body_preserved',
+                'target_extra_consumer_absent', 'ordinary_json_factory_proven',
+                'not_a_method_semantic_or_public_contract_waiver'))
+            and row.get('arbitrary_external_observers_proven') is False
+            and row.get('covered_mutation_fields') == [row.get('field')]
+            and all(isinstance(row.get(name), str) and re.fullmatch(r'[0-9a-f]{64}', row[name])
+                    for name in ('source_sha256', 'target_sha256', 'source_method_sha256'))]
+
+        for method_name, method_body, body_start in self._iter_method_bodies(script, with_spans=True):
+            byte_start=len(script[:body_start].encode('utf8'))
+            if any(start <= byte_start < end for start,end in (trusted_runtime_spans or [])):
+                # These exact factory bytes were regenerated from the pinned
+                # runtime. They are not model business methods or copy aliases.
+                continue
             # Only omit aliases whose complete local use/commit chain is proven.
             # A map/filter/slice prefix alone is not a record-detachment proof.
             detached = proven_record_copies(method_body, script) if re.search(r"\.\s*(?:map|slice)\s*\(|\[\s*\.\.\.", method_body) else set()
@@ -1668,6 +1828,11 @@ class ValidateStage:
             for pattern in (direct_property_assignment, direct_mutating_call):
                 mutated_fields.update(match.group(2) for match in pattern.finditer(method_body))
 
+            for row in commits:
+                if (row.get('name') == method_name
+                    and row.get('target_body_utf8_offset') == len(script[:body_start].encode('utf-8'))
+                    and row.get('target_body_sha256') == sha256(method_body.encode('utf-8')).hexdigest()):
+                    mutated_fields.difference_update(row.get('covered_mutation_fields', []))
             if mutated_fields:
                 findings.setdefault(method_name, set()).update(mutated_fields)
 
@@ -1838,14 +2003,14 @@ class ValidateStage:
                 mismatches,
             )
 
-    def _iter_method_bodies(self, script: str):
+    def _iter_method_bodies(self, script: str, with_spans: bool = False):
         for match in self.METHOD_DEFINITION_PATTERN.finditer(script):
             method_name = match.group(1)
             if method_name in self.JAVASCRIPT_CONTROL_KEYWORDS:
                 continue
             method_body = self._extract_braced_body(script, match.end() - 1)
             if method_body:
-                yield method_name, method_body
+                yield (method_name, method_body, match.end()) if with_spans else (method_name, method_body)
 
     def _is_detached_copy_expression(self, expression: str) -> bool:
         return bool(re.search(
@@ -2527,6 +2692,7 @@ class ValidateStage:
         ssm: dict[str, Any],
         issues: list[ValidationIssue],
         checks: list[ValidationCheck],
+        *, owned_watch_fields: set[str] | None = None,
     ) -> None:
         computed_names = self._expected_computed_names(ssm)
         watch_expressions = self._expected_watch_expressions(ssm)
@@ -2556,6 +2722,8 @@ class ValidateStage:
             missing_watch = []
             misplaced_watch = []
             for expr in watch_expressions:
+                if expr in (owned_watch_fields or set()):
+                    continue
                 watch_pattern = (
                     rf"this\.watch\s*\(\s*['\"]{re.escape(expr)}['\"]"
                 )

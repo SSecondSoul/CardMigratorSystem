@@ -48,11 +48,40 @@ def normalize_proposal(settings, checks, browser, source, code, ssm, evaluation,
     visual = [] if evaluation.get('dimensions', {}).get('visual') in (None, 'pass', 'not_run') else [
         {'code': 'visual_mismatch', 'details': {k: evaluation[k] for k in
          ('ui_restoration', 'different_pixel_ratio', 'styles', 'interaction') if k in evaluation}}]
+    def finish(result):
+        # Scope compilation is a final code-emission phase, not input to the
+        # preceding source-binding proofs or an extra semantic retry round.
+        if hasattr(browser,'normalize_styles') and result['stop']!='rule_cycle_original_retained':
+            styles=browser.normalize_styles(source,result['code'])
+            if styles['code']!=result['code'] and styles['after']['status']=='pass':
+                phase=('render_artifact_finalization' if any(c.get('rule')=='source_single_keyed_child_v40'
+                    for c in styles['changes'] if isinstance(c,dict)) else 'style_ownership_finalization')
+                result['passes'].append({'phase':phase,
+                    'before_sha256':sha256(result['code'].encode()).hexdigest(),
+                    'after_sha256':sha256(styles['code'].encode()).hexdigest(),
+                    'semantic_checks_ran':False,'changes':styles['changes']})
+                result['code']=styles['code'];result['changes'].extend(styles['changes'])
+        # Keyed render emission may add a computed slot. Bind the owned runtime
+        # only AFTER those existing transformations, so complete regeneration
+        # includes the actual final template and getter inventory. The owner
+        # compiler preserves scoped CSS/template literals; no later mutation of
+        # the verified header is allowed here.
+        if hasattr(browser,'normalize_owned') and result['stop']!='rule_cycle_original_retained':
+            owned=browser.normalize_owned(source,result['code'])
+            if owned.get('changed'):
+                result['passes'].append({'phase':'source_native_identity_owner_repair',
+                    'before_sha256':sha256(result['code'].encode()).hexdigest(),
+                    'after_sha256':sha256(owned['code'].encode()).hexdigest(),
+                    'semantic_checks_ran':True,'changes':owned['changes'],'proof':owned['proof']})
+                result['code']=owned['code'];result['changes'].extend(owned['changes'])
+        return result
     for number in range(MAX_PASSES):
         before = code
         changes = []
         if hasattr(browser, 'syntax'):
-            syntax = browser.syntax(source, code, normalize=True)
+            options={'normalize':True}
+            if hasattr(browser,'normalize_styles'):options['finalize_styles']=False
+            syntax = browser.syntax(source, code, **options)
             code = syntax['code']
             changes.extend(syntax['changes'])
             inspected = syntax.get('after') or browser.syntax(source, code)
@@ -69,12 +98,12 @@ def normalize_proposal(settings, checks, browser, source, code, ssm, evaluation,
         trace.append({'pass': number + 1, 'before_sha256': before_sha, 'after_sha256': after_sha,
                       'semantic_checks_ran': parsed, 'changes': changes})
         if code == before:
-            return {'code': code, 'changes': [c for p in trace for c in p['changes']],
-                    'passes': trace, 'stop': 'fixed_point', 'model_calls': 0}
+            return finish({'code': code, 'changes': [c for p in trace for c in p['changes']],
+                    'passes': trace, 'stop': 'fixed_point', 'model_calls': 0})
         if after_sha in seen:
             # An incompatible rule cycle is evidence, never an accepted repair.
             return {'code': original, 'changes': [], 'passes': trace,
                     'stop': 'rule_cycle_original_retained', 'model_calls': 0}
         seen.add(after_sha)
-    return {'code': code, 'changes': [c for p in trace for c in p['changes']],
-            'passes': trace, 'stop': 'bounded_pass_limit', 'model_calls': 0}
+    return finish({'code': code, 'changes': [c for p in trace for c in p['changes']],
+            'passes': trace, 'stop': 'bounded_pass_limit', 'model_calls': 0})

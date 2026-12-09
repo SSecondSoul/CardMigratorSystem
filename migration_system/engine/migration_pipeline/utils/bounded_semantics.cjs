@@ -8,6 +8,10 @@ const generate = require('@babel/generator').default;
 const {parentOf} = require('./inline_identifier_recovery.cjs');
 const {one,safe,sourceParent,declared,same} = require('./source_render_call_semantics.cjs');
 const {nativeSelectPlan} = require('./native_select_semantics.cjs');
+const shallowWatch = require('./source_shallow_watch_semantics.cjs');
+const missingComputed = require('./source_missing_computed_semantics.cjs')(require);
+const existingComputed = require('./source_existing_computed_semantics.cjs');
+const liveArrayMethods = require('./source_live_array_method_semantics.cjs')(require);
 
 const key = p => !p.computed && p.key && (p.key.name || p.key.value);
 const escapeRE = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -261,9 +265,11 @@ function sourceDataPhase(code,vue,repair) {
     const data=one(original,'data'),factory=one(parent,'initData'),hook=one(parent,'inited'),methods=one(original,'methods')?.value??t.objectExpression([]),
       getters=one(original,'computed')?.value??t.objectExpression([]),targetGetters=one(parent,'computed')?.value??t.objectExpression([]),props=one(original,'props')?.value;
     const fn=n=>t.isObjectMethod(n)&&n.kind==='method'&&!n.async&&!n.generator&&!n.params.length;
-    if(!fn(data)||!fn(factory)||!fn(hook)||!safe(props)||!safe(methods)||!safe(getters)||!safe(targetGetters)
+    if(!fn(data)||!fn(factory)||hook&&!fn(hook)||!safe(props)||!safe(methods)||!safe(getters)||!safe(targetGetters)
         ||factory.body.body.length!==1||!t.isReturnStatement(factory.body.body[0])||!safe(factory.body.body[0].argument)
         ||!t.isReturnStatement(data.body.body.at(-1))||!safe(data.body.body.at(-1).argument))return result;
+    if(!hook&&(one(original,'watch')||['created','watcher','watchers'].some(k=>one(parent,k))
+        ||['inited','created','initData'].some(k=>one(methods,k))))return result;
     const initial=data.body.body.at(-1).argument,targetInitial=factory.body.body[0].argument,
       fields=new Set(initial.properties.map(key)),propNames=new Set(props.properties.map(key)),all=new Set([...fields,...propNames,...getters.properties.map(key)]);
     // The inserted source expression uses these actual builtins. A target
@@ -356,6 +362,7 @@ function sourceDataPhase(code,vue,repair) {
     const shape=(n,params=new Map())=>{
       if(t.isIdentifier(n))return params.get(n.name);
       if(t.isArrayExpression(n))return 'array';if(t.isObjectExpression(n))return 'object';
+      if(t.isConditionalExpression(n)){const a=shape(n.consequent,params),b=shape(n.alternate,params);return a&&a===b?a:undefined;}
       if(t.isMemberExpression(n)&&t.isThisExpression(n.object)&&!n.computed)return {Array:'array',Object:'object'}[propType(n.property.name)];
       if(t.isCallExpression(n)&&t.isMemberExpression(n.callee)&&!n.callee.computed){
         if(['map','filter','slice','concat'].includes(n.callee.property.name))return 'array';
@@ -366,7 +373,20 @@ function sourceDataPhase(code,vue,repair) {
         }
       }
     };
+    const bootstrapSafe=value=>{
+      const wrapper=t.objectMethod('method',t.identifier('__bootstrap'),[],t.blockStatement([t.returnStatement(t.cloneNode(value,true))]));
+      const file=t.file(t.program([t.expressionStatement(t.objectExpression([wrapper]))]));let known=true;
+      traverse(file,{CallExpression(p){const n=p.node;
+        if(print(n.callee)==='this.data.get'&&n.arguments.length===1&&t.isStringLiteral(n.arguments[0])&&propNames.has(n.arguments[0].value)){
+          p.replaceWith(t.memberExpression(t.thisExpression(),t.identifier(n.arguments[0].value)));p.skip();
+        }
+      }});
+      walkNode(wrapper,n=>{if(t.isMemberExpression(n)&&t.isThisExpression(n.object)
+          &&(n.computed||!propNames.has(n.property.name)&&!usedMethods.has(n.property.name)))known=false;});
+      return known&&pure(wrapper,ast,true);
+    };
     for(const [name,value] of derived){const actual=one(targetInitial,name).value,kind=shape(value);
+      if(!bootstrapSafe(actual))return result;
       if(t.isNullLiteral(actual)&&kind)edits.push({start:offset+actual.start,end:offset+actual.end,text:kind==='array'?'[]':'{}'});
       else if(!t.isNullLiteral(actual)&&!t.isArrayExpression(actual)&&!t.isObjectExpression(actual)&&!t.isStringLiteral(actual)&&!t.isNumericLiteral(actual)){
         // Invalid direct this.prop reads in initData are replaced by a shape,
@@ -429,20 +449,24 @@ function sourceDataPhase(code,vue,repair) {
       }
       return false;
     }return true;};
-    if(!statements(hook.body.body)||writes.size!==derived.size)return result;
+    if(hook&&(!statements(hook.body.body)||writes.size!==derived.size))return result;
     // Hook expressions also must be free from effects. Known typed factory
     // branches were proven dead above; all live initializer bodies are pure
     // source expressions and replace only this initialization-only hook.
     const translated=translate(data),prefix=translated.body.body.slice(0,-1),returned=translated.body.body.at(-1).argument;
     const body=t.blockStatement([...prefix,...returned.properties.filter(p=>derived.has(key(p))).map(s=>
       t.isObjectProperty(s)?t.expressionStatement(t.callExpression(parser.parseExpression('this.data.set'),[t.stringLiteral(key(s)),s.value])):s)]);
-    const hookChanged=!sameCode(body,hook.body);
+    const hookChanged=!hook||!sameCode(body,hook.body);
     if(!edits.length&&!hookChanged)return result;
     result.findings.push({code:'source_data_initialization_phase_not_landed',location:'script.data',
       message:'Restore ordered source prop-derived data initialization before observing/rendering; San computed evaluates before inited. Null bootstrap values and aliasing source JSON/shallow clones are not equivalent.',
       details:{contract:'pure_prop_data_initialization_phase_v1',fields:[...derived.keys()],source_matched_pure_getters:true}});
     if(!repair)return result;
-    if(hookChanged)edits.push({start:offset+hook.body.start,end:offset+hook.body.end,text:generate(body).code});
+    if(hookChanged){
+      if(hook)edits.push({start:offset+hook.body.start,end:offset+hook.body.end,text:generate(body).code});
+      else edits.push({start:offset+parent.start+1,end:offset+parent.start+1,
+        text:generate(t.objectMethod('method',t.identifier('inited'),[],body)).code+',\n'});
+    }
     edits.sort((a,b)=>b.start-a.start);let next=code;for(const e of edits)next=next.slice(0,e.start)+e.text+next.slice(e.end);
     parser.parse(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i.exec(next)[1],{sourceType:'unambiguous'});
     result.code=next;result.changes.push('restored_source_pure_prop_data_initialization_phase');return result;
@@ -495,20 +519,49 @@ function processInput(input) {
   // A separate minimal proposal is needed for the exact whole-code recovery
   // witness. Never mix template/class/other business edits into this branch.
   if(input.action==='source_data_initialization_only')return sourceDataPhase(input.code,input.vue,input.repair);
+  if(input.action==='source_existing_computed_only')return existingComputed.run(input.vue||'',input.code,!!input.repair);
   const prepass=input.repair?normalizeOptionShape(input.code):{code:input.code,changes:[]};
   const values=computedOptions(prepass.code,input.vue,input.repair);
   const initialization=sourceDataPhase(values.code,input.vue,input.repair);
-  const code = initialization.code;
+  const missing=missingComputed.run(input.vue||'',initialization.code,!!input.repair);
+  const existing=existingComputed.run(input.vue||'',missing.code,!!input.repair);
+  if(existing.error)throw Error('Existing readonly computed analysis failed: '+existing.error);
+  const shallowPlan=shallowWatch.plan(input.vue||'',existing.code,!!input.repair);
+  const shallowCode = shallowPlan.eligible?shallowPlan.code:existing.code;
+  const liveArrayPlan=liveArrayMethods.run({vue:input.vue||'',code:shallowCode,repair:!!input.repair});
+  const code = liveArrayPlan.code;
   input={...input,code};
   const block = /<script\b[^>]*>([\s\S]*?)<\/script\s*>/i.exec(code);
   if (!block) return {code, changes: [], wrappers: {}};
   const script = block[1], offset = block.index + block[0].indexOf('>') + 1;
   const ast = parser.parse(script, {sourceType: 'unambiguous'});
-  const edits = [], changes = [...prepass.changes,...values.changes,...initialization.changes], wrappers = {}, findings = [...values.findings,...initialization.findings], startup_contracts = [], method_contracts = [], watcher_contracts = [];
+  const edits = [], changes = [...prepass.changes,...values.changes,...initialization.changes,...missing.changes,...existing.changes,
+    ...(shallowPlan.eligible?shallowPlan.changes.map(()=> 'restored_source_primitive_shallow_watch_group_v8'):[]),...liveArrayPlan.changes],
+    wrappers = {}, findings = [...values.findings,...initialization.findings], startup_contracts = [], method_contracts = [], watcher_contracts = [];
+  const shallowStatus=shallowWatch.plan(input.vue||'',code,false);
+  if(shallowStatus.eligible){
+    watcher_contracts.push({...shallowStatus.observation,landed:shallowStatus.existing_generated_group,
+      fields:shallowStatus.source_watch_fields,queue_order:'vue3_same_instance_pre_enqueue_fifo',
+      callback_payloads:shallowStatus.observation.payload_proof?'source_matched_ordinary_record_readonly_payload':'source_matched_exception_free_literal_writes',
+      registration:'before_source_created_effects',cleanup:'exact_source_owned_disposal_prefix'});
+    if(!shallowStatus.existing_generated_group)findings.push({code:'source_shallow_watch_not_landed',location:'script.inited',
+      message:'Source default shallow watchers need the proven latest-primitive FIFO group before created effects, not late or ignored registrations.'});
+  }
   const record_update_contracts = [];
   const shared_record_contracts = [];
+  const live_array_contracts = liveArrayMethods.run({vue:input.vue||'',code,repair:false}).proofs;
+  for(const proof of live_array_contracts)if(!proof.landed)findings.push({code:'source_live_array_method_not_landed',
+    location:'script.methods.'+proof.name+'@'+proof.field,
+    message:'Restore the complete source method, numeric update evaluation order, source-matched notifications and the exact root/record-leaf commit before following effects. No shared-view or arbitrary observer waiver is permitted.'});
   const parent_initialization_contracts = [];
   const computed_collection_contracts = [];
+  const computedInspection=missingComputed.run(input.vue||'',code,false);
+  computed_collection_contracts.push(...computedInspection.proofs);
+  findings.push(...computedInspection.findings);
+  const existingInspection=existingComputed.run(input.vue||'',code,false);
+  if(existingInspection.error)throw Error('Existing readonly computed inspection failed: '+existingInspection.error);
+  computed_collection_contracts.push(...existingInspection.proofs);
+  findings.push(...existingInspection.findings);
   const filter_method_contracts = [];
   let parent = null;
   const children = [];
@@ -651,15 +704,30 @@ function processInput(input) {
           first:offset+first.start,last:offset+first.end,raw:script.slice(hook.body.start+1,first.end)});
       }
     }
-    const phaseEdit=(start,end,text)=>{
-      const body=prefixes.find(p=>p.start===start&&p.end===end);
+    // Caller ownership needs the real, fully proven handler nodes. Lifecycle
+    // comparison separately projects only the exact group and cleanup prefix.
+    const methodAst=phaseAst,methodParent=phaseParent,methodPrefixes=prefixes.slice();
+    const shallow=shallowWatch.inspect(input.vue||'',code,phaseAst,phaseParent);
+    if(shallow){
+      phaseAst=JSON.parse(JSON.stringify(phaseAst));phaseParent=parentOf(phaseAst);
+      for(const name of ['inited','disposed']){
+        const hook=one(phaseParent,name),first=hook.body.body.shift();
+        prefixes.push({start:offset+hook.body.start,end:offset+hook.body.end,
+          first:offset+first.start,last:offset+first.end,raw:script.slice(hook.body.start+1,first.end)});
+      }
+    }
+    const adaptedEdit=activePrefixes=>(start,end,text)=>{
+      const body=activePrefixes.find(p=>p.start===start&&p.end===end);
       if(body){if(!text.startsWith('{'))throw Error('invalid_native_hook_body_repair');text='{'+body.raw+'\n'+text.slice(1);}
-      const insertion=prefixes.find(p=>start===end&&p.start+1===start);
+      const insertion=activePrefixes.find(p=>start===end&&p.start+1===start);
       if(insertion)start=end=insertion.last;
-      if(prefixes.some(p=>start<p.last&&end>p.first&&!body))throw Error('native_hook_prefix_overlap');
+      if(activePrefixes.some(p=>start<p.last&&end>p.first&&!body))throw Error('native_hook_prefix_overlap');
       edit(start,end,text);
     };
-    sourcePhaseRepairs({input, parent:phaseParent, script, ast:phaseAst, offset, edit:phaseEdit, changes, sourceHandler, findings, startup_contracts, method_contracts, watcher_contracts, record_update_contracts, shared_record_contracts, parent_initialization_contracts, computed_collection_contracts, filter_method_contracts});
+    const phaseEdit=adaptedEdit(prefixes);
+    const methodContext={input,parent:methodParent,script,ast:methodAst,offset,edit:adaptedEdit(methodPrefixes),changes,sourceHandler,findings,
+      startup_contracts,method_contracts,watcher_contracts};
+    sourcePhaseRepairs({input, parent:phaseParent, script, ast:phaseAst, offset, edit:phaseEdit, changes, sourceHandler, findings, startup_contracts, method_contracts, watcher_contracts, record_update_contracts, shared_record_contracts, parent_initialization_contracts, computed_collection_contracts, filter_method_contracts,methodContext});
     if (input.repair) {
       const outer = /<template\b[^>]*>([\s\S]*?)<\/template\s*>/i.exec(code);
       // A diagnosed source .self contract is required, not just a suggestive name.
@@ -756,7 +824,19 @@ function processInput(input) {
     const next = /<script\b[^>]*>([\s\S]*?)<\/script\s*>/i.exec(result);
     parser.parse(next[1], {sourceType: 'unambiguous'});
   }
-  return {code: result, changes: [...new Set(changes)], wrappers, findings, startup_contracts, method_contracts, watcher_contracts, record_update_contracts, shared_record_contracts, parent_initialization_contracts, computed_collection_contracts, filter_method_contracts,init_data_store_access,init_data_analysis_errors,parent_methods};
+  // Caller normalization deliberately returns before other source-phase edits
+  // to avoid overlapping offsets. Reparse, then finish those existing
+  // proofs/repairs on fresh bytes; never leave hook repair to a paid LLM round.
+  // Inspection remains read-only and the final findings are freshly computed.
+  if(input.repair&&result!==code&&(changes.includes('normalized_complete_source_internal_callers_v7')
+      ||changes.includes('restored_source_internal_setter_caller_bodies'))
+      &&(input.__v7_composition_depth||0)<3){
+    const following=processInput({...input,code:result,__v7_composition_depth:(input.__v7_composition_depth||0)+1});
+    return {...following,changes:[...new Set([...changes,...following.changes])],
+      composition:{policy:'fresh_ast_after_complete_caller_lowering_v7',additional_passes:1+(following.composition?.additional_passes||0),
+        steps:[{changes:[...new Set(changes)]},...(following.composition?.steps||[{changes:following.changes}])]}};
+  }
+  return {code: result, changes: [...new Set(changes)], wrappers, findings, startup_contracts, method_contracts, watcher_contracts, record_update_contracts, shared_record_contracts,live_array_contracts, parent_initialization_contracts, computed_collection_contracts, filter_method_contracts,init_data_store_access,init_data_analysis_errors,parent_methods};
 }
 
 try { process.stdout.write(JSON.stringify(processInput(JSON.parse(fs.readFileSync(0, 'utf8'))))); }

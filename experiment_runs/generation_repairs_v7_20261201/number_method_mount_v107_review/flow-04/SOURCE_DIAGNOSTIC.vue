@@ -1,0 +1,2 @@
+<template><main><button class="resize" @click="send">resize</button><p>{{width}}|{{calls}}</p></main></template><script>
+module.exports={data(){return {width:0,calls:0}},mounted(){this.measure();window.addEventListener('resize',this.measure)},beforeUnmount(){window.removeEventListener('resize',this.measure)},methods:{measure(){this.width=window.innerWidth;this.calls=this.calls+1},send(){window.dispatchEvent(new Event('resize'))}}}</script>

@@ -1,0 +1,45 @@
+<template><section data-v-cmd992a67130e4 class="{{isCompact?'planner-card compact':'planner-card'}}"><header data-v-cmd992a67130e4 class="planner-header"><div data-v-cmd992a67130e4><h2 data-v-cmd992a67130e4>{{title}}</h2><p data-v-cmd992a67130e4>{{itemCount}} 个动作</p></div><button data-v-cmd992a67130e4 type="button" on-click="toggleCompact">切换视图</button></header><div data-v-cmd992a67130e4 class="planner-input"><input data-v-cmd992a67130e4 placeholder="新增动作" value="{{draft}}" VALUE="{{draft}}" on-input="updateDraft"><button data-v-cmd992a67130e4 type="button" on-click="addItem">添加</button></div><ul data-v-cmd992a67130e4 class="planner-list"><li data-v-cmd992a67130e4 s-for="item in visibleItems trackby item.id" class="{{item.done?'done':''}}" className="{{item.done ? 'done' : ''}}"><span data-v-cmd992a67130e4>{{item.label}}</span><button data-v-cmd992a67130e4 type="button" on-click="removeItem(item.id)">移除</button></li></ul><p data-v-cmd992a67130e4 class="empty-state" s-if="!visibleItems.length">暂无动作</p><footer data-v-cmd992a67130e4 class="planner-footer">强调色：{{accent}}</footer></section></template><script>const san=require("san");const DataTypes=san.DataTypes;module.exports=san.defineComponent({inited() {
+  this.data.set("items", this.data.get("initialItems").length ? this.data.get("initialItems").slice() : [{
+    id: 1,
+    label: '深蹲',
+    done: false
+  }, {
+    id: 2,
+    label: '俯卧撑',
+    done: true
+  }]);
+},
+name:"WorkoutPlanner",dataTypes:{title:DataTypes.string,initialItems:DataTypes.array,accent:DataTypes.string},initData(){return {
+title: '训练计划',
+initialItems: [],
+accent: '#2563eb',
+items:[],draft:"",isCompact:false,selectedFilter:"all",nextId:3}},attached(){this.data.set("nextId",this.data.get("items").reduce((max,item)=>Math.max(max,item.id),0)+1)},updateDraft(event){this.data.set("draft",event.target.value)},addItem(){const label=this.data.get("draft").trim();if(!label)return;const items=this.data.get("items");const nextId=this.data.get("nextId");this.data.set("items",items.concat({id:nextId,label:label,done:false}));this.data.set("nextId",nextId+1);this.data.set("draft","");this.fire("change",this.data.get("items"))},removeItem(id){const items=this.data.get("items");this.data.set("items",items.filter(item=>item.id!==id));this.fire("change",this.data.get("items"))},toggleCompact(){this.data.set("isCompact",!this.data.get("isCompact"))},computed:{visibleItems(){return this.data.get("selectedFilter")==="all"?this.data.get("items"):this.data.get("items").filter(item=>item.done)},itemCount(){return this.data.get("items").length}}});</script><style>
+.planner-card[data-v-cmd992a67130e4] { width: 420px; padding: 20px; border: 1px solid #d8dee9; border-radius: 8px; background: #ffffff; color: #1f2937; font-family: Arial, sans-serif;
+}
+.planner-card.compact[data-v-cmd992a67130e4] { padding: 14px;
+}
+.planner-header[data-v-cmd992a67130e4] { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.planner-header h2[data-v-cmd992a67130e4] { margin: 0; font-size: 20px;
+}
+.planner-header p[data-v-cmd992a67130e4] { margin: 4px 0 0; color: #667085;
+}
+.planner-input[data-v-cmd992a67130e4] { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 18px 0;
+}
+.planner-input input[data-v-cmd992a67130e4] { min-width: 0; padding: 9px; border: 1px solid #b8c2cc; border-radius: 5px;
+}
+.planner-input button[data-v-cmd992a67130e4], .planner-header button[data-v-cmd992a67130e4] { padding: 8px 12px; border: 0; border-radius: 5px; background: #2563eb; color: #ffffff; cursor: pointer;
+}
+.planner-list[data-v-cmd992a67130e4] { margin: 0; padding: 0; list-style: none;
+}
+.planner-list li[data-v-cmd992a67130e4] { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #edf0f4;
+}
+.planner-list li.done span[data-v-cmd992a67130e4] { color: #7c8798; text-decoration: line-through;
+}
+.planner-list button[data-v-cmd992a67130e4] { border: 0; background: transparent; color: #c2410c; cursor: pointer;
+}
+.empty-state[data-v-cmd992a67130e4] { padding: 18px; text-align: center; color: #7c8798;
+}
+.planner-footer[data-v-cmd992a67130e4] { margin-top: 14px; font-size: 12px; color: #667085;
+}
+</style>

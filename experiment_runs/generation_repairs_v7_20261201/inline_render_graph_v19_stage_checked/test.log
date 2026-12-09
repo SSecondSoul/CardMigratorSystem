@@ -1,0 +1,18 @@
+test_browser_points_move_together_after_prop_array_size_and_scale_change (test_inline_render_dependencies_staging_v19.InlineRenderDependencyStagingTests.test_browser_points_move_together_after_prop_array_size_and_scale_change) ... ok
+test_closed_registered_child_graph_passes_all_transitive_dependencies (test_inline_render_dependencies_staging_v19.InlineRenderDependencyStagingTests.test_closed_registered_child_graph_passes_all_transitive_dependencies) ... FAIL
+test_frozen_actual_registered_chart_coordinate_graphs_are_repaired (test_inline_render_dependencies_staging_v19.InlineRenderDependencyStagingTests.test_frozen_actual_registered_chart_coordinate_graphs_are_repaired) ... ok
+test_private_graph_drift_is_detected_without_overwriting_unknown_code (test_inline_render_dependencies_staging_v19.InlineRenderDependencyStagingTests.test_private_graph_drift_is_detected_without_overwriting_unknown_code) ... ok
+test_unknown_graph_wrong_owner_and_effects_remain_unmodified (test_inline_render_dependencies_staging_v19.InlineRenderDependencyStagingTests.test_unknown_graph_wrong_owner_and_effects_remain_unmodified) ... ok
+
+======================================================================
+FAIL: test_closed_registered_child_graph_passes_all_transitive_dependencies (test_inline_render_dependencies_staging_v19.InlineRenderDependencyStagingTests.test_closed_registered_child_graph_passes_all_transitive_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_inline_render_dependencies_staging_v19.py", line 41, in test_closed_registered_child_graph_passes_all_transitive_dependencies
+    self.assertIn('__sourceDependency_getX(idx, data)',result['code'])
+AssertionError: '__sourceDependency_getX(idx, data)' not found in '<template><main><button on-click="replace">change</button><plot-card data="{{points}}"/></main></template><script>\nconst san=require(\'san\');const Plot=san.defineComponent({\n__sourceDependency_getX(index,__sourceField_data){if(__sourceField_data.length<=1)return 400;return index/(__sourceField_data.length-1)*800;},\n__sourceDependency_getY(value,__sourceField_maxValue,__sourceField_minValue){const range=__sourceField_maxValue-__sourceField_minValue;if(range===0)return 150;return 300-(value-__sourceField_minValue)/range*280;},\ndataTypes:{data:san.DataTypes.array},initData(){return {data:[]}},\ncomputed:{maxValue(){return Math.max(...this.data.get(\'data\').map(p=>p.value),100)},minValue(){return 0}},\ngetX(index){const data=this.data.get(\'data\');if(data.length<=1)return 400;return index/(data.length-1)*800},\ngetY(value){const maxValue=this.data.get(\'maxValue\'),minValue=this.data.get(\'minValue\');const range=maxValue-minValue;if(range===0)return 150;return 300-(value-minValue)/range*280},\ntemplate:`<svg width="800" height="300"><circle s-for="point,idx in data trackby idx" cx="{{ __sourceDependency_getX(idx,data) }}" cy="{{ __sourceDependency_getY(point.value,maxValue,minValue) }}" r="4"/></svg>`});\nmodule.exports=san.defineComponent({components:{\'plot-card\':Plot},initData(){return {points:[{value:20},{value:40}]}},replace(){this.data.set(\'points\',[{value:15},{value:200},{value:80}])}})</script>'
+
+----------------------------------------------------------------------
+Ran 5 tests in 22.475s
+
+FAILED (failures=1)

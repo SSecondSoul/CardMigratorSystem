@@ -1,0 +1,44 @@
+test_pure_source_conditional_clone_gets_bootstrap_and_exact_initializer (test_missing_init_clone_v7.MissingInitCloneTests.test_pure_source_conditional_clone_gets_bootstrap_and_exact_initializer) ... FAIL
+test_real_browser_default_and_nondefault_props_use_source_clone (test_missing_init_clone_v7.MissingInitCloneTests.test_real_browser_default_and_nondefault_props_use_source_clone) ... FAIL
+test_unknown_instance_reads_and_source_observers_are_not_inferred (test_missing_init_clone_v7.MissingInitCloneTests.test_unknown_instance_reads_and_source_observers_are_not_inferred) ... ok
+test_unmodeled_target_initializer_effect_is_not_discarded (test_missing_init_clone_v7.MissingInitCloneTests.test_unmodeled_target_initializer_effect_is_not_discarded) ... ok
+test_different_value_or_explicit_source_value_is_retained (test_literal_option_fidelity_v7.LiteralOptionFidelityTests.test_different_value_or_explicit_source_value_is_retained) ... ok
+test_real_browser_dom_and_selection_match_after_state_change (test_literal_option_fidelity_v7.LiteralOptionFidelityTests.test_real_browser_dom_and_selection_match_after_state_change) ... FAIL
+test_redundant_literal_option_value_removed_only_for_identical_source_text (test_literal_option_fidelity_v7.LiteralOptionFidelityTests.test_redundant_literal_option_value_removed_only_for_identical_source_text) ... FAIL
+
+======================================================================
+FAIL: test_pure_source_conditional_clone_gets_bootstrap_and_exact_initializer (test_missing_init_clone_v7.MissingInitCloneTests.test_pure_source_conditional_clone_gets_bootstrap_and_exact_initializer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system/tests\test_missing_init_clone_v7.py", line 19, in test_pure_source_conditional_clone_gets_bootstrap_and_exact_initializer
+    self.assertIn('restored_source_pure_prop_data_initialization_phase',result['changes'])
+AssertionError: 'restored_source_pure_prop_data_initialization_phase' not found in []
+
+======================================================================
+FAIL: test_real_browser_default_and_nondefault_props_use_source_clone (test_missing_init_clone_v7.MissingInitCloneTests.test_real_browser_default_and_nondefault_props_use_source_clone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system/tests\test_missing_init_clone_v7.py", line 37, in test_real_browser_default_and_nondefault_props_use_source_clone
+    self.assertIn('restored_source_pure_prop_data_initialization_phase',result['changes'])
+AssertionError: 'restored_source_pure_prop_data_initialization_phase' not found in []
+
+======================================================================
+FAIL: test_real_browser_dom_and_selection_match_after_state_change (test_literal_option_fidelity_v7.LiteralOptionFidelityTests.test_real_browser_dom_and_selection_match_after_state_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system/tests\test_literal_option_fidelity_v7.py", line 34, in test_real_browser_dom_and_selection_match_after_state_change
+    self.assertEqual(compare_dom(a['dom'],b['dom'],raw.get('comparison_policy'))['metric']['distance'],0,a['name'])
+AssertionError: 2 != 0 : initial
+
+======================================================================
+FAIL: test_redundant_literal_option_value_removed_only_for_identical_source_text (test_literal_option_fidelity_v7.LiteralOptionFidelityTests.test_redundant_literal_option_value_removed_only_for_identical_source_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system/tests\test_literal_option_fidelity_v7.py", line 20, in test_redundant_literal_option_value_removed_only_for_identical_source_text
+    self.assertIn('<option >one</option>',r['code'])
+AssertionError: '<option >one</option>' not found in '<template><main><select value="{{choice}}" s-ref="__migrationNativeSelect0" VALUE="{{choice}}"><option value="one">one</option><option value="two">two</option></select><button on-click="next">next</button></main></template><script>const san=require(\'san\');module.exports=san.defineComponent({__migrationSyncSelectValues() {\n  const node0 = this.ref("__migrationNativeSelect0");\n  if (node0) node0.value = this.data.get("choice") == null ? "" : this.data.get("choice");\n},\nattached(){this.__migrationSyncSelectValues();},\nupdated(){this.__migrationSyncSelectValues();},\ninitData(){return {choice:\'one\'}},next(){this.data.set(\'choice\',\'two\')}})</script>'
+
+----------------------------------------------------------------------
+Ran 7 tests in 28.903s
+
+FAILED (failures=4)

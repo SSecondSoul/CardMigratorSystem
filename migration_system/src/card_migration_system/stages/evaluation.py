@@ -5,7 +5,7 @@ from .dom_comparison import compare_dom,compare_control_state,control_gate_evide
 
 def assess(static,browser,actions,thresholds,ssm=None):
     ast=tree_distance(browser['source_ast']['tree'],browser['target_ast']['tree'])
-    expected_tree=ssm_template_tree(ssm,browser['source_ast'].get('class_bindings')) if ssm and 'template' in ssm else browser['source_ast']['tree']
+    expected_tree=ssm_template_tree(ssm,browser['source_ast'].get('class_bindings'),browser['source_ast'].get('literal_attributes')) if ssm and 'template' in ssm else browser['source_ast']['tree']
     actual_tree=target_template_tree(browser['target_ast']['tree']) if ssm and 'template' in ssm else browser['target_ast']['tree']
     structure=tree_distance(expected_tree,actual_tree)
     source=browser['vue'];target=browser['san'];image=browser['image']
@@ -28,15 +28,16 @@ def assess(static,browser,actions,thresholds,ssm=None):
             'control_state_differences':live_controls['differences'],
             'passed':diff['similarity']>thresholds['structure'] and css['similarity']>thresholds['ui'] and live_controls['equal']})
     ui=max(0,min(100,100*(.5*image['ssim']+.3*(1-image['different_pixel_ratio'])+.2*styles['similarity'])))
+    receiver_findings=browser.get('source_method_receiver_findings',[])
     dimensions={
-        'static':'pass' if static['validation_passed'] else 'fail',
+        'static':'pass' if static['validation_passed'] and not receiver_findings else 'fail',
         'compile_runtime':'fail' if target_bad else 'pass',
         'structure':'pass' if structure['similarity']>thresholds['structure'] and dom['similarity']>thresholds['structure'] and controls['equal'] else 'fail',
         'visual':'pass' if ui/100>thresholds['ui'] and image['different_pixel_ratio']<thresholds['pixel_difference'] else 'fail',
         'interaction':('pass' if all(i['passed'] for i in interaction) else 'fail') if actions else 'not_run',
         'source_baseline':'blocked' if source_bad else 'pass'}
     required=['static','compile_runtime','structure','visual','source_baseline']+(['interaction'] if actions else [])
-    diagnostics=static['validation_errors']+[{'code':'target_browser_error','message':m} for m in target['errors']]
+    diagnostics=static['validation_errors']+receiver_findings+[{'code':'target_browser_error','message':m} for m in target['errors']]
     if structure['similarity']<=thresholds['structure']:
         diagnostics.append({'code':'template_structure_mismatch','message':'SSM/target template projection differs.',
             'differences':tree_differences(expected_tree,actual_tree)})
@@ -57,7 +58,10 @@ def assess(static,browser,actions,thresholds,ssm=None):
                 'style_differences':item['styles']['differences'][:30],'control_state_equal':item['control_state_equal'],
                 'control_state_differences':item['control_state_differences']})
     passed=all(dimensions[key]=='pass' for key in required)
+    input_policy=browser.get('comparison_runtime_inputs')
+    input_binding={k:input_policy.get(k) for k in ('policy','mode','seed','source_sha256','effective_initial_settle_ms','capture_schedule')} if input_policy else None
     return {'dimensions':dimensions,'required':required,'passed':passed,'source_blocked':source_bad,
+        'evaluation_input_policy':input_policy,'evaluation_input_binding':input_binding,
         'structure_ted':structure,'source_ast_ted':ast,'dom_ted':dom,'styles':styles,'ui_restoration':ui,
         'raw_dom_ted':dom_comparison['raw_metric'],'dom_differences':dom_comparison['differences'],
         'raw_dom_differences':dom_comparison['raw_differences'],'dom_comparison_policy':dom_comparison['policy'],
@@ -69,7 +73,7 @@ def assess(static,browser,actions,thresholds,ssm=None):
         'default_recovery_binding':browser.get('default_recovery_binding'),
         'initialization_recovery_binding':browser.get('initialization_recovery_binding'),
         'structure_differences':tree_differences(expected_tree,actual_tree),
-        'structure_projection':'ssm_v3_symmetric_class_tokens_ordered_conditional_siblings_v4',
+        'structure_projection':'ssm_v3_native_literal_text_attributes_v5',
         'projection_limitations':['mixed_text_child_order_checked_by_legacy_static_and_rendered_dom_not_ssm_ted','key_identity_not_proven_by_ted','script_binding_event_style_dimensions_checked_by_legacy_validator'],
         'ssim':image['ssim'],'different_pixel_ratio':image['different_pixel_ratio'],'interaction':interaction,
         'thresholds':thresholds,'coverage':'configured_props_and_representative_actions_only',
@@ -81,6 +85,96 @@ def assess(static,browser,actions,thresholds,ssm=None):
 
 
 def candidate_decision(previous,candidate):
+    # A repair must not gain a comparison advantage by changing the seed, wait
+    # or whether RNG alignment is supported. Old receipts remain old receipts.
+    a,b=previous.get('evaluation_input_binding'),candidate.get('evaluation_input_binding')
+    syntax_only_parent=(not a and previous.get('coverage')=='target_did_not_compile'
+        and previous.get('syntax',{}).get('status')=='fail'
+        and previous.get('dimensions',{}).get('source_baseline')=='not_run')
+    if (a or b) and not syntax_only_parent and (not a or not b or a!=b):
+        return {'accepted':False,'reason':'evaluation_input_policy_changed'}
+    # A later repair must not silently replace a complete source-owned getter
+    # with a different body just because the default screenshot stays equal.
+    def readonly_getters(value):
+        result=set()
+        for row in value.get('source_method_contracts',[]) or []:
+            if not isinstance(row,dict) or row.get('family')!='source_readonly_computed' or row.get('landed') is not True:
+                continue
+            source_sha=row.get('source_body_sha256')
+            if (row.get('contract')=='source_owned_missing_readonly_getter_v9' and isinstance(row.get('name'),str)
+                    and isinstance(source_sha,str) and len(source_sha)==64 and all(c in '0123456789abcdef' for c in source_sha)
+                    and row.get('existing_definitions_replaced') is False
+                    and row.get('private_helpers_are_lexical_not_instance_calls') is True
+                    and row.get('data_or_template_generated') is False):
+                result.add(('@parent',row['name'],source_sha))
+            elif (row.get('contract')=='source_owned_existing_readonly_getter_v16'
+                    and isinstance(row.get('name'),str) and isinstance(row.get('component_path'),str)
+                    and row['component_path'].startswith('@parent')
+                    and isinstance(source_sha,str) and len(source_sha)==64 and all(c in '0123456789abcdef' for c in source_sha)
+                    and row.get('existing_definitions_replaced') is True
+                    and row.get('public_methods_changed') is False
+                    and row.get('private_helpers_are_lexical_not_instance_calls') is True
+                    and row.get('data_or_template_generated') is False):
+                result.add((row['component_path'],row['name'],source_sha))
+        return result
+    lost=readonly_getters(previous)-readonly_getters(candidate)
+    # A map repair may reuse already dependency-lifted public helpers. This is a
+    # distinct contract, never a substitute for the original v16 public-helper
+    # proof, and retains an exact binding/body fingerprint across later repairs.
+    def map_getters(value):
+        result=set()
+        for row in value.get('source_method_contracts',[]) or []:
+            if not isinstance(row,dict) or row.get('family')!='source_readonly_computed' or row.get('landed') is not True:
+                continue
+            if (row.get('contract')!='source_owned_map_projection_getter_v81'
+                    or row.get('existing_definitions_replaced') is not True
+                    or row.get('public_methods_changed') is not False
+                    or row.get('private_helpers_are_lexical_not_instance_calls') is not True
+                    or row.get('data_or_template_generated') is not False):
+                continue
+            owner,name,source_hash,helper_hash=(row.get(k) for k in
+                ('component_path','name','source_body_sha256','target_helper_bindings_sha256'))
+            if (isinstance(owner,str) and owner.startswith('@parent') and isinstance(name,str)
+                    and all(isinstance(v,str) and len(v)==64 and all(c in '0123456789abcdef' for c in v)
+                            for v in (source_hash,helper_hash))):
+                result.add((owner,name,source_hash,helper_hash))
+        return result
+    lost_maps=map_getters(previous)-map_getters(candidate)
+    if lost_maps:
+        return {'accepted':False,'reason':'source_map_projection_proof_lost',
+                'lost_source_getters':[{'component_path':owner,'name':name,'source_body_sha256':source_hash,
+                                       'target_helper_bindings_sha256':helper_hash}
+                                      for owner,name,source_hash,helper_hash in sorted(lost_maps)]}
+    if lost:
+        return {'accepted':False,'reason':'source_readonly_computed_proof_lost',
+                'lost_source_getters':[{'component_path':owner,'name':name,'source_body_sha256':sha}
+                                       for owner,name,sha in sorted(lost)]}
+    def live_array_methods(value):
+        result=set()
+        for row in value.get('source_method_contracts',[]) or []:
+            if not isinstance(row,dict) or row.get('family')!='source_live_array_transaction':
+                continue
+            source_sha=row.get('source_method_sha256')
+            if (row.get('contract')=='source_owned_live_array_method_v11'
+                    and row.get('proof')=='exact_source_live_array_method_with_native_commits_v11'
+                    and all(row.get(flag) is True for flag in ('landed','reactive_commit_proven',
+                        'full_source_body_preserved','commit_before_following_source_effects',
+                        'fresh_top_level_records_proven','cross_state_record_aliases_absent',
+                        'shared_computed_record_views_absent','source_observers_absent','array_and_record_identity_preserved'))
+                    and row.get('arbitrary_external_observers_proven') is False
+                    and (row.get('mutation_kind'),row.get('notification_contract')) in (
+                        ('selected_record_leaf','san_public_Data_fire_SET_v1'),
+                        ('root_array_push','same_reference_root_force_set_v1'))
+                    and isinstance(row.get('name'),str) and isinstance(row.get('field'),str)
+                    and isinstance(source_sha,str) and len(source_sha)==64
+                    and all(c in '0123456789abcdef' for c in source_sha)):
+                result.add((row['name'],row['field'],source_sha))
+        return result
+    lost_arrays=live_array_methods(previous)-live_array_methods(candidate)
+    if lost_arrays:
+        return {'accepted':False,'reason':'source_live_array_proof_lost',
+            'lost_source_methods':[{'name':name,'field':field,'source_method_sha256':sha}
+                for name,field,sha in sorted(lost_arrays)]}
     # No trading a formerly passing required dimension for a higher aggregate score.
     regressions=[k for k,v in previous['dimensions'].items() if v=='pass' and candidate['dimensions'].get(k)!='pass']
     old_errors={item['code'] for item in previous.get('diagnostics',[])}

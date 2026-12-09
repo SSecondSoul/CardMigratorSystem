@@ -1,0 +1,30 @@
+test_conflicting_destination_source_listener_or_unknown_handler_is_not_moved (test_misplaced_events_v7.MisplacedEventTests.test_conflicting_destination_source_listener_or_unknown_handler_is_not_moved) ... ok
+test_duplicate_ancestor_events_move_only_to_exact_source_destinations (test_misplaced_events_v7.MisplacedEventTests.test_duplicate_ancestor_events_move_only_to_exact_source_destinations) ... FAIL
+test_real_browser_clicks_use_separate_handlers_without_bubbling_double_fire (test_misplaced_events_v7.MisplacedEventTests.test_real_browser_clicks_use_separate_handlers_without_bubbling_double_fire) ... FAIL
+
+======================================================================
+FAIL: test_duplicate_ancestor_events_move_only_to_exact_source_destinations (test_misplaced_events_v7.MisplacedEventTests.test_duplicate_ancestor_events_move_only_to_exact_source_destinations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_misplaced_events_v7.py", line 21, in test_duplicate_ancestor_events_move_only_to_exact_source_destinations
+    self.assertEqual(r['after']['status'],'pass',r)
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': '<template><main on-click="first" on-click="second"><nav><button>A</button><button>B</button></nav><b>{{value}}</b></main></template><script>const san=require(\'san\');module.exports=san.defineComponent({initData(){return {value:0}},first(){this.data.set(\'value\',1)},second(){this.data.set(\'value\',2)}})</script>', 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_sfc_syntax_error', 'message': 'Duplicate attribute.', 'location': {'offset': 33, 'line': 1, 'column': 34}, 'location_precision': 'exact', 'excerpt': '<template><main on-click="first" on-click="second"><nav><button>A</button><button>B</button></nav><b>{{value}}</b></main></template><script>const san=require(\'san\');module.e'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_sfc_syntax_error', 'message': 'Duplicate attribute.', 'location': {'offset': 33, 'line': 1, 'column': 34}, 'location_precision': 'exact', 'excerpt': '<template><main on-click="first" on-click="second"><nav><button>A</button><button>B</button></nav><b>{{value}}</b></main></template><script>const san=require(\'san\');module.e'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+======================================================================
+FAIL: test_real_browser_clicks_use_separate_handlers_without_bubbling_double_fire (test_misplaced_events_v7.MisplacedEventTests.test_real_browser_clicks_use_separate_handlers_without_bubbling_double_fire)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_misplaced_events_v7.py", line 36, in test_real_browser_clicks_use_separate_handlers_without_bubbling_double_fire
+    self.assertEqual(r['after']['status'],'pass')
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 14.203s
+
+FAILED (failures=2)

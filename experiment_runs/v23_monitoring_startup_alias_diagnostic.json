@@ -1,0 +1,71 @@
+{
+  "contract": "v23_source_existing_startup_alias_prefix_repair_proposal_v1",
+  "scope": "仅独立开发stage与tests；未修改核心、现有测试、Source或candidate；未使用DB/LLM/capture_generation_v7_tests。",
+  "inputs": {
+    "corpus": "experiment_runs/generation_repairs_v7_20261201/before/corpus.json",
+    "sample_id": "MonitoringDashboard",
+    "source": "experiment_runs/real_system_experiment70_v6_20261130/inputs/048_MonitoringDashboard/MonitoringDashboard.vue",
+    "source_sha256": "f669fc59619a30ce94cf8188b57124ae7e7084aa65d84604751391e73ab0ae4b",
+    "ssm": "experiment_runs/real_system_experiment70_v6_20261130/samples/048_MonitoringDashboard/artifacts/ssm.json",
+    "candidate": "experiment_runs/generation_repairs_v7_20261201/frontend_v21_remaining_three/MonitoringDashboard/candidate.san",
+    "candidate_sha256": "2cbe9066f0984a41356ef2f2c8e099d45c3d2054c96147442d95690dddc4927a"
+  },
+  "existing_rule_refusals": [
+    {
+      "location": "migration_system/browser/option-shapes.mjs:160",
+      "evidence": "literal 只接受BooleanLiteral及数字正负一元表达式，没有 ! 运算符；含 !0/!1 的纯factory被拒绝。",
+      "actual_frozen_candidate": "该候选 factory 用 true/false，因此这不是该冻结候选的首个拒绝点；独立fixture使用 !0/!1 验证stage覆盖该等价写法。"
+    },
+    {
+      "location": "migration_system/browser/option-shapes.mjs:169",
+      "evidence": "one(d,alias) 为真即直接返回 []；该候选已有 initDataImpl，故停止。"
+    },
+    {
+      "location": "migration_system/browser/option-shapes.mjs:231",
+      "evidence": "即便跳过已存在alias的拒绝，原 attached 对 business initData 调用计数为0而Source为1，且 mounted 的lower(body)与 attached 不相同。不能只放宽alias守卫。"
+    }
+  ],
+  "wrapper_proof": {
+    "source_method": "initData",
+    "target_existing_alias": "initDataImpl",
+    "whole_body_ast_exact": true,
+    "zero_argument_call_order": ["updateDateTime", "initChartData", "initRequestStats", "initAlerts", "initLogs", "initServices", "loadSettings"],
+    "discovery": "stage从Target唯一的与Source wrapper body完全相同、且不冲突的现存普通方法发现alias；不按组件名或alias文本硬编码。"
+  },
+  "helper_projection_evidence": [
+    {"name": "updateDateTime", "direct_state_projection_ast_exact": true, "detail": "两端都const now=new Date()，按相同locale依次写currentDate/currentTime；仅this.field赋值降级为data.set。"},
+    {"name": "initChartData", "direct_state_projection_ast_exact": false, "detail": "Source对原cpuHistory/memoryHistory逐次push；Target每次用[...data.get(field),item]并data.set。随机值表达式/循环边界未变，数组引用身份与更新通知方式改变。"},
+    {"name": "initRequestStats", "direct_state_projection_ast_exact": false, "detail": "Source先清空requestStats，再在12次循环中push；Target在const stats=[]局部缓冲，循环结束后仅一次data.set。中间可观察状态/通知时序需要独立证明。"},
+    {"name": "initAlerts", "direct_state_projection_ast_exact": true, "detail": "仅this.activeAlerts赋值降级为data.set，其余字面量/Date.now表达式与顺序完全一致。"},
+    {"name": "initLogs", "direct_state_projection_ast_exact": false, "detail": "Source将50条日志追加到原systemLogs后就地sort；Target从空const logs=[]构造并sort，最终替换systemLogs。首次源默认systemLogs=[]时最终值可相同；重复调用时Source保留旧项而Target丢弃旧项，不能证明完整方法语义等价。"},
+    {"name": "initServices", "direct_state_projection_ast_exact": true, "detail": "仅this.services赋值降级为data.set，其余AST完全一致。"},
+    {"name": "loadSettings", "direct_state_projection_ast_exact": true, "detail": "localStorage读取、JSON.parse、try/catch、对象展开与次序一致；仅this.settings读写降级为data.get/set。"}
+  ],
+  "prefix_repair_proof": {
+    "source_pattern": "Source mounted首句调用business initData；wrapper首helper含一个无参new Date的const捕获，以及至少两条对该捕获执行toLocaleDateString/toLocaleTimeString后写声明字段的语句。",
+    "existing_helper_required": "Target同名日期helper必须与Source的data.get/set投影整个body AST相同；不生成或修补helper。",
+    "bad_prefix_required": "Target attached开头必须逐条等于Source helper去掉const捕获、将每条locale调用的receiver替换为new Date()得到的坏内联形状。额外副作用、locale变化、次序变化均拒绝。",
+    "closure_required": "物理替换这段prefix为现存alias调用之后，整个attached body必须与Source mounted的降级body AST相同。剩余attached不匹配时拒绝。",
+    "actual_edit": {"start": 16150, "end": 16290, "replacement": "this.initDataImpl();", "rule": "source_owned_existing_startup_alias_v23"},
+    "untouched": "initData factory、alias body、所有helpers、attached后缀、模板、子组件和style均保持；并非编译覆盖整mounted。",
+    "idempotent": true
+  },
+  "artifacts": {
+    "stage": "experiment_runs/v23_monitoring_startup_alias_stage.mjs",
+    "tests": "experiment_runs/v23_monitoring_startup_alias.test.mjs",
+    "command": "node --test experiment_runs/v23_monitoring_startup_alias.test.mjs",
+    "latest_result": {"tests": 17, "pass": 17, "fail": 0}
+  },
+  "verification_scope": [
+    "真实冻结候选：唯一1个prefix edit、完整mounted闭合、保留其余Target AST、二次无edit。",
+    "分步Date构造反例：坏前缀产生date@1和clock@2；修复后单次捕获得date@1和clock@1，且后续startup state/calls与Source一致。",
+    "真实initLogs反例：种入1条既有日志并固定随机数/Date.now，Source执行后51条且保留既有日志，Target执行后50条且丢失既有日志。",
+    "负例覆盖alias缺失/重排/重复、helper变化、locale变化、额外副作用、后缀变化、非literal factory、namespace collision、Date shadow/prototype mutation、Source mounted首句不满足。"
+  ],
+  "remaining_proof_limits": [
+    "该stage证明Source拥有的startup调用闭环和日期初始化源语义恢复；不把整个组件或全部helper行为宣布等价。",
+    "initChartData与initRequestStats的数组身份/通知时序仍未证明；initLogs重复调用存在保留旧项的明确语义差异。stage不修改这些方法。",
+    "若生产要求startup修复前必须证明所有被调用helper整个方法等价，则真实候选仍应拒绝，最小未闭合集合正是initChartData/initRequestStats/initLogs；不能仅把这些方法按名称加入白名单。",
+    "仍未补parent settings watch，也未处理self/events、nested mutations或DOM order；未跑浏览器综合回放。"
+  ]
+}

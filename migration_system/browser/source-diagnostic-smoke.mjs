@@ -9,12 +9,15 @@ try{
   await page.setRequestInterception(true)
   page.on('request',request=>new URL(request.url()).origin===origin?request.continue():request.abort())
   await page.goto(config.url,{waitUntil:'networkidle0'})
-  await page.waitForSelector('.migration-main .text-button')
-  await page.click('.migration-main .text-button')
-  await page.waitForSelector('.source-diagnostics',{timeout:10000})
-  const text=await page.$eval('.source-diagnostics',el=>el.textContent)
-  const excerpt=await page.$eval('.source-diagnostics pre',el=>el.textContent)
+  await page.waitForSelector('.cm-task-row')
+  await page.click('.cm-task-row')
+  const panel='.cm-tab-body .cm-alert.danger'
+  await page.waitForSelector(panel,{timeout:10000})
+  const text=await page.$eval(panel,el=>el.textContent)
+  const observations=await page.$$eval(panel+' pre',nodes=>nodes.map(el=>({text:el.textContent,hasSpan:!!el.querySelector('span')})))
+  const excerpt=observations.find(row=>row.text.includes('<span>'))
+  const locations=observations.flatMap(row=>{try{return [JSON.parse(row.text)]}catch{return []}})
   console.log(JSON.stringify({status:'completed',page_errors:errors,
-    code_visible:text.includes(config.error_code),location_visible:/第\s*\d+\s*行，第\s*\d+\s*列/.test(text),
-    zero_model_visible:text.includes('尚未调用模型'),excerpt_as_text:excerpt.includes('<span>')&&!(await page.$('.source-diagnostics pre span'))}))
+    code_visible:text.includes(config.error_code),location_visible:locations.some(p=>Number.isInteger(p.line)&&p.line>0&&Number.isInteger(p.column)&&p.column>0),
+    zero_model_visible:text.includes('尚未调用模型'),excerpt_as_text:!!excerpt&&!excerpt.hasSpan}))
 }finally{await browser.close()}

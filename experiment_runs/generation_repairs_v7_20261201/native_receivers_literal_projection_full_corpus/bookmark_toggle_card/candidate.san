@@ -1,0 +1,15 @@
+<template><article data-v-cm8c11bcbef315 class="{{bookmarked?'bookmark-toggle-card saved':'bookmark-toggle-card'}}"><div data-v-cm8c11bcbef315><span data-v-cm8c11bcbef315>研究资料</span><h2 data-v-cm8c11bcbef315>{{title}}</h2><p data-v-cm8c11bcbef315>{{bookmarked ? '已加入稍后阅读' : '尚未收藏'}}</p></div><button data-v-cm8c11bcbef315 on-click="toggle">{{bookmarked ? '★ 取消收藏' : '☆ 收藏'}}</button></article></template><script>const san=require("san");const DataTypes=san.DataTypes;module.exports=san.defineComponent({compiled(){this.emitEvent=this.emitEvent.bind(this);this.toggle=this.toggle.bind(this);},name:"BookmarkToggleCard",dataTypes:{title:DataTypes.string,initialBookmarked:DataTypes.bool},initData(){return {
+title: "Vue 到 San 的迁移笔记",
+initialBookmarked: false,
+bookmarked:false}},inited(){this.setValue("bookmarked",this.data.get("initialBookmarked"))},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},toggle(){const next=!this.data.get("bookmarked");this.data.set("bookmarked",next);this.emitEvent("change",next);}});</script><style>
+.bookmark-toggle-card[data-v-cm8c11bcbef315]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}
+.bookmark-toggle-card[data-v-cm8c11bcbef315] *{box-sizing:border-box}
+.bookmark-toggle-card h2[data-v-cm8c11bcbef315],.bookmark-toggle-card h3[data-v-cm8c11bcbef315],.bookmark-toggle-card p[data-v-cm8c11bcbef315]{margin-top:0}
+.bookmark-toggle-card button[data-v-cm8c11bcbef315]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}
+.bookmark-toggle-card button.primary[data-v-cm8c11bcbef315]{border-color:#be185d;background:#be185d;color:#fff}
+.bookmark-toggle-card button[data-v-cm8c11bcbef315]:disabled{opacity:.45;cursor:not-allowed}
+.bookmark-toggle-card input[data-v-cm8c11bcbef315],.bookmark-toggle-card select[data-v-cm8c11bcbef315],.bookmark-toggle-card textarea[data-v-cm8c11bcbef315]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}
+.bookmark-toggle-card .muted[data-v-cm8c11bcbef315]{color:#71808e;font-size:12px}
+.bookmark-toggle-card .toolbar[data-v-cm8c11bcbef315],.bookmark-toggle-card .actions[data-v-cm8c11bcbef315]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bookmark-toggle-card[data-v-cm8c11bcbef315]{display:flex;justify-content:space-between;align-items:center}.bookmark-toggle-card.saved[data-v-cm8c11bcbef315]{border-color:#be185d;background:#fdf2f8}
+</style>

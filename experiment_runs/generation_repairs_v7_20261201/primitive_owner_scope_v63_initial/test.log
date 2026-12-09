@@ -1,0 +1,30 @@
+test_actual_source_has_five_registered_owners_and_one_boolean_condition (test_primitive_owner_scope_v63.PrimitiveOwnerScopeTests.test_actual_source_has_five_registered_owners_and_one_boolean_condition) ... FAIL
+test_extra_target_render_helper_cannot_hide_instance_reads (test_primitive_owner_scope_v63.PrimitiveOwnerScopeTests.test_extra_target_render_helper_cannot_hide_instance_reads) ... ok
+test_extra_target_state_read_is_not_hidden_by_a_source_only_union (test_primitive_owner_scope_v63.PrimitiveOwnerScopeTests.test_extra_target_state_read_is_not_hidden_by_a_source_only_union) ... ok
+test_render_phase_side_effects_are_not_silently_admitted (test_primitive_owner_scope_v63.PrimitiveOwnerScopeTests.test_render_phase_side_effects_are_not_silently_admitted) ... ok
+test_source_and_target_closed_render_reads_and_total_boolean_conditions (test_primitive_owner_scope_v63.PrimitiveOwnerScopeTests.test_source_and_target_closed_render_reads_and_total_boolean_conditions) ... ok
+test_source_total_condition_is_not_inferred_for_nullable_members (test_primitive_owner_scope_v63.PrimitiveOwnerScopeTests.test_source_total_condition_is_not_inferred_for_nullable_members) ... FAIL
+
+======================================================================
+FAIL: test_actual_source_has_five_registered_owners_and_one_boolean_condition (test_primitive_owner_scope_v63.PrimitiveOwnerScopeTests.test_actual_source_has_five_registered_owners_and_one_boolean_condition)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_primitive_owner_scope_v63.py", line 59, in test_actual_source_has_five_registered_owners_and_one_boolean_condition
+    self.assertTrue(result['eligible'],result.get('reason'))
+AssertionError: False is not true : condition_totality_unproven
+
+======================================================================
+FAIL: test_source_total_condition_is_not_inferred_for_nullable_members (test_primitive_owner_scope_v63.PrimitiveOwnerScopeTests.test_source_total_condition_is_not_inferred_for_nullable_members)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_primitive_owner_scope_v63.py", line 44, in test_source_total_condition_is_not_inferred_for_nullable_members
+    self.assertEqual(result['reason'],'condition_totality_unproven')
+AssertionError: 'conditional_render_dependency_not_proven' != 'condition_totality_unproven'
+- conditional_render_dependency_not_proven
++ condition_totality_unproven
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.189s
+
+FAILED (failures=2)

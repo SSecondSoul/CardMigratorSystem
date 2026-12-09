@@ -1,0 +1,3 @@
+<template><main><button class="add" @click="add">add</button><p>{{rows.length}}|{{returned}}</p><row-view :items="rows"/></main></template><script>
+const Row={props:{items:Array},template:`<section><b>{{items.length}}</b><i v-for="item in items" :key="item.id">{{item.title}}</i></section>`};
+module.exports={components:{'row-view':Row},data(){return {rows:[{id:1,title:'a'}],returned:0}},methods:{add(){this.returned=this.rows.push({id:this.rows.length+1,title:'b'})}}}</script>

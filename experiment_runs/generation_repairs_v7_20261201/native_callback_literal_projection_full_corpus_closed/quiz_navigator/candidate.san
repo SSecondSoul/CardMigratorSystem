@@ -1,0 +1,30 @@
+<template><section data-v-cm222548055b3e class="quiz-navigator"><header data-v-cm222548055b3e><div data-v-cm222548055b3e><span data-v-cm222548055b3e class="eyebrow">知识测验</span><h2 data-v-cm222548055b3e>{{title}}</h2></div><span data-v-cm222548055b3e>{{answeredCount}}/{{questions.length}}</span></header><div data-v-cm222548055b3e class="quiz-progress"><span data-v-cm222548055b3e style="{{'width: ' + progress + '%'}}"></span></div><div data-v-cm222548055b3e class="question-panel" s-if="!finished"><small data-v-cm222548055b3e>第 {{currentIndex + 1}} 题</small><h3 data-v-cm222548055b3e>{{currentQuestion.prompt}}</h3><div data-v-cm222548055b3e class="option-list"><button data-v-cm222548055b3e type="button" s-for="option in currentQuestion.options trackby option" on-click="choose(option)" class="{{answers[currentQuestion.id] === option ? 'selected' : ''}}" className="{{answers[currentQuestion.id] === option ? 'selected' : ''}}">{{option}}</button></div><footer data-v-cm222548055b3e><button data-v-cm222548055b3e type="button" disabled="{{currentIndex === 0}}" on-click="previous">上一题</button><button data-v-cm222548055b3e type="button" s-if="currentIndex < questions.length - 1" on-click="next">下一题</button><button data-v-cm222548055b3e type="button" s-else on-click="finish">提交答案</button></footer></div><div data-v-cm222548055b3e class="result-panel" s-else><strong data-v-cm222548055b3e>{{score}} / {{questions.length}}</strong><p data-v-cm222548055b3e>测验已完成，可重新作答。</p><button data-v-cm222548055b3e type="button" on-click="restart">重新开始</button></div></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({name: 'QuizNavigator',dataTypes: {title: DataTypes.string,questions: DataTypes.array},initData() {return {title: '迁移基础检查',questions: [{id: 1,prompt: 'Vue 的事件简写是什么？',options: ['@', '#', '&'],answer: '@'},{id: 2,prompt: 'San 使用哪种方式读取数据？',options: ['this.data.get', 'this.state', 'this.value'],answer: 'this.data.get'},{id: 3,prompt: '组件输入类型声明对应什么？',options: ['dataTypes', 'filters', 'mixins'],answer: 'dataTypes'}],currentIndex: 0,answers: {},finished: false};},computed: {currentQuestion() {const questions = this.data.get('questions');const currentIndex = this.data.get('currentIndex');return questions && currentIndex !== undefined ? questions[currentIndex] : null;},answeredCount() {const answers = this.data.get('answers');return Object.keys(answers).length;},score() {const questions = this.data.get('questions');const answers = this.data.get('answers');if (!questions || !Array.isArray(questions)) return 0;return questions.filter(question => answers[question.id] === question.answer).length;},progress() {const answeredCount = this.data.get('answeredCount');const questions = this.data.get('questions');if (!questions || questions.length === 0) return 0;return Math.round((answeredCount / questions.length) * 100);}},choose(option) {const currentQuestion = this.data.get('currentQuestion');if (currentQuestion) {const answers = this.data.get('answers');this.data.set('answers', {...answers, [currentQuestion.id]: option});}},previous() {const currentIndex = this.data.get('currentIndex');this.data.set('currentIndex', Math.max(0, currentIndex - 1));},next() {const currentIndex = this.data.get('currentIndex');const questions = this.data.get('questions');if (!questions || questions.length === 0) return;this.data.set('currentIndex', Math.min(questions.length - 1, currentIndex + 1));},finish() {this.data.set('finished', true);},restart() {this.data.set('currentIndex', 0);this.data.set('answers', {});this.data.set('finished', false);}});</script><style>
+.quiz-navigator[data-v-cm222548055b3e] { width: 520px; padding: 22px; border: 1px solid #d1d5db; border-radius: 7px; background: #fdfdfd; color: #1f2937; font-family: Arial, sans-serif;
+}
+.quiz-navigator header[data-v-cm222548055b3e] { display: flex; justify-content: space-between; align-items: flex-start;
+}
+.quiz-navigator h2[data-v-cm222548055b3e] { margin: 3px 0 0; font-size: 21px;
+}
+.eyebrow[data-v-cm222548055b3e], .question-panel small[data-v-cm222548055b3e] { color: #6b7280; font-size: 12px;
+}
+.quiz-progress[data-v-cm222548055b3e] { height: 6px; margin: 16px 0 20px; background: #e5e7eb;
+}
+.quiz-progress span[data-v-cm222548055b3e] { display: block; height: 100%; background: #7c3aed; transition: width 0.2s ease;
+}
+.question-panel h3[data-v-cm222548055b3e] { min-height: 48px;
+}
+.option-list[data-v-cm222548055b3e] { display: grid; gap: 8px;
+}
+.option-list button[data-v-cm222548055b3e] { padding: 10px; border: 1px solid #c4b5fd; border-radius: 4px; background: #ffffff; cursor: pointer; text-align: left;
+}
+.option-list button.selected[data-v-cm222548055b3e] { border-color: #7c3aed; background: #ede9fe;
+}
+.question-panel footer[data-v-cm222548055b3e] { display: flex; justify-content: space-between; margin-top: 18px;
+}
+.question-panel footer button[data-v-cm222548055b3e], .result-panel button[data-v-cm222548055b3e] { padding: 8px 12px; border: 1px solid #6d28d9; background: #6d28d9; color: #ffffff; cursor: pointer;
+}
+.result-panel[data-v-cm222548055b3e] { padding: 30px; text-align: center; background: #f5f3ff;
+}
+.result-panel strong[data-v-cm222548055b3e] { font-size: 30px; color: #5b21b6;
+}
+</style>

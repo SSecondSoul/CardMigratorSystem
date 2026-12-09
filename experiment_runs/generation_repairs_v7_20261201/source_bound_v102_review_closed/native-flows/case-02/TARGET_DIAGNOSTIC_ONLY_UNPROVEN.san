@@ -1,0 +1,509 @@
+<template><main><button class="change" on-click="change">change</button><button class="flip" on-click="flip">flip</button><b>{{__sourceDependency_count('done',rows)}}</b><ul s-if="flag"><li s-for="row in selected trackby row.id">{{label(row.title)}}</li></ul><p s-else>{{rows.length}}</p></main></template><script>const __makeIdentityDeps=(function createIdentityDependencies(){
+  const reactive=new WeakSet(),deepOwned=new WeakSet(),committed=new Map(),labels=new WeakMap(),observedTargets=new WeakSet()
+  let nextLabel=0,revision=0
+  const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key)
+  const ordinary=value=>value!==null&&typeof value==='object'&&(Array.isArray(value)?Object.getPrototypeOf(value)===Array.prototype:
+    Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)
+  const blocked=new Set(['__proto__','prototype','constructor'])
+  const keyOf=key=>{
+    if(typeof key==='symbol'||typeof key==='object'&&key!==null||typeof key==='function')throw Error('identity_primitive_key_required')
+    const value=String(key);if(blocked.has(value))throw Error('identity_reflective_key_unproven');return value
+  }
+  const index=key=>/^(?:0|[1-9]\d*)$/.test(key)&&Number(key)<4294967295
+  function markOwned(value,seen=new Set()){
+    if(value===null||typeof value!=='object')return
+    if(value instanceof Date&&Object.getPrototypeOf(value)===Date.prototype)return
+    if(!ordinary(value))throw Error('identity_ordinary_owned_graph_required')
+    if(seen.has(value))return;seen.add(value)
+    if(seen.size>5000)throw Error('identity_graph_capacity')
+    for(const key of Reflect.ownKeys(value)){
+      if(typeof key==='symbol'||blocked.has(key))throw Error('identity_owned_key_scope_unproven')
+      const descriptor=Object.getOwnPropertyDescriptor(value,key)
+      if(!('value'in descriptor))throw Error('identity_accessor_scope_unproven')
+      if(key!=='length'||!Array.isArray(value))markOwned(descriptor.value,seen)
+    }
+    // A failed graph traversal must not publish partial reactive ownership.
+    if(arguments.length<2)for(const record of seen){reactive.add(record);deepOwned.add(record)}
+  }
+  function markContainer(value){
+    if(!ordinary(value))throw Error('identity_shallow_container_required')
+    reactive.add(value)
+  }
+  function begin(resolveRoot){
+    const dependencies=[]
+    const record=(target,key,kind='value')=>{
+      if(!target||typeof target!=='object')throw Error('identity_dependency_target_required')
+      key=key===null?null:keyOf(key)
+      if(!dependencies.some(row=>row.target===target&&row.key===key&&row.kind===kind))dependencies.push({target,key,kind})
+    }
+    const root=name=>{const resolved=resolveRoot(name);record(resolved.target,resolved.key);
+      return resolved.read?resolved.read():resolved.value}
+    function get(value,key){
+      key=keyOf(key)
+      if(ordinary(value)){
+        const descriptor=Object.getOwnPropertyDescriptor(value,key)
+        if(descriptor&&!('value'in descriptor))throw Error('identity_accessor_scope_unproven')
+        if(!descriptor&&key in value)throw Error('identity_inherited_member_scope_unproven')
+        if(reactive.has(value))record(value,Array.isArray(value)&&key==='length'?null:key,
+          Array.isArray(value)&&key==='length'?'length':'value')
+        return descriptor?.value
+      }
+      if(value===null||value===undefined||typeof value==='object'||typeof value==='function')throw Error('identity_read_receiver_scope_unproven')
+      return value[key]
+    }
+    function iterate(value){
+      if(!Array.isArray(value)||!ordinary(value))throw Error('identity_array_iteration_required')
+      if(reactive.has(value))record(value,null,'iterate')
+      return Array.prototype.values.call(value)
+    }
+    const iteratingQueries=new Set(['filter','map','find','findIndex','some','every','reduce','reduceRight',
+      'includes','indexOf','lastIndexOf','join'])
+    const stringQueries=new Set(['includes','indexOf','lastIndexOf','toLowerCase','toUpperCase','trim','trimStart','trimEnd','localeCompare','replace','split','padStart','toString'])
+    const dateQueries=new Set(['getTime','getDate','getFullYear','getMonth','getDay','toISOString','toLocaleDateString','toLocaleTimeString','setHours'])
+    const mathQueries=new Set(['abs','min','max','round','floor','ceil','pow','sqrt'])
+    const primitive=value=>value===null||!['object','function','symbol'].includes(typeof value)
+    function invoke(value,key,args){
+      key=keyOf(key)
+      if(Array.isArray(value)&&ordinary(value)&&iteratingQueries.has(key)){
+        if(own(value,key))throw Error('identity_shadowed_array_query')
+        if(reactive.has(value))record(value,null,'iterate')
+        return Reflect.apply(Array.prototype[key],value,args)
+      }
+      if(value===Math&&mathQueries.has(key)&&args.every(primitive))return Math[key](...args)
+      if(value===Date&&key==='now'&&!args.length)return Date.now()
+      if(value instanceof Date&&Object.getPrototypeOf(value)===Date.prototype&&dateQueries.has(key)
+        &&!own(value,key)&&args.every(primitive))return Reflect.apply(Date.prototype[key],value,args)
+      if(typeof value==='string'&&stringQueries.has(key)&&args.every(primitive))return Reflect.apply(String.prototype[key],value,args)
+      if(typeof value==='number'&&['toString','toFixed'].includes(key)&&args.every(primitive))return Reflect.apply(Number.prototype[key],value,args)
+      throw Error('identity_query_receiver_unproven')
+    }
+    function traverse(value,seen=new Set()){
+      if(!ordinary(value)||seen.has(value))return
+      seen.add(value)
+      if(Array.isArray(value)){
+        const length=get(value,'length')
+        if(length>10000)throw Error('identity_traverse_capacity')
+        for(let i=0;i<length;i++)traverse(get(value,i),seen)
+      }else{
+        if(reactive.has(value))record(value,null,'keys')
+        for(const key of Object.keys(value))traverse(get(value,key),seen)
+      }
+    }
+    return {context:{root,get,invoke,iterate,traverse},dependencies,production_admission:false}
+  }
+  function commit(owner,frame){
+    committed.set(owner,[...frame.dependencies]);for(const row of frame.dependencies)observedTargets.add(row.target)
+  }
+  function remove(owner){committed.delete(owner)}
+  function affected(change){
+    if(!change.target||typeof change.target!=='object')throw Error('identity_source_mutation_target_required')
+    // A shallow prop can contain an ordinary but non-reactive external record.
+    // Mutating it has no Source dep/global-epoch notification.
+    if(!reactive.has(change.target))return []
+    if(deepOwned.has(change.target)){
+      if(change.type==='set')markOwned(change.value)
+      if(change.type==='splice')for(const value of change.insertions)markOwned(value)
+    }
+    let facts=null
+    function spliceFacts(){
+      if(facts)return facts
+      const after=change.target
+      if(!Array.isArray(after)||!ordinary(after)||after.length>10000||!Array.isArray(change.deleted)
+        ||!Number.isInteger(change.index)||!Array.isArray(change.insertions))throw Error('identity_original_splice_required')
+      const before=after.slice();before.splice(change.index,change.insertions.length,...change.deleted)
+      for(let i=0;i<change.deleted.length;i++)if(!own(change.deleted,i))delete before[change.index+i]
+      const changed=new Set()
+      for(let i=0;i<Math.max(before.length,after.length);i++)
+        if(own(after,i)?i>=before.length||!Object.is(before[i],after[i]):own(before,i))changed.add(String(i))
+      facts={changed,length:before.length!==after.length};return facts
+    }
+    const matches=row=>{
+      if(row.target!==change.target)return false
+      if(change.type==='splice'){
+        const facts=spliceFacts()
+        return row.kind==='iterate'?facts.changed.size>0||facts.length:row.kind==='length'?facts.length:
+          row.kind==='value'&&facts.changed.has(row.key)
+      }
+      const key=keyOf(change.key),array=Array.isArray(change.target),numeric=array&&index(key),
+        hadKey=numeric&&Number.isInteger(change.oldLength)?Number(key)<change.oldLength:change.hadKey,
+        changed=change.type==='delete'?change.hadKey:!hadKey||!Object.is(change.oldValue,change.value)
+      if(!changed)return false
+      if(array&&key==='length')return row.kind==='length'||row.kind==='iterate'||
+        row.kind==='value'&&index(row.key)&&Number(row.key)>=change.value
+      if(row.kind==='keys')return change.type==='delete'||!hadKey
+      if(row.kind==='iterate')return numeric
+      if(row.kind==='length')return numeric&&!hadKey&&change.type!=='delete'
+      return row.key===key
+    }
+    const owners=[...committed].filter(([,rows])=>rows.some(matches)).map(([owner])=>owner),
+      key=change.type==='splice'?null:keyOf(change.key),
+      hadKey=Array.isArray(change.target)&&index(key)&&Number.isInteger(change.oldLength)?Number(key)<change.oldLength:change.hadKey,
+      changed=change.type==='splice'?spliceFacts().changed.size>0||spliceFacts().length:
+        change.type==='delete'?change.hadKey:!hadKey||!Object.is(change.oldValue,change.value)
+    // Native Vue advances its global epoch for an actual observed dep trigger,
+    // or an object without a dep-map. An existing map with no matching key does
+    // not advance it. This matters after a nested getter throws during refresh.
+    if(changed&&(owners.length||!observedTargets.has(change.target)))revision++
+    return owners
+  }
+  function describe(frame){return frame.dependencies.map(row=>{
+    if(!labels.has(row.target))labels.set(row.target,'object-'+nextLabel++)
+    return {target:labels.get(row.target),key:row.key,kind:row.kind}
+  })}
+  function subscribers(target,key){return [...committed].filter(([,rows])=>rows.some(row=>row.target===target&&row.key===key)).map(([owner])=>owner)}
+  return {markOwned,markContainer,begin,commit,remove,affected,describe,subscribers,revision:()=>revision,production_admission:false,
+    source_owner_scope_or_scheduler_proven:false}
+}),__makeIdentityCache=(function createIdentityReadonlyCache(resolveState,definitions,dependencies){
+  const tokens={},entries=new Map(Object.entries(definitions).map(([name,run])=>[name,
+    {name,run,dirty:true,possible:false,value:undefined,version:0,checkedRevision:-1,children:new Map(),active:false}]))
+  const binding=name=>({target:tokens,key:name,read:()=>get(name)})
+  function get(name){
+    const entry=entries.get(name)
+    if(!entry)throw Error('identity_cache_getter_required')
+    if(entry.active)throw Error('identity_cache_recursive_graph_unproven')
+    const revision=dependencies.revision()
+    if(entry.checkedRevision===revision)return entry.value
+    entry.checkedRevision=revision
+    entry.active=true
+    try{
+      if(!entry.dirty&&entry.possible){
+        for(const [child,version]of entry.children){
+          get(child)
+          if(entries.get(child).version!==version){entry.dirty=true;break}
+        }
+        entry.possible=false
+      }
+      if(!entry.dirty)return entry.value
+      const children=new Map(),frame=dependencies.begin(key=>{
+        if(!entries.has(key))return resolveState(key)
+        return {target:tokens,key,read(){
+          try{return get(key)}finally{children.set(key,entries.get(key).version)}
+        }}
+      })
+      entry.dirty=false;entry.possible=false
+      let value,failure
+      try{value=entry.run(frame.context)}catch(error){failure=error}
+      if(failure&&String(failure.message).startsWith('identity_')){
+        entry.dirty=true;entry.checkedRevision=-1;throw failure
+      }
+      dependencies.commit(entry,frame);entry.children=children
+      if(failure){entry.version++;throw failure}
+      if(entry.version===0||!Object.is(value,entry.value))entry.version++
+      entry.value=value
+      return value
+    }finally{entry.active=false}
+  }
+  function invalidate(affected){
+    const changed=new Set()
+    for(const entry of entries.values())if(affected.includes(entry)){entry.dirty=true;changed.add(entry.name)}
+    let again=true
+    while(again){again=false
+      for(const entry of entries.values())if(!changed.has(entry.name)&&[...entry.children.keys()].some(name=>changed.has(name))){
+        entry.possible=true;changed.add(entry.name);again=true
+      }
+    }
+    return {possible:[...changed],direct_owners:affected.filter(owner=>!entries.has(owner.name)||entries.get(owner.name)!==owner)}
+  }
+  function notify(change){return invalidate(dependencies.affected(change))}
+  return {get,notify,invalidate,binding,has:name=>entries.has(name),inspect(name){
+    const entry=entries.get(name);return entry&&{dirty:entry.dirty,possible:entry.possible,version:entry.version,
+      children:[...entry.children].map(([name,version])=>({name,version}))}
+  },dispose(){for(const entry of entries.values())dependencies.remove(entry);entries.clear()},
+  production_admission:false,source_scheduler_or_view_equivalence_proven:false}
+}),__makeOwnerJobs=(function createSourceOwnerJobs(){
+  const queue=[],owners=new Set();let sequence=0,id=0,cursor=0,waiting=false,flushing=false,alive=true
+  const rank=job=>job.kind==='pre'?0:1,
+    before=(a,b)=>a.owner.id-b.owner.id||rank(a)-rank(b)||a.sequence-b.sequence
+  function enqueue(job){
+    if(!alive||!job.owner.alive||job.pending)return
+    job.pending=true;job.sequence=sequence++
+    let at=queue.length,floor=flushing?cursor+1:0
+    while(at>floor&&before(job,queue[at-1])<0)at--
+    queue.splice(at,0,job)
+    if(!waiting){waiting=true;Promise.resolve().then(flush)}
+  }
+  function flush(){
+    if(!alive)return
+    flushing=true
+    try{
+      const counts=new Map()
+      for(cursor=0;cursor<queue.length;cursor++){
+        const job=queue[cursor];job.pending=false
+        if(!job.owner.alive)continue
+        const count=(counts.get(job)??0)+1;counts.set(job,count)
+        if(count>100)throw Error('identity_owner_recursive_jobs_unproven')
+        job.run()
+      }
+    }finally{
+      for(const job of queue)job.pending=false
+      queue.length=0;cursor=0;waiting=false;flushing=false
+    }
+  }
+  function register(render){
+    const owner={id:id++,alive:true,jobs:new Map()};owners.add(owner)
+    const view={owner,kind:'render',pending:false,run:render}
+    return {render:()=>enqueue(view),pre(key,run){let job=owner.jobs.get(key)
+      if(!job){job={owner,kind:'pre',pending:false,run};owner.jobs.set(key,job)}else job.run=run
+      enqueue(job)
+    },dispose(){owner.alive=false;owners.delete(owner)}}
+  }
+  return {register,flush,dispose(){alive=false;for(const owner of owners)owner.alive=false;owners.clear();queue.length=0},production_admission:false}
+}),__makeOwners=(function createIdentityOwnerRuntime(san,makeDependencies,makeCache,makeJobs){
+  const dependencies=makeDependencies(),jobs=makeJobs(),prepared=new WeakMap(),controllers=new Set(),scopes=new Map(),
+    own=(value,key)=>Object.prototype.hasOwnProperty.call(value,key),forbidden=new Set(['__proto__','constructor','prototype'])
+  const ordinary=value=>value!==null&&typeof value==='object'&&(Array.isArray(value)?Object.getPrototypeOf(value)===Array.prototype:
+    Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)
+  const keyOf=value=>{
+    if(!['string','number'].includes(typeof value)||forbidden.has(String(value)))throw Error('identity_owner_key_scope_unproven')
+    return String(value)
+  }
+  function emit(change){
+    const direct=dependencies.affected(change),affected=new Set(direct)
+    for(const controller of controllers){
+      const result=controller.cache.invalidate(direct)
+      for(const field of result.possible){const token=controller.cache.binding(field)
+        for(const owner of dependencies.subscribers(token.target,token.key))affected.add(owner)
+      }
+    }
+    for(const scope of affected){const item=scopes.get(scope);if(!item)continue
+      if(item.kind==='view'){if(direct.includes(scope))item.controller.direct=true;item.controller.owner.render()}
+      else item.controller.owner.pre(scope,()=>runWatcher(item))
+    }
+  }
+  function write(record,key,value,rootBucket=null){
+    key=keyOf(key)
+    if(!ordinary(record))throw Error('identity_owner_ordinary_record_required')
+    const descriptor=Object.getOwnPropertyDescriptor(record,key),hadKey=own(record,key),oldValue=descriptor?.value,
+      oldLength=Array.isArray(record)?record.length:undefined
+    if(descriptor&&(!('value'in descriptor)||!descriptor.writable)||!descriptor&&!Object.isExtensible(record))
+      throw Error('identity_owner_mutable_own_property_required')
+    record[key]=value
+    emit({type:'set',target:rootBucket??record,key,hadKey,oldValue,value,oldLength})
+    return value
+  }
+  function splice(array,args){
+    if(!Array.isArray(array)||!ordinary(array)||args.slice(0,2).some(value=>value!==null&&!['number','string','boolean','undefined'].includes(typeof value)))
+      throw Error('identity_owner_native_array_and_primitive_indexes_required')
+    const length=array.length,number=args.length?Number(args[0]):0,integer=Number.isNaN(number)?0:Math.trunc(number),
+      index=integer<0?Math.max(length+integer,0):Math.min(integer,length),deleted=Array.prototype.splice.apply(array,args)
+    if(deleted.length||args.length>2)emit({type:'splice',target:array,index,deleted,insertions:args.slice(2)})
+    return deleted
+  }
+  function prepare(component,spec){
+    if(prepared.has(component)||component.data)throw Error('identity_owner_prepare_before_native_data_required')
+    const holder={component,spec,cache:null,controller:null,renderers:[]}
+    component.computed={...component.computed}
+    for(const name of Object.keys(spec.computed??{}))component.computed[name]=()=>holder.cache?holder.cache.get(name):undefined
+    prepared.set(component,holder)
+    for(const [name,definition]of Object.entries(spec.renderer_methods??{})){
+      const original=component[name],wasOwn=Object.prototype.hasOwnProperty.call(component,name)
+      if(typeof original!=='function')throw Error('source_profile_native_method_receiver_required')
+      holder.renderers.push({name,original,wasOwn})
+      component[name]=function(...args){const frame=holder.controller?.frame
+        return frame?definition.run(frame.context,...args.slice(0,definition.arity)):original.apply(this,args)}
+    }
+  }
+  function observe(controller){
+    const versions=new Map(),frame=dependencies.begin(key=>{
+      if(!controller.cache.has(key))return controller.resolve(key)
+      const token=controller.cache.binding(key)
+      return {...token,read(){const value=token.read();versions.set(key,controller.cache.inspect(key).version);return value}}
+    })
+    controller.spec.observe(frame.context)
+    controller.frame=frame;controller.versions=versions
+  }
+  function commitView(controller){
+    if(controller.frame){dependencies.commit(controller.view,controller.frame);controller.frame=null}
+  }
+  function watchFrame(item){
+    const frame=dependencies.begin(item.controller.resolve),value=frame.context.root(item.spec.field)
+    if(item.spec.deep)frame.context.traverse(value)
+    dependencies.commit(item.scope,frame)
+    return value
+  }
+  function runWatcher(item){
+    if(item.controller.component.lifeCycle.disposed)return
+    const value=watchFrame(item)
+    if(item.spec.deep||!Object.is(item.previous,value)){
+      const previous=item.previous
+      // Pinned native Vue updates oldValue before invoking the callback, even
+      // when that callback throws. Keep that policy, not a successful-run-only
+      // approximation (the watch effect's subscriptions were refreshed above).
+      item.previous=value
+      item.spec.run.call(item.controller.component,value,previous)
+    }
+  }
+  function install(component){
+    const holder=prepared.get(component)
+    if(!holder||holder.cache||typeof component._update!=='function'||typeof component._dataChanger!=='function')
+      throw Error('identity_owner_native_san_instance_required')
+    const {spec}=holder,data=component.data,bucket={},fields=new Set(spec.fields),view={},
+      native={get:data.get,set:data.set,splice:data.splice,push:data.push,unshift:data.unshift,pop:data.pop,shift:data.shift},nativePhase=component._toPhase,
+      controller={component,spec,view,versions:new Map(),frame:null,direct:false,bucket,cache:null,owner:null,
+        resolve:key=>({target:bucket,key,value:data.raw[key]})}
+    dependencies.markContainer(bucket)
+    for(const field of spec.owned_fields)dependencies.markOwned(data.raw[field])
+    controller.cache=makeCache(controller.resolve,spec.computed??{},dependencies);holder.cache=controller.cache;holder.controller=controller
+    data.unlisten(component._dataChanger)
+    if(!component.lifeCycle.attached)component._dataChanges=null
+    component._toPhase=function(phase){if(phase==='attached'||phase==='updated')commitView(controller);return nativePhase.call(this,phase)}
+    const nativeUpdate=component._update
+    controller.owner=jobs.register(()=>{
+      if(component.lifeCycle.disposed)return
+      let changed=controller.direct
+      if(!changed)for(const [key,version]of controller.versions){controller.cache.get(key)
+        if(controller.cache.inspect(key).version!==version){changed=true;break}}
+      if(!changed)return
+      observe(controller);controller.direct=false
+      component._dataChanges=Object.keys(data.raw).map(field=>({type:1,expr:{type:4,paths:[{type:1,value:field}]},value:data.raw[field],option:{}}))
+      try{nativeUpdate.call(component)}finally{commitView(controller)}
+    })
+    function parts(expr){const ast=san.parseExpr(expr)
+      if(ast.type!==4||!ast.paths?.length)throw Error('identity_owner_accessor_required')
+      return ast.paths.map(part=>keyOf(part.value!==undefined?part.value:san.evalExpr(part,data,component)))
+    }
+    data.get=function(expr,callee){
+      // Only prime the literal root. Native Data.get owns dynamic index
+      // evaluation in its supplied callee scope (e.g. a ForNode's row alias).
+      if(expr){const ast=typeof expr==='object'?expr:san.parseExpr(expr),root=ast?.paths?.[0]?.value
+        if(controller.cache.has(root))data.raw[root]=controller.cache.get(root)}
+      return native.get.call(this,expr,callee)
+    }
+    data.set=function(expr,value,option){
+      const keys=parts(expr),root=keys[0]
+      if(!fields.has(root))return native.set.call(this,expr,value,option)
+      if(controller.cache.has(root))throw Error('identity_owner_readonly_computed_write_unproven')
+      if(option?.silent||option?.silence||option?.quiet)throw Error('identity_owner_silent_business_write_unproven')
+      if(keys.length===1){
+        if(spec.owned_fields.includes(root))dependencies.markOwned(value)
+        return write(data.raw,root,value,bucket)
+      }
+      if(!spec.nested_fields?.includes(root))throw Error('identity_owner_nested_write_not_source_proven')
+      let record=data.raw[root]
+      for(const key of keys.slice(1,-1)){
+        if(!ordinary(record)||!own(record,key))throw Error('identity_owner_nested_receiver_unproven')
+        const descriptor=Object.getOwnPropertyDescriptor(record,key)
+        if(!('value'in descriptor))throw Error('identity_owner_accessor_scope_unproven')
+        record=descriptor.value
+      }
+      return write(record,keys.at(-1),value)
+    }
+    data.splice=function(expr,args,option){
+      const keys=parts(expr)
+      if(!spec.array_fields?.includes(keys[0]))throw Error('identity_owner_array_write_not_source_proven')
+      if(option?.silent||option?.silence||option?.quiet)throw Error('identity_owner_silent_array_write_unproven')
+      return splice(data.get(expr),args)
+    }
+    data.push=function(expr,value,option){const array=data.get(expr);data.splice(expr,[array.length,0,value],option);return array.length}
+    data.unshift=function(expr,value,option){const array=data.get(expr);data.splice(expr,[0,0,value],option);return array.length}
+    data.pop=function(expr,option){const array=data.get(expr);return array.length?data.splice(expr,[array.length-1,1],option)[0]:undefined}
+    data.shift=function(expr,option){return data.splice(expr,[0,1],option)[0]}
+    controllers.add(controller);scopes.set(view,{kind:'view',controller})
+    const watches=[]
+    for(const watcher of spec.watchers??[]){
+      const scope={},item={scope,kind:'watch',spec:watcher,controller,previous:undefined};scopes.set(scope,item)
+      item.previous=watchFrame(item);watches.push(item)
+    }
+    observe(controller)
+    return {dispose(){
+      controller.owner.dispose();controller.cache.dispose();controllers.delete(controller);scopes.delete(view);dependencies.remove(view)
+      for(const item of watches){scopes.delete(item.scope);dependencies.remove(item.scope)}
+      for(const [key,fn]of Object.entries(native))data[key]=fn
+      component._toPhase=nativePhase
+      for(const row of holder.renderers){if(row.wasOwn)component[row.name]=row.original;else delete component[row.name]}
+    },production_admission:false,all_source_writers_lifecycles_and_artifact_proven:false}
+  }
+  return {notify:emit,prepare,install,set:write,splice:(array,...args)=>splice(array,args),push(array,...values){
+    splice(array,[array.length,0,...values]);return array.length
+  },dispose(){jobs.dispose();controllers.clear();scopes.clear()},production_admission:false,
+  source_template_and_writer_bindings_proven:false}
+}),__sourceIdentityProfile_d3709b4c62a262=(function evaluateIdentityProfile(context,plan,methods={},options={}){
+  const primitive=value=>value===null||!['object','function','symbol'].includes(typeof value)
+  const values=(args,locals)=>args.map(arg=>expression(arg,locals))
+  function expression(ir,locals){
+    const [op,...args]=ir
+    if(op==='literal')return args[0]
+    if(op==='undefined')return undefined
+    if(op==='number')return args[0]==='NaN'?NaN:Infinity
+    if(op==='root')return context.root(args[0])
+    if(op==='local'){if(!locals.has(args[0]))throw Error('identity_profile_local_required');return locals.get(args[0])}
+    if(op==='get')return context.get(expression(args[0],locals),expression(args[1],locals))
+    if(op==='args'){
+      if(values(args[0],locals).some(value=>!primitive(value)))throw Error('identity_profile_scalar_input_formatter_required')
+      return undefined
+    }
+    if(op==='deferred'){
+      const parameters=values(args[1],locals)
+      if(!methods[args[0]])throw Error('identity_profile_closed_method_required')
+      return options.defer_methods?undefined:methods[args[0]](context,...parameters)
+    }
+    if(op==='logical'){
+      const value=expression(args[1],locals)
+      return args[0]==='&&'?value?expression(args[2],locals):value:args[0]==='||'?value?value:expression(args[2],locals):value==null?expression(args[2],locals):value
+    }
+    if(op==='conditional')return expression(expression(args[0],locals)?args[1]:args[2],locals)
+    if(op==='array')return values(args[0],locals)
+    if(op==='object')return Object.fromEntries(args[0].map(([key,ir])=>[key,expression(ir,locals)]))
+    if(op==='unary'){
+      const value=expression(args[1],locals)
+      if(args[0]==='!')return !value
+      if(!primitive(value))throw Error('identity_profile_coercion_unproven')
+      return args[0]==='+'?+value:args[0]==='-'?-value:args[0]==='typeof'?typeof value:undefined
+    }
+    if(op==='binary'){
+      const a=expression(args[1],locals),b=expression(args[2],locals)
+      if(args[0]==='===')return a===b
+      if(args[0]==='!==')return a!==b
+      if(!primitive(a)||!primitive(b))throw Error('identity_profile_coercion_unproven')
+      const run={'+':()=>a+b,'-':()=>a-b,'*':()=>a*b,'/':()=>a/b,'%':()=>a%b,'**':()=>a**b,
+        '==':()=>a==b,'!=':()=>a!=b,'<':()=>a<b,'<=':()=>a<=b,'>':()=>a>b,'>=':()=>a>=b}[args[0]]
+      if(!run)throw Error('identity_profile_binary_unproven');return run()
+    }
+    if(op==='template'){
+      const inputs=values(args[1],locals)
+      if(inputs.some(value=>!primitive(value)))throw Error('identity_profile_template_coercion_unproven')
+      return args[0].map((text,index)=>text+(index<inputs.length?String(inputs[index]):'')).join('')
+    }
+    if(op==='native'||op==='math'){
+      const inputs=values(args[1],locals)
+      if(inputs.some(value=>!primitive(value)))throw Error('identity_profile_native_arguments_unproven')
+      return op==='native'?({Number,String,Boolean}[args[0]])(...inputs):context.invoke(Math,args[0],inputs)
+    }
+    if(op==='query')return context.invoke(expression(args[0],locals),args[1],values(args[2],locals))
+    throw Error('identity_profile_expression_unproven')
+  }
+  function run(rows,locals){
+    for(const row of rows){
+      if(row[0]==='read'||row[0]==='display'){
+        const value=expression(row[1],locals)
+        if(row[0]==='display'&&value!==null&&typeof value==='object')throw Error('identity_profile_object_display_unproven')
+      }else if(row[0]==='branches'){
+        for(const [test,body]of row[1])if(test===null||expression(test,locals)){run(body,locals);break}
+      }else if(row[0]==='for'){
+        const input=expression(row[1],locals)
+        if(input==null)continue
+        if(Array.isArray(input)){
+          let index=0
+          for(const item of context.iterate(input)){
+            const inner=new Map(locals);inner.set(row[2],item);if(row[3])inner.set(row[3],index++)
+            run(row[4],inner)
+          }
+        }else if(Number.isInteger(input)&&input>=0&&input<=10000){
+          for(let index=0;index<input;index++){const inner=new Map(locals);inner.set(row[2],index+1);if(row[3])inner.set(row[3],index);run(row[4],inner)}
+        }else throw Error('identity_profile_loop_input_unproven')
+      }else throw Error('identity_profile_statement_unproven')
+    }
+  }
+  run(plan,new Map())
+  return {production_admission:false,renderer_callback_composition_proven:false}
+});const __spec={fields:["flag","rows"],owned_fields:["rows","flag"],computed:{"selected":(function (__sourceReadTrace_v89) {
+  return __sourceReadTrace_v89.root("flag") ? __sourceReadTrace_v89.invoke(__sourceReadTrace_v89.root("rows"), "filter", [row => __sourceReadTrace_v89.get(row, "done")]) : __sourceReadTrace_v89.root("rows");
+})},renderer_methods:{"__sourceDependency_count":{arity:1,run:(function(__sourceReadonlyMethodContext,kind){const __sourceReadonlyMethod_count=kind=>{if(kind==='done')return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root("rows"),"filter",[row=>__sourceReadonlyMethodContext.get(row,"done")]),"length");return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root("rows"),"length");};return __sourceReadonlyMethod_count(kind);})}},observe(context){__sourceIdentityProfile_d3709b4c62a262(context,[["display",["deferred","count",[["literal","done"]]]],["branches",[[["root","flag"],[["for",["root","selected"],"row",null,[["read",["get",["local","row"],["literal","id"]]],["display",["args",[["get",["local","row"],["literal","title"]]]]]]]]],[null,[["display",["get",["root","rows"],["literal","length"]]]]]]]],{"count":(function(__sourceReadonlyMethodContext,kind){const __sourceReadonlyMethod_count=kind=>{if(kind==='done')return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.invoke(__sourceReadonlyMethodContext.root("rows"),"filter",[row=>__sourceReadonlyMethodContext.get(row,"done")]),"length");return __sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root("rows"),"length");};return __sourceReadonlyMethod_count(kind);})},{defer_methods:true})}};
+const __selected=__spec.computed.selected;__spec.computed.selected=function(c){console.warn('V100_GETTER_SELECTED');return __selected(c)};
+for(const item of Object.values(__spec.renderer_methods)){const original=item.run;item.run=function(...args){console.warn('V100_RENDER_METHOD');return original(...args)}};
+const san=require("san");module.exports=san.defineComponent({change(){this.__group.set(this.data.get('rows')[0],'done',!this.data.get('rows')[0].done)},flip(){this.data.set('flag',!this.data.get('flag'))},
+__sourceDependency_count(kind,__sourceField_rows){if(kind==='done')return __sourceField_rows.filter(row=>row.done).length;return __sourceField_rows.length;},
+computed:{selected() {/*__sourceReadonlyComputed_v9:712402a714080665510251fe7f831838a01131b79df8972a1dab0e2bbc7628dc*/
+  return this.data.get("flag") ? this.data.get("rows").filter(row => row.done) : this.data.get("rows");
+}},
+inited(){this.__off=this.__group.install(this)},disposed(){this.__off.dispose();this.__group.dispose()},initData(){this.__group=__makeOwners(san,__makeIdentityDeps,__makeIdentityCache,__makeOwnerJobs);this.__group.prepare(this,__spec);return {rows:[{id:1,title:'alpha',done:false},{id:2,title:'beta',done:true}],flag:true}},count(kind){if(kind==='done')return this.data.get('rows').filter(row=>row.done).length;return this.data.get('rows').length},label(title){return title.toUpperCase()}})</script>

@@ -1,0 +1,18 @@
+test_changed_payload_root_unknown_alias_type_and_shadowed_builtin_remain_unproven (test_created_call_syntax_v7.CreatedCallSyntaxTests.test_changed_payload_root_unknown_alias_type_and_shadowed_builtin_remain_unproven) ... ok
+test_only_missing_source_owned_array_initialization_call_close_is_inserted (test_created_call_syntax_v7.CreatedCallSyntaxTests.test_only_missing_source_owned_array_initialization_call_close_is_inserted) ... FAIL
+
+======================================================================
+FAIL: test_only_missing_source_owned_array_initialization_call_close_is_inserted (test_created_call_syntax_v7.CreatedCallSyntaxTests.test_only_missing_source_owned_array_initialization_call_close_is_inserted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_created_call_syntax_v7.py", line 19, in test_only_missing_source_owned_array_initialization_call_close_is_inserted
+    self.assertEqual(r['after']['status'],'pass',r)
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': "<template><b>{{entries.length}}</b></template><script>const san=require('san');const DataTypes=san.DataTypes;module.exports=san.defineComponent({dataTypes:{seed:DataTypes.array},initData(){return {entries:[],seed:[]}},inited(){const seed=this.data.get('seed')||[];this.data.set('entries',seed.map(row=>Object.assign({},row,{done:false}))},assign(key,value){this.data.set(key,value)}})</script>", 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token, expected "," (1:283)', 'location': {'offset': 337, 'line': 1, 'column': 338}, 'location_precision': 'exact', 'excerpt': "=this.data.get('seed')||[];this.data.set('entries',seed.map(row=>Object.assign({},row,{done:false}))},assign(key,value){this.data.set(key,value)}})</script>"}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token, expected "," (1:283)', 'location': {'offset': 337, 'line': 1, 'column': 338}, 'location_precision': 'exact', 'excerpt': "=this.data.get('seed')||[];this.data.set('entries',seed.map(row=>Object.assign({},row,{done:false}))},assign(key,value){this.data.set(key,value)}})</script>"}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+----------------------------------------------------------------------
+Ran 2 tests in 9.175s
+
+FAILED (failures=1)

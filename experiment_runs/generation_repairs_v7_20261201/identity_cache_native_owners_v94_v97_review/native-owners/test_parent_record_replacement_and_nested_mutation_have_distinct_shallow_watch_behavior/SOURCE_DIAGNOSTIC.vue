@@ -1,0 +1,3 @@
+<template><main><button class="replace" @click="replace">replace</button><button class="nested" @click="nested">nested</button><edit-form :task="task"/></main></template><script>
+const Form={props:{task:Object},data(){return {draft:this.task.title}},watch:{task(task){this.draft=task.title}},template:`<section><b>{{task.title}}</b><input class="draft" v-model="draft"/></section>`};
+module.exports={components:{'edit-form':Form},data(){return {task:{title:'one'}}},methods:{replace(){this.task={title:'two'}},nested(){this.task.title='three'}}}</script>

@@ -1,0 +1,18 @@
+test_source_unique_loop_is_unblocked_without_recreating_missing_sibling (test_shifted_svg_loop_v7.ShiftedSvgLoopTests.test_source_unique_loop_is_unblocked_without_recreating_missing_sibling) ... FAIL
+test_unknown_collection_trackby_namespace_and_outer_scope_are_not_guessed (test_shifted_svg_loop_v7.ShiftedSvgLoopTests.test_unknown_collection_trackby_namespace_and_outer_scope_are_not_guessed) ... ok
+
+======================================================================
+FAIL: test_source_unique_loop_is_unblocked_without_recreating_missing_sibling (test_shifted_svg_loop_v7.ShiftedSvgLoopTests.test_source_unique_loop_is_unblocked_without_recreating_missing_sibling)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_shifted_svg_loop_v7.py", line 17, in test_source_unique_loop_is_unblocked_without_recreating_missing_sibling
+    self.assertEqual(r['after']['status'],'pass',r)
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': '<template><svg><circle s-for="(point,index) in points trackby index" cx="{{point}}"/></svg></template><script>const san=require(\'san\');module.exports=san.defineComponent({initData(){return {points:[1,2]}}})</script>', 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_template_syntax_error', 'message': '[SAN FATAL] for syntax error: (point,index) in points trackby index', 'location': {'offset': 23, 'line': 1, 'column': 24}, 'location_precision': 'exact', 'excerpt': '<template><svg><circle s-for="(point,index) in points trackby index" cx="{{point}}"/></svg></template><script>const san=require(\'san\');module.exports=san.defineCom', 'attribute': 's-for'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_template_syntax_error', 'message': '[SAN FATAL] for syntax error: (point,index) in points trackby index', 'location': {'offset': 23, 'line': 1, 'column': 24}, 'location_precision': 'exact', 'excerpt': '<template><svg><circle s-for="(point,index) in points trackby index" cx="{{point}}"/></svg></template><script>const san=require(\'san\');module.exports=san.defineCom', 'attribute': 's-for'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+----------------------------------------------------------------------
+Ran 2 tests in 7.517s
+
+FAILED (failures=1)

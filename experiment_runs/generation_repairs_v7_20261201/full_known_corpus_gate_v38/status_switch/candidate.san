@@ -1,0 +1,19 @@
+<template><section data-v-cm54ea80dfb520 class="{{enabled?'status-switch enabled':'status-switch'}}" ><div data-v-cm54ea80dfb520 class="status-copy"><strong data-v-cm54ea80dfb520>{{label}}</strong><span data-v-cm54ea80dfb520>{{enabled ? '已启用' : '已停用'}}</span></div><button data-v-cm54ea80dfb520 type="button" aria-pressed="{{enabled}}" on-click="toggle">{{enabled ? '关闭' : '开启'}}</button></section></template><script>const san=require("san");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:"StatusSwitch",dataTypes:{label:DataTypes.string,initialEnabled:DataTypes.bool},initData(){return {
+label: '自动同步',
+initialEnabled: false,
+enabled:null}},inited(){
+  this.data.set("enabled", this.data.get("initialEnabled"));
+},toggle(){const current=this.data.get("enabled");this.data.set("enabled",!current);this.fire("change",!current)}});</script><style>
+.status-switch[data-v-cm54ea80dfb520] { width: 300px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px; border: 1px solid #cbd5e1; border-left: 5px solid #64748b; border-radius: 6px; background: #ffffff; color: #172026; font-family: Arial, sans-serif;
+}
+.status-switch.enabled[data-v-cm54ea80dfb520] { border-left-color: #15803d; background: #f0fdf4;
+}
+.status-copy[data-v-cm54ea80dfb520] { display: grid; gap: 5px;
+}
+.status-copy span[data-v-cm54ea80dfb520] { color: #64748b; font-size: 13px;
+}
+.status-switch button[data-v-cm54ea80dfb520] { min-width: 62px; padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 16px; background: #ffffff; cursor: pointer;
+}
+.status-switch.enabled button[data-v-cm54ea80dfb520] { border-color: #15803d; color: #166534;
+}
+</style>

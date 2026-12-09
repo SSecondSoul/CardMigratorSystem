@@ -38,20 +38,42 @@ function nativeSelectPlan(source,code,require){
       if(values.length!==1||!['{{'+field+'}}','{='+field+'=}'].includes(value))continue
       const ref=prefix+items.length,refs=node.props.filter(p=>p.type===6&&p.name==='s-ref')
       if(refs.length>1||refs.length===1&&refs[0].value?.content!==ref)continue
-      items.push({node,field,ref,root:row.path==='/select[0]',hasRef:refs.length===1,value:values[0]})
+      // San reflects implicit option text into a value attribute. Vue leaves
+      // that attribute absent. Only literal, direct, position-matched options
+      // with the same value may have this extra reflection removed; their live
+      // value still derives from their text. Dynamic/conditional options and
+      // conflicting explicit values are deliberately outside this proof.
+      const absentOptionValues=[]
+      const children=n.children.filter(c=>c.type===1),targetChildren=node.children.filter(c=>c.type===1)
+      if(children.length===targetChildren.length&&children.every(c=>c.tag==='option')&&targetChildren.every(c=>c.tag==='option')){
+        children.forEach((child,index)=>{
+          const other=targetChildren[index],text=child.children[0]?.content
+          if(child.props.some(p=>p.type===7||p.type===6&&p.name==='value')
+              ||other.props.some(p=>p.type===7||p.type===6&&/^(s-|on-)/.test(p.name))
+              ||child.children.length!==1||child.children[0].type!==2||typeof text!=='string'||!text.trim()
+              ||other.children.length!==1||other.children[0].type!==2||other.children[0].content!==text)return
+          const value=other.props.filter(p=>p.type===6&&p.name==='value')
+          if(!value.length||value.length===1&&value[0].value?.content===text.trim())absentOptionValues.push(index)
+        })
+      }
+      items.push({node,field,ref,root:row.path==='/select[0]',hasRef:refs.length===1,value:values[0],absentOptionValues})
     }
     if(!items.length)return null
     const normalize=n=>generate(JSON.parse(JSON.stringify(n,(k,v)=>['loc','start','end','extra','leadingComments','trailingComments','innerComments'].includes(k)?undefined:v)),{compact:true,comments:false}).code
-    const body=items.map((item,i)=>{
+    const bodyFor=restoreAbsent=>items.map((item,i)=>{
       const ref='this.ref('+JSON.stringify(item.ref)+')'
       const lookup=item.root?ref+'||(this.el&&this.el.tagName==="SELECT"?this.el:null)':ref
-      return 'const node'+i+'='+lookup+';if(node'+i+')node'+i+'.value=this.data.get('+JSON.stringify(item.field)+')==null?"":this.data.get('+JSON.stringify(item.field)+');'
+      const remove=(restoreAbsent?item.absentOptionValues:[]).map(j=>'if(node'+i+'.options['+j+'])node'+i+'.options['+j+'].removeAttribute("value");').join('')
+      const assign='node'+i+'.value=this.data.get('+JSON.stringify(item.field)+')==null?"":this.data.get('+JSON.stringify(item.field)+');'
+      return 'const node'+i+'='+lookup+';if(node'+i+')'+(remove?'{'+remove+assign+'}':assign)
     }).join('')
-    const helper=babel.parseExpression('({'+methodName+'(){'+body+'}})').properties[0],existing=one(owner,methodName)
+    const helper=babel.parseExpression('({'+methodName+'(){'+bodyFor(true)+'}})').properties[0],existing=one(owner,methodName)
+    const previous=babel.parseExpression('({'+methodName+'(){'+bodyFor(false)+'}})').properties[0]
     const call=babel.parse('this.'+methodName+'();').program.body[0],edits=[],scriptBase=b.script.loc.start.offset
     const rule='source_native_select_post_option_value_v1'
     const add=(start,end,replacement)=>edits.push({start,end,replacement,rule})
-    if(existing&&normalize(existing)!==normalize(helper))return null
+    const upgrade=existing&&normalize(existing)!==normalize(helper)&&normalize(existing)===normalize(previous)
+    if(existing&&normalize(existing)!==normalize(helper)&&!upgrade)return null
     if(!existing&&(code.includes(methodName)||code.includes(prefix)))return null
     const hooks=['attached','updated'].map(name=>({name,method:one(owner,name)}))
     for(const hook of hooks){const n=hook.method
@@ -69,6 +91,7 @@ function nativeSelectPlan(source,code,require){
         if(t.isMemberExpression(n)&&t.isThisExpression(n.object)&&['ref','el','data'].includes(n.property.name))unsafe=true
       }})
       if(unsafe||references!==2||items.some(i=>!i.hasRef||actual.filter(row=>row.node.props.some(p=>p.type===6&&p.name==='s-ref'&&p.value?.content===i.ref)).length!==1))return null
+      if(upgrade)add(scriptBase+existing.start,scriptBase+existing.end,generate(helper).code)
     }else{
       add(scriptBase+owner.start+1,scriptBase+owner.start+1,generate(helper).code+',\n')
       for(const hook of hooks){if(hook.method)add(scriptBase+hook.method.body.start+1,scriptBase+hook.method.body.start+1,'this.'+methodName+'();\n')

@@ -1,8 +1,21 @@
 // Parse only: never execute uploaded/generated JavaScript. Edits are bounded and audited.
-import {attributeDiagnostics, attributeEdits, templateRegions, sourceSingleReparentEdits,mapRegionPlans,nativeFidelityEdits,sourceLoopChildEdits} from './attribute-syntax.mjs'
+import {attributeDiagnostics, attributeEdits, templateRegions, sourceSingleReparentEdits,mapRegionPlans,nativeFidelityEdits,sourceLoopChildEdits,sourceMisplacedEventEdits,sourceEventClosingQuoteEdits} from './attribute-syntax.mjs'
 import {interpolationQuoteEdits,rootClassCloseEdits} from './template-quote-escape.mjs'
 import {inlineInitialStateEdits} from './inline-initial-state.mjs'
+import {sourceExistingStartupAliasEdits} from './source-startup-alias.mjs'
+import {componentLoopPlacementEdits} from './source-component-loop.mjs'
+import {sourceFiniteGetterClassEdits} from './source-class-getter.mjs'
+import {sourceStaticWrapperEdits} from './source-static-wrapper.mjs'
+import {sourceScopedStyleEdits,sourceScopedStyleAnalysisEdits} from './source-scoped-style.mjs'
+import {singletonKeyPlan,prepareSingletonKeyArtifact} from './source-singleton-key.mjs'
 import {duplicateRegistryEdits,sourceOptionMethodEdits,sourceReservedStartupEdits} from './option-shapes.mjs'
+import {sourceCreatedCallClose} from './created-call-syntax.mjs'
+import {sourceVoidSiblingEdits} from './void-sibling-order.mjs'
+import {inlineAnyPropEdits,componentPropModeEdits} from './source-prop-schema.mjs'
+import {redundantModelHandlerEdits} from './source-model-handlers.mjs'
+import {childFactoryBootstrapEdits} from './source-child-factory.mjs'
+import {inlineEmitRouteEdits} from './source-inline-events.mjs'
+import {sourceMethodReceiverEdits} from './source-method-receivers.mjs'
 export const syntaxPolicy = 'target_syntax_first_v1'
 
 function position(code, offset) {
@@ -375,6 +388,36 @@ function sourceCompleteMethodClosingEdits(source,code,require) {
       &&t.isIdentifier(e.left.property,{name:m.params[0].name})&&t.isIdentifier(e.right,{name:m.params[1].name})
       &&methods.properties.filter(p=>key(p)===key(m)).length===1
   }).map(key))
+  const emitters=new Set(methods.properties.filter(m=>{
+    if(!t.isObjectMethod(m)||m.async||m.generator||m.params.length!==2||m.params.some(p=>!t.isIdentifier(p))
+        ||m.params[0].name===m.params[1].name||m.body.directives?.length||m.body.body.length!==1
+        ||reads.has(key(m))||names.has('$emit')||reads.has('$emit'))return false
+    const s=m.body.body[0],c=t.isExpressionStatement(s)&&s.expression
+    return t.isCallExpression(c)&&!c.optional&&t.isMemberExpression(c.callee)&&!c.callee.computed
+      &&t.isThisExpression(c.callee.object)&&t.isIdentifier(c.callee.property,{name:'$emit'})
+      &&c.arguments.length===2&&c.arguments.every((a,i)=>t.isIdentifier(a,{name:m.params[i].name}))
+      &&methods.properties.filter(p=>key(p)===key(m)).length===1
+  }).map(key))
+  for(const name of [...emitters]){
+    let stable=true
+    const visit=(n,parent=null)=>{
+      if(!n||typeof n!=='object')return
+      if(t.isAssignmentExpression(n)||t.isUpdateExpression(n)){
+        const left=t.isAssignmentExpression(n)?n.left:n.argument
+        if(t.isMemberExpression(left)&&t.isThisExpression(left.object)
+            &&(left.computed&&!t.isStringLiteral(left.property)||!left.computed&&left.property.name===name
+              ||left.computed&&t.isStringLiteral(left.property,{value:name})))stable=false
+      }
+      if(t.isMemberExpression(n)&&t.isThisExpression(n.object)
+          &&(!n.computed&&n.property.name===name||n.computed&&t.isStringLiteral(n.property,{value:name}))
+          &&!(t.isCallExpression(parent)&&parent.callee===n&&!n.computed))stable=false
+      for(const [k,v] of Object.entries(n))if(!['loc','extra','comments'].includes(k)){
+        if(Array.isArray(v))v.forEach(x=>visit(x,n));else if(v&&typeof v==='object')visit(v,n)
+      }
+    }
+    for(const m of methods.properties)if(!setters.has(key(m))&&key(m)!==name)visit(m)
+    if(!stable)emitters.delete(name)
+  }
   const ordinaryField=f=>typeof f==='string'&&/^[A-Za-z][A-Za-z0-9_]*$/.test(f)&&fields.has(f)
     &&!reservedWrites.has(f)&&!names.has(f)&&!one(one(options,'props')?.value,f)&&!one(one(options,'computed')?.value,f)
   const script=b.descriptor.script.content,edits=[]
@@ -385,7 +428,7 @@ function sourceCompleteMethodClosingEdits(source,code,require) {
         ||methods.properties.filter(p=>key(p)===name).length!==1)continue
     let hasSetter=false
     walk(method.body,n=>{if(t.isCallExpression(n)&&t.isMemberExpression(n.callee)&&!n.callee.computed
-      &&t.isThisExpression(n.callee.object)&&setters.has(n.callee.property.name))hasSetter=true})
+      &&t.isThisExpression(n.callee.object)&&(setters.has(n.callee.property.name)||emitters.has(n.callee.property.name)))hasSetter=true})
     for(const inlineSetters of hasSetter?[false,true]:[false]){
     const natives=new Set();let closed=true
     traverse(sourceAst,{ReferencedIdentifier(p){
@@ -399,6 +442,11 @@ function sourceCompleteMethodClosingEdits(source,code,require) {
       if(!n||typeof n!=='object')return n
       if(Array.isArray(n))return n.map(x=>lower(x,lexical,parent))
       if(t.isFunction(n)&&!t.isArrowFunctionExpression(n))lexical=false
+      if(inlineSetters&&lexical&&t.isCallExpression(n)&&!n.optional&&t.isMemberExpression(n.callee)&&!n.callee.computed
+          &&t.isThisExpression(n.callee.object)&&emitters.has(n.callee.property.name)){
+        if(!t.isExpressionStatement(parent)||n.arguments.length!==2||n.arguments.some(a=>t.isSpreadElement(a)))throw Error('unproven_source_emit_result')
+        return t.callExpression(babel.parseExpression('this.fire'),n.arguments.map(x=>lower(x,lexical,n)))
+      }
       if(inlineSetters&&lexical&&t.isCallExpression(n)&&!n.optional&&t.isMemberExpression(n.callee)&&!n.callee.computed
           &&t.isThisExpression(n.callee.object)&&setters.has(n.callee.property.name)){
         if(!t.isExpressionStatement(parent)||n.arguments.length!==2||!t.isStringLiteral(n.arguments[0])
@@ -458,7 +506,7 @@ function sourceCompleteMethodClosingEdits(source,code,require) {
     const insertions=[...matches.values()][0];if(!insertions.length)continue
     for(const insertion of insertions)edits.push({start:b.descriptor.script.loc.start.offset+start+insertion.at,
       end:b.descriptor.script.loc.start.offset+start+insertion.at,replacement:insertion.token,
-      method:name,reference,native_globals:[...natives],rule:insertion.token.startsWith(':')
+      method:name,reference,native_globals:[...natives],source_emit_forwarders:inlineSetters?[...emitters]:[],rule:insertion.token.startsWith(':')
         ?'source_complete_method_quoted_shorthand_v17':'source_complete_method_closing_tokens_v1'})
     }
   }
@@ -489,8 +537,18 @@ function sourceOptionBoundaryClose(source,code,require) {
   const key=p=>!p.computed&&(p.key?.name??p.key?.value)
   const plain=o=>t.isObjectExpression(o)&&o.properties.every(p=>typeof key(p)==='string')
     &&new Set(o.properties.map(key)).size===o.properties.length
-  const one=(o,k)=>plain(o)?o.properties.find(p=>key(p)===k):null
   const fn=p=>t.isObjectMethod(p)&&p.kind==='method'||t.isObjectProperty(p)&&t.isFunctionExpression(p.value)
+  const pairable=o=>{
+    if(plain(o))return true
+    if(!t.isObjectExpression(o)||o.properties.some(p=>typeof key(p)!=='string'))return false
+    const names=o.properties.map(key),duplicates=[...new Set(names.filter((n,i)=>names.indexOf(n)!==i))]
+    const factories=o.properties.filter(p=>key(p)==='initData')
+    const factory=p=>t.isObjectMethod(p)&&!p.params.length&&!p.async&&!p.generator&&p.body.body.length===1
+      &&t.isReturnStatement(p.body.body[0])&&t.isObjectExpression(p.body.body[0].argument)
+    return duplicates.length===1&&duplicates[0]==='initData'&&factories.length===2&&factories.every(p=>
+      t.isObjectMethod(p)&&!p.params.length&&!p.async&&!p.generator)&&factories.filter(factory).length===1
+  }
+  const one=(o,k)=>{if(!pairable(o))return null;const ps=o.properties.filter(p=>key(p)===k);return ps.length===1?ps[0]:null}
   const tag=name=>name.replace(/([A-Z])([A-Z][a-z])/g,'$1-$2').replace(/([a-z0-9])([A-Z])/g,'$1-$2').toLowerCase()
   function graph(ast,target){
     let program;traverse(ast,{Program(p){program=p;p.stop()}})
@@ -518,7 +576,7 @@ function sourceOptionBoundaryClose(source,code,require) {
             ||init.arguments.length!==1||!t.isStringLiteral(init.arguments[0],{value:'san'}))return null
         node=node.arguments[0]
       }
-      return plain(node)&&!one(node,'mixins')&&!one(node,'extends')?node:null
+      return (target?pairable(node):plain(node))&&!one(node,'mixins')&&!one(node,'extends')?node:null
     }
     return {root:roots.length===1?resolve(roots[0]):null,resolve}
   }
@@ -527,6 +585,10 @@ function sourceOptionBoundaryClose(source,code,require) {
     const tg=graph(ast,true),pairs=[],seen=new Set()
     if(!tg.root)return pairs
     const pair=(s,d)=>{
+      // A parent factory/business initData collision cannot hide an unrelated
+      // child boundary. Both declarations remain in output and require the
+      // existing collision repair; only this metadata traversal is projected.
+      if(!plain(d)&&!(fn(one(s,'data'))&&fn(one(one(s,'methods')?.value,'initData'))))return
       if(seen.has(d))return;seen.add(d);pairs.push([s,d])
       const sourceComponents=one(s,'components')?.value,targetComponents=one(d,'components')?.value
       if(!plain(sourceComponents)||!plain(targetComponents))return
@@ -551,6 +613,19 @@ function sourceOptionBoundaryClose(source,code,require) {
     if(insideFunction)continue
     let proved=false
     for(const [src,dst] of pairedOptions(ast)){
+      const last=dst.properties.at(-1),name=key(last)
+      // At the final option there is no following comma/property witness.
+      // The complete source-paired component graph and last option's role
+      // provide that boundary instead. Never delete inside the parsed method.
+      if(last&&((at===last.end&&dst.end===at+1)||(at===dst.end&&last.end===at-1))){
+        const lifecycle={initData:'data',inited:'created',attached:'mounted',disposed:'beforeDestroy',detached:'beforeUnmount'}
+        const sourceLast=one(src,lifecycle[name]??name)||(!lifecycle[name]&&one(one(src,'methods')?.value,name))
+        if(fn(last)&&sourceLast&&fn(sourceLast))proved=true
+        if(['computed','methods'].includes(name)&&t.isObjectProperty(last)&&sourceLast
+            &&sameKeys(sourceLast.value,last.value))proved=true
+        if(name==='watchers'&&t.isObjectProperty(last)&&plain(last.value)&&plain(one(src,'watch')?.value)
+            &&JSON.stringify(last.value.properties.map(key).sort())===JSON.stringify(one(src,'watch').value.properties.map(key).sort()))proved=true
+      }
       for(let i=0;i<dst.properties.length-1;i++){
         const prev=dst.properties[i],next=dst.properties[i+1],name=key(prev),following=key(next)
         if(prev.end!==at||!/^\s*,\s*$/.test(proposed.slice(prev.end,next.start)))continue
@@ -563,17 +638,42 @@ function sourceOptionBoundaryClose(source,code,require) {
             &&sameKeys(sourcePrevious.value,prev.value))proved=true
       }
     }
-    if(proved&&!matches.has(proposed))matches.set(proposed,at)
+    if(proved&&!matches.has(proposed))matches.set(proposed,{at,end:at+1,replacement:'',rule:'source_component_option_boundary_extra_brace_v1'})
+  }
+  // Missing outer close after a Vue-style methods wrapper. The inserted close
+  // must end a source-registered component object, not a method/callback. Every
+  // wrapped entry must correspond to source methods or source lifecycle hooks.
+  if(script[errorAt]===')'){
+    const proposed=script.slice(0,errorAt)+'}'+script.slice(errorAt)
+    try{
+      const ast=babel.parse(proposed,{sourceType:'unambiguous'})
+      let proved=false
+      for(const [src,dst] of pairedOptions(ast)){
+        const last=dst.properties.at(-1),name=key(last),group=last?.value,original=one(src,'methods')?.value
+        if(dst.end!==errorAt+1||last?.end!==errorAt||name!=='methods'||!plain(group)||!plain(original)
+            ||!group.properties.every(fn)||!original.properties.every(fn))continue
+        const lifecycle={inited:'created',attached:'mounted',disposed:'beforeDestroy',detached:'beforeUnmount',updated:'updated'}
+        const targetNames=new Set(group.properties.map(key))
+        if(original.properties.some(p=>!targetNames.has(key(p))))continue
+        if(group.properties.every(p=>{
+          const expected=one(original,key(p))||one(src,lifecycle[key(p)])
+          return expected&&fn(expected)
+        }))proved=true
+      }
+      if(proved)matches.set(proposed,{at:errorAt,end:errorAt,replacement:'}',rule:'source_component_option_boundary_missing_brace_v7'})
+    }catch{/* A full program and paired owner are mandatory. */}
   }
   if(matches.size!==1)return {code,edits:[]}
-  const [proposed,at]=[...matches][0],start=b.descriptor.script.loc.start.offset+at
+  const [proposed,change]=[...matches][0],start=b.descriptor.script.loc.start.offset+change.at
   return {code:code.slice(0,b.descriptor.script.loc.start.offset)+proposed+code.slice(b.descriptor.script.loc.end.offset),
-    edits:[{start,end:start+1,replacement:'',rule:'source_component_option_boundary_extra_brace_v1'}]}
+    edits:[{start,end:b.descriptor.script.loc.start.offset+change.end,replacement:change.replacement,rule:change.rule}]}
 }
 
 function scriptEdits(source, code, require) {
   const boundary=sourceOptionBoundaryClose(source,code,require)
   if(boundary.edits.length)return boundary
+  const created=sourceCreatedCallClose(source,code,require)
+  if(created.length)return {code:applyEdits(code,created),edits:created}
   const leaves = sourceLeafClosingEdits(source,code,require)
   leaves.push(...sourceExactMethodClosingEdits(source,code,require).filter(e => !leaves.some(l => l.method === e.method)))
   leaves.push(...sourceCompleteMethodClosingEdits(source,code,require).filter(e=>!leaves.some(l=>l.method===e.method)))
@@ -600,6 +700,19 @@ function scriptEdits(source, code, require) {
     }
   }})
   if (parents.length !== 1) return {code,edits:[]}
+  const emitterNames=new Set(leaves.flatMap(e=>e.source_emit_forwarders??[]))
+  if(emitterNames.size){
+    const t=require('@babel/types'),sourceOwner=sourceOptions(source,require),key=p=>!p.computed&&(p.key?.name??p.key?.value)
+    const sourceMethods=sourceOwner?.properties.find(p=>key(p)==='methods')?.value
+    if(parents[0].properties.some(p=>['fire','data'].includes(key(p))))return {code,edits:[]}
+    for(const name of emitterNames){
+      const src=sourceMethods?.properties.filter(p=>key(p)===name),dst=parents[0].properties.filter(p=>key(p)===name)
+      if(src?.length!==1||dst.length!==1)return {code,edits:[]}
+      const expected=t.cloneNode(src[0],true);expected.body.body[0].expression.callee.property=t.identifier('fire')
+      const parsed=babel.parseExpression('({'+require('@babel/generator').default(expected).code+'})').properties[0]
+      if(canonicalAst(parsed)!==canonicalAst(dst[0]))return {code,edits:[]}
+    }
+  }
   // Exclude matches inside comments/strings or child components. Every repaired
   // span must be the unique ordinary method on the exported parent.
   for (const name of new Set(leaves.map(e => e.method))) {
@@ -621,14 +734,35 @@ function scriptEdits(source, code, require) {
   return {code:candidate,edits:[...leaves,...commas]}
 }
 
-export function normalizeTarget(source, code, require) {
+export function normalizeTarget(source, code, require, {finalizeStyles=true}={}) {
   const before = inspectTarget(code, require), edits = []
+  // Compiler-owned attributes are not business template input. Unwrap only a
+  // freshly proved whole scope/CSS pair before source-bound semantic rules;
+  // otherwise a correct scope marker would block later loop/prop proofs.
+  const scopeAnalysis=sourceScopedStyleAnalysisEdits(source,code,require)
+  code=applyEdits(code,scopeAnalysis);edits.push(...scopeAnalysis)
+  const keyAnalysis=prepareSingletonKeyArtifact(source,code,require)
+  if(keyAnalysis.ownership_proven){code=keyAnalysis.code;edits.push(...keyAnalysis.edits)}
   const registries=duplicateRegistryEdits(code,require)
   code=applyEdits(code,registries);edits.push(...registries)
+  const propSchema=inlineAnyPropEdits(source,code,require)
+  code=applyEdits(code,propSchema);edits.push(...propSchema)
+  const propModes=componentPropModeEdits(source,code,require)
+  code=applyEdits(code,propModes);edits.push(...propModes)
+  const modelHandlers=redundantModelHandlerEdits(source,code,require)
+  code=applyEdits(code,modelHandlers);edits.push(...modelHandlers)
   const methods=sourceOptionMethodEdits(source,code,require)
   code=applyEdits(code,methods);edits.push(...methods)
+  const inlineEvents=inlineEmitRouteEdits(source,code,require)
+  code=applyEdits(code,inlineEvents);edits.push(...inlineEvents)
   const startup=sourceReservedStartupEdits(source,code,require)
   code=applyEdits(code,startup);edits.push(...startup)
+  const existingStartup=sourceExistingStartupAliasEdits(source,code,require)
+  code=applyEdits(code,existingStartup);edits.push(...existingStartup)
+  const receivers=sourceMethodReceiverEdits(source,code,require)
+  code=applyEdits(code,receivers);edits.push(...receivers)
+  const staticWrappers=sourceStaticWrapperEdits(source,code,require)
+  code=applyEdits(code,staticWrappers);edits.push(...staticWrappers)
   const regions=templateRegions(code,require),closes=mapRegionPlans(rootClassCloseEdits(code,
     templateRegions(source,require,true),regions,require),regions)
   code=applyEdits(code,closes);edits.push(...closes)
@@ -636,6 +770,16 @@ export function normalizeTarget(source, code, require) {
   code=applyEdits(code,quotes);edits.push(...quotes)
   const childLoops=sourceLoopChildEdits(source,code,require)
   code=applyEdits(code,childLoops);edits.push(...childLoops)
+  const statelessLoops=componentLoopPlacementEdits(source,code,require)
+  code=applyEdits(code,statelessLoops);edits.push(...statelessLoops)
+  const getterClasses=sourceFiniteGetterClassEdits(source,code,require)
+  code=applyEdits(code,getterClasses);edits.push(...getterClasses)
+  const misplaced=sourceMisplacedEventEdits(source,code,require)
+  code=applyEdits(code,misplaced);edits.push(...misplaced)
+  const eventQuotes=sourceEventClosingQuoteEdits(source,code,require)
+  code=applyEdits(code,eventQuotes);edits.push(...eventQuotes)
+  const voidOrder=sourceVoidSiblingEdits(source,code,require,{templateRegions,mapRegionPlans})
+  code=applyEdits(code,voidOrder);edits.push(...voidOrder)
   // San accepts some prefixes (for example this.data.get in render bindings)
   // that are semantically wrong. Source-matched attribute repairs must also
   // run on parseable templates, rather than only after a fatal parse error.
@@ -652,6 +796,10 @@ export function normalizeTarget(source, code, require) {
   // Repairing an outer loop/script can expose previously unparsed ordinary
   // attributes. Complete those source-matched edits in this same proposal.
   for(let pass=0;pass<2;pass++){
+    const quotes=sourceEventClosingQuoteEdits(source,code,require)
+    code=applyEdits(code,quotes);edits.push(...quotes)
+    const ordered=sourceVoidSiblingEdits(source,code,require,{templateRegions,mapRegionPlans})
+    code=applyEdits(code,ordered);edits.push(...ordered)
     const following=attributeEdits(source,code,require)
     if(!following.length)break
     code=applyEdits(code,following);edits.push(...following)
@@ -665,10 +813,30 @@ export function normalizeTarget(source, code, require) {
   }
   const initial=inlineInitialStateEdits(source,code,require)
   code=applyEdits(code,initial);edits.push(...initial)
+  const factoryBootstrap=childFactoryBootstrapEdits(source,code,require)
+  code=applyEdits(code,factoryBootstrap);edits.push(...factoryBootstrap)
   // Separate byte-relative phase: never apply attribute offsets across a move.
   const reparent=sourceSingleReparentEdits(source,code,require)
   code=applyEdits(code,reparent);edits.push(...reparent)
+  // Compile Source-scoped ownership only after structural/inline edits settle.
+  // The actual output carries scoped CSS and native owner attributes; this is
+  // not a change to the Source renderer or a style-comparison exception.
+  const keyed=finalizeStyles?singletonKeyPlan(source,code,require).edits:[]
+  code=applyEdits(code,keyed);edits.push(...keyed)
+  const scopedStyles=finalizeStyles?sourceScopedStyleEdits(source,code,require):[]
+  code=applyEdits(code,scopedStyles);edits.push(...scopedStyles)
   const after = inspectTarget(code, require)
   return {code, changes: edits.map(({rule,start,end,replacement}) => ({rule,start,end,replacement})), before, after}
+}
+
+export function normalizeTargetStyles(source,code,require){
+  const before=inspectTarget(code,require),edits=[]
+  if(before.status==='pass'){
+    const keyed=singletonKeyPlan(source,code,require).edits
+    code=applyEdits(code,keyed);edits.push(...keyed)
+    const styles=sourceScopedStyleEdits(source,code,require)
+    code=applyEdits(code,styles);edits.push(...styles)
+  }
+  return {code,changes:edits.map(({rule,start,end,replacement})=>({rule,start,end,replacement})),before,after:inspectTarget(code,require)}
 }
 

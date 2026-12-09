@@ -6,6 +6,87 @@ const raw=(n,k)=>n.props.filter(p=>p.type===6&&p.name===k)
 const bound=(n,k)=>n.props.filter(p=>p.type===7&&p.name==='bind'&&p.arg?.isStatic&&p.arg.content===k)
 const denied=new Set(['__proto__','prototype','constructor'])
 
+// Candidate-only ordinary JSON-data reflection. Custom coercion, native
+// rebinding, imported helpers and accessor/proxy graphs remain outside scope.
+export function nativeGraphContext(source,target,require){
+  const babel=require('@babel/parser'),t=require('@babel/types'),traverse=require('@babel/traverse').default,
+    parse=require('@vue/compiler-sfc').parse;
+  const native=new Set(['Object','Array','Math','Number','String','Boolean','JSON','Date','Promise','Symbol','Reflect']);
+  try{for(const [side,code]of [['source',source],['target',target]]){
+    const part=parse(code);if(part.errors.length||!part.descriptor.script||part.descriptor.scriptSetup)return {eligible:false};
+    const ast=babel.parse(part.descriptor.script.content,{sourceType:'unambiguous'});let bad=false;
+    if(side==='source'&&ast.program.body.length!==1)return {eligible:false};
+    traverse(ast,{Program(p){if([...native].some(name=>p.scope.getBinding(name)))bad=true;},
+      AssignmentExpression(p){mutated(p.node.left)},UpdateExpression(p){mutated(p.node.argument)},
+      UnaryExpression(p){if(p.node.operator==='delete')mutated(p.node.argument)},
+      ImportDeclaration(){bad=true;},NewExpression(p){if(!t.isIdentifier(p.node.callee)||!['Date','Array','Object'].includes(p.node.callee.name))bad=true;}});
+    function mutated(n){while(t.isMemberExpression(n))n=n.object;
+      if(t.isIdentifier(n)&&(native.has(n.name)||['window','globalThis','self','global'].includes(n.name)))bad=true;}
+    if(bad)return {eligible:false};
+  }}catch{return {eligible:false};}
+  return {eligible:true,scope:'source_internal_ordinary_JSON_data_not_arbitrary_getters_proxies_or_external_public_calls'};
+}
+function ordinaryNativeGraph(owner,require){
+  const t=require('@babel/types'),traverse=require('@babel/traverse').default;
+  if(!owner)return false;
+  const copy=t.cloneNode(owner,true);copy.properties=copy.properties.filter(p=>key(p)!=='dataTypes');
+  let bad=false;
+  const blocked=new Set(['__proto__','prototype','constructor','toString','valueOf','toPrimitive',
+    'defineProperty','defineProperties','setPrototypeOf','getOwnPropertyDescriptor','__defineGetter__','__defineSetter__','create']);
+  const globals=new Set(['Object','Array','Math','Number','String','Boolean','JSON','Date','Promise','undefined','NaN','Infinity',
+    'setInterval','clearInterval','setTimeout','clearTimeout','console']);
+  traverse(t.file(t.program([t.expressionStatement(copy)])),{
+    ObjectMethod(p){if(p.node.kind!=='method'||p.node.computed||blocked.has(key(p.node)))bad=true;},
+    ObjectProperty(p){if(blocked.has(key(p.node))||p.node.computed&&t.isFunction(p.node.value))bad=true;},
+    MemberExpression(p){const n=p.node,name=n.computed?n.property.value:n.property.name;
+      if(blocked.has(name)||['call','apply','bind'].includes(name))bad=true;},
+    ReferencedIdentifier(p){if(!p.scope.getBinding(p.node.name)&&!globals.has(p.node.name))bad=true;},
+    NewExpression(p){if(!t.isIdentifier(p.node.callee)||!['Date','Array','Object'].includes(p.node.callee.name))bad=true;},
+    CallExpression(p){if(t.isIdentifier(p.node.callee)&&['eval','Function'].includes(p.node.callee.name))bad=true;}
+  });
+  return !bad;
+}
+function ordinaryNativePath(n,names,require,pure){
+  if(pure(n,names))return true;
+  const t=require('@babel/types');
+  if(!t.isMemberExpression(n)||n.optional)return false;
+  return ordinaryNativePath(n.object,names,require,pure)&&(n.computed
+    ?!denied.has(String(n.property.value))&&ordinaryNativePath(n.property,names,require,pure)
+    :t.isIdentifier(n.property)&&!denied.has(n.property.name));
+}
+function normalizedStringHelper(call,source,target,names,require,finite,pure,read){
+  const t=require('@babel/types'),generate=require('@babel/generator').default;
+  if(!t.isCallExpression(call)||call.optional||!t.isIdentifier(call.callee)||names.has(call.callee.name)
+    ||!call.arguments.every(a=>read(a)))return false;
+  // Identifier-only operands already have the older full finite-branch
+  // serializer. Do not add a second alias alongside its attribute replacement.
+  if(call.arguments.every(a=>t.isIdentifier(a)))return false;
+  const name=call.callee.name,a=one(one(source,'methods')?.value,name),b=one(target,name);
+  const fn=p=>t.isObjectMethod(p)&&p.kind==='method'&&!p.async&&!p.generator&&!p.body.directives?.length
+    &&p.params.length===call.arguments.length&&p.params.every(v=>t.isIdentifier(v))
+    &&new Set(p.params.map(v=>v.name)).size===p.params.length&&p.body.body.length===1&&t.isReturnStatement(p.body.body[0]);
+  if(!fn(a)||!fn(b))return false;
+  const locals=new Set(a.params.map(p=>p.name)),tree=finite(a.body.body[0].argument,locals);
+  const normalized=n=>n.text!==undefined?n.text===n.text.trim():normalized(n.yes)&&normalized(n.no);
+  if(!tree||!normalized(tree)||!pure(a.body.body[0].argument,locals)
+    ||!pure(b.body.body[0].argument,new Set(b.params.map(p=>p.name))))return false;
+  function rename(n,map){if(!n||typeof n!=='object')return n;if(Array.isArray(n))return n.map(v=>rename(v,map));
+    if(t.isIdentifier(n)&&map.has(n.name))return t.identifier(map.get(n.name));
+    if(t.isMemberExpression(n)&&!n.computed)return {...n,object:rename(n.object,map)};
+    const out={...n};delete out.extra;for(const [k,v]of Object.entries(out))if(v&&typeof v==='object'&&!['loc','extra'].includes(k))out[k]=rename(v,map);return out;}
+  const print=n=>generate(n,{compact:true,comments:false}).code;
+  if(print(rename(a.body.body[0].argument,new Map()))!==print(rename(b.body.body[0].argument,new Map(b.params.map((p,i)=>[p.name,a.params[i].name])))))return false;
+  let changed=false;
+  function scan(n){if(!n||typeof n!=='object')return;
+    const left=t.isAssignmentExpression(n)?n.left:t.isUpdateExpression(n)||t.isUnaryExpression(n,{operator:'delete'})?n.argument:null;
+    if(t.isMemberExpression(left)&&t.isThisExpression(left.object)&&(!left.computed&&left.property.name===name||left.computed&&t.isStringLiteral(left.property,{value:name})))changed=true;
+    for(const [k,v]of Object.entries(n))if(v&&typeof v==='object'&&!['loc','extra'].includes(k)){if(Array.isArray(v))v.forEach(scan);else scan(v);}}
+  scan(source);scan(target);
+  const factory=one(target,'initData');
+  if(factory?.body?.body.some(s=>t.isReturnStatement(s)&&t.isObjectExpression(s.argument)&&s.argument.properties.some(p=>key(p)===name)))changed=true;
+  return !changed;
+}
+
 function roots(owner,aliases){
   const names=new Set(aliases)
   if(!owner||owner.properties.some(p=>!key(p)||['mixins','extends','setup'].includes(key(p))))return null
@@ -36,6 +117,54 @@ function roots(owner,aliases){
 function serialize(tree,t){return tree.text!==undefined?t.stringLiteral(tree.text.trim()):t.conditionalExpression(tree.test,serialize(tree.yes,t),serialize(tree.no,t))}
 function whitespaceChanged(a){return a.text!==undefined?a.text!==a.text.trim():whitespaceChanged(a.yes)||whitespaceChanged(a.no)}
 function canEmpty(a){return a.text!==undefined?!a.text.trim():canEmpty(a.yes)||canEmpty(a.no)}
+
+// Inline only a source-owned finite string helper with a completely equal,
+// parameter-only target body. Identifier operands cannot lose evaluation
+// effects when substituted. The original public methods are left untouched.
+function finiteMethodValues(expression,sourceOwner,targetOwner,names,require,finite,pure){
+  const t=require('@babel/types'),generate=require('@babel/generator').default
+  const clean=n=>Array.isArray(n)?n.map(clean):n&&typeof n==='object'?Object.fromEntries(Object.entries(n)
+    .filter(([k])=>!['start','end','loc','extra','leadingComments','trailingComments','innerComments'].includes(k))
+    .map(([k,v])=>[k,clean(v)])):n
+  const print=n=>generate(clean(n),{compact:true,comments:false}).code
+  const method=(o,name)=>{const p=one(o,name);return t.isObjectMethod(p)&&p.kind==='method'&&!p.async&&!p.generator
+    &&p.params.every(v=>t.isIdentifier(v))&&new Set(p.params.map(v=>v.name)).size===p.params.length
+    &&!p.body.directives?.length&&p.body.body.length===1&&t.isReturnStatement(p.body.body[0])?p:null}
+  const sourceMethods=one(sourceOwner,'methods')?.value
+  const changed=name=>{
+    let bad=false
+    function visit(n){if(!n||typeof n!=='object')return
+      const lhs=t.isAssignmentExpression(n)?n.left:t.isUpdateExpression(n)||t.isUnaryExpression(n,{operator:'delete'})?n.argument:null
+      if(t.isMemberExpression(lhs)&&t.isThisExpression(lhs.object)&&(!lhs.computed&&lhs.property.name===name
+        ||lhs.computed&&t.isStringLiteral(lhs.property,{value:name})))bad=true
+      for(const [k,v]of Object.entries(n))if(v&&typeof v==='object'&&!['loc','extra','comments'].includes(k)){
+        if(Array.isArray(v))v.forEach(visit);else visit(v)}
+    }
+    visit(sourceOwner);visit(targetOwner);return bad
+  }
+  function substitute(n,values){
+    if(!n||typeof n!=='object')return n;if(Array.isArray(n))return n.map(v=>substitute(v,values))
+    if(t.isIdentifier(n)&&values.has(n.name))return t.cloneNode(values.get(n.name),true)
+    if(t.isMemberExpression(n)&&!n.computed)return {...n,object:substitute(n.object,values)}
+    const out={...n};for(const [k,v]of Object.entries(n))if(v&&typeof v==='object'&&!['loc','extra','comments'].includes(k))out[k]=substitute(v,values)
+    return out
+  }
+  function expand(n){
+    if(!n||typeof n!=='object')return n;if(Array.isArray(n))return n.map(expand)
+    if(t.isCallExpression(n)&&!n.optional&&t.isIdentifier(n.callee)&&n.arguments.every(v=>t.isIdentifier(v)&&names.has(v.name))){
+      const name=n.callee.name,a=method(sourceMethods,name),b=method(targetOwner,name)
+      if(a&&b&&a.params.length===n.arguments.length&&a.params.length===b.params.length&&!changed(name)){
+        const left=a.body.body[0].argument,right=b.body.body[0].argument,local=new Set(a.params.map(v=>v.name)),other=new Set(b.params.map(v=>v.name))
+        const mapped=substitute(right,new Map(b.params.map((p,i)=>[p.name,a.params[i]])))
+        if(finite(left,local)&&pure(left,local)&&pure(right,other)&&print(left)===print(mapped))
+          return substitute(left,new Map(a.params.map((p,i)=>[p.name,n.arguments[i]])))
+      }
+    }
+    const out={...n};for(const [k,v]of Object.entries(n))if(v&&typeof v==='object'&&!['loc','extra','comments'].includes(k))out[k]=expand(v)
+    return out
+  }
+  return expand(expression)
+}
 
 // Source computed reads are cached component fields, not arbitrary template
 // calls. Add a field only when both one-return bodies are readonly and exactly
@@ -135,10 +264,12 @@ function computedClassNames(owner,targetOwner,names,require,pure){
   return allowed
 }
 
-export function nativePropertyEdits(src,node,owner,aliases,require,canonical,targetOwner){
+export function nativePropertyEdits(src,node,owner,aliases,require,canonical,targetOwner,context={}){
   const edits=[],babel=require('@babel/parser'),t=require('@babel/types'),generate=require('@babel/generator').default
   const {finiteClass:finite,finiteLeaves:leaves,equivalentFiniteClass:equivalent,pureClassRead:pure}=require('./migration_pipeline/utils/class_binding_semantics.cjs')
   const names=roots(owner,aliases);if(!names)return edits
+  const ordinary=context.eligible===true&&ordinaryNativeGraph(owner,require)&&ordinaryNativeGraph(targetOwner,require)
+  const nativeRead=n=>pure(n,names)||(ordinary&&ordinaryNativePath(n,names,require,pure))
   const print=n=>generate(n,{compact:true,comments:false,jsescOption:{quotes:'single',minimal:true}}).code
   const add=(p,replacement,rule)=>edits.push({start:p.loc.start.offset,end:p.loc.end.offset,replacement,rule})
   const html=(name,expr,quote='"')=>{
@@ -222,10 +353,12 @@ export function nativePropertyEdits(src,node,owner,aliases,require,canonical,tar
         const expr=source[0].exp.content,ast=babel.parseExpression(expr)
         // v1/v2 retain their root-identifier cases. This extension is a proven
         // path (or a single select/time control), not arbitrary render calls.
-        if(m&&canonical(expr)===canonical(m[1],true)&&pure(ast,names)
+        if(m&&canonical(expr)===canonical(m[1],true)&&nativeRead(ast)
             &&(t.isMemberExpression(ast)||node.tag==='select'||type[0]?.value?.content==='time')){
           const alias=html('VALUE',print(ast),actual[0].value.loc.source[0])
-          if(alias)edits.push({start:actual[0].loc.end.offset,end:actual[0].loc.end.offset,replacement:' '+alias,rule:'source_native_member_value_reflection_v19'})
+          if(alias)edits.push({start:actual[0].loc.end.offset,end:actual[0].loc.end.offset,replacement:' '+alias,
+            rule:pure(ast,names)?'source_native_member_value_reflection_v19':'source_ordinary_keyed_value_reflection_v9',
+            ...(!pure(ast,names)?{proof_scope:context.scope}:{})})
         }
       }catch{/* Effectful or unproven paths retain their diagnostics. */}
     }
@@ -236,6 +369,16 @@ export function nativePropertyEdits(src,node,owner,aliases,require,canonical,tar
   if(source.length===1&&!source[0].modifiers.length&&actual.length===1&&actual[0].value&&fixed.length<=1
       &&!node.props.some(p=>p.type===6&&p.name.toLowerCase()==='classname'))try{
     let sourceAst=babel.parseExpression(source[0].exp.content)
+    const direct=/^\s*{{([\s\S]+)}}\s*$/.exec(actual[0].value.content)
+    let helperAlias=false
+    try{helperAlias=!fixed.length&&ordinary&&direct
+      &&normalizedStringHelper(sourceAst,owner,targetOwner,names,require,finite,pure,nativeRead)
+      &&canonical(source[0].exp.content)===canonical(direct[1],true)}catch{/* Not a single call interpolation. */}
+    if(helperAlias){
+      const expr=print(sourceAst),alias=html('className',expr)
+      if(alias)edits.push({start:actual[0].loc.end.offset,end:actual[0].loc.end.offset,replacement:' '+alias,
+        rule:'source_owned_finite_helper_class_presence_v9',proof_scope:context.scope})
+    }
     if(fixed.length)sourceAst=t.binaryExpression('+',t.stringLiteral(fixed[0].value.content+' '),sourceAst)
     // This finite grammar has no brace-bearing literals, objects or calls in
     // target chunks. Complete Babel parses below reject a premature boundary.
@@ -248,9 +391,12 @@ export function nativePropertyEdits(src,node,owner,aliases,require,canonical,tar
     const targetAst=parts.map(p=>p.text!==undefined?t.stringLiteral(p.text):babel.parseExpression(p.expression))
       .reduce((a,b)=>t.binaryExpression('+',a,b),t.stringLiteral(''))
     const classNames=computedClassNames(owner,targetOwner,names,require,pure)
-    const a=finite(sourceAst,classNames),b=finite(targetAst,classNames)
+    const loweredTarget=babel.parseExpression(canonical(print(targetAst),true))
+    const a=finite(finiteMethodValues(sourceAst,owner,targetOwner,classNames,require,finite,pure),classNames),
+      b=finite(finiteMethodValues(loweredTarget,owner,targetOwner,classNames,require,finite,pure),classNames)
     const canonicalAst=n=>canonical(print(n))
-    if(a&&b&&leaves(a)<=16&&equivalent(a,b,canonicalAst)&&(whitespaceChanged(b)||canEmpty(a))){
+    if(a&&b&&leaves(a)<=16&&equivalent(a,b,canonicalAst)
+        &&(whitespaceChanged(b)||canEmpty(a)||print(targetAst)!==print(loweredTarget))){
       const expr=print(serialize(a,t)),classAttr=html('class',expr),alias=canEmpty(a)?html('className',expr):''
       if(classAttr&&alias!==null)add(actual[0],classAttr+(alias?' '+alias:''),'source_finite_class_serialization_v19')
     }

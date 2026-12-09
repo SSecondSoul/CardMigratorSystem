@@ -1,0 +1,39 @@
+test_click_uses_the_same_next_random_value_and_clock_keeps_advancing (test_paired_runtime_inputs_v69.PairedRuntimeInputsTests.test_click_uses_the_same_next_random_value_and_clock_keeps_advancing) ... ERROR
+test_extra_random_consumption_is_detected_instead_of_normalized_away (test_paired_runtime_inputs_v69.PairedRuntimeInputsTests.test_extra_random_consumption_is_detected_instead_of_normalized_away) ... ok
+test_native_date_timers_and_seeded_random_are_paired_without_source_rewrite (test_paired_runtime_inputs_v69.PairedRuntimeInputsTests.test_native_date_timers_and_seeded_random_are_paired_without_source_rewrite) ... FAIL
+test_wrong_counter_increment_remains_a_real_difference (test_paired_runtime_inputs_v69.PairedRuntimeInputsTests.test_wrong_counter_increment_remains_a_real_difference) ... ok
+
+======================================================================
+ERROR: test_click_uses_the_same_next_random_value_and_clock_keeps_advancing (test_paired_runtime_inputs_v69.PairedRuntimeInputsTests.test_click_uses_the_same_next_random_value_and_clock_keeps_advancing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_paired_runtime_inputs_v69.py", line 50, in test_click_uses_the_same_next_random_value_and_clock_keeps_advancing
+    raw=evaluate(SOURCE,TARGET,[{'name':'next-value','type':'click','selector':'button'}])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_paired_runtime_inputs_v69.py", line 20, in evaluate
+    proc=subprocess.run(['node',str(STAGE)],input=json.dumps(request).encode(),capture_output=True,timeout=75,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\soul\AppData\Local\miniforge3\envs\cardmig\Lib\subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\soul\AppData\Local\miniforge3\envs\cardmig\Lib\subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\soul\AppData\Local\miniforge3\envs\cardmig\Lib\subprocess.py", line 1630, in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+subprocess.TimeoutExpired: Command '['node', 'C:\\Users\\soul\\Desktop\\swu\\毕业设计\\experiment_runs\\v69_paired_runtime_inputs_stage.mjs']' timed out after 75 seconds
+
+======================================================================
+FAIL: test_native_date_timers_and_seeded_random_are_paired_without_source_rewrite (test_paired_runtime_inputs_v69.PairedRuntimeInputsTests.test_native_date_timers_and_seeded_random_are_paired_without_source_rewrite)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_paired_runtime_inputs_v69.py", line 39, in test_native_date_timers_and_seeded_random_are_paired_without_source_rewrite
+    self.assert_matching(raw)
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_paired_runtime_inputs_v69.py", line 35, in assert_matching
+    self.assertEqual(compare_dom(a['dom'],b['dom'])['raw_metric']['distance'],0,a['name'])
+AssertionError: 1 != 0 : initial
+
+----------------------------------------------------------------------
+Ran 4 tests in 104.281s
+
+FAILED (failures=1, errors=1)

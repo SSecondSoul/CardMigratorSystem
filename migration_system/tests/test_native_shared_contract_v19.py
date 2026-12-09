@@ -14,7 +14,7 @@ MODE_RULE='only source v-model maps to two-way binding'
 
 class NativeSharedContractTests(unittest.TestCase):
     def test_all_three_paths_use_the_same_root_and_native_binding_contract(self):
-        self.assertEqual(POLICY,'san-shared-generation-repair-v10')
+        self.assertEqual(POLICY,'san-shared-generation-repair-v16')
         self.assertIn(ROOT_RULE,CONSTRAINTS)
         self.assertIn(MODE_RULE,CONSTRAINTS)
         self.assertIn('checked/defaultChecked and reset semantics',CONSTRAINTS)

@@ -1,0 +1,24 @@
+{
+  "callback": "function (__sourceIdentityRead_v97) {\n  const __sourceComputedHelper0 = index => {\n    if (__sourceIdentityRead_v97.get(__sourceIdentityRead_v97.root(\"dataPoints\"), \"length\") <= 1) return __sourceIdentityRead_v97.root(\"width\") / 2;\n    return index / (__sourceIdentityRead_v97.get(__sourceIdentityRead_v97.root(\"dataPoints\"), \"length\") - 1) * __sourceIdentityRead_v97.root(\"width\");\n  };\n  const __sourceComputedHelper1 = value => {\n    const range = __sourceIdentityRead_v97.root(\"maxValue\") - __sourceIdentityRead_v97.root(\"minValue\");\n    if (range === 0) return __sourceIdentityRead_v97.root(\"height\") / 2;\n    return __sourceIdentityRead_v97.root(\"height\") - (value - __sourceIdentityRead_v97.root(\"minValue\")) / range * __sourceIdentityRead_v97.root(\"height\");\n  };\n  const points = __sourceIdentityRead_v97.invoke(__sourceIdentityRead_v97.root(\"dataPoints\"), \"map\", [(val, idx) => `${__sourceComputedHelper0(idx)},${__sourceComputedHelper1(val)}`]);\n  return `0,${__sourceIdentityRead_v97.root(\"height\")} ${__sourceIdentityRead_v97.invoke(points, \"join\", [' '])} ${__sourceIdentityRead_v97.root(\"width\")},${__sourceIdentityRead_v97.root(\"height\")}`;\n}",
+  "component_generated": false,
+  "contract": "existing_owner_readonly_observer_v97",
+  "eligible": true,
+  "helpers": [
+    "getX",
+    "getY"
+  ],
+  "original_getter_contract": "source_owned_map_projection_getter_v81",
+  "owner_route": [
+    "real-time-chart"
+  ],
+  "production_admission": false,
+  "roots": [
+    "dataPoints",
+    "width",
+    "maxValue",
+    "minValue",
+    "height"
+  ],
+  "source_body_sha256": "a2081b9699fec6eba8c48a8199a64db836715c610b4aa236b2792a27d1c67d7b",
+  "source_or_target_rewritten": false
+}

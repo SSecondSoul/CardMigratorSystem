@@ -153,6 +153,10 @@ SOURCE_BEHAVIOR_CODES={
     'source_child_factory_not_landed','source_child_watch_not_landed',
     'source_parent_watch_not_landed','source_parent_watch_dynamic_key_unproven',
     'source_parent_watch_exception_policy_unproven','source_native_drag_not_landed',
+    'source_shallow_watch_not_landed',
+    'source_readonly_computed_repair_drift',
+    'source_existing_readonly_computed_repair_drift',
+    'source_live_array_method_not_landed',
     'source_computed_option_not_landed',
 }
 INITIALIZATION_CODES={

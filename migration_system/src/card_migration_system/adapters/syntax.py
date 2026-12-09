@@ -5,9 +5,10 @@ from .ssm import _environment
 from ..application.service import ServiceError
 
 
-def target_syntax(settings, source, code, *, normalize=False):
+def target_syntax(settings, source, code, *, normalize=False,finalize_styles=True,styles_only=False):
     request={'repository':str(settings.repository_root),'source':source,'code':code,
-             'action':'normalize' if normalize else 'inspect'}
+             'action':'normalize-styles' if styles_only else 'normalize' if normalize else 'inspect',
+             'finalize_styles':finalize_styles}
     try:
         proc=subprocess.run(['node',str(settings.project_root/'browser/syntax-cli.mjs')],
             input=json.dumps(request).encode(),capture_output=True,timeout=30,

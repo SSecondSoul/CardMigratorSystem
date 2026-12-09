@@ -1,0 +1,55 @@
+test_actual_frozen_chart_area_getter_is_a_generic_map_omission (test_readonly_map_omission_v76.ReadonlyMapOmissionTests.test_actual_frozen_chart_area_getter_is_a_generic_map_omission) ... ERROR
+test_map_without_instance_helpers_is_not_silently_ignored (test_readonly_map_omission_v76.ReadonlyMapOmissionTests.test_map_without_instance_helpers_is_not_silently_ignored) ... ERROR
+test_mismatched_helper_or_other_body_changes_are_not_source_overwrites (test_readonly_map_omission_v76.ReadonlyMapOmissionTests.test_mismatched_helper_or_other_body_changes_are_not_source_overwrites) ... ERROR
+test_readonly_detection_and_exact_map_repair_are_reentrant (test_readonly_map_omission_v76.ReadonlyMapOmissionTests.test_readonly_detection_and_exact_map_repair_are_reentrant) ... ERROR
+test_svg_coordinates_match_source_before_and_after_data_changes (test_readonly_map_omission_v76.ReadonlyMapOmissionTests.test_svg_coordinates_match_source_before_and_after_data_changes) ... ERROR
+
+======================================================================
+ERROR: test_actual_frozen_chart_area_getter_is_a_generic_map_omission (test_readonly_map_omission_v76.ReadonlyMapOmissionTests.test_actual_frozen_chart_area_getter_is_a_generic_map_omission)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_readonly_map_omission_v76.py", line 66, in test_actual_frozen_chart_area_getter_is_a_generic_map_omission
+    geometry=[e for e in result['edits'] if e['source_method']=='areaPoints']
+                         ~~~~~~^^^^^^^^^
+KeyError: 'edits'
+
+======================================================================
+ERROR: test_map_without_instance_helpers_is_not_silently_ignored (test_readonly_map_omission_v76.ReadonlyMapOmissionTests.test_map_without_instance_helpers_is_not_silently_ignored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_readonly_map_omission_v76.py", line 57, in test_map_without_instance_helpers_is_not_silently_ignored
+    self.assertTrue(result['edits'],result['reviews'])
+                    ~~~~~~^^^^^^^^^
+KeyError: 'edits'
+
+======================================================================
+ERROR: test_mismatched_helper_or_other_body_changes_are_not_source_overwrites (test_readonly_map_omission_v76.ReadonlyMapOmissionTests.test_mismatched_helper_or_other_body_changes_are_not_source_overwrites)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_readonly_map_omission_v76.py", line 48, in test_mismatched_helper_or_other_body_changes_are_not_source_overwrites
+    self.assertEqual(result['edits'],[])
+                     ~~~~~~^^^^^^^^^
+KeyError: 'edits'
+
+======================================================================
+ERROR: test_readonly_detection_and_exact_map_repair_are_reentrant (test_readonly_map_omission_v76.ReadonlyMapOmissionTests.test_readonly_detection_and_exact_map_repair_are_reentrant)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_readonly_map_omission_v76.py", line 25, in test_readonly_detection_and_exact_map_repair_are_reentrant
+    self.assertEqual(before['code'],TARGET)
+                     ~~~~~~^^^^^^^^
+KeyError: 'code'
+
+======================================================================
+ERROR: test_svg_coordinates_match_source_before_and_after_data_changes (test_readonly_map_omission_v76.ReadonlyMapOmissionTests.test_svg_coordinates_match_source_before_and_after_data_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_readonly_map_omission_v76.py", line 41, in test_svg_coordinates_match_source_before_and_after_data_changes
+    raw=BrowserEvaluator(settings,profile(settings)).evaluate(SOURCE,result['code'],{},[{'name':'grow','type':'click','selector':'button'}])
+                                                                     ~~~~~~^^^^^^^^
+KeyError: 'code'
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.777s
+
+FAILED (errors=5)

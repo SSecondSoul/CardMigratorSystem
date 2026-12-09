@@ -1,0 +1,31 @@
+test_changed_business_effect_and_escaping_clone_cannot_borrow_a_match (test_owned_writer_plan_v101.OwnedWriterPlanTests.test_changed_business_effect_and_escaping_clone_cannot_borrow_a_match) ... ok
+test_current_model_artifacts_receive_generic_writer_proposals_without_rewriting_history (test_owned_writer_plan_v101.OwnedWriterPlanTests.test_current_model_artifacts_receive_generic_writer_proposals_without_rewriting_history) ... 
+  test_current_model_artifacts_receive_generic_writer_proposals_without_rewriting_history (test_owned_writer_plan_v101.OwnedWriterPlanTests.test_current_model_artifacts_receive_generic_writer_proposals_without_rewriting_history) (sample='TaskManager') ... FAIL
+  test_current_model_artifacts_receive_generic_writer_proposals_without_rewriting_history (test_owned_writer_plan_v101.OwnedWriterPlanTests.test_current_model_artifacts_receive_generic_writer_proposals_without_rewriting_history) (sample='MonitoringDashboard') ... FAIL
+test_export_namespace_and_native_shadow_checks_are_not_bypassed (test_owned_writer_plan_v101.OwnedWriterPlanTests.test_export_namespace_and_native_shadow_checks_are_not_bypassed) ... ok
+test_nested_conditional_commit_in_model_transaction_keeps_the_whole_source_method (test_owned_writer_plan_v101.OwnedWriterPlanTests.test_nested_conditional_commit_in_model_transaction_keeps_the_whole_source_method) ... ok
+test_object_clone_and_nested_literal_override_are_physical_identity_repairs (test_owned_writer_plan_v101.OwnedWriterPlanTests.test_object_clone_and_nested_literal_override_are_physical_identity_repairs) ... ok
+test_record_find_alias_and_local_object_are_not_conflated (test_owned_writer_plan_v101.OwnedWriterPlanTests.test_record_find_alias_and_local_object_are_not_conflated) ... ok
+test_restore_index_edit_and_append_without_replacing_the_owned_root_array (test_owned_writer_plan_v101.OwnedWriterPlanTests.test_restore_index_edit_and_append_without_replacing_the_owned_root_array) ... ok
+test_update_bridge_preserves_prefix_postfix_string_coercion_and_bigint (test_owned_writer_plan_v101.OwnedWriterPlanTests.test_update_bridge_preserves_prefix_postfix_string_coercion_and_bigint) ... ok
+
+======================================================================
+FAIL: test_current_model_artifacts_receive_generic_writer_proposals_without_rewriting_history (test_owned_writer_plan_v101.OwnedWriterPlanTests.test_current_model_artifacts_receive_generic_writer_proposals_without_rewriting_history) (sample='TaskManager')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_owned_writer_plan_v101.py", line 88, in test_current_model_artifacts_receive_generic_writer_proposals_without_rewriting_history
+    self.assertTrue(required.issubset({row['method'] for row in result['methods']}), result['reviews'])
+AssertionError: False is not true : [{'path': 'parent', 'method': 'moveTask', 'reason': 'owned_writer_complete_body_mismatch'}, {'path': 'parent.components.task-item', 'method': 'onDragStart', 'reason': 'owned_writer_complete_body_mismatch'}, {'path': 'parent.components.task-detail', 'method': 'addComment', 'reason': 'owned_writer_complete_body_mismatch'}, {'path': 'parent.components.task-form', 'method': 'toggleTag', 'reason': 'owned_writer_complete_body_mismatch'}]
+
+======================================================================
+FAIL: test_current_model_artifacts_receive_generic_writer_proposals_without_rewriting_history (test_owned_writer_plan_v101.OwnedWriterPlanTests.test_current_model_artifacts_receive_generic_writer_proposals_without_rewriting_history) (sample='MonitoringDashboard')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_owned_writer_plan_v101.py", line 87, in test_current_model_artifacts_receive_generic_writer_proposals_without_rewriting_history
+    self.assertTrue(result['eligible'], result.get('error'))
+AssertionError: False is not true : owned_writer_runtime_namespace_collision
+
+----------------------------------------------------------------------
+Ran 8 tests in 10.618s
+
+FAILED (failures=2)

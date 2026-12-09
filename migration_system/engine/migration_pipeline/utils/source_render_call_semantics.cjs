@@ -165,7 +165,7 @@ function expand(node,target){const clone=t.cloneNode(node,true),expanded=[];let 
   }
   for(const k of Object.keys(n))if(!['loc','extra','comments'].includes(k))n[k]=visit(n[k]);return n;
  };return {node:visit(clone),expanded,bad};}
-function analyze(input){
+function analyzeBase(input){
  const result={code:input.code,findings:[],changes:[],proofs:[],reviews:[],mapped_bindings:[]};
  const block=/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i.exec(input.code),src=parseSFC(input.vue);
  if(!block||src.errors.length||!src.descriptor.script||src.descriptor.scriptSetup)return result;
@@ -233,6 +233,16 @@ function analyze(input){
  edits.sort((a,b)=>b.start-a.start);for(let i=1;i<edits.length;i++)if(edits[i].end>edits[i-1].start)throw Error('Overlapping render-call edits');
  if(input.repair){for(const e of edits)result.code=result.code.slice(0,e.start)+e.text+result.code.slice(e.end);
   if(edits.length){parser.parse(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i.exec(result.code)[1],{sourceType:'unambiguous'});result.changes=['lifted_source_render_calls_with_explicit_operands'];}}
+ return result;
+}
+function analyze(input){
+ const result=analyzeBase(input);
+ const member=require('./source_literal_render_member_semantics.cjs').analyze(input.vue,result.code,input.repair);
+ if(member.error){result.reviews.push({reason:'literal_render_member_analysis_failed',diagnostic:member.error});return result;}
+ result.code=member.code;
+ result.changes=[...new Set([...result.changes,...member.changes])];
+ result.findings.push(...member.findings);result.proofs.push(...member.proofs);
+ result.mapped_bindings=[...new Set([...result.mapped_bindings,...member.mapped_bindings])];
  return result;
 }
 module.exports={one,safe,method,declared,arrayPath,print,same,clean,walk,sourceParent,effectiveSourceOptions,entries,pathOf,registered};

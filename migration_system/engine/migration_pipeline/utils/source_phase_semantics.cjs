@@ -4,6 +4,7 @@ const generate = require('@babel/generator').default;
 const {parse} = require('@vue/compiler-dom');
 const {parse: parseSFC} = require('@vue/compiler-sfc');
 const traverse = require('@babel/traverse').default;
+const t = require('@babel/types');
 const startupPhase = require('./startup_phase_semantics.cjs');
 const preserveMethods = require('./method_interface_semantics.cjs');
 const watchPersistence = require('./watch_persistence_semantics.cjs');
@@ -12,6 +13,7 @@ const sourceSharedSwaps = require('./source_shared_swap_semantics.cjs');
 const sourceParentInitialization = require('./source_parent_initialization_semantics.cjs');
 const sourceComputedCollections = require('./source_computed_collection_semantics.cjs');
 const sourceFilterMethods = require('./source_filter_method_semantics.cjs');
+const asyncAggregates = require('./source_async_aggregate_semantics.cjs');
 const {effectiveSourceOptions} = require('./source_render_call_semantics.cjs');
 const key = p => !p.computed && p.key && (p.key.name || p.key.value);
 const one = (obj, name) => {
@@ -350,12 +352,129 @@ function repairBooleanBindings(ctx, src, names) {
   }
 }
 
+// Compose existing literal-root contracts with an exact, source-owned setter
+// helper. This is a statement-only normalization, not arbitrary-key migration:
+// the entire source caller (reads, guards, values, notifications and ordering)
+// must equal the target caller after this one proven indirection is removed.
+function repairCompleteInternalCallers(ctx,src,methods){
+  if(!ctx.input.repair)return false;
+  const forbidden=new Set(['__proto__','prototype','constructor','data','fire','watch','initData','inited','attached','disposed']);
+  const ordinary=name=>typeof name==='string'&&/^[A-Za-z][\w$]*$/.test(name)&&!forbidden.has(name);
+  const plain=o=>t.isObjectExpression(o)&&o.properties.every(p=>key(p))
+    &&new Set(o.properties.map(key)).size===o.properties.length;
+  const factory=one(src.object,'data'),targetFactory=one(ctx.parent,'initData');
+  if(!plain(methods)||!plain(ctx.parent)||one(ctx.parent,'methods')||one(ctx.parent,'mixins')||one(ctx.parent,'extends')
+      ||one(ctx.parent,'data')||one(ctx.parent,'fire')||!method(factory)||factory.params.length
+      ||factory.body.body.length!==1||!t.isReturnStatement(factory.body.body[0])
+      ||!plain(factory.body.body[0].argument)||factory.body.body[0].argument.properties.some(p=>!t.isObjectProperty(p)||p.computed)
+      ||!method(targetFactory))return false;
+  const state=factory.body.body[0].argument,fields=new Set(state.properties.map(key));
+  const allFields=new Set([...fields,...(one(src.object,'props')?.value?.properties??[]).map(key),
+    ...(one(src.object,'computed')?.value?.properties??[]).map(key)]);
+  const helpers=new Map(),parse=s=>parser.parseExpression('({'+s+'})').properties[0];
+  for(const source of methods.properties){
+    const name=key(source),target=one(ctx.parent,name);
+    if(!ordinary(name)||!method(source)||source.params.length!==2||source.params.some(p=>!t.isIdentifier(p))
+        ||!method(target)||source.params[0].name===source.params[1].name||source.body.directives?.length)continue;
+    const [a,b]=source.params.map(p=>p.name);
+    if(same(source,parse(`${name}(${a},${b}){this[${a}]=${b};}`))
+        &&same(target,parse(`${name}(${a},${b}){this.data.set(${a},${b});}`)))helpers.set(name,'set');
+    if(!one(methods,'$emit')&&!one(src.object,'$emit')&&!allFields.has('$emit')
+        &&same(source,parse(`${name}(${a},${b}){this.$emit(${a},${b});}`))
+        &&same(target,parse(`${name}(${a},${b}){this.fire(${a},${b});}`)))helpers.set(name,'emit');
+  }
+  if(!helpers.size)return false;
+  // An internally replaced/escaped helper is not a stable indirection proof.
+  for(const object of [methods,ctx.parent])for(const property of object.properties){
+    if(helpers.has(key(property)))continue;
+    const inspect=(n,parent=null)=>{if(!n||typeof n!=='object')return;
+      if(t.isAssignmentExpression(n)||t.isUpdateExpression(n)){
+        const lhs=t.isAssignmentExpression(n)?n.left:n.argument;
+        if(thisMember(lhs)&&helpers.has(lhs.property.name))helpers.delete(lhs.property.name);
+        if(t.isMemberExpression(lhs)&&t.isThisExpression(lhs.object)&&lhs.computed){
+          if(t.isStringLiteral(lhs.property))helpers.delete(lhs.property.value);else helpers.clear();
+        }
+      }
+      if(t.isMemberExpression(n)&&t.isThisExpression(n.object)){
+        const name=n.computed&&t.isStringLiteral(n.property)?n.property.value:!n.computed&&n.property.name;
+        if(helpers.has(name)&&!(t.isCallExpression(parent)&&parent.callee===n&&!n.computed))helpers.delete(name);
+      }
+      for(const [k,v] of Object.entries(n))if(!['loc','extra','comments'].includes(k)){
+        if(Array.isArray(v))v.forEach(child=>inspect(child,n));else if(v&&typeof v==='object')inspect(v,n);
+      }
+    };inspect(property);
+  }
+  const methodsNamed=new Set(methods.properties.map(key));
+  function normalize(fn,source){
+    const copy=t.cloneNode(fn,true),tree=t.file(t.program([t.expressionStatement(t.objectExpression([copy]))]));
+    let root,bad=false,lowered=0;
+    traverse(tree,{ObjectMethod(p){root=p;p.stop();}});
+    root.traverse({
+      Function(p){if(!p.isArrowFunctionExpression())bad=true;},
+      IfStatement:{exit(p){
+        // Braces around a single expression do not introduce declarations or
+        // change dangling-else ownership. Compare this harmless spelling only;
+        // never flatten lexical declarations, directives or nested if nodes.
+        for(const field of ['consequent','alternate']){
+          const body=p.node[field];
+          if(t.isBlockStatement(body)&&!body.directives?.length&&body.body.length===1
+              &&t.isExpressionStatement(body.body[0]))p.node[field]=body.body[0];
+        }
+      }},
+      MemberExpression(p){if(!source||!t.isThisExpression(p.node.object))return;
+        if(p.node.computed){bad=true;return;}
+        const name=p.node.property.name;
+        if(p.parentPath.isCallExpression()&&p.parentPath.node.callee===p.node&&methodsNamed.has(name))return;
+        if(!allFields.has(name)||p.parentPath.isAssignmentExpression()&&p.parentPath.node.left===p.node
+            ||p.parentPath.isUpdateExpression()){bad=true;return;}
+        p.replaceWith(parser.parseExpression('this.data.get('+JSON.stringify(name)+')'));p.skip();
+      },
+      CallExpression:{exit(p){
+        const n=p.node;if(!thisMember(n.callee)||!helpers.has(n.callee.property.name))return;
+        if(n.optional||n.arguments.length!==2||!p.parentPath.isExpressionStatement()
+            ||n.arguments.some(a=>t.isSpreadElement(a))){bad=true;return;}
+        const kind=helpers.get(n.callee.property.name);
+        if(kind==='set'){
+          const field=t.isStringLiteral(n.arguments[0])&&n.arguments[0].value;
+          if(!ordinary(field)||!fields.has(field)||one(methods,field)||one(ctx.parent,field)
+              ||one(one(src.object,'props')?.value,field)||one(one(src.object,'computed')?.value,field)
+              ||one(one(ctx.parent,'computed')?.value,field)){bad=true;return;}
+          n.callee=parser.parseExpression('this.data.set');
+        }else n.callee=parser.parseExpression('this.fire');
+        lowered++;
+      }}
+    });
+    return {node:copy,bad,lowered};
+  }
+  const plans=[];
+  for(const source of methods.properties){
+    const name=key(source),target=one(ctx.parent,name);
+    if(helpers.has(name)||!ordinary(name)||!method(source)||!method(target)
+        ||source.params.some(p=>!t.isIdentifier(p))||source.body.directives?.length||target.body.directives?.length)continue;
+    const a=normalize(source,true),b=normalize(target,false);
+    if(!a.bad&&!b.bad&&b.lowered&&same(a.node,b.node))plans.push({target,node:b.node});
+  }
+  for(const plan of plans)ctx.edit(ctx.offset+plan.target.start,ctx.offset+plan.target.end,canonical(plan.node));
+  if(plans.length)ctx.changes.push('normalized_complete_source_internal_callers_v7');
+  for(const plan of plans)ctx.changes.push('normalized_complete_source_internal_caller_v7:'+key(plan.target));
+  return plans.length>0;
+}
+
 module.exports = function sourcePhaseRepairs(ctx) {
   if (!ctx.input.vue) return;
   const src = sourceInfo(ctx.input.vue);
   if (!src) return;
   const methods = one(src.object, 'methods')?.value;
   const names = new Set((ctx.input.ssm?.script?.options?.data || []).map(x => x.name));
+  const aggregates=asyncAggregates.analyze(ctx.input);
+  ctx.findings.push(...aggregates.findings);
+  if(ctx.input.repair&&aggregates.edits.length){
+    for(const e of aggregates.edits)ctx.edit(e.start,e.end,e.replacement);
+    ctx.changes.push(...aggregates.changes);
+    // Reparse before any other method/body edits; no stale offset overlap.
+    return;
+  }
+  if(repairCompleteInternalCallers(ctx,src,methods))return;
   if(repairSourceWatcherOption(ctx,src,names))return;
   // Invalid/ambiguous template syntax must not hide independently provable
   // script lifecycle/watch findings. Template edits commit atomically only.
@@ -375,10 +494,10 @@ module.exports = function sourcePhaseRepairs(ctx) {
       'relocated_source_proven_startup_wrapper'].includes(n))) repairMounted(ctx, src, methods, names);
   repairWatchPersistence(ctx, src, names);
   templateTransaction(local=>repairBooleanBindings(local, src, names));
-  preserveMethods(ctx, src, methods);
+  preserveMethods(ctx.methodContext||ctx, src, methods);
   sourceRecordUpdates(ctx, src, methods);
+  sourceComputedCollections(ctx, src);
   sourceSharedSwaps(ctx, src, methods);
   sourceParentInitialization(ctx, src, methods);
-  sourceComputedCollections(ctx, src);
   sourceFilterMethods(ctx, src, methods);
 };

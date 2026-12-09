@@ -20,13 +20,27 @@ def propose_repair(self,key,current,evaluation,number,*,BrowserEvaluator,syntax_
                            for d in self.job(key).state.get('decisions',[]))
     rule=normalize_proposal(self.settings,self.checks,browser,source,current['code'],ssm,evaluation,
                             prefer_runtime_recovery=allow_recovery)
+    rule_progress=True
+    if syntax_blocked and rule['code']!=current['code'] and hasattr(browser,'syntax'):
+        after=browser.syntax(source,rule['code'])
+        before=evaluation['syntax']
+        old_codes={d['code'] for d in before.get('diagnostics',[])}
+        new_codes={d['code'] for d in after.get('diagnostics',[])}
+        rule_progress=after['status']=='pass' or (
+            not after.get('overflow') and not before.get('overflow') and not new_codes-old_codes
+            and after.get('diagnostic_count',len(after.get('diagnostics',[])))
+                <before.get('diagnostic_count',len(before.get('diagnostics',[]))))
+        self.put_json(key,f'rule-screening/{number}.json','normalization',
+            {'scope':'syntax_progress_before_spending_a_repair_round','rule_eligible':rule_progress,
+             'before':before,'after':after,'proposed_changes':rule['changes'],
+             'model_calls':0,'acceptance_gate_bypassed':False})
     model_output=None
     rejected_rule=False
     for decision in self.job(key).state.get('decisions',[]):
         if not decision['accepted'] and decision['previous']==current['file']['sha256']:
             prior=self.cached(key,f'revisions/{decision["round"]}.json')
             if prior and prior['origin']=='rule_repair' and prior['code']==rule['code']:rejected_rule=True
-    if rule['code']!=current['code'] and not rejected_rule:
+    if rule['code']!=current['code'] and not rejected_rule and rule_progress:
         code=rule['code'];origin='rule_repair'
     else:
         feedback=self.repair_feedback(key,current)

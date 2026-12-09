@@ -52,6 +52,9 @@ function run(input) {
     const computed=object.node.properties.find(p=>key(p)==='computed')?.value;
     for (const method of object.get('properties')) {
       const n=method.node, name=key(n);
+      // A fresh source-bound getter proof owns these original public helpers.
+      // Legacy dependency lifting must not change their signatures afterward.
+      if((input.protected_methods?.[path.node.id.name]||[]).includes(name))continue;
       if (!name || n.type!=='ObjectMethod' || n.kind!=='method' || n.async || n.generator
           || n.params.some(p=>p.type!=='Identifier') || object.node.properties.filter(p=>key(p)===name).length!==1) continue;
       const reads=[], fields=[];

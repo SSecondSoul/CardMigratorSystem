@@ -4,6 +4,7 @@ const t = require('@babel/types');
 const generate = require('@babel/generator').default;
 const traverse = require('@babel/traverse').default;
 const {parse} = require('@vue/compiler-dom');
+const shallowWatch = require('./source_shallow_watch_semantics.cjs');
 const key = n => !n.computed && (n.key?.name ?? (n.key?.value===undefined?undefined:String(n.key.value)));
 const one = (o, n) => o?.properties?.find(p => key(p) === n);
 const callable = p => (p?.type === 'ObjectMethod' && p.kind === 'method')
@@ -101,7 +102,9 @@ function ownedTimerHandles(ctx,src,methods,setter){
   const mount=method(src.object,'mounted'),attach=method(ctx.parent,'attached'),dispose=method(ctx.parent,'disposed');
   const cleanups=['beforeDestroy','beforeUnmount'].map(k=>method(src.object,k)).filter(Boolean);
   if(!mount||!attach||!dispose||cleanups.length!==1)return result;
-  const cleanupCode=fn=>generate(fn.body,{compact:true,comments:false}).code;
+  const shallow=shallowWatch.inspect(ctx.input.vue,ctx.input.code,ctx.ast,ctx.parent);
+  const cleanupCode=fn=>generate(fn===dispose&&shallow?{...fn.body,body:fn.body.body.slice(1)}:fn.body,
+    {compact:true,comments:false}).code;
   if(cleanupCode(cleanups[0])!==cleanupCode(dispose))return result;
   let rootScope,qualified=true,moduleReferences=0;
   traverse(ctx.ast,{Program(p){rootScope=p.scope;},AssignmentExpression(p){let n=p.node.left;
@@ -231,6 +234,7 @@ function declaredStateAssignment(ctx,src,methods,name,target) {
   // complete setter transfer WHEN called, not arbitrary watcher scheduling.
   const sourceWatch=one(src.object,'watch')?.value,watchSources=new Map(),sourceWatchNodes=new Map(),
     watchTargets=new Map(),targetWatchNodes=new Map(),watchRegistrations=[];
+  const shallow=shallowWatch.inspect(ctx.input.vue,ctx.input.code,ctx.ast,ctx.parent);
   const watchedFields=fieldNames(src.object,true);
   if(plain(sourceWatch))for(const entry of sourceWatch.properties){
     const field=key(entry),label='watch:'+field;
@@ -268,18 +272,24 @@ function declaredStateAssignment(ctx,src,methods,name,target) {
       ||callback.params.length||!t.isBlockStatement(callback.body)||callback.body.directives?.length)return;
     watchRegistrations.push({label,field:source.field,fn:callback,statement:statement.node,hook:hook.node});
   }});
+  if(nativeWatch&&shallow)for(const [i,handler]of shallow.handlers.entries()){
+    const label='watch:'+handler.field;
+    if(watchSources.has(label))watchRegistrations.push({label,field:handler.field,fn:handler.fn,
+      payloadBody:handler.payloadBody,statement:shallow.registrations[i],hook:shallow.init,shallow:true});
+  }
   for(const label of watchSources.keys()){
     const rows=watchRegistrations.filter(r=>r.label===label);
     if(rows.length===1){watchTargets.set(label,rows[0]);targetWatchNodes.set(rows[0].fn,label);}
     else if(rows.length>1)fail('target:duplicate_source_watch_registration:'+watchSources.get(label).field);
   }
   const watchOrder=[...watchSources.keys()],init=resolvedFunction(one(ctx.parent,'inited'),ctx.target_function_bindings),
-    prefix=init?.body?.body?.slice(0,watchOrder.length)||[];
+    prefix=init?.body?.body?.slice(0,shallow?1:watchOrder.length)||[];
   // Only the entire source-order, unconditional registration prefix is
   // projected out of created-body comparison. Never erase arbitrary watch
   // calls, late/conditional registrations, or unrelated hook effects.
   const watchPrefix=watchOrder.length&&plain(sourceWatch)&&sourceWatch.properties.length===watchOrder.length
-    &&prefix.length===watchOrder.length&&prefix.every((s,i)=>watchTargets.get(watchOrder[i])?.statement===s);
+    &&(shallow?prefix[0]===shallow.block&&watchOrder.every(label=>watchTargets.get(label)?.shallow)
+      :prefix.length===watchOrder.length&&prefix.every((s,i)=>watchTargets.get(watchOrder[i])?.statement===s));
   const callerName=(owner,side,root)=>{
     const watched=(side==='source'?sourceWatchNodes:targetWatchNodes).get(owner?.node);
     if(watched){if(side==='source')sourceOwners.set(watched,owner.node);return watched;}
@@ -499,10 +509,12 @@ function declaredStateAssignment(ctx,src,methods,name,target) {
       resolvedFunction(one(ctx.parent,caller),ctx.target_function_bindings);
     const projected=caller==='inited'&&watchPrefix&&targetFn===init;
     const hookRegistrations=hookWatchCalls(targetFn);
-    if(hookRegistrations.length&&(!projected||hookRegistrations.length!==prefix.length
-      ||!hookRegistrations.every(n=>prefix.some(s=>s.expression===n))))
+    const exactRegistrations=shallow?shallow.registrations:prefix;
+    if(hookRegistrations.length&&(!projected||hookRegistrations.length!==exactRegistrations.length
+      ||!hookRegistrations.every(n=>exactRegistrations.some(s=>s.expression===n))))
       fail('target:source_watch_registration_prefix_unproven');
-    const targetBody=projected?{...targetFn.body,body:targetFn.body.body.slice(prefix.length)}:targetFn?.body;
+    const targetBody=projected?{...targetFn.body,body:targetFn.body.body.slice(prefix.length)}
+      :watched&&watchTargets.get(caller)?.shallow?watchTargets.get(caller).payloadBody:targetFn?.body;
     const callbackClosed=(ast,fn)=>{let closed=true;traverse(ast,{ReferencedIdentifier(p){
       if(p.node.start<fn.start||p.node.end>fn.end)return;
       const b=p.scope.getBinding(p.node.name);
@@ -516,11 +528,11 @@ function declaredStateAssignment(ctx,src,methods,name,target) {
         &&sourceFn.params.map(compact).join(',')===targetFn.params.map(compact).join(',')){
       for(const inline of [false,true])for(const events of [false,true])try{
         if(mapping)continue;
-        if((!watched||callbackClosed(src.ast,sourceFn)&&callbackClosed(ctx.ast,targetFn))
+        if((!watched||callbackClosed(src.ast,sourceFn)&&(watchTargets.get(caller)?.shallow||callbackClosed(ctx.ast,targetFn)))
           &&compact(translate(sourceFn.body,inline,events))===compact(targetTimerBody(targetBody)))
           mapping=(inline?'complete_caller_with_inlined_write':'complete_caller_with_preserved_helper')+(events?'_and_verified_emit_passthrough':'');
       }catch(_){}
-      if(!mapping)try{
+      if(!mapping&&!(watched&&watchTargets.get(caller)?.shallow))try{
         // A repair restores a COMPLETE, translatable source body, never just
         // its key counts. Forbid unknown captured bindings/global shadowing.
         let closed=true;

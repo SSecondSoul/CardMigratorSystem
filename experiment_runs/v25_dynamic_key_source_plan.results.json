@@ -1,0 +1,798 @@
+{
+  "contract": "v25_dynamic_key_staged_regression",
+  "production_changes": false,
+  "tests": 46,
+  "passed": 46,
+  "positive": {
+    "contract": "source_internal_nested_own_data_key_domain_v25",
+    "source_sha256": "ce3c3d4596792683e1e94a37764fdd542a97b80e4cff0c5ad8ba60c052f9e74c",
+    "scope": "source_internal_UI_and_explicit_source_calls_only",
+    "arbitrary_external_public_keys_proven": false,
+    "production_findings_changed": false,
+    "writers": [
+      {
+        "method": "updateSettings",
+        "field": "settings",
+        "function_binding": {
+          "kind": "ObjectMethod",
+          "start": 20573,
+          "end": 20741
+        },
+        "assignment": "20609:20676",
+        "keys": [
+          "autoSave",
+          "defaultView",
+          "notifications",
+          "syncInterval"
+        ],
+        "sources": [
+          {
+            "kind": "child_native_UI_literal_emit",
+            "event": "update",
+            "component_binding": "SettingsPanel",
+            "component_start": 8146,
+            "key": "defaultView"
+          },
+          {
+            "kind": "child_native_UI_literal_emit",
+            "event": "update",
+            "component_binding": "SettingsPanel",
+            "component_start": 8146,
+            "key": "autoSave"
+          },
+          {
+            "kind": "child_native_UI_literal_emit",
+            "event": "update",
+            "component_binding": "SettingsPanel",
+            "component_start": 8146,
+            "key": "notifications"
+          },
+          {
+            "kind": "child_native_UI_literal_emit",
+            "event": "update",
+            "component_binding": "SettingsPanel",
+            "component_start": 8146,
+            "key": "syncInterval"
+          }
+        ],
+        "refusals": [],
+        "proven": true,
+        "public_api_equivalence": false,
+        "ui_entries": 1,
+        "shape_proof": {
+          "initial_own_data_keys": [
+            "autoSave",
+            "defaultView",
+            "notifications",
+            "syncInterval"
+          ],
+          "root_replacements": "ordinary_JSON_object_spread_retains_own_data_keys",
+          "aliases": "source_record_escapes_refused",
+          "deletions": "refused",
+          "prototype_and_descriptor_mutation": "refused"
+        }
+      }
+    ],
+    "findings": [],
+    "eligible": true,
+    "uncovered_dynamic_writes": [],
+    "production_scope_boundaries": [
+      {
+        "code": "source_parent_watch_exception_policy_unproven",
+        "location": "source-readonly-inspection/exception-policy",
+        "message": "Source watcher effects access localStorage (saveToLocalStorage); normal-flow matching does not prove storage-failure propagation or continuation policy. Automatic watcher rewriting requires review."
+      },
+      {
+        "code": "source_parent_watch_dynamic_key_unproven",
+        "location": "source-readonly-inspection/dynamic-keys",
+        "message": "Source watched-object writes have unproven key/shape or deletion semantics (updateSettings:settings); cloning and same-value guards do not prove new, undefined, inherited or prototype-key semantics. Automatic watcher rewriting requires review."
+      }
+    ],
+    "integration": {
+      "covered_assignments": [
+        {
+          "assignment": "20609:20676",
+          "method": "updateSettings",
+          "field": "settings",
+          "keys": [
+            "autoSave",
+            "defaultView",
+            "notifications",
+            "syncInterval"
+          ]
+        }
+      ],
+      "may_discharge": "only the exact source computed assignment key-domain boundary after source hash and function binding match",
+      "does_not_discharge": [
+        "source_parent_watch_exception_policy_unproven",
+        "source_parent_watch_not_landed",
+        "target_full_writer_body_equivalence",
+        "same_value_and_notification_semantics",
+        "record_or_child_identity"
+      ]
+    }
+  },
+  "renamed": {
+    "contract": "source_internal_nested_own_data_key_domain_v25",
+    "source_sha256": "52ee2d165e66220774d6fecd22919b68eb9fee45564f2e00f1b3609db75a6370",
+    "scope": "source_internal_UI_and_explicit_source_calls_only",
+    "arbitrary_external_public_keys_proven": false,
+    "production_findings_changed": false,
+    "writers": [
+      {
+        "method": "applyPreference",
+        "field": "preferences",
+        "function_binding": {
+          "kind": "ObjectMethod",
+          "start": 20625,
+          "end": 20797
+        },
+        "assignment": "20662:20732",
+        "keys": [
+          "autoSave",
+          "defaultView",
+          "notifications",
+          "syncInterval"
+        ],
+        "sources": [
+          {
+            "kind": "child_native_UI_literal_emit",
+            "event": "update",
+            "component_binding": "PreferencesWidget",
+            "component_start": 8150,
+            "key": "defaultView"
+          },
+          {
+            "kind": "child_native_UI_literal_emit",
+            "event": "update",
+            "component_binding": "PreferencesWidget",
+            "component_start": 8150,
+            "key": "autoSave"
+          },
+          {
+            "kind": "child_native_UI_literal_emit",
+            "event": "update",
+            "component_binding": "PreferencesWidget",
+            "component_start": 8150,
+            "key": "notifications"
+          },
+          {
+            "kind": "child_native_UI_literal_emit",
+            "event": "update",
+            "component_binding": "PreferencesWidget",
+            "component_start": 8150,
+            "key": "syncInterval"
+          }
+        ],
+        "refusals": [],
+        "proven": true,
+        "public_api_equivalence": false,
+        "ui_entries": 1,
+        "shape_proof": {
+          "initial_own_data_keys": [
+            "autoSave",
+            "defaultView",
+            "notifications",
+            "syncInterval"
+          ],
+          "root_replacements": "ordinary_JSON_object_spread_retains_own_data_keys",
+          "aliases": "source_record_escapes_refused",
+          "deletions": "refused",
+          "prototype_and_descriptor_mutation": "refused"
+        }
+      }
+    ],
+    "findings": [],
+    "eligible": true,
+    "uncovered_dynamic_writes": [],
+    "production_scope_boundaries": [
+      {
+        "code": "source_parent_watch_exception_policy_unproven",
+        "location": "source-readonly-inspection/exception-policy",
+        "message": "Source watcher effects access localStorage (saveToLocalStorage); normal-flow matching does not prove storage-failure propagation or continuation policy. Automatic watcher rewriting requires review."
+      },
+      {
+        "code": "source_parent_watch_dynamic_key_unproven",
+        "location": "source-readonly-inspection/dynamic-keys",
+        "message": "Source watched-object writes have unproven key/shape or deletion semantics (applyPreference:preferences); cloning and same-value guards do not prove new, undefined, inherited or prototype-key semantics. Automatic watcher rewriting requires review."
+      }
+    ],
+    "integration": {
+      "covered_assignments": [
+        {
+          "assignment": "20662:20732",
+          "method": "applyPreference",
+          "field": "preferences",
+          "keys": [
+            "autoSave",
+            "defaultView",
+            "notifications",
+            "syncInterval"
+          ]
+        }
+      ],
+      "may_discharge": "only the exact source computed assignment key-domain boundary after source hash and function binding match",
+      "does_not_discharge": [
+        "source_parent_watch_exception_policy_unproven",
+        "source_parent_watch_not_landed",
+        "target_full_writer_body_equivalence",
+        "same_value_and_notification_semantics",
+        "record_or_child_identity"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "frozen-source-four-native-emitter-literals",
+      "passed": true,
+      "eligible": true,
+      "refusals": [],
+      "findings": []
+    },
+    {
+      "name": "renamed-method-component-binding-tag-and-record",
+      "passed": true,
+      "eligible": true,
+      "refusals": [],
+      "findings": []
+    },
+    {
+      "name": "unknown-child-emitted-key",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "dynamic_emitted_key_or_forwarding"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "unknown-child-event-name",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "dynamic_emitted_event"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "undeclared-child-event-fallthrough",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "child_event_declaration_unproven",
+        "no_proven_native_UI_origin"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "native-implicit-event-key",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "implicit_native_or_unknown_event_key",
+        "no_proven_native_UI_origin",
+        "no_proven_reachable_UI_entry",
+        "state_prop_consumer_unproven"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "parent-dynamic-forwarding-wrapper",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "dynamic_template_forwarding_or_writer_escape",
+        "no_proven_native_UI_origin",
+        "no_proven_reachable_UI_entry"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "script-unknown-forwarding-key",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "dynamic_source_call_key",
+        "source_writer_value_outside_ordinary_JSON"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "writer-reference-escape",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "writer_reference_escape"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "parent-instance-escape",
+      "passed": true,
+      "eligible": false,
+      "refusals": [],
+      "findings": [
+        {
+          "reason": "source_reflective_component_access"
+        }
+      ]
+    },
+    {
+      "name": "parent-dynamic-instance-member",
+      "passed": true,
+      "eligible": false,
+      "refusals": [],
+      "findings": [
+        {
+          "reason": "source_reflective_component_access"
+        }
+      ]
+    },
+    {
+      "name": "non-data-key",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "key_not_declared_ordinary_own_data"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "prototype-key",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "key_not_declared_ordinary_own_data"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "dotted-key",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "key_not_declared_ordinary_own_data"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "state-field-deletion",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "state_property_deletion"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "unknown-root-replacement",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "state_root_replacement_unproven"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "record-reference-escape",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "state_record_alias_escape"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "child-writes-parent-prop",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "child_mutates_parent_record"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "child-record-escape",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "child_parent_record_escape"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "registration-binding-escape",
+      "passed": true,
+      "eligible": false,
+      "refusals": [],
+      "findings": [
+        {
+          "reason": "source_top_level_effect_unproven"
+        }
+      ]
+    },
+    {
+      "name": "component-options-unknown-reference",
+      "passed": true,
+      "eligible": false,
+      "refusals": [],
+      "findings": [
+        {
+          "reason": "source_top_level_effect_unproven"
+        }
+      ]
+    },
+    {
+      "name": "loop-shadows-writer",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "template_local_binding_collision"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "dynamic-template-event-name",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "no_proven_native_UI_origin",
+        "no_proven_reachable_UI_entry",
+        "parent_dynamic_event_binding"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "state-descriptor-mutation",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "state_descriptor_or_namespace_mutation",
+        "state_record_alias_escape"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "JSON-shadow-in-replacement",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "state_root_replacement_unproven",
+        "unknown_source_global_dependency"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "literal-internal-script-call",
+      "passed": true,
+      "eligible": true,
+      "refusals": [],
+      "findings": []
+    },
+    {
+      "name": "key-parameter-reassigned",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "key_parameter_reassigned"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "parent-template-record-escape",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "state_template_reference_escape"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "child-template-record-escape",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "child_parent_record_template_escape"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "native-JSON-namespace-write",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "native_namespace_escape_or_mutation",
+        "unknown_source_global_dependency"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "JSON-stringify-unknown-replacer",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "state_record_alias_escape",
+        "unknown_source_global_dependency"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "source-writer-function-payload",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "source_writer_value_outside_ordinary_JSON",
+        "unknown_source_global_dependency"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "child-unknown-payload",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "child_emitted_value_outside_ordinary_JSON"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "custom-event-native-modifier",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "no_proven_native_UI_origin",
+        "no_proven_reachable_UI_entry",
+        "writer_event_modifiers_unproven"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "program-const-function-binding",
+      "passed": true,
+      "eligible": true,
+      "refusals": [],
+      "findings": []
+    },
+    {
+      "name": "program-function-binding-escape",
+      "passed": true,
+      "eligible": false,
+      "refusals": [],
+      "findings": [
+        {
+          "reason": "source_top_level_effect_unproven"
+        }
+      ]
+    },
+    {
+      "name": "bound-lifecycle-hidden-dynamic-call",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "dynamic_source_call_key"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "child-bound-lifecycle",
+      "passed": true,
+      "eligible": false,
+      "refusals": [],
+      "findings": [
+        {
+          "reason": "source_top_level_effect_unproven"
+        }
+      ]
+    },
+    {
+      "name": "sibling-script-parent-reflection",
+      "passed": true,
+      "eligible": false,
+      "refusals": [],
+      "findings": [
+        {
+          "reason": "source_reflective_component_access"
+        }
+      ]
+    },
+    {
+      "name": "sibling-template-parent-reflection",
+      "passed": true,
+      "eligible": false,
+      "refusals": [],
+      "findings": [
+        {
+          "reason": "source_reflective_component_access"
+        }
+      ]
+    },
+    {
+      "name": "unknown-top-level-effect-in-const",
+      "passed": true,
+      "eligible": false,
+      "refusals": [],
+      "findings": [
+        {
+          "reason": "source_top_level_effect_unproven"
+        }
+      ]
+    },
+    {
+      "name": "root-prop-data-collision",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "ordinary_own_data_root_unproven"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "source-accessor-state-initializer",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "key_not_declared_ordinary_own_data",
+        "ordinary_own_data_root_unproven"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "other-object-root-dynamic-assignment",
+      "passed": true,
+      "eligible": false,
+      "refusals": [],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "framework-instance-reflection-global",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "unknown_source_global_dependency"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    },
+    {
+      "name": "DOM-instance-discovery",
+      "passed": true,
+      "eligible": false,
+      "refusals": [
+        "source_DOM_instance_discovery_unproven",
+        "unknown_source_global_dependency"
+      ],
+      "findings": [
+        {
+          "reason": "source_dynamic_assignments_not_covered"
+        }
+      ]
+    }
+  ]
+}

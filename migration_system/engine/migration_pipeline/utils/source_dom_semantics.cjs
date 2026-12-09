@@ -2,7 +2,7 @@
 const fs=require('fs'), parser=require('@babel/parser'), t=require('@babel/types');
 const traverse=require('@babel/traverse').default, generate=require('@babel/generator').default;
 const dom=require('@vue/compiler-dom'), {parse:parseSFC}=require('@vue/compiler-sfc');
-const {isHTMLTag}=require('@vue/shared');
+const {isHTMLTag,isSVGTag}=require('@vue/shared');
 const {key,component,parentOf}=require('./inline_identifier_recovery.cjs');
 const {run:renderDependencies}=require('./source_render_dependency_semantics.cjs');
 const one=(o,k)=>{const xs=o?.properties?.filter(p=>key(p)===k)||[];return xs.length===1?xs[0]:null;};
@@ -236,7 +236,7 @@ function analyze(input){
       }
      }
     }
-    if(isHTMLTag(s.tag))for(const p of s.props){
+    if(isHTMLTag(s.tag)||isSVGTag(s.tag))for(const p of s.props){
      if(p.type!==7||p.name!=='on'||!p.arg?.isStatic)continue;
      const event=p.arg.content,mods=modifiers(p),sourceValue=p.exp?.content?.trim()||'';
      if(!/^[a-z]+$/.test(event)||mods.length>1||mods.some(m=>!['self','stop','prevent','enter'].includes(m))
@@ -264,6 +264,10 @@ function analyze(input){
         &&primitiveLiteral(expected.right)&&!local.includes(expected.left.name)
         &&sourceLiteralFields.has(expected.left.name)&&targetLiteralFields.has(expected.left.name)){
         action=t.callExpression(expr('this.data.set'),[t.stringLiteral(expected.left.name),t.cloneNode(expected.right,true)]);kind='literal';
+       }else if(t.isAssignmentExpression(expected,{operator:'='})&&t.isIdentifier(expected.left)
+        &&t.isIdentifier(expected.right)&&local.includes(expected.right.name)&&!local.includes(expected.left.name)
+        &&sourceLiteralFields.has(expected.left.name)&&targetLiteralFields.has(expected.left.name)){
+        action=t.callExpression(expr('this.data.set'),[t.stringLiteral(expected.left.name),t.identifier('__sourceValue')]);kind='scoped_value';
        }else continue;
       }
      }catch(_){continue;}
@@ -327,6 +331,20 @@ function analyze(input){
       }else{
        const name=fresh('Noop');additions.push(`${name}(){}`);replacement=mods[0]+':'+name;
       }
+     }else if(kind==='scoped_value'){
+      if(mods.includes('self')||mods.includes('enter'))continue;
+      let callable=null;
+      if(t.isCallExpression(value.node)&&t.isIdentifier(value.node.callee)&&value.node.arguments.length===1
+       &&equal(value.node.arguments[0],expected.right))callable=method(target,value.node.callee.name);
+      const wanted=callable&&callable.params.length===1&&t.isIdentifier(callable.params[0])
+       ?t.callExpression(expr('this.data.set'),[t.stringLiteral(expected.left.name),t.cloneNode(callable.params[0],true)]):null;
+      const landed=wanted&&callable.body.body.length===1&&t.isExpressionStatement(callable.body.body[0])
+       &&equal(callable.body.body[0].expression,wanted);
+      if(landed&&value.modifiers.join()===mods.join()&&tp?.name==='on-'+event)continue;
+      if(tp&&!(value.node&&equal(value.node,expected)||landed))continue;
+      if(value.modifiers.length&&value.modifiers.join()!==mods.join())continue;
+      const name=fresh('ValueSet');additions.push(`${name}(__sourceValue){${print(action)};}`);
+      replacement=(mods.length?mods[0]+':':'')+name+'('+print(expected.right)+')';
      }else if(kind==='literal'){
       if(mods.includes('enter'))continue;
       const callable=t.isIdentifier(value.node)?method(target,value.node.name):null;

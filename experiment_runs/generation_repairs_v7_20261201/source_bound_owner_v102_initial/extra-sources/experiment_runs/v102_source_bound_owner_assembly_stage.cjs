@@ -1,0 +1,65 @@
+'use strict';
+// Compose proven READ/WRITE capabilities into existing model-produced native
+// San constructors. This is a staged integration, NOT production admission:
+// source watches/hooks/model bindings and whole-artifact reentry remain open.
+const path=require('node:path'),url=require('node:url'),crypto=require('node:crypto'),
+  engine=require('node:module').createRequire(path.join(__dirname,'../migration_system/engine/package.json'));
+async function assemble(source,code){
+  const result={eligible:false,production_admission:false,diagnostic_waiver_allowed:false,code,
+    source_watch_lifecycle_and_model_binding_proven:false,whole_artifact_reentry_proven:false,owners:[]};
+  try{
+    const specs=require('./v100_profile_specs_stage.cjs').build(source,code),writers=require('./v101_owned_writer_plan_stage.cjs').plan(source,code);
+    if(!specs.eligible||!writers.eligible)throw Error(specs.error??writers.error??'closed_read_and_writer_plans_required');
+    const [{createIdentityDependencies},{createIdentityReadonlyCache},{createSourceOwnerJobs},
+      {evaluateIdentityProfile},{installNativeOwnedLists},{createOwnedWriterBridge}]=await Promise.all([
+      'v94_identity_dependencies_stage.mjs','v95_identity_readonly_cache_stage.mjs','v96_identity_owner_runtime_stage.mjs',
+      'v98_identity_profile_runtime_stage.mjs','v99_native_owned_lists_stage.mjs','v101_owned_writer_runtime_stage.mjs'
+    ].map(name=>import(url.pathToFileURL(path.join(__dirname,name)))));
+    const {createProfileOwnerRuntime}=require('./v100_profile_owner_runtime_stage.cjs'),
+      {parse}=engine('@vue/compiler-sfc'),parser=engine('@babel/parser'),t=engine('@babel/types'),
+      h=engine('./migration_pipeline/utils/source_render_call_semantics.cjs'),{parentOf,key}=engine('./migration_pipeline/utils/inline_identifier_recovery.cjs'),
+      d=parse(writers.code),ast=parser.parse(d.descriptor.script.content,{sourceType:'unambiguous'}),
+      sa=parser.parse(parse(source).descriptor.script.content,{sourceType:'unambiguous'}),base=d.descriptor.script.loc.start.offset,
+      queue=[{source:h.sourceParent(sa),target:parentOf(ast),path:'parent'}],edits=[],configs=[];
+    let name='__sourceOwners_'+crypto.createHash('sha256').update(source).digest('hex').slice(0,14);
+    while((source+code).includes(name))name+='_';
+    function hook(owner,label,start,end=''){
+      const existing=h.one(owner,label);
+      if(existing){if(!t.isObjectMethod(existing)||existing.async||existing.generator||existing.params.length)throw Error('source_bound_native_hook_shape_required');
+        edits.push({start:base+existing.body.start+1,end:base+existing.body.start+1,text:start});
+        if(end)edits.push({start:base+existing.body.end-1,end:base+existing.body.end-1,text:end});
+      }else edits.push({start:base+owner.start+1,end:base+owner.start+1,text:label+'(){'+start+end+'},'});
+    }
+    for(const owner of queue){
+      const spec=specs.owners.find(row=>row.path===owner.path);if(!spec)throw Error('source_bound_owner_read_spec_missing');
+      const index=configs.length;configs.push(spec.spec);
+      const group=owner.path==='parent'?name+'Make()':'this.parentComponent.'+name;
+      hook(owner.target,'compiled','this.'+name+'='+group+';this.'+writers.runtime_name+'='+name+'Bridge(this.'+name+');this.'+name+'.prepare(this,'+name+'Specs['+index+']);');
+      // Keep existing model bootstrap statements before install. The controller
+      // clears pending bootstrap changes before the first actual native render.
+      hook(owner.target,'inited','','this.'+name+'Lists='+name+'Lists(this,san);this.'+name+'Off=this.'+name+'.install(this);');
+      hook(owner.target,'disposed','','this.'+name+'Off.dispose();this.'+name+'Lists.dispose();'+(owner.path==='parent'?'this.'+name+'.dispose();':''));
+      result.owners.push({path:owner.path,fields:spec.fields,owned_fields:spec.owned_fields,
+        source_watch_preserved_without_equivalence_claim:!!h.one(owner.source,'watch'),
+        source_lifecycle_preserved_without_equivalence_claim:['mounted','beforeDestroy'].some(label=>h.one(owner.source,label))});
+      const registry=h.one(owner.source,'components')?.value;
+      if(h.safe(registry))for(const item of registry.properties){const tag=key(item).replace(/([a-z0-9])([A-Z])/g,'$1-$2').toLowerCase(),a=h.registered(sa,owner.source,tag,false),b=h.registered(ast,owner.target,tag,true);
+        if(!a||!b)throw Error('source_bound_registered_owner_pair_missing');queue.push({source:a.object,target:b.object,path:owner.path+'.components.'+tag});}
+    }
+    const header='\nconst '+name+'Deps=('+createIdentityDependencies.toString()+'),'+name+'Cache=('+createIdentityReadonlyCache.toString()+'),'
+      +name+'Jobs=('+createSourceOwnerJobs.toString()+'),'+name+'Runtime=('+createProfileOwnerRuntime.toString()+'),'
+      +specs.evaluate_name+'=('+evaluateIdentityProfile.toString()+'),'+name+'Lists=('+installNativeOwnedLists.toString()+'),'
+      +name+'Bridge=('+createOwnedWriterBridge.toString()+');const '+name+'Make=()=>'+name+'Runtime(san,'+name+'Deps,'+name+'Cache,'+name+'Jobs),'
+      +name+'Specs=['+configs.join(',')+'];\n';
+    edits.push({start:base,end:base,text:header});edits.sort((a,b)=>b.start-a.start);
+    if(edits.some((edit,index)=>index&&edit.end>edits[index-1].start))throw Error('source_bound_assembly_overlapping_edits');
+    let candidate=writers.code;for(const edit of edits)candidate=candidate.slice(0,edit.start)+edit.text+candidate.slice(edit.end);
+    const checked=parse(candidate);if(checked.errors.length)throw Error('source_bound_assembly_sfc_parse_failed');
+    parser.parse(checked.descriptor.script.content,{sourceType:'unambiguous'});
+    return {...result,eligible:true,code:candidate,namespace:name,writer_methods:writers.methods,writer_reviews:writers.reviews,
+      source_sha256:specs.source_sha256,target_input_sha256:specs.target_sha256,
+      target_body_lowering_not_full_component_generation:true,source_or_target_template_rewritten:false};
+  }catch(error){return {...result,error:error.message,code};}
+}
+exports.assemble=assemble;
+if(require.main===module){const input=JSON.parse(require('node:fs').readFileSync(0,'utf8'));assemble(input.source,input.code).then(result=>process.stdout.write(JSON.stringify(result))).catch(error=>{process.stdout.write(JSON.stringify({eligible:false,error:error.message}));process.exitCode=1})}

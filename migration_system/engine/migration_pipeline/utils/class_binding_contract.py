@@ -2,6 +2,10 @@
 CLASS_BINDING_RULE = (
     "Object-style Vue :class bindings must be converted to a San string expression. "
     "Each template element must have exactly one class attribute; merge static and dynamic classes. "
+    "San does not implement s-class: never put a source class binding in that ignored attribute. "
+    "Preserve Vue recursive class normalization for string, array and object values; plain "
+    "interpolation or Array.join is not equivalent for nested arrays or truthy object keys. "
+    "Any class helper must receive all reactive values explicitly from the owning template. "
     "Class binding contract (parent AND every inline child): use one class attribute per element. "
     "Convert every literal-key Vue :class object entry to its complete conditional string, "
     "preserving all keys, conditions, dependencies and static classes. For example "

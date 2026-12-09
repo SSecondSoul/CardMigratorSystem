@@ -1,0 +1,30 @@
+test_ignored_watchers_is_only_unblocked_for_syntax_not_silently_removed (test_terminal_option_syntax_v7.TerminalOptionSyntaxTests.test_ignored_watchers_is_only_unblocked_for_syntax_not_silently_removed) ... FAIL
+test_registered_child_terminal_lifecycle_option_closes_at_source_owned_boundary (test_terminal_option_syntax_v7.TerminalOptionSyntaxTests.test_registered_child_terminal_lifecycle_option_closes_at_source_owned_boundary) ... FAIL
+test_unknown_owner_last_role_or_runtime_is_not_guessed (test_terminal_option_syntax_v7.TerminalOptionSyntaxTests.test_unknown_owner_last_role_or_runtime_is_not_guessed) ... ok
+
+======================================================================
+FAIL: test_ignored_watchers_is_only_unblocked_for_syntax_not_silently_removed (test_terminal_option_syntax_v7.TerminalOptionSyntaxTests.test_ignored_watchers_is_only_unblocked_for_syntax_not_silently_removed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_terminal_option_syntax_v7.py", line 30, in test_ignored_watchers_is_only_unblocked_for_syntax_not_silently_removed
+    self.assertEqual(r['after']['status'],'pass',r)
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': "<template><b>{{n}}</b></template><script>const san=require('san');module.exports=san.defineComponent({initData(){return {n:1}},announce(){return 1},watchers:{n(){this.announce()}}}})</script>", 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token, expected "," (1:139)', 'location': {'offset': 180, 'line': 1, 'column': 181}, 'location_precision': 'exact', 'excerpt': '=san.defineComponent({initData(){return {n:1}},announce(){return 1},watchers:{n(){this.announce()}}}})</script>'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token, expected "," (1:139)', 'location': {'offset': 180, 'line': 1, 'column': 181}, 'location_precision': 'exact', 'excerpt': '=san.defineComponent({initData(){return {n:1}},announce(){return 1},watchers:{n(){this.announce()}}}})</script>'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+======================================================================
+FAIL: test_registered_child_terminal_lifecycle_option_closes_at_source_owned_boundary (test_terminal_option_syntax_v7.TerminalOptionSyntaxTests.test_registered_child_terminal_lifecycle_option_closes_at_source_owned_boundary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_terminal_option_syntax_v7.py", line 25, in test_registered_child_terminal_lifecycle_option_closes_at_source_owned_boundary
+    self.assertEqual(r['after']['status'],'pass',r)
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': "<template><main><metric-card/></main></template><script>const san=require('san');const child=san.defineComponent({template:'<b>{{n}}</b>',initData(){return {n:1}},cleanup(){return 1},disposed(){this.cleanup()}}});module.exports=san.defineComponent({components:{'metric-card':child}})</script>", 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token, expected "," (1:154)', 'location': {'offset': 210, 'line': 1, 'column': 211}, 'location_precision': 'exact', 'excerpt': "nt({template:'<b>{{n}}</b>',initData(){return {n:1}},cleanup(){return 1},disposed(){this.cleanup()}}});module.exports=san.defineComponent({components:{'metric-card':child}})</script>"}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token, expected "," (1:154)', 'location': {'offset': 210, 'line': 1, 'column': 211}, 'location_precision': 'exact', 'excerpt': "nt({template:'<b>{{n}}</b>',initData(){return {n:1}},cleanup(){return 1},disposed(){this.cleanup()}}});module.exports=san.defineComponent({components:{'metric-card':child}})</script>"}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.206s
+
+FAILED (failures=2)

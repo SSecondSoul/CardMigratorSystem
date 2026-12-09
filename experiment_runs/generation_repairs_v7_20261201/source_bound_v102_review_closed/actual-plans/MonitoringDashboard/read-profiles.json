@@ -1,0 +1,2114 @@
+{
+  "eligible": true,
+  "owners": [
+    {
+      "computed": {
+        "filteredLogs": {
+          "callback": "function (__sourceReadTrace_v89) {\n  if (__sourceReadTrace_v89.root('logFilter') === 'all') return __sourceReadTrace_v89.root('systemLogs');\n  return __sourceReadTrace_v89.invoke(__sourceReadTrace_v89.root('systemLogs'), \"filter\", [log => __sourceReadTrace_v89.get(log, \"level\") === __sourceReadTrace_v89.root('logFilter')]);\n}",
+          "computed_cache_equivalence_proven": false,
+          "contract": "source_landed_readonly_getter_dependency_trace_v89",
+          "eligible": true,
+          "helpers": [],
+          "limitations": [
+            "Normal evaluation reads only; not computed cache/scheduler equivalence.",
+            "Runtime requires ordinary own-data records/arrays and native query methods."
+          ],
+          "name": "filteredLogs",
+          "owner_route": [],
+          "production_admission": false,
+          "roots": [
+            "logFilter",
+            "systemLogs"
+          ],
+          "source_body_sha256": "0ee550502983cd112b36ddcd3557ff3e5b20c43eb9a64cfefcb5bbe09aa5acf5",
+          "source_component_generated": false,
+          "target_code_rewritten": false
+        },
+        "systemHealth": {
+          "callback": "function (__sourceReadTrace_v89) {\n  const avgCpu = __sourceReadTrace_v89.get(__sourceReadTrace_v89.get(__sourceReadTrace_v89.root('kpiData'), 0), \"value\");\n  if (avgCpu > 80) return 'critical';\n  if (avgCpu > 60) return 'warning';\n  return 'healthy';\n}",
+          "computed_cache_equivalence_proven": false,
+          "contract": "source_landed_readonly_getter_dependency_trace_v89",
+          "eligible": true,
+          "helpers": [],
+          "limitations": [
+            "Normal evaluation reads only; not computed cache/scheduler equivalence.",
+            "Runtime requires ordinary own-data records/arrays and native query methods."
+          ],
+          "name": "systemHealth",
+          "owner_route": [],
+          "production_admission": false,
+          "roots": [
+            "kpiData"
+          ],
+          "source_body_sha256": "38875c10a28c020427690f071436da0f717fea6f77c1f15a6ba1c800064ee2b2",
+          "source_component_generated": false,
+          "target_code_rewritten": false
+        },
+        "systemHealthText": {
+          "callback": "function (__sourceReadTrace_v89) {\n  const texts = {\n    healthy: '健康',\n    warning: '警告',\n    critical: '严重'\n  };\n  return __sourceReadTrace_v89.get(texts, __sourceReadTrace_v89.root('systemHealth'));\n}",
+          "computed_cache_equivalence_proven": false,
+          "contract": "source_landed_readonly_getter_dependency_trace_v89",
+          "eligible": true,
+          "helpers": [],
+          "limitations": [
+            "Normal evaluation reads only; not computed cache/scheduler equivalence.",
+            "Runtime requires ordinary own-data records/arrays and native query methods."
+          ],
+          "name": "systemHealthText",
+          "owner_route": [],
+          "production_admission": false,
+          "roots": [
+            "systemHealth"
+          ],
+          "source_body_sha256": "fe459201d5dc0ad05efcd8c7713eef12b6016127b15afe3dd2ca6885828673c1",
+          "source_component_generated": false,
+          "target_code_rewritten": false
+        }
+      },
+      "eligible": true,
+      "fields": [
+        "activeAlerts",
+        "alertHistory",
+        "alertIdCounter",
+        "cpuHistory",
+        "currentDate",
+        "currentTime",
+        "dataGenerator",
+        "isChartLoading",
+        "isDarkMode",
+        "isLogLoading",
+        "isRefreshingServices",
+        "kpiData",
+        "logFilter",
+        "memoryHistory",
+        "notification",
+        "notificationTimer",
+        "refreshTimer",
+        "requestStats",
+        "selectedPeriod",
+        "services",
+        "settings",
+        "showSettings",
+        "systemLogs",
+        "timePeriods",
+        "timeTimer"
+      ],
+      "input_only_helpers": [],
+      "methods": {},
+      "native_array_model_contract_proven": false,
+      "ordinary_state_and_source_intrinsics_proven": false,
+      "path": "parent",
+      "plan": [
+        [
+          "read",
+          [
+            "object",
+            [
+              [
+                "dark-mode",
+                [
+                  "root",
+                  "isDarkMode"
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "systemHealth"
+          ]
+        ],
+        [
+          "display",
+          [
+            "root",
+            "systemHealthText"
+          ]
+        ],
+        [
+          "display",
+          [
+            "root",
+            "currentDate"
+          ]
+        ],
+        [
+          "display",
+          [
+            "root",
+            "currentTime"
+          ]
+        ],
+        [
+          "for",
+          [
+            "root",
+            "kpiData"
+          ],
+          "kpi",
+          null,
+          [
+            [
+              "read",
+              [
+                "get",
+                [
+                  "local",
+                  "kpi"
+                ],
+                [
+                  "literal",
+                  "id"
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "get",
+                [
+                  "local",
+                  "kpi"
+                ],
+                [
+                  "literal",
+                  "title"
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "get",
+                [
+                  "local",
+                  "kpi"
+                ],
+                [
+                  "literal",
+                  "value"
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "get",
+                [
+                  "local",
+                  "kpi"
+                ],
+                [
+                  "literal",
+                  "unit"
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "get",
+                [
+                  "local",
+                  "kpi"
+                ],
+                [
+                  "literal",
+                  "trend"
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "get",
+                [
+                  "local",
+                  "kpi"
+                ],
+                [
+                  "literal",
+                  "status"
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "get",
+                [
+                  "local",
+                  "kpi"
+                ],
+                [
+                  "literal",
+                  "icon"
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "for",
+          [
+            "root",
+            "timePeriods"
+          ],
+          "period",
+          null,
+          [
+            [
+              "read",
+              [
+                "get",
+                [
+                  "local",
+                  "period"
+                ],
+                [
+                  "literal",
+                  "value"
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "object",
+                [
+                  [
+                    "active",
+                    [
+                      "binary",
+                      "===",
+                      [
+                        "root",
+                        "selectedPeriod"
+                      ],
+                      [
+                        "get",
+                        [
+                          "local",
+                          "period"
+                        ],
+                        [
+                          "literal",
+                          "value"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "display",
+              [
+                "get",
+                [
+                  "local",
+                  "period"
+                ],
+                [
+                  "literal",
+                  "label"
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "cpuHistory"
+          ]
+        ],
+        [
+          "read",
+          [
+            "literal",
+            250
+          ]
+        ],
+        [
+          "read",
+          [
+            "literal",
+            "#3b82f6"
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "isChartLoading"
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "memoryHistory"
+          ]
+        ],
+        [
+          "read",
+          [
+            "literal",
+            250
+          ]
+        ],
+        [
+          "read",
+          [
+            "literal",
+            "#10b981"
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "isChartLoading"
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "requestStats"
+          ]
+        ],
+        [
+          "read",
+          [
+            "literal",
+            300
+          ]
+        ],
+        [
+          "display",
+          [
+            "get",
+            [
+              "root",
+              "activeAlerts"
+            ],
+            [
+              "literal",
+              "length"
+            ]
+          ]
+        ],
+        [
+          "branches",
+          [
+            [
+              [
+                "get",
+                [
+                  "root",
+                  "activeAlerts"
+                ],
+                [
+                  "literal",
+                  "length"
+                ]
+              ],
+              []
+            ]
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "activeAlerts"
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "logFilter"
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "filteredLogs"
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "isLogLoading"
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "isRefreshingServices"
+          ]
+        ],
+        [
+          "display",
+          [
+            "conditional",
+            [
+              "root",
+              "isRefreshingServices"
+            ],
+            [
+              "literal",
+              "刷新中..."
+            ],
+            [
+              "literal",
+              "刷新"
+            ]
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "services"
+          ]
+        ],
+        [
+          "branches",
+          [
+            [
+              [
+                "root",
+                "showSettings"
+              ],
+              [
+                [
+                  "read",
+                  [
+                    "root",
+                    "settings"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "branches",
+          [
+            [
+              [
+                "get",
+                [
+                  "root",
+                  "notification"
+                ],
+                [
+                  "literal",
+                  "show"
+                ]
+              ],
+              [
+                [
+                  "read",
+                  [
+                    "get",
+                    [
+                      "root",
+                      "notification"
+                    ],
+                    [
+                      "literal",
+                      "type"
+                    ]
+                  ]
+                ],
+                [
+                  "display",
+                  [
+                    "get",
+                    [
+                      "root",
+                      "notification"
+                    ],
+                    [
+                      "literal",
+                      "message"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "production_admission": false,
+      "renderer_callback_composition_proven": false,
+      "scope": "source_internal_ordinary_identity_reads_with_closed_getter_cache_and_fresh_render_dags",
+      "target_template_equivalence_proven": false
+    },
+    {
+      "computed": {},
+      "eligible": true,
+      "fields": [
+        "icon",
+        "status",
+        "title",
+        "trend",
+        "unit",
+        "value"
+      ],
+      "input_only_helpers": [],
+      "methods": {},
+      "native_array_model_contract_proven": false,
+      "ordinary_state_and_source_intrinsics_proven": false,
+      "path": "parent.components.kpi-card",
+      "plan": [
+        [
+          "read",
+          [
+            "root",
+            "status"
+          ]
+        ],
+        [
+          "display",
+          [
+            "root",
+            "icon"
+          ]
+        ],
+        [
+          "display",
+          [
+            "root",
+            "title"
+          ]
+        ],
+        [
+          "display",
+          [
+            "root",
+            "value"
+          ]
+        ],
+        [
+          "display",
+          [
+            "root",
+            "unit"
+          ]
+        ],
+        [
+          "read",
+          [
+            "conditional",
+            [
+              "binary",
+              ">=",
+              [
+                "root",
+                "trend"
+              ],
+              [
+                "literal",
+                0
+              ]
+            ],
+            [
+              "literal",
+              "up"
+            ],
+            [
+              "literal",
+              "down"
+            ]
+          ]
+        ],
+        [
+          "display",
+          [
+            "conditional",
+            [
+              "binary",
+              ">=",
+              [
+                "root",
+                "trend"
+              ],
+              [
+                "literal",
+                0
+              ]
+            ],
+            [
+              "literal",
+              "▲"
+            ],
+            [
+              "literal",
+              "▼"
+            ]
+          ]
+        ],
+        [
+          "display",
+          [
+            "math",
+            "abs",
+            [
+              [
+                "root",
+                "trend"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "production_admission": false,
+      "renderer_callback_composition_proven": false,
+      "scope": "source_internal_ordinary_identity_reads_with_closed_getter_cache_and_fresh_render_dags",
+      "target_template_equivalence_proven": false
+    },
+    {
+      "computed": {
+        "areaPoints": {
+          "callback": "function (__sourceIdentityRead_v97) {\n  const __sourceComputedHelper0 = index => {\n    if (__sourceIdentityRead_v97.get(__sourceIdentityRead_v97.root(\"dataPoints\"), \"length\") <= 1) return __sourceIdentityRead_v97.root(\"width\") / 2;\n    return index / (__sourceIdentityRead_v97.get(__sourceIdentityRead_v97.root(\"dataPoints\"), \"length\") - 1) * __sourceIdentityRead_v97.root(\"width\");\n  };\n  const __sourceComputedHelper1 = value => {\n    const range = __sourceIdentityRead_v97.root(\"maxValue\") - __sourceIdentityRead_v97.root(\"minValue\");\n    if (range === 0) return __sourceIdentityRead_v97.root(\"height\") / 2;\n    return __sourceIdentityRead_v97.root(\"height\") - (value - __sourceIdentityRead_v97.root(\"minValue\")) / range * __sourceIdentityRead_v97.root(\"height\");\n  };\n  const points = __sourceIdentityRead_v97.invoke(__sourceIdentityRead_v97.root(\"dataPoints\"), \"map\", [(val, idx) => `${__sourceComputedHelper0(idx)},${__sourceComputedHelper1(val)}`]);\n  return `0,${__sourceIdentityRead_v97.root(\"height\")} ${__sourceIdentityRead_v97.invoke(points, \"join\", [' '])} ${__sourceIdentityRead_v97.root(\"width\")},${__sourceIdentityRead_v97.root(\"height\")}`;\n}",
+          "component_generated": false,
+          "contract": "existing_owner_readonly_observer_v97",
+          "eligible": true,
+          "helpers": [
+            "getX",
+            "getY"
+          ],
+          "original_getter_contract": "source_owned_map_projection_getter_v81",
+          "owner_route": [
+            "real-time-chart"
+          ],
+          "production_admission": false,
+          "roots": [
+            "dataPoints",
+            "width",
+            "maxValue",
+            "minValue",
+            "height"
+          ],
+          "source_body_sha256": "a2081b9699fec6eba8c48a8199a64db836715c610b4aa236b2792a27d1c67d7b",
+          "source_or_target_rewritten": false
+        },
+        "dataPoints": {
+          "callback": "function (__sourceIdentityRead_v97) {\n  return __sourceIdentityRead_v97.invoke(__sourceIdentityRead_v97.root(\"data\"), \"map\", [d => __sourceIdentityRead_v97.get(d, \"value\")]);\n}",
+          "component_generated": false,
+          "contract": "existing_owner_readonly_observer_v97",
+          "eligible": true,
+          "helpers": [],
+          "original_getter_contract": "source_owned_existing_readonly_getter_v16",
+          "owner_route": [
+            "real-time-chart"
+          ],
+          "production_admission": false,
+          "roots": [
+            "data"
+          ],
+          "source_body_sha256": "6cd1f23576a164b9c2829fe966eb758d35a7930252aff205a5af9068638cc776",
+          "source_or_target_rewritten": false
+        },
+        "gradientId": {
+          "callback": "function (__sourceIdentityRead_v97) {\n  return `gradient-${__sourceIdentityRead_v97.invoke(__sourceIdentityRead_v97.root(\"color\"), \"replace\", ['#', ''])}`;\n}",
+          "component_generated": false,
+          "contract": "existing_owner_readonly_observer_v97",
+          "eligible": true,
+          "helpers": [],
+          "original_getter_contract": "source_owned_existing_readonly_getter_v16",
+          "owner_route": [
+            "real-time-chart"
+          ],
+          "production_admission": false,
+          "roots": [
+            "color"
+          ],
+          "source_body_sha256": "6c30a4fddf0711f5e9ec8d5d4f971ee49b15ff53f4103d073b44a2afa0711b76",
+          "source_or_target_rewritten": false
+        },
+        "linePoints": {
+          "callback": "function (__sourceIdentityRead_v97) {\n  const __sourceComputedHelper0 = index => {\n    if (__sourceIdentityRead_v97.get(__sourceIdentityRead_v97.root(\"dataPoints\"), \"length\") <= 1) return __sourceIdentityRead_v97.root(\"width\") / 2;\n    return index / (__sourceIdentityRead_v97.get(__sourceIdentityRead_v97.root(\"dataPoints\"), \"length\") - 1) * __sourceIdentityRead_v97.root(\"width\");\n  };\n  const __sourceComputedHelper1 = value => {\n    const range = __sourceIdentityRead_v97.root(\"maxValue\") - __sourceIdentityRead_v97.root(\"minValue\");\n    if (range === 0) return __sourceIdentityRead_v97.root(\"height\") / 2;\n    return __sourceIdentityRead_v97.root(\"height\") - (value - __sourceIdentityRead_v97.root(\"minValue\")) / range * __sourceIdentityRead_v97.root(\"height\");\n  };\n  return __sourceIdentityRead_v97.invoke(__sourceIdentityRead_v97.invoke(__sourceIdentityRead_v97.root(\"dataPoints\"), \"map\", [(val, idx) => `${__sourceComputedHelper0(idx)},${__sourceComputedHelper1(val)}`]), \"join\", [' ']);\n}",
+          "component_generated": false,
+          "contract": "existing_owner_readonly_observer_v97",
+          "eligible": true,
+          "helpers": [
+            "getX",
+            "getY"
+          ],
+          "original_getter_contract": "source_owned_existing_readonly_getter_v16",
+          "owner_route": [
+            "real-time-chart"
+          ],
+          "production_admission": false,
+          "roots": [
+            "dataPoints",
+            "width",
+            "maxValue",
+            "minValue",
+            "height"
+          ],
+          "source_body_sha256": "97a0509c6e27eb095f35d06d291729b4a35bccb6729735035f683203bf1eb4ab",
+          "source_or_target_rewritten": false
+        },
+        "maxValue": {
+          "callback": "function (__sourceIdentityRead_v97) {\n  const points = __sourceIdentityRead_v97.root(\"dataPoints\");\n  return __sourceIdentityRead_v97.invoke(Math, \"max\", [...__sourceIdentityRead_v97.iterate(points), 100]);\n}",
+          "component_generated": false,
+          "contract": "existing_owner_readonly_observer_v97",
+          "eligible": true,
+          "helpers": [],
+          "original_getter_contract": "source_owned_existing_readonly_getter_v16",
+          "owner_route": [
+            "real-time-chart"
+          ],
+          "production_admission": false,
+          "roots": [
+            "dataPoints"
+          ],
+          "source_body_sha256": "c3ec94ed5c40c1ed373dea07269c5bf0b0d02674d9b2b6b124b3a13669e6aca0",
+          "source_or_target_rewritten": false
+        },
+        "minValue": {
+          "callback": "function (__sourceIdentityRead_v97) {\n  const points = __sourceIdentityRead_v97.root(\"dataPoints\");\n  return __sourceIdentityRead_v97.invoke(Math, \"min\", [...__sourceIdentityRead_v97.iterate(points), 0]);\n}",
+          "component_generated": false,
+          "contract": "existing_owner_readonly_observer_v97",
+          "eligible": true,
+          "helpers": [],
+          "original_getter_contract": "source_owned_existing_readonly_getter_v16",
+          "owner_route": [
+            "real-time-chart"
+          ],
+          "production_admission": false,
+          "roots": [
+            "dataPoints"
+          ],
+          "source_body_sha256": "08d8cf2fb93689c344d32583a3db396b8323027ec14740b907d87bcd28545b5d",
+          "source_or_target_rewritten": false
+        }
+      },
+      "eligible": true,
+      "fields": [
+        "color",
+        "data",
+        "height",
+        "loading",
+        "width"
+      ],
+      "input_only_helpers": [],
+      "methods": {
+        "getX": {
+          "bindings": [
+            "template/div[0]/svg[0]/circle[4]#attr:cx:0@getX"
+          ],
+          "callback": "function(__sourceReadonlyMethodContext,index){const __sourceReadonlyMethod_getX=index=>{if(__sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root(\"dataPoints\"),\"length\")<=1)return __sourceReadonlyMethodContext.root(\"width\")/2;return index/(__sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root(\"dataPoints\"),\"length\")-1)*__sourceReadonlyMethodContext.root(\"width\");};return __sourceReadonlyMethod_getX(index);}",
+          "callback_source_sha256": "dbc30c25887c478012ed27e0dfc64d88ab6a2ea886a9d16bf272b7f8802b7e02",
+          "computed_boundaries": [
+            "dataPoints"
+          ],
+          "contract": "existing_source_readonly_render_graph_observer_v93",
+          "eligible": true,
+          "fields": [
+            "dataPoints",
+            "width"
+          ],
+          "fresh_target_render_graph_verified": true,
+          "methods": [
+            "getX"
+          ],
+          "parameters": [
+            "index"
+          ],
+          "production_admission": false,
+          "source_component_generated": false,
+          "source_method_graph_sha256": "35c4e7e642680feb7daa178ad8540dd65e3582601124e91de8c040186269db8e",
+          "source_or_target_rewritten": false,
+          "source_view_or_scheduler_equivalence_proven": false,
+          "target_methods": [
+            "__sourceDependency_getX_"
+          ],
+          "target_render_binding_equivalence_proven": false
+        },
+        "getY": {
+          "bindings": [
+            "template/div[0]/svg[0]/circle[4]#attr:cy:0@getY"
+          ],
+          "callback": "function(__sourceReadonlyMethodContext,value){const __sourceReadonlyMethod_getY=value=>{const range=__sourceReadonlyMethodContext.root(\"maxValue\")-__sourceReadonlyMethodContext.root(\"minValue\");if(range===0)return __sourceReadonlyMethodContext.root(\"height\")/2;return __sourceReadonlyMethodContext.root(\"height\")-(value-__sourceReadonlyMethodContext.root(\"minValue\"))/range*__sourceReadonlyMethodContext.root(\"height\");};return __sourceReadonlyMethod_getY(value);}",
+          "callback_source_sha256": "524ec2009ee9fb67ca7e9fea095eb302fbce62aa728cdc9883f165ecdc5cf781",
+          "computed_boundaries": [
+            "maxValue",
+            "minValue"
+          ],
+          "contract": "existing_source_readonly_render_graph_observer_v93",
+          "eligible": true,
+          "fields": [
+            "height",
+            "maxValue",
+            "minValue"
+          ],
+          "fresh_target_render_graph_verified": true,
+          "methods": [
+            "getY"
+          ],
+          "parameters": [
+            "value"
+          ],
+          "production_admission": false,
+          "source_component_generated": false,
+          "source_method_graph_sha256": "db9183e06e6afafd074d63a3797a6059b57105a1c6ac41adb5e03bfebf923566",
+          "source_or_target_rewritten": false,
+          "source_view_or_scheduler_equivalence_proven": false,
+          "target_methods": [
+            "__sourceDependency_getY"
+          ],
+          "target_render_binding_equivalence_proven": false
+        }
+      },
+      "native_array_model_contract_proven": false,
+      "ordinary_state_and_source_intrinsics_proven": false,
+      "path": "parent.components.real-time-chart",
+      "plan": [
+        [
+          "read",
+          [
+            "object",
+            [
+              [
+                "loading",
+                [
+                  "root",
+                  "loading"
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "read",
+          [
+            "literal",
+            "100%"
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "height"
+          ]
+        ],
+        [
+          "read",
+          [
+            "binary",
+            "+",
+            [
+              "binary",
+              "+",
+              [
+                "binary",
+                "+",
+                [
+                  "literal",
+                  "0 0 "
+                ],
+                [
+                  "root",
+                  "width"
+                ]
+              ],
+              [
+                "literal",
+                " "
+              ]
+            ],
+            [
+              "root",
+              "height"
+            ]
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "gradientId"
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "color"
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "color"
+          ]
+        ],
+        [
+          "for",
+          [
+            "literal",
+            4
+          ],
+          "i",
+          null,
+          [
+            [
+              "read",
+              [
+                "binary",
+                "+",
+                [
+                  "literal",
+                  "grid-"
+                ],
+                [
+                  "local",
+                  "i"
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "literal",
+                0
+              ]
+            ],
+            [
+              "read",
+              [
+                "binary",
+                "*",
+                [
+                  "local",
+                  "i"
+                ],
+                [
+                  "binary",
+                  "/",
+                  [
+                    "root",
+                    "height"
+                  ],
+                  [
+                    "literal",
+                    4
+                  ]
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "root",
+                "width"
+              ]
+            ],
+            [
+              "read",
+              [
+                "binary",
+                "*",
+                [
+                  "local",
+                  "i"
+                ],
+                [
+                  "binary",
+                  "/",
+                  [
+                    "root",
+                    "height"
+                  ],
+                  [
+                    "literal",
+                    4
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "areaPoints"
+          ]
+        ],
+        [
+          "read",
+          [
+            "binary",
+            "+",
+            [
+              "binary",
+              "+",
+              [
+                "literal",
+                "url(#"
+              ],
+              [
+                "root",
+                "gradientId"
+              ]
+            ],
+            [
+              "literal",
+              ")"
+            ]
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "linePoints"
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "color"
+          ]
+        ],
+        [
+          "for",
+          [
+            "root",
+            "dataPoints"
+          ],
+          "point",
+          "idx",
+          [
+            [
+              "read",
+              [
+                "binary",
+                "+",
+                [
+                  "literal",
+                  "point-"
+                ],
+                [
+                  "local",
+                  "idx"
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "deferred",
+                "getX",
+                [
+                  [
+                    "local",
+                    "idx"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "deferred",
+                "getY",
+                [
+                  [
+                    "local",
+                    "point"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "root",
+                "color"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "production_admission": false,
+      "renderer_callback_composition_proven": false,
+      "scope": "source_internal_ordinary_identity_reads_with_closed_getter_cache_and_fresh_render_dags",
+      "target_template_equivalence_proven": false
+    },
+    {
+      "computed": {
+        "barWidth": {
+          "callback": "function (__sourceIdentityRead_v97) {\n  return 800 / __sourceIdentityRead_v97.get(__sourceIdentityRead_v97.root(\"data\"), \"length\") - 4;\n}",
+          "component_generated": false,
+          "contract": "existing_owner_readonly_observer_v97",
+          "eligible": true,
+          "helpers": [],
+          "original_getter_contract": "source_owned_existing_readonly_getter_v16",
+          "owner_route": [
+            "request-chart"
+          ],
+          "production_admission": false,
+          "roots": [
+            "data"
+          ],
+          "source_body_sha256": "40eb8bd5bfb0d2be0aec60eddaa31aa5fa1b3f7d6cb4d47a5388cbb66c926812",
+          "source_or_target_rewritten": false
+        },
+        "maxCount": {
+          "callback": "function (__sourceIdentityRead_v97) {\n  const counts = __sourceIdentityRead_v97.invoke(__sourceIdentityRead_v97.root(\"data\"), \"map\", [d => __sourceIdentityRead_v97.get(d, \"count\")]);\n  return __sourceIdentityRead_v97.invoke(Math, \"max\", [...__sourceIdentityRead_v97.iterate(counts), 100]);\n}",
+          "component_generated": false,
+          "contract": "existing_owner_readonly_observer_v97",
+          "eligible": true,
+          "helpers": [],
+          "original_getter_contract": "source_owned_existing_readonly_getter_v16",
+          "owner_route": [
+            "request-chart"
+          ],
+          "production_admission": false,
+          "roots": [
+            "data"
+          ],
+          "source_body_sha256": "0fdfe6e7cf10dc69f3047751f75098bfcba025e4cf9bd0213b57ee0b48f7fa29",
+          "source_or_target_rewritten": false
+        },
+        "statusTypes": {
+          "callback": "function (__sourceIdentityRead_v97) {\n  return [{\n    type: 'success',\n    label: '成功',\n    color: '#10b981'\n  }, {\n    type: 'warning',\n    label: '警告',\n    color: '#f59e0b'\n  }, {\n    type: 'error',\n    label: '错误',\n    color: '#ef4444'\n  }];\n}",
+          "component_generated": false,
+          "contract": "existing_owner_readonly_observer_v97",
+          "eligible": true,
+          "helpers": [],
+          "original_getter_contract": "source_owned_existing_readonly_getter_v16",
+          "owner_route": [
+            "request-chart"
+          ],
+          "production_admission": false,
+          "roots": [],
+          "source_body_sha256": "826e283978bca86d1d2eb0214a4270025940af27b3d597004784baecaeddee41",
+          "source_or_target_rewritten": false
+        }
+      },
+      "eligible": true,
+      "fields": [
+        "data",
+        "height"
+      ],
+      "input_only_helpers": [
+        "getColor"
+      ],
+      "methods": {
+        "getHeight": {
+          "bindings": [
+            "template/div[0]/svg[0]/g[0]/rect[0]#attr:height:0@getHeight"
+          ],
+          "callback": "function(__sourceReadonlyMethodContext,count){const __sourceReadonlyMethod_getHeight=count=>{return count/__sourceReadonlyMethodContext.root(\"maxCount\")*280;};return __sourceReadonlyMethod_getHeight(count);}",
+          "callback_source_sha256": "0a80f50619ee11687f9a43ed567dd5340cc339c2f9c05a74b82c6b0fbbab9dcc",
+          "computed_boundaries": [
+            "maxCount"
+          ],
+          "contract": "existing_source_readonly_render_graph_observer_v93",
+          "eligible": true,
+          "fields": [
+            "maxCount"
+          ],
+          "fresh_target_render_graph_verified": true,
+          "methods": [
+            "getHeight"
+          ],
+          "parameters": [
+            "count"
+          ],
+          "production_admission": false,
+          "source_component_generated": false,
+          "source_method_graph_sha256": "6cae2933a115e4337919e2239dfd8179fff2a16749d30724c69ae1b88a4510ce",
+          "source_or_target_rewritten": false,
+          "source_view_or_scheduler_equivalence_proven": false,
+          "target_methods": [
+            "__sourceDependency_getHeight"
+          ],
+          "target_render_binding_equivalence_proven": false
+        },
+        "getX": {
+          "bindings": [
+            "template/div[0]/svg[0]/g[0]/rect[0]#attr:x:0@getX",
+            "template/div[0]/svg[0]/g[0]/text[1]#attr:x:0@getX"
+          ],
+          "callback": "function(__sourceReadonlyMethodContext,index){const __sourceReadonlyMethod_getX=index=>{return index*800/__sourceReadonlyMethodContext.get(__sourceReadonlyMethodContext.root(\"data\"),\"length\")+2;};return __sourceReadonlyMethod_getX(index);}",
+          "callback_source_sha256": "60d336b7369eb663652baad44603b2bb0c48de0e5a3e3f2a51ec1ecdc342b8b7",
+          "computed_boundaries": [],
+          "contract": "existing_source_readonly_render_graph_observer_v93",
+          "eligible": true,
+          "fields": [
+            "data"
+          ],
+          "fresh_target_render_graph_verified": true,
+          "methods": [
+            "getX"
+          ],
+          "parameters": [
+            "index"
+          ],
+          "production_admission": false,
+          "source_component_generated": false,
+          "source_method_graph_sha256": "9a0b22676ca7d3dd08c21b06a16e3167eb3217e7bad7ee6b23751f3b596b016c",
+          "source_or_target_rewritten": false,
+          "source_view_or_scheduler_equivalence_proven": false,
+          "target_methods": [
+            "__sourceDependency_getX"
+          ],
+          "target_render_binding_equivalence_proven": false
+        }
+      },
+      "native_array_model_contract_proven": false,
+      "ordinary_state_and_source_intrinsics_proven": false,
+      "path": "parent.components.request-chart",
+      "plan": [
+        [
+          "read",
+          [
+            "literal",
+            "100%"
+          ]
+        ],
+        [
+          "read",
+          [
+            "root",
+            "height"
+          ]
+        ],
+        [
+          "for",
+          [
+            "root",
+            "data"
+          ],
+          "item",
+          "idx",
+          [
+            [
+              "read",
+              [
+                "local",
+                "idx"
+              ]
+            ],
+            [
+              "read",
+              [
+                "deferred",
+                "getX",
+                [
+                  [
+                    "local",
+                    "idx"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "root",
+                "barWidth"
+              ]
+            ],
+            [
+              "read",
+              [
+                "deferred",
+                "getHeight",
+                [
+                  [
+                    "get",
+                    [
+                      "local",
+                      "item"
+                    ],
+                    [
+                      "literal",
+                      "count"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "args",
+                [
+                  [
+                    "get",
+                    [
+                      "local",
+                      "item"
+                    ],
+                    [
+                      "literal",
+                      "status"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "binary",
+                "+",
+                [
+                  "deferred",
+                  "getX",
+                  [
+                    [
+                      "local",
+                      "idx"
+                    ]
+                  ]
+                ],
+                [
+                  "binary",
+                  "/",
+                  [
+                    "root",
+                    "barWidth"
+                  ],
+                  [
+                    "literal",
+                    2
+                  ]
+                ]
+              ]
+            ],
+            [
+              "display",
+              [
+                "get",
+                [
+                  "local",
+                  "item"
+                ],
+                [
+                  "literal",
+                  "hour"
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "for",
+          [
+            "root",
+            "statusTypes"
+          ],
+          "status",
+          null,
+          [
+            [
+              "read",
+              [
+                "get",
+                [
+                  "local",
+                  "status"
+                ],
+                [
+                  "literal",
+                  "type"
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "object",
+                [
+                  [
+                    "background",
+                    [
+                      "get",
+                      [
+                        "local",
+                        "status"
+                      ],
+                      [
+                        "literal",
+                        "color"
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "display",
+              [
+                "get",
+                [
+                  "local",
+                  "status"
+                ],
+                [
+                  "literal",
+                  "label"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "production_admission": false,
+      "renderer_callback_composition_proven": false,
+      "scope": "source_internal_ordinary_identity_reads_with_closed_getter_cache_and_fresh_render_dags",
+      "target_template_equivalence_proven": false
+    },
+    {
+      "computed": {},
+      "eligible": true,
+      "fields": [
+        "alerts"
+      ],
+      "input_only_helpers": [
+        "formatTime"
+      ],
+      "methods": {},
+      "native_array_model_contract_proven": false,
+      "ordinary_state_and_source_intrinsics_proven": false,
+      "path": "parent.components.alert-list",
+      "plan": [
+        [
+          "for",
+          [
+            "root",
+            "alerts"
+          ],
+          "alert",
+          null,
+          [
+            [
+              "read",
+              [
+                "get",
+                [
+                  "local",
+                  "alert"
+                ],
+                [
+                  "literal",
+                  "id"
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "get",
+                [
+                  "local",
+                  "alert"
+                ],
+                [
+                  "literal",
+                  "severity"
+                ]
+              ]
+            ],
+            [
+              "display",
+              [
+                "conditional",
+                [
+                  "binary",
+                  "===",
+                  [
+                    "get",
+                    [
+                      "local",
+                      "alert"
+                    ],
+                    [
+                      "literal",
+                      "severity"
+                    ]
+                  ],
+                  [
+                    "literal",
+                    "critical"
+                  ]
+                ],
+                [
+                  "literal",
+                  "🔴"
+                ],
+                [
+                  "conditional",
+                  [
+                    "binary",
+                    "===",
+                    [
+                      "get",
+                      [
+                        "local",
+                        "alert"
+                      ],
+                      [
+                        "literal",
+                        "severity"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      "warning"
+                    ]
+                  ],
+                  [
+                    "literal",
+                    "🟡"
+                  ],
+                  [
+                    "literal",
+                    "🔵"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "display",
+              [
+                "get",
+                [
+                  "local",
+                  "alert"
+                ],
+                [
+                  "literal",
+                  "title"
+                ]
+              ]
+            ],
+            [
+              "display",
+              [
+                "get",
+                [
+                  "local",
+                  "alert"
+                ],
+                [
+                  "literal",
+                  "description"
+                ]
+              ]
+            ],
+            [
+              "display",
+              [
+                "args",
+                [
+                  [
+                    "get",
+                    [
+                      "local",
+                      "alert"
+                    ],
+                    [
+                      "literal",
+                      "timestamp"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "branches",
+          [
+            [
+              [
+                "binary",
+                "===",
+                [
+                  "get",
+                  [
+                    "root",
+                    "alerts"
+                  ],
+                  [
+                    "literal",
+                    "length"
+                  ]
+                ],
+                [
+                  "literal",
+                  0
+                ]
+              ],
+              []
+            ]
+          ]
+        ]
+      ],
+      "production_admission": false,
+      "renderer_callback_composition_proven": false,
+      "scope": "source_internal_ordinary_identity_reads_with_closed_getter_cache_and_fresh_render_dags",
+      "target_template_equivalence_proven": false
+    },
+    {
+      "computed": {},
+      "eligible": true,
+      "fields": [
+        "loading",
+        "logs"
+      ],
+      "input_only_helpers": [
+        "formatTime"
+      ],
+      "methods": {},
+      "native_array_model_contract_proven": false,
+      "ordinary_state_and_source_intrinsics_proven": false,
+      "path": "parent.components.log-list",
+      "plan": [
+        [
+          "branches",
+          [
+            [
+              [
+                "root",
+                "loading"
+              ],
+              []
+            ],
+            [
+              null,
+              [
+                [
+                  "for",
+                  [
+                    "root",
+                    "logs"
+                  ],
+                  "log",
+                  null,
+                  [
+                    [
+                      "read",
+                      [
+                        "get",
+                        [
+                          "local",
+                          "log"
+                        ],
+                        [
+                          "literal",
+                          "id"
+                        ]
+                      ]
+                    ],
+                    [
+                      "display",
+                      [
+                        "args",
+                        [
+                          [
+                            "get",
+                            [
+                              "local",
+                              "log"
+                            ],
+                            [
+                              "literal",
+                              "timestamp"
+                            ]
+                          ]
+                        ]
+                      ]
+                    ],
+                    [
+                      "read",
+                      [
+                        "get",
+                        [
+                          "local",
+                          "log"
+                        ],
+                        [
+                          "literal",
+                          "level"
+                        ]
+                      ]
+                    ],
+                    [
+                      "display",
+                      [
+                        "query",
+                        [
+                          "get",
+                          [
+                            "local",
+                            "log"
+                          ],
+                          [
+                            "literal",
+                            "level"
+                          ]
+                        ],
+                        "toUpperCase",
+                        []
+                      ]
+                    ],
+                    [
+                      "display",
+                      [
+                        "get",
+                        [
+                          "local",
+                          "log"
+                        ],
+                        [
+                          "literal",
+                          "message"
+                        ]
+                      ]
+                    ],
+                    [
+                      "display",
+                      [
+                        "get",
+                        [
+                          "local",
+                          "log"
+                        ],
+                        [
+                          "literal",
+                          "source"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "branches",
+                  [
+                    [
+                      [
+                        "binary",
+                        "===",
+                        [
+                          "get",
+                          [
+                            "root",
+                            "logs"
+                          ],
+                          [
+                            "literal",
+                            "length"
+                          ]
+                        ],
+                        [
+                          "literal",
+                          0
+                        ]
+                      ],
+                      []
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "production_admission": false,
+      "renderer_callback_composition_proven": false,
+      "scope": "source_internal_ordinary_identity_reads_with_closed_getter_cache_and_fresh_render_dags",
+      "target_template_equivalence_proven": false
+    },
+    {
+      "computed": {},
+      "eligible": true,
+      "fields": [
+        "services"
+      ],
+      "input_only_helpers": [
+        "getProgressColor",
+        "getStatusText"
+      ],
+      "methods": {},
+      "native_array_model_contract_proven": false,
+      "ordinary_state_and_source_intrinsics_proven": false,
+      "path": "parent.components.service-grid",
+      "plan": [
+        [
+          "for",
+          [
+            "root",
+            "services"
+          ],
+          "service",
+          null,
+          [
+            [
+              "read",
+              [
+                "get",
+                [
+                  "local",
+                  "service"
+                ],
+                [
+                  "literal",
+                  "id"
+                ]
+              ]
+            ],
+            [
+              "display",
+              [
+                "get",
+                [
+                  "local",
+                  "service"
+                ],
+                [
+                  "literal",
+                  "name"
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "get",
+                [
+                  "local",
+                  "service"
+                ],
+                [
+                  "literal",
+                  "status"
+                ]
+              ]
+            ],
+            [
+              "display",
+              [
+                "args",
+                [
+                  [
+                    "get",
+                    [
+                      "local",
+                      "service"
+                    ],
+                    [
+                      "literal",
+                      "status"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "display",
+              [
+                "get",
+                [
+                  "local",
+                  "service"
+                ],
+                [
+                  "literal",
+                  "responseTime"
+                ]
+              ]
+            ],
+            [
+              "display",
+              [
+                "get",
+                [
+                  "local",
+                  "service"
+                ],
+                [
+                  "literal",
+                  "availability"
+                ]
+              ]
+            ],
+            [
+              "read",
+              [
+                "object",
+                [
+                  [
+                    "width",
+                    [
+                      "binary",
+                      "+",
+                      [
+                        "get",
+                        [
+                          "local",
+                          "service"
+                        ],
+                        [
+                          "literal",
+                          "availability"
+                        ]
+                      ],
+                      [
+                        "literal",
+                        "%"
+                      ]
+                    ]
+                  ],
+                  [
+                    "background",
+                    [
+                      "args",
+                      [
+                        [
+                          "get",
+                          [
+                            "local",
+                            "service"
+                          ],
+                          [
+                            "literal",
+                            "availability"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "production_admission": false,
+      "renderer_callback_composition_proven": false,
+      "scope": "source_internal_ordinary_identity_reads_with_closed_getter_cache_and_fresh_render_dags",
+      "target_template_equivalence_proven": false
+    },
+    {
+      "computed": {},
+      "eligible": true,
+      "fields": [
+        "localSettings",
+        "settings"
+      ],
+      "input_only_helpers": [],
+      "methods": {},
+      "native_array_model_contract_proven": false,
+      "ordinary_state_and_source_intrinsics_proven": false,
+      "path": "parent.components.settings-form",
+      "plan": [
+        [
+          "read",
+          [
+            "get",
+            [
+              "root",
+              "localSettings"
+            ],
+            [
+              "literal",
+              "refreshInterval"
+            ]
+          ]
+        ],
+        [
+          "read",
+          [
+            "get",
+            [
+              "root",
+              "localSettings"
+            ],
+            [
+              "literal",
+              "alertThreshold"
+            ]
+          ]
+        ],
+        [
+          "read",
+          [
+            "get",
+            [
+              "root",
+              "localSettings"
+            ],
+            [
+              "literal",
+              "logRetention"
+            ]
+          ]
+        ],
+        [
+          "read",
+          [
+            "get",
+            [
+              "root",
+              "localSettings"
+            ],
+            [
+              "literal",
+              "autoRefresh"
+            ]
+          ]
+        ],
+        [
+          "read",
+          [
+            "get",
+            [
+              "root",
+              "localSettings"
+            ],
+            [
+              "literal",
+              "desktopNotifications"
+            ]
+          ]
+        ]
+      ],
+      "production_admission": false,
+      "renderer_callback_composition_proven": false,
+      "scope": "source_internal_ordinary_identity_reads_with_closed_getter_cache_and_fresh_render_dags",
+      "target_template_equivalence_proven": false
+    }
+  ],
+  "production_admission": false,
+  "source_or_target_rewritten": false,
+  "source_sha256": "f669fc59619a30ce94cf8188b57124ae7e7084aa65d84604751391e73ab0ae4b",
+  "target_sha256": "a4e0a8adbbead9c8c303fd1ae22219d335fd923e2fa3de259105e3bc6d9b17a2",
+  "whole_artifact_proven": false
+}

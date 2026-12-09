@@ -17,6 +17,9 @@ from migration_pipeline.utils.source_payload_semantics import source_payload_sem
 from migration_pipeline.utils.source_render_call_semantics import source_render_call_semantics
 from migration_pipeline.utils.source_render_dependency_semantics import source_render_dependency_semantics
 from migration_pipeline.utils.source_array_transaction_semantics import source_array_transaction_semantics
+from migration_pipeline.utils.source_literal_range_semantics import source_literal_range_semantics
+from migration_pipeline.utils.source_literal_binding_semantics import source_literal_binding_semantics
+from migration_pipeline.utils.source_owned_primitive_watch import source_owned_primitive_watch
 from migration_pipeline.utils.source_child_initialization_semantics import source_child_initialization_semantics
 from migration_pipeline.utils.source_native_drag_semantics import source_native_drag_semantics
 from migration_pipeline.utils.source_parent_watch_semantics import source_parent_watch_semantics
@@ -452,6 +455,12 @@ class RepairStage:
                 raw = result.raw_response if isinstance(result.raw_response, dict) else {}
                 result.raw_response = {**raw, 'pipeline_postprocessing': [
                     *raw.get('pipeline_postprocessing', []), *transactions['changes']]}
+            literal_ranges = source_literal_range_semantics(result.code, vue, repair=True)
+            if literal_ranges['code'] != result.code:
+                result.code = literal_ranges['code']
+                raw = result.raw_response if isinstance(result.raw_response, dict) else {}
+                result.raw_response = {**raw, 'pipeline_postprocessing': [
+                    *raw.get('pipeline_postprocessing', []), *literal_ranges['changes']]}
             child_startup = source_child_initialization_semantics(result.code, vue, repair=True)
             if child_startup['code'] != result.code:
                 result.code = child_startup['code']
@@ -484,6 +493,18 @@ class RepairStage:
             raw = result.raw_response if isinstance(result.raw_response, dict) else {}
             result.raw_response = {**raw, 'pipeline_postprocessing': [
                 *raw.get('pipeline_postprocessing', []), *classes['changes']]}
+        literal_bindings = source_literal_binding_semantics(result.code, vue, repair=True)
+        if literal_bindings['code'] != result.code:
+            result.code = literal_bindings['code']
+            raw = result.raw_response if isinstance(result.raw_response, dict) else {}
+            result.raw_response = {**raw, 'pipeline_postprocessing': [
+                *raw.get('pipeline_postprocessing', []), *literal_bindings['changes']]}
+        primitive_watch = source_owned_primitive_watch(result.code, vue, repair=True)
+        if primitive_watch['code'] != result.code:
+            result.code = primitive_watch['code']
+            raw = result.raw_response if isinstance(result.raw_response, dict) else {}
+            result.raw_response = {**raw, 'pipeline_postprocessing': [
+                *raw.get('pipeline_postprocessing', []), *primitive_watch['changes']]}
         textarea = textarea_binding(result.code, repair=True) if '<textarea' in result.code.lower() else {'code': result.code}
         if textarea['code'] != result.code:
             result.code = textarea['code']
@@ -1935,6 +1956,19 @@ class RepairStage:
                 normalized = candidate
                 applied.append(("san_methods_wrapper_normalizer", "unwrapped_san_component_methods_options"))
 
+        # Preserve a full source-body witness BEFORE legacy helper lifting can
+        # change signatures/call sites. This is a distinct minimal source rule,
+        # not permission to run unrelated semantic changes on stale evidence.
+        if error_codes & {'invalid_san_computed_instance_method_call', 'source_existing_readonly_computed_repair_drift',
+                          'source_existing_readonly_map_projection_not_landed'}:
+            source_vue = (Path(vue_file_path).read_text(encoding='utf-8')
+                          if vue_file_path and Path(vue_file_path).is_file() else '')
+            existing = inspect_semantics(normalized, source_vue, repair=True,
+                                         action='source_existing_computed_only')
+            if existing['code'] != normalized:
+                normalized = existing['code']
+                applied.extend(('source_existing_readonly_computed', name) for name in existing['changes'])
+
         if error_codes & CLASS_BINDING_CODES:
             class_vue = (Path(vue_file_path).read_text(encoding="utf-8")
                          if vue_file_path and Path(vue_file_path).is_file() else "")
@@ -1998,10 +2032,43 @@ class RepairStage:
                     normalized = recovery['code']
                     applied.extend(('source_registered_identifier_recovery', name) for name in recovery['changes'])
             if error_codes & {'hidden_template_reactive_dependency', 'invalid_san_computed_instance_method_call'}:
-                helpers = explicit_helper_dependencies(normalized)
+                current = inspect_semantics(normalized, vue, repair=False, action='source_existing_computed_only')
+                protected = {}
+                for proof in current.get('proofs', []):
+                    if (proof.get('contract') in {'source_owned_existing_readonly_getter_v16', 'source_owned_map_projection_getter_v81'}
+                            and proof.get('landed') is True
+                            and isinstance(proof.get('target_component_identifier'), str)):
+                        protected.setdefault(proof['target_component_identifier'], set()).update(proof['helpers'])
+                protection = tuple((owner, tuple(sorted(names))) for owner, names in sorted(protected.items()))
+                helpers = explicit_helper_dependencies(normalized, protection)
                 if helpers['code'] != normalized:
                     normalized = helpers['code']
                     applied.extend(('readonly_helper_dependencies', name) for name in helpers['changes'])
+
+        if enable_residual_v2 or error_codes & {'source_literal_numeric_range_not_landed', 'source_literal_range_key_representation_not_landed'}:
+            range_vue = (Path(vue_file_path).read_text(encoding='utf-8')
+                         if vue_file_path and Path(vue_file_path).is_file() else '')
+            literal_ranges = source_literal_range_semantics(normalized, range_vue, repair=True)
+            if literal_ranges['code'] != normalized:
+                normalized = literal_ranges['code']
+                applied.extend(('source_literal_numeric_ranges', name) for name in literal_ranges['changes'])
+
+        if enable_residual_v2 or error_codes & {'source_literal_component_prop_type_not_landed',
+                'source_untyped_component_prop_constraint_not_landed', 'source_color_style_binding_not_landed'}:
+            binding_vue = (Path(vue_file_path).read_text(encoding='utf-8')
+                           if vue_file_path and Path(vue_file_path).is_file() else '')
+            literal_bindings = source_literal_binding_semantics(normalized, binding_vue, repair=True)
+            if literal_bindings['code'] != normalized:
+                normalized = literal_bindings['code']
+                applied.extend(('source_literal_bindings', name) for name in literal_bindings['changes'])
+
+        if enable_residual_v2 or error_codes & {'watch_registration_not_in_lifecycle', 'source_native_primitive_watch_not_landed'}:
+            watch_vue = (Path(vue_file_path).read_text(encoding='utf-8')
+                         if vue_file_path and Path(vue_file_path).is_file() else '')
+            primitive_watch = source_owned_primitive_watch(normalized, watch_vue, repair=True)
+            if primitive_watch['code'] != normalized:
+                normalized = primitive_watch['code']
+                applied.extend(('source_owned_native_primitive_watch', name) for name in primitive_watch['changes'])
 
         if 'invalid_san_textarea_binding' in error_codes:
             textarea = textarea_binding(normalized, repair=True)
@@ -2020,8 +2087,15 @@ class RepairStage:
                           "source_watch_persistence_unproven",
                           "missing_watch_migration", "source_watcher_option_not_landed",
                           "source_mounted_order_not_landed", "source_startup_phase_not_landed",
+                          "source_async_aggregate_wait_not_landed",
+                          "source_async_delay_continuation_not_landed",
+                          "source_async_sequential_wait_not_landed",
                           "source_method_interface_not_landed", "source_method_trigger_added", "source_dynamic_assignment_unproven",
                           "source_record_update_not_landed", "source_shared_record_projection_not_landed",
+                          "source_live_array_method_not_landed",
+                          "invalid_san_computed_instance_method_call", "source_readonly_computed_repair_drift",
+                          "source_existing_readonly_computed_repair_drift",
+                          "source_existing_readonly_map_projection_not_landed",
                           "source_parent_initialization_not_landed", "source_data_initialization_phase_not_landed", "source_computed_collection_not_landed", "source_computed_option_not_landed", "source_filter_method_not_landed",
                           "invalid_san_computed_namespace_access"}:
             vue = (Path(vue_file_path).read_text(encoding="utf-8")

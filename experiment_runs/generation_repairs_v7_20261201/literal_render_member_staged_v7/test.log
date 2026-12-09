@@ -1,0 +1,24 @@
+test_browser_default_and_updated_values_match_vue (test_literal_render_member_staging_v7.LiteralRenderMemberStagingTests.test_browser_default_and_updated_values_match_vue) ... ok
+test_registered_child_call_is_inserted_on_child_not_parent (test_literal_render_member_staging_v7.LiteralRenderMemberStagingTests.test_registered_child_call_is_inserted_on_child_not_parent) ... ok
+test_source_owned_root_calls_have_explicit_reactive_receivers_and_are_idempotent (test_literal_render_member_staging_v7.LiteralRenderMemberStagingTests.test_source_owned_root_calls_have_explicit_reactive_receivers_and_are_idempotent) ... ok
+test_unknown_expression_owner_scope_or_effectful_arguments_are_not_rewritten (test_literal_render_member_staging_v7.LiteralRenderMemberStagingTests.test_unknown_expression_owner_scope_or_effectful_arguments_are_not_rewritten) ... FAIL
+
+======================================================================
+FAIL: test_unknown_expression_owner_scope_or_effectful_arguments_are_not_rewritten (test_literal_render_member_staging_v7.LiteralRenderMemberStagingTests.test_unknown_expression_owner_scope_or_effectful_arguments_are_not_rewritten)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_literal_render_member_staging_v7.py", line 42, in test_unknown_expression_owner_scope_or_effectful_arguments_are_not_rewritten
+    self.assertEqual(repair(source,code)['changes'],[],(source,code))
+AssertionError: Lists differ: ['staged_source_literal_render_member_helpers_v7'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'staged_source_literal_render_member_helpers_v7'
+
+- ['staged_source_literal_render_member_helpers_v7']
++ [] : ('<template><section><b v-for="row in rows" :key="row.id">{{row.tags.join(\' / \')}}</b><small>{{label.toUpperCase()}}</small><button @click="update">update</button></section></template><script>const module={};module.exports={data(){return {rows:[{id:1,tags:[\'a\',\'b\']}],label:\'alpha\'}},methods:{update(){this.rows=[{id:1,tags:[\'c\']}];this.label=\'beta\'}}}</script>', '<template><section><b s-for="row in rows trackby row.id">{{row.tags.join(\' / \')}}</b><small>{{label.toUpperCase()}}</small><button on-click="update">update</button></section></template><script>const san=require(\'san\');module.exports=san.defineComponent({initData(){return {rows:[{id:1,tags:[\'a\',\'b\']}],label:\'alpha\'}},update(){this.data.set(\'rows\',[{id:1,tags:[\'c\']}]);this.data.set(\'label\',\'beta\')}})</script>')
+
+----------------------------------------------------------------------
+Ran 4 tests in 20.447s
+
+FAILED (failures=1)

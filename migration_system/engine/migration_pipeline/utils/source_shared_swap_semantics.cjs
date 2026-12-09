@@ -1,7 +1,10 @@
-// Source-faithful shared-record swaps. This is NOT record detachment proof:
-// the separate nested-state validator deliberately retains its diagnostic.
+// Source-faithful shared-record swaps. Never claim record detachment. A separate
+// exact native projection + full caller/notification proof can establish the
+// fresh root commit; otherwise the nested mutation diagnostic remains intact.
 const parser=require('@babel/parser'),t=require('@babel/types'),traverse=require('@babel/traverse').default;
 const {one,safe,method,arrayPath,print,same,walk}=require('./source_render_call_semantics.cjs');
+const {proveNotification}=require('./source_filter_method_semantics.cjs');
+const {createHash}=require('crypto');
 const own=(n,name)=>t.isMemberExpression(n)&&!n.computed&&t.isThisExpression(n.object)
  &&(!name||t.isIdentifier(n.property,{name}));
 const namesafe=s=>typeof s==='string'&&/^[A-Za-z][\w$]*$/.test(s)
@@ -139,14 +142,35 @@ module.exports=function sharedSwaps(ctx,src,methods){
   const exact=(name,node)=>{const m=method(ctx.parent,name);return !!m&&same(m,node);};
   const planned=name=>!!ctx.input.repair&&!one(ctx.parent,name)&&!!ctx.method_contracts?.some(c=>c.name===name&&c.restore_eligible
    &&c.proof==='closed_two_argument_source_emit_forwarding_graph_no_target_triggers');
-  const actualHelpers=exact(spec.emitterName,spec.expectedEmitter)&&exact(spec.notification,spec.expectedNotification);
+  const notificationExact=exact(spec.notification,spec.expectedNotification)
+   ||proveNotification(ctx,src,methods,spec.notification)===spec.event;
+  const actualHelpers=exact(spec.emitterName,spec.expectedEmitter)&&notificationExact;
   const helpers=actualHelpers||(exact(spec.emitterName,spec.expectedEmitter)||planned(spec.emitterName))
    &&(exact(spec.notification,spec.expectedNotification)||planned(spec.notification));
   const target=method(ctx.parent,spec.name),landed=!!fields&&actualHelpers&&!!target&&same(target,spec.output);
   const eligible=!!fields&&helpers&&!!target&&legacy(target,spec,ctx.ast);
+  const projection=(ctx.computed_collection_contracts||[]).find(p=>p.name===spec.derived&&p.field===spec.root
+   &&p.kind==='filter_slice_sort'&&p.landed===true);
+  let observers=!!one(ctx.parent,'watchers')||!!one(ctx.parent,'watcher');
+  walk(ctx.parent,n=>{if(own(n,'watch'))observers=true;});
+  walk(src.object,n=>{if(own(n,'$watch'))observers=true;});
+  let unstable=false;
+  const owners=new Set([spec.name,spec.notification,spec.emitterName]);
+  for(const ast of [src.ast,ctx.ast])traverse(ast,{MemberExpression(p){
+   if(own(p.node)&&owners.has(p.node.property.name)
+     &&!(p.parentPath.isCallExpression()&&p.parentPath.node.callee===p.node&&!p.parentPath.node.optional))unstable=true;
+   if(own(p.node,spec.derived)&&(p.parentPath.isAssignmentExpression()&&p.parentPath.node.left===p.node
+     ||p.parentPath.isUpdateExpression()||p.parentPath.isUnaryExpression({operator:'delete'})))unstable=true;
+  }});
+  const reactiveCommit=landed&&!!projection&&!observers&&!unstable;
   const contract=`script.methods.${spec.name}@${spec.root}`;
   ctx.shared_record_contracts.push({contract,name:spec.name,field:spec.root,derived_boundary:spec.derived,landed,repair_eligible:eligible,
-   proof:'exact_source_shared_swap_then_shallow_projection_and_ordered_root_commits',nested_mutation_exemption:false,
+   proof:'exact_source_shared_swap_then_shallow_projection_and_ordered_root_commits',nested_mutation_exemption:reactiveCommit,
+   reactive_commit_proven:reactiveCommit,derived_projection_proven:!!projection,
+   covered_mutation_fields:reactiveCommit?[spec.derived,spec.root]:[],
+   target_body_utf8_offset:target?Buffer.byteLength(ctx.script.slice(0,target.body.start+1),'utf8'):null,
+   target_body_sha256:target?createHash('sha256').update(ctx.script.slice(target.body.start+1,target.body.end-1)).digest('hex'):null,
+   scope:'complete_source_internal_transaction_no_added_observers_not_arbitrary_external_alias_or_watcher_equivalence',
    reuses_planned_event_forwarders:!!eligible&&!actualHelpers});
   if(landed)continue;
   ctx.findings.push({code:'source_shared_record_projection_not_landed',location:contract,

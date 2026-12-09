@@ -1,9 +1,10 @@
 """Ordered labelled tree edit distance (Zhang-Shasha unit insert/delete/rename)."""
 from ..application.service import ServiceError
 import re
+import json
 
 
-def ssm_template_tree(ssm,class_bindings=None):
+def ssm_template_tree(ssm,class_bindings=None,literal_attributes=None):
     """Project the actual extracted template dimension, not a source-code string diff."""
     def text(value):return re.sub(r'\s+',' ',value).strip()
     def visit(node):
@@ -13,7 +14,13 @@ def ssm_template_tree(ssm,class_bindings=None):
             if item['target_attr']=='class':classes.update((class_bindings or {}).get(item.get('expression'),[]))
         attrs=[str(k)+'='+str(v) for k,v in static.items() if k not in ('key','class')]
         if classes:attrs.append('class='+' '.join(sorted(classes)))
-        attrs+=['binding:'+item['target_attr'] for item in node.get('dynamic_attrs',[]) if item['target_attr']!='key']
+        for item in node.get('dynamic_attrs',[]):
+            if item['target_attr']=='key':continue
+            lookup=json.dumps([node.get('source_tag',''),item['target_attr'],item.get('expression')],
+                              ensure_ascii=False,separators=(',',':'))
+            if lookup in (literal_attributes or {}):
+                attrs.append(item['target_attr']+'='+literal_attributes[lookup])
+            else:attrs.append('binding:'+item['target_attr'])
         attrs+=['event:'+item.get('event_name',item.get('event','')) for item in node.get('event_bindings',[])]
         for directive in node.get('directives',[]):
             name=directive['directive_name'].removeprefix('v-')

@@ -9,10 +9,15 @@ import { inspectSourceContracts } from './source-contracts.mjs'
 import { sourceClassTokens,targetClassTokens } from './class-projection.mjs'
 import {inlineImage,resourcePolicy} from './resource-policy.mjs'
 import {nativeSelectPlan} from './native-select.mjs'
+import {sourceScopedStylePlan} from './source-scoped-style.mjs'
+import {prepareSingletonKeyArtifact} from './source-singleton-key.mjs'
+import {randomInputPlan,installRandomInput} from './random-inputs.mjs'
+import {sourceMethodReceiverPlan} from './source-method-receivers.mjs'
 const input=JSON.parse(fs.readFileSync(0,'utf8')), require=createRequire(path.join(input.repository,'package.json'))
 const {parse,compileStyle}=require('@vue/compiler-sfc'), babel=require('@babel/parser'), san=require('san')
 const vueRuntime=fs.readFileSync(path.join(input.project,'frontend/node_modules/vue/dist/vue.global.js'),'utf8')
 const sanRuntime=fs.readFileSync(require.resolve('san/dist/san.dev.js'),'utf8')
+let runtimeInputPlan
 
 function sourceFailure(code, kind, errors, baseOffset=0){
   const diagnostics=errors.slice(0,16).map(error=>{
@@ -78,6 +83,8 @@ function blocks(code,source=false){
 
 function canonicalTemplate(template,source,templateOffset=0){
   const compiler=require('@vue/compiler-dom')
+  const keyed=!source&&prepareSingletonKeyArtifact(input.source,input.code,require)
+  if(keyed?.ownership_proven&&keyed.applied)template=parse(keyed.code).descriptor.template.content
   let ast
   try{ast=source?compiler.parse(template):san.parseTemplate(template)}
   catch(error){if(source)throw sourceFailure(input.source,'source_template_syntax_error',[error],templateOffset);throw error}
@@ -97,8 +104,12 @@ function canonicalTemplate(template,source,templateOffset=0){
     return '@binding'
   }
   const tokens=value=>String(value).split(/[\t\n\f\r ]+/).filter(Boolean)
-  const classBindings={}
+  const classBindings={},literalAttributes={}
+  const {isHTMLTag}=require('@vue/shared')
+  const literalTextAttribute=name=>['title','alt','placeholder','role'].includes(name)
+    ||/^(?:aria|data)-[a-z][a-z0-9-]*$/.test(name)&&!name.startsWith('data-v-')
   const selectPlan=!source&&nativeSelectPlan(input.source,input.code,require)
+  const scopedStyle=!source&&sourceScopedStylePlan(input.source,input.code,require)
   const classValue=value=>[...new Set(tokens(value))].sort().join(' ')
   function mergedClasses(attrs){
     const values=attrs.filter(x=>x.startsWith('class=')).flatMap(x=>tokens(x.slice(6)))
@@ -123,6 +134,18 @@ function canonicalTemplate(template,source,templateOffset=0){
       if(node.type!==0&&node.type!==1)return null
       const attrs=(node.props??[]).flatMap(p=>{
         if(p.type===6)return [p.name+'='+(p.name==='class'?classValue(p.value?.content??''):String(p.value?.content??''))]
+        // A literal native text attribute has no reactive dependency. Compare
+        // its value, not Vue's ':' spelling. Components, Boolean properties,
+        // class/style/value and arbitrary expressions are deliberately excluded.
+        if(p.name==='bind'&&p.arg?.isStatic&&p.exp&&!p.modifiers.length
+            &&isHTMLTag(node.tag)&&literalTextAttribute(p.arg.content)){
+          try{const value=babel.parseExpression(p.exp.content)
+            if(value.type==='StringLiteral'){
+              literalAttributes[JSON.stringify([node.tag,p.arg.content,p.exp.content])]=value.value
+              return [p.arg.content+'='+value.value]
+            }
+          }catch{/* Invalid or nonliteral expressions remain bindings. */}
+        }
         const result=[p.name==='on'?'event:'+p.arg?.content:p.name==='bind'?'binding:'+p.arg?.content:p.name==='model'?'binding:value':'directive:'+p.name]
         if(p.name==='bind'&&p.arg?.content==='class'&&p.exp){
           const fixed=sourceClassTokens(p.exp.content,babel);classBindings[p.exp.content]=fixed
@@ -134,6 +157,11 @@ function canonicalTemplate(template,source,templateOffset=0){
     }
     if(node.textExpr)return textNode(sanText(node.textExpr))
     const attrs=(node.props??[]).flatMap(p=>{
+      // Vue's scope attributes are compiler artifacts absent from Source AST.
+      // Project only this freshly proved CSS/owner pair, never a data-v-* prefix
+      // blanket waiver. Wrong CSS, missing/foreign/misplaced scope attributes
+      // invalidate the proof and remain real template differences.
+      if(scopedStyle?.ownership_proven&&scopedStyle.applied&&p.name===scopedStyle.scope_id)return []
       // Two San property bindings implement one Vue :value: live value plus
       // defaultValue reflecting the HTML attribute. Collapse only that exact
       // input expression alias in template representation; the real DOM,
@@ -166,16 +194,22 @@ function canonicalTemplate(template,source,templateOffset=0){
     return {label:node.tagName?node.tagName+'|'+mergedClasses(attrs).join('|'):'#root',children:mergeText(sanChildren(node.children))}
   }
   const tree=visit(ast)
-  return {tree,class_bindings:classBindings,normalization:'template_projection_v4_ordered_conditional_siblings',
+  return {tree,class_bindings:classBindings,literal_attributes:literalAttributes,
+    normalization:'template_projection_v5_native_literal_text_attributes',
+    ...(keyed?.ownership_proven&&keyed.applied?{single_keyed_child_projection:{source_path:keyed.source_path,
+      source_key_expression:keyed.source_key_expression,ownership_proven:true,
+      proof:keyed.proof,nan_key_epoch_supported:false}}:{}),
+    ...(scopedStyle?.ownership_proven&&scopedStyle.applied?{scoped_style_projection:{scope_id:scopedStyle.scope_id,
+      ownership_proven:true,kind:'source_sfc_compiler_scope_artifacts_v34'}}:{}),
     ...(source?{source_parser:'vue_compiler_dom_html_v1'}:{}),
     limitations:['binding_expression_equivalence_and_class_token_boundaries_are_checked_separately','component_expansion_not_in_template_ted']}
 }
 
-async function capture(browser,code,kind,actions){
+async function capture(browser,code,kind,actions,ready){
   const context=await browser.createBrowserContext(),page=await context.newPage()
   const errors=[],warnings=[],blocked=[];let overflow=false
   const remember=(array,value)=>{if(array.length<100)array.push(String(value).slice(0,1000));else overflow=true}
-  page.on('pageerror',e=>remember(errors,e.message));page.on('console',msg=>{if(msg.type()==='warning'||msg.type()==='error')remember(warnings,msg.text())})
+  page.on('pageerror',e=>remember(errors,e.message));page.on('console',msg=>{if(['warn','warning','error'].includes(msg.type()))remember(warnings,msg.text())})
   page.on('dialog',dialog=>dialog.dismiss());page.setDefaultTimeout(5000)
   await page.setViewport({width:input.browser.width,height:input.browser.height,deviceScaleFactor:1})
   await page.setRequestInterception(true)
@@ -195,13 +229,20 @@ async function capture(browser,code,kind,actions){
   const parts=blocks(code,kind==='vue')
   await page.addStyleTag({content:parts.style+'\n*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}body{margin:8px;} '})
   await page.addScriptTag({content:kind==='vue'?vueRuntime:sanRuntime})
+  if(runtimeInputPlan?.mode==='paired')await page.evaluate(installRandomInput,runtimeInputPlan.seed)
+  // Prepare both isolated pages first. Source/Target must not obtain clocks
+  // several seconds apart merely because screenshots used to run sequentially.
+  // This waits on native time; it does NOT patch Date, timers or Source code.
+  const scheduledNativeStart=await ready()
+  await page.evaluate(at=>new Promise(resolve=>setTimeout(resolve,Math.max(0,at-Date.now()))),scheduledNativeStart)
+  const nativeClockStart=await page.evaluate(()=>Date.now())
   try { if(kind==='vue'){
     await page.addScriptTag({content:parts.script})
     await page.evaluate(({template,props,scoped})=>{const definition={...window.__definition,template};if(scoped)definition.__scopeId='data-v-cardmig';const app=Vue.createApp(definition,props);window.__app=app;window.__instance=app.mount('#mount')},{template:parts.template,props:input.props,scoped:parts.scoped})
   } else {
     await page.evaluate(({script,template,props})=>{const module={exports:{}},exports=module.exports;const onlySan=(name)=>{if(name!=='san')throw Error('unsupported_require:'+name);return window.san};new Function('require','module','exports',script)(onlySan,module,exports);const Definition=module.exports.default??module.exports;const C=typeof Definition==='function'?Definition:san.defineComponent({...Definition,template});C.template=template;C.prototype.template=template;window.__instance=new C({data:props});window.__instance.attach(document.getElementById('mount'))},{...parts,props:input.props})
   }} catch(e){remember(errors,kind+'_render_failed:'+e.message)}
-  await new Promise(r=>setTimeout(r,input.browser.settle_ms))
+  await new Promise(r=>setTimeout(r,runtimeInputPlan?.effective_initial_settle_ms??input.browser.settle_ms))
   await page.evaluate(()=>document.fonts.ready)
   const snapshots=[]
   async function snapshot(name){return {name,...await page.evaluate(()=>{
@@ -235,7 +276,9 @@ async function capture(browser,code,kind,actions){
     snapshots.push(await snapshot(action.name))
   }
   const png=await page.screenshot({type:'png',fullPage:false})
-  const result={snapshots,png:Buffer.from(png).toString('base64'),errors,warnings,blocked_requests:blocked,evidence_overflow:overflow,render_ms:performance.now()-begin,url:'http://component.invalid/',storage:'fresh_context',resource_policy:resourcePolicy,evidence_limits:{dom_nodes:3000,styled_elements:3000,complete:true}}
+  const nativeClockEnd=await page.evaluate(()=>Date.now())
+  const result={snapshots,png:Buffer.from(png).toString('base64'),errors,warnings,blocked_requests:blocked,evidence_overflow:overflow,render_ms:performance.now()-begin,url:'http://component.invalid/',storage:'fresh_context',resource_policy:resourcePolicy,evidence_limits:{dom_nodes:3000,styled_elements:3000,complete:true},
+    ...(input.evaluation_inputs?{runtime_inputs:{...runtimeInputPlan,scheduled_native_start_ms:scheduledNativeStart,native_clock_start_ms:nativeClockStart,native_clock_end_ms:nativeClockEnd}}:{})}
   await context.close();return result
 }
 
@@ -255,11 +298,21 @@ try{
   let target
   try{target=canonicalTemplate(blocks(input.code).template,false)}catch(e){process.stdout.write(JSON.stringify({status:'target_compile_failed',diagnostic:String(e.message).slice(0,250)}));process.exit(0)}
   if(input.action==='parse'){process.stdout.write(JSON.stringify({source,target}));process.exit(0)}
+  runtimeInputPlan=randomInputPlan(input.source,input.code,require,input.evaluation_inputs)
+  runtimeInputPlan.effective_initial_settle_ms=Math.max(input.browser.settle_ms,runtimeInputPlan.minimum_initial_settle_ms)
+  runtimeInputPlan.capture_schedule='concurrent_ready_barrier_v1'
   browser=await puppeteer.launch({executablePath:input.executable,headless:true,args:['--disable-background-networking','--disable-extensions','--disable-sync']})
-  const vue=await capture(browser,input.source,'vue',input.actions),sanResult=await capture(browser,input.code,'san',input.actions)
+  const awaiting=[]
+  const ready=()=>new Promise(resolve=>{awaiting.push(resolve);if(awaiting.length===2){
+    const start=Math.ceil((Date.now()+300)/1000)*1000+100
+    for(const release of awaiting)release(start)
+  }})
+  const [vue,sanResult]=await Promise.all([capture(browser,input.source,'vue',input.actions,ready),capture(browser,input.code,'san',input.actions,ready)])
   const image=pixels(Buffer.from(vue.png,'base64'),Buffer.from(sanResult.png,'base64'))
   process.stdout.write(JSON.stringify({status:'completed',source_ast:source,target_ast:target,vue,san:sanResult,image,
-    comparison_policy:emptyClassPolicy(input.source,input.code,require),browser_version:await browser.version(),puppeteer_version:JSON.parse(fs.readFileSync(new URL('./node_modules/puppeteer-core/package.json',import.meta.url))).version}))
+    source_method_receiver_findings:sourceMethodReceiverPlan(input.source,input.code,require).findings,
+    comparison_policy:emptyClassPolicy(input.source,input.code,require),browser_version:await browser.version(),puppeteer_version:JSON.parse(fs.readFileSync(new URL('./node_modules/puppeteer-core/package.json',import.meta.url))).version,
+    ...(input.evaluation_inputs?{comparison_runtime_inputs:runtimeInputPlan}:{})}))
 }catch(e){process.stdout.write(JSON.stringify({status:'blocked',error:String(e.message).split('\n',1)[0].trim().slice(0,250),
   ...(e.sourceDiagnostics?{diagnostics:e.sourceDiagnostics}:{})}));process.exitCode=2}
 finally{if(browser)await browser.close()}

@@ -1,0 +1,18 @@
+test_source_complete_emit_caller_recovers_only_missing_parenthesis (test_emit_call_syntax_v7.EmitCallSyntaxTests.test_source_complete_emit_caller_recovers_only_missing_parenthesis) ... FAIL
+test_wrong_event_payload_write_and_effectful_source_forwarder_are_not_guessed (test_emit_call_syntax_v7.EmitCallSyntaxTests.test_wrong_event_payload_write_and_effectful_source_forwarder_are_not_guessed) ... ok
+
+======================================================================
+FAIL: test_source_complete_emit_caller_recovers_only_missing_parenthesis (test_emit_call_syntax_v7.EmitCallSyntaxTests.test_source_complete_emit_caller_recovers_only_missing_parenthesis)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_emit_call_syntax_v7.py", line 19, in test_source_complete_emit_caller_recovers_only_missing_parenthesis
+    self.assertEqual(result['after']['status'],'pass',result)
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': "<template><b>{{published}}</b></template><script>const san=require('san');module.exports=san.defineComponent({initData(){return {list:[],published:false}},assign(key,value){this.data.set(key,value)},send(name,payload){this.fire(name,payload)},publish(){this.data.set('published',true);this.fire('publish',this.data.get('rows').map(row=>({id:row.id,total:row.total}))},next(){return 1},computed:{rows(){return this.data.get('list')}}})</script>", 'changes': [], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token, expected "," (1:317)', 'location': {'offset': 366, 'line': 1, 'column': 367}, 'location_precision': 'exact', 'excerpt': "('published',true);this.fire('publish',this.data.get('rows').map(row=>({id:row.id,total:row.total}))},next(){return 1},computed:{rows(){return this.data.get('list')}}})</script>"}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_script_syntax_error', 'message': 'Unexpected token, expected "," (1:317)', 'location': {'offset': 366, 'line': 1, 'column': 367}, 'location_precision': 'exact', 'excerpt': "('published',true);this.fire('publish',this.data.get('rows').map(row=>({id:row.id,total:row.total}))},next(){return 1},computed:{rows(){return this.data.get('list')}}})</script>"}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+----------------------------------------------------------------------
+Ran 2 tests in 11.377s
+
+FAILED (failures=1)

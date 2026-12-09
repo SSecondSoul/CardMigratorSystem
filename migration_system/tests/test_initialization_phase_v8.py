@@ -66,7 +66,7 @@ class InitializationPhaseTests(unittest.TestCase):
         self.assertIn('script',selected);self.assertIn('binding_graph',selected);self.assertNotIn('styles',selected)
 
     def test_shared_generation_and_repair_contract_explains_eager_order_not_empty_final_state(self):
-        self.assertEqual(POLICY,'san-shared-generation-repair-v10')
+        self.assertEqual(POLICY,'san-shared-generation-repair-v16')
         self.assertIn('computed BEFORE inited',CONSTRAINTS)
         self.assertIn('not the final source initialization',CONSTRAINTS)
         self.assertIn('Quote every dynamic or two-way HTML attribute',CONSTRAINTS)

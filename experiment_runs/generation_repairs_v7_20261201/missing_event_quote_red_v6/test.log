@@ -1,0 +1,19 @@
+test_existing_quote_and_tag_like_js_string_are_not_rewritten (test_missing_event_quote_v7.MissingEventQuoteTests.test_existing_quote_and_tag_like_js_string_are_not_rewritten) ... ok
+test_missing_quote_is_closed_in_owned_inline_template_without_changing_body (test_missing_event_quote_v7.MissingEventQuoteTests.test_missing_quote_is_closed_in_owned_inline_template_without_changing_body) ... FAIL
+test_unknown_handler_wrong_source_event_or_scope_is_not_guessed (test_missing_event_quote_v7.MissingEventQuoteTests.test_unknown_handler_wrong_source_event_or_scope_is_not_guessed) ... ok
+
+======================================================================
+FAIL: test_missing_quote_is_closed_in_owned_inline_template_without_changing_body (test_missing_event_quote_v7.MissingEventQuoteTests.test_missing_quote_is_closed_in_owned_inline_template_without_changing_body)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\soul\Desktop\swu\毕业设计\migration_system\tests\test_missing_event_quote_v7.py", line 19, in test_missing_quote_is_closed_in_owned_inline_template_without_changing_body
+    self.assertEqual(r['after']['status'],'pass',r)
+AssertionError: 'fail' != 'pass'
+- fail
++ pass
+ : {'code': '<template><main><picker/></main></template><script>const san=require(\'san\');const Picker=san.defineComponent({initData(){return {mode:\'one\'}},template:`<section><select value="{{mode}}" VALUE="{{mode}}" on-change="choose($event)><option value="one">One</option><option value="two">Two</option></select></section>`,choose(event){this.fire(\'choose\',event.target.value)}});module.exports=san.defineComponent({components:{picker:Picker}})</script>', 'changes': [{'rule': 'source_native_member_value_reflection_v19', 'start': 185, 'end': 185, 'replacement': ' VALUE="{{mode}}"'}], 'before': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_template_syntax_error', 'message': '[SAN ERROR] ROOT>section is closed with option', 'location': {'offset': 152, 'line': 1, 'column': 153}, 'location_precision': 'template_block_start', 'excerpt': 'onst san=require(\'san\');const Picker=san.defineComponent({initData(){return {mode:\'one\'}},template:`<section><select value="{{mode}}" on-change="choose($event)><option value="one">One</option><option value="two">Two</option></select></secti'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}, 'after': {'policy': 'target_syntax_first_v1', 'status': 'fail', 'diagnostics': [{'code': 'target_template_syntax_error', 'message': '[SAN ERROR] ROOT>section is closed with option', 'location': {'offset': 152, 'line': 1, 'column': 153}, 'location_precision': 'template_block_start', 'excerpt': 'onst san=require(\'san\');const Picker=san.defineComponent({initData(){return {mode:\'one\'}},template:`<section><select value="{{mode}}" VALUE="{{mode}}" on-change="choose($event)><option value="one">One</option><option value="two">Two</option'}], 'diagnostic_count': 1, 'diagnostic_limit': 128, 'overflow': False}}
+
+----------------------------------------------------------------------
+Ran 3 tests in 9.012s
+
+FAILED (failures=1)
