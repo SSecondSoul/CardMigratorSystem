@@ -1,0 +1,96 @@
+{
+  "code": "<template><section data-v-cmd455f4883964 class=\"inline-rename\"><h2 data-v-cmd455f4883964>\u6587\u4ef6\u540d\u79f0</h2><div data-v-cmd455f4883964 class=\"read-row\" s-if=\"!editing\"><strong data-v-cmd455f4883964>{{name}}</strong><button data-v-cmd455f4883964 on-click=\"begin\">\u91cd\u547d\u540d</button></div><div data-v-cmd455f4883964 class=\"edit-row\" s-else><input data-v-cmd455f4883964 value=\"{{draft}}\" VALUE=\"{{draft}}\" on-input=\"updateDraft\"><button data-v-cmd455f4883964 class=\"primary\" on-click=\"save\">\u4fdd\u5b58</button><button data-v-cmd455f4883964 on-click=\"cancel\">\u53d6\u6d88</button><small data-v-cmd455f4883964 s-if=\"error\">{{error}}</small></div></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"InlineRename\",dataTypes:{initialName:DataTypes.string},initData(){return {\ninitialName: \"\u5b63\u5ea6\u62a5\u544a\",\nname:\"\u5b63\u5ea6\u62a5\u544a\",draft:\"\",editing:false,error:\"\"}},inited(){this.data.set(\"name\",this.data.get(\"initialName\"))},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},begin(){this.data.set(\"draft\",this.data.get(\"name\"));this.data.set(\"error\",\"\");this.data.set(\"editing\",true)},updateDraft(event){this.data.set(\"draft\",event.target.value)},save(){const value=this.data.get(\"draft\").trim();if(!value){this.data.set(\"error\",\"\u540d\u79f0\u4e0d\u80fd\u4e3a\u7a7a\");return}this.data.set(\"name\",value);this.data.set(\"editing\",false)},cancel(){this.data.set(\"editing\",false);this.data.set(\"error\",\"\")}});</script><style>\n.inline-rename[data-v-cmd455f4883964] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.inline-rename[data-v-cmd455f4883964] * { box-sizing: border-box;\n}\n.inline-rename h2[data-v-cmd455f4883964], .inline-rename h3[data-v-cmd455f4883964], .inline-rename p[data-v-cmd455f4883964] { margin-top: 0;\n}\n.inline-rename h2[data-v-cmd455f4883964] { margin-bottom: 14px; font-size: 21px;\n}\n.inline-rename button[data-v-cmd455f4883964] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.inline-rename button.primary[data-v-cmd455f4883964] { border-color: #7c3aed; background: #7c3aed; color: #fff;\n}\n.inline-rename button[data-v-cmd455f4883964]:disabled { opacity: .45; cursor: not-allowed;\n}\n.inline-rename input[data-v-cmd455f4883964], .inline-rename select[data-v-cmd455f4883964], .inline-rename textarea[data-v-cmd455f4883964] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.inline-rename .toolbar[data-v-cmd455f4883964], .inline-rename .summary[data-v-cmd455f4883964], .inline-rename .actions[data-v-cmd455f4883964] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.inline-rename .muted[data-v-cmd455f4883964] { color: #71808e; font-size: 12px;\n}\n.inline-rename .empty[data-v-cmd455f4883964] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\n.read-row[data-v-cmd455f4883964],.edit-row[data-v-cmd455f4883964]{display:flex;align-items:center;gap:8px}.read-row strong[data-v-cmd455f4883964]{margin-right:auto}.edit-row input[data-v-cmd455f4883964]{flex:1}.edit-row small[data-v-cmd455f4883964]{width:100%;color:#b42318}\n\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/c571ec14a8ba41faa4d86ca4499b3da5/revisions/1.san",
+    "sha256": "b150b28e6b33fa960145b31415a789762dc3c4521b72f3d069e8ddf44eee3a94"
+  },
+  "number": 1,
+  "origin": "rule_repair",
+  "parent": "7f6bc6fbeba22a97b51af39282f080f53ead252a957b511ff0bc53266d2d524a",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 215,
+      "replacement": " VALUE=\"{{draft}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 215
+    },
+    {
+      "end": 215,
+      "replacement": "value=\"{{draft}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 196
+    },
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cmd455f4883964",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 44,
+      "replacement": " data-v-cmd455f4883964",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 44
+    },
+    {
+      "end": 58,
+      "replacement": " data-v-cmd455f4883964",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 58
+    },
+    {
+      "end": 99,
+      "replacement": " data-v-cmd455f4883964",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 99
+    },
+    {
+      "end": 124,
+      "replacement": " data-v-cmd455f4883964",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 124
+    },
+    {
+      "end": 164,
+      "replacement": " data-v-cmd455f4883964",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 164
+    },
+    {
+      "end": 195,
+      "replacement": " data-v-cmd455f4883964",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 195
+    },
+    {
+      "end": 262,
+      "replacement": " data-v-cmd455f4883964",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 262
+    },
+    {
+      "end": 313,
+      "replacement": " data-v-cmd455f4883964",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 313
+    },
+    {
+      "end": 349,
+      "replacement": " data-v-cmd455f4883964",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 349
+    },
+    {
+      "end": 2530,
+      "replacement": "\n.inline-rename[data-v-cmd455f4883964] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.inline-rename[data-v-cmd455f4883964] * { box-sizing: border-box;\n}\n.inline-rename h2[data-v-cmd455f4883964], .inline-rename h3[data-v-cmd455f4883964], .inline-rename p[data-v-cmd455f4883964] { margin-top: 0;\n}\n.inline-rename h2[data-v-cmd455f4883964] { margin-bottom: 14px; font-size: 21px;\n}\n.inline-rename button[data-v-cmd455f4883964] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.inline-rename button.primary[data-v-cmd455f4883964] { border-color: #7c3aed; background: #7c3aed; color: #fff;\n}\n.inline-rename button[data-v-cmd455f4883964]:disabled { opacity: .45; cursor: not-allowed;\n}\n.inline-rename input[data-v-cmd455f4883964], .inline-rename select[data-v-cmd455f4883964], .inline-rename textarea[data-v-cmd455f4883964] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.inline-rename .toolbar[data-v-cmd455f4883964], .inline-rename .summary[data-v-cmd455f4883964], .inline-rename .actions[data-v-cmd455f4883964] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.inline-rename .muted[data-v-cmd455f4883964] { color: #71808e; font-size: 12px;\n}\n.inline-rename .empty[data-v-cmd455f4883964] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\n.read-row[data-v-cmd455f4883964],.edit-row[data-v-cmd455f4883964]{display:flex;align-items:center;gap:8px}.read-row strong[data-v-cmd455f4883964]{margin-right:auto}.edit-row input[data-v-cmd455f4883964]{flex:1}.edit-row small[data-v-cmd455f4883964]{width:100%;color:#b42318}\n\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1226
+    }
+  ]
+}

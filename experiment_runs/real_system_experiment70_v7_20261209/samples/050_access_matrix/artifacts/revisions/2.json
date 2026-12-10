@@ -1,0 +1,438 @@
+{
+  "code": "<template><main data-v-cmbfa2ed8fed13 class=\"access-matrix\"><header data-v-cmbfa2ed8fed13 class=\"matrix-header\"><div data-v-cmbfa2ed8fed13><span data-v-cmbfa2ed8fed13 class=\"eyebrow\">\u8bbf\u95ee\u6cbb\u7406</span><h1 data-v-cmbfa2ed8fed13>{{title}}</h1><p data-v-cmbfa2ed8fed13>\u6309\u89d2\u8272\u548c\u8d44\u6e90\u7ef4\u62a4\u6700\u5c0f\u6743\u9650\u96c6\u5408</p></div><div data-v-cmbfa2ed8fed13 class=\"header-actions\"><button data-v-cmbfa2ed8fed13 type=\"button\" class=\"secondary\" on-click=\"toggleAudit\">{{showAudit ? '\u9690\u85cf\u5ba1\u8ba1' : '\u67e5\u770b\u5ba1\u8ba1'}}</button><button data-v-cmbfa2ed8fed13 type=\"button\" on-click=\"save\" disabled=\"{{locked || !dirty}}\">{{saveState === 'saving' ? '\u4fdd\u5b58\u4e2d' : '\u4fdd\u5b58\u53d8\u66f4'}}</button></div></header><section data-v-cmbfa2ed8fed13 class=\"matrix-stats\"><article data-v-cmbfa2ed8fed13><span data-v-cmbfa2ed8fed13>\u5df2\u6388\u6743\u5355\u5143</span><strong data-v-cmbfa2ed8fed13>{{grantedCount}}</strong></article><article data-v-cmbfa2ed8fed13><span data-v-cmbfa2ed8fed13>\u6388\u6743\u8986\u76d6\u7387</span><strong data-v-cmbfa2ed8fed13>{{coverage}}%</strong></article><article data-v-cmbfa2ed8fed13><span data-v-cmbfa2ed8fed13>\u5f53\u524d\u89d2\u8272</span><strong data-v-cmbfa2ed8fed13>{{selectedRoleName}}</strong></article></section><section data-v-cmbfa2ed8fed13 class=\"matrix-toolbar\"><label data-v-cmbfa2ed8fed13>\u7b5b\u9009\u8d44\u6e90<input data-v-cmbfa2ed8fed13 placeholder=\"\u540d\u79f0\u6216\u5206\u7ec4\" value=\"{{query}}\" VALUE=\"{{query}}\" on-input=\"updateQuery\"></label><div data-v-cmbfa2ed8fed13 class=\"role-tabs\"><button data-v-cmbfa2ed8fed13 type=\"button\" s-for=\"role in roles trackby role.id\" on-click=\"selectRole(role.id)\" class=\"{{selectedRoleId===role.id?'active':''}}\" className=\"{{selectedRoleId === role.id ? 'active' : ''}}\">{{role.name}}</button></div><button data-v-cmbfa2ed8fed13 class=\"secondary\" type=\"button\" on-click=\"setAllForRole(true)\" disabled=\"{{locked}}\">\u5f53\u524d\u89d2\u8272\u5168\u9009</button><button data-v-cmbfa2ed8fed13 class=\"secondary\" type=\"button\" on-click=\"setAllForRole(false)\" disabled=\"{{locked}}\">\u5f53\u524d\u89d2\u8272\u6e05\u7a7a</button></section><section data-v-cmbfa2ed8fed13 class=\"matrix-shell\"><table data-v-cmbfa2ed8fed13><thead data-v-cmbfa2ed8fed13><tr data-v-cmbfa2ed8fed13><th data-v-cmbfa2ed8fed13>\u8d44\u6e90</th><th data-v-cmbfa2ed8fed13 s-for=\"role in roles trackby role.id\"><span data-v-cmbfa2ed8fed13>{{role.name}}</span><button data-v-cmbfa2ed8fed13 type=\"button\" on-click=\"toggleColumn(role.id)\" disabled=\"{{locked}}\">\u6574\u5217\u5207\u6362</button></th><th data-v-cmbfa2ed8fed13>\u6279\u91cf</th></tr></thead><tbody data-v-cmbfa2ed8fed13 ><tr data-v-cmbfa2ed8fed13 s-for=\"row in matrixRows trackby row.id\"><th data-v-cmbfa2ed8fed13><strong data-v-cmbfa2ed8fed13>{{row.name}}</strong><small data-v-cmbfa2ed8fed13>{{row.group}}</small></th><td data-v-cmbfa2ed8fed13 s-for=\"cell in row.cells trackby cell.roleId\"><button data-v-cmbfa2ed8fed13 class=\"{{cell.granted?'grant-cell granted':'grant-cell'}}\" type=\"button\" on-click=\"toggleCell(row.id, cell.roleId)\" disabled=\"{{locked}}\">{{cell.granted ? '\u5141\u8bb8' : '\u62d2\u7edd'}}</button></td><td data-v-cmbfa2ed8fed13><button data-v-cmbfa2ed8fed13 class=\"row-toggle\" type=\"button\" on-click=\"toggleRow(row.id)\" disabled=\"{{locked}}\">\u6574\u884c\u5207\u6362</button></td></tr></tbody></table><div data-v-cmbfa2ed8fed13 class=\"empty-matrix\" s-if=\"!matrixRows.length\">\u6ca1\u6709\u5339\u914d\u8d44\u6e90</div></section><aside data-v-cmbfa2ed8fed13 class=\"audit-panel\" s-if=\"showAudit\"><div data-v-cmbfa2ed8fed13><strong data-v-cmbfa2ed8fed13>\u6700\u8fd1\u64cd\u4f5c</strong><button data-v-cmbfa2ed8fed13 type=\"button\" on-click=\"clearAudit\">\u6e05\u7a7a</button></div><ol data-v-cmbfa2ed8fed13><li data-v-cmbfa2ed8fed13 s-for=\"entry in audit trackby entry.id\"><span data-v-cmbfa2ed8fed13>{{entry.message}}</span><small data-v-cmbfa2ed8fed13>{{entry.time}}</small></li></ol><p data-v-cmbfa2ed8fed13 s-if=\"!audit.length\">\u6682\u65e0\u64cd\u4f5c\u8bb0\u5f55</p></aside><footer data-v-cmbfa2ed8fed13 class=\"matrix-footer\"><span data-v-cmbfa2ed8fed13>{{locked ? '\u77e9\u9635\u5df2\u9501\u5b9a' : dirty ? '\u5b58\u5728\u672a\u4fdd\u5b58\u66f4\u6539' : '\u6240\u6709\u66f4\u6539\u5df2\u4fdd\u5b58'}}</span><span data-v-cmbfa2ed8fed13>\u6700\u8fd1\u4fdd\u5b58\uff1a{{lastSaved || '\u5c1a\u672a\u4fdd\u5b58'}}</span></footer></main></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({compiled(){this.save=this.save.bind(this);},name:\"AccessMatrix\",dataTypes:{title:DataTypes.string,roles:DataTypes.array,resources:DataTypes.array,initialGrants:DataTypes.object,locked:DataTypes.bool},initData(){return {\ntitle: '\u9879\u76ee\u7a7a\u95f4\u6743\u9650',\nroles: [{\n  id: 'owner',\n  name: '\u7ba1\u7406\u5458'\n}, {\n  id: 'editor',\n  name: '\u7f16\u8f91\u8005'\n}, {\n  id: 'viewer',\n  name: '\u8bbf\u5ba2'\n}],\nresources: [{\n  id: 'docs',\n  name: '\u6587\u6863\u5e93',\n  group: '\u5185\u5bb9'\n}, {\n  id: 'data',\n  name: '\u6570\u636e\u96c6',\n  group: '\u8d44\u4ea7'\n}, {\n  id: 'runs',\n  name: '\u5b9e\u9a8c\u4efb\u52a1',\n  group: '\u8fd0\u884c'\n}, {\n  id: 'reports',\n  name: '\u8bc4\u4f30\u62a5\u544a',\n  group: '\u5185\u5bb9'\n}, {\n  id: 'settings',\n  name: '\u7cfb\u7edf\u8bbe\u7f6e',\n  group: '\u7ba1\u7406'\n}],\ninitialGrants: {\n  owner: ['docs', 'data', 'runs', 'reports', 'settings'],\n  editor: ['docs', 'data', 'runs'],\n  viewer: ['docs', 'reports']\n},\nlocked: false,\ngrants:null,query:\"\",selectedRoleId:null,audit:[],dirty:false,saveState:\"idle\",lastSaved:\"\",showAudit:false,autosaveTimer:null,nextAuditId:1}},inited(){const initialGrants=this.data.get(\"initialGrants\");this.data.set(\"grants\",JSON.parse(JSON.stringify(initialGrants)));const roles=this.data.get(\"roles\");this.data.set(\"selectedRoleId\",roles&&roles.length?roles[0].id:null);this.watch(\"initialGrants\",value=>{this.data.set(\"grants\",JSON.parse(JSON.stringify(value)));});this.watch(\"roles\",value=>{if(value&&value.length){this.data.set(\"selectedRoleId\",value[0].id);}});this.scheduleAutosave();},attached(){this.scheduleAutosave();},disposed(){clearTimeout(this.data.get(\"autosaveTimer\"));},computed:{filteredResources(){const query=this.data.get(\"query\").trim().toLowerCase();return this.data.get(\"resources\").filter(resource=>!query||resource.name.toLowerCase().includes(query)||resource.group.toLowerCase().includes(query));},matrixRows(){return this.data.get(\"filteredResources\").map(resource=>({id:resource.id,name:resource.name,group:resource.group,cells:this.data.get(\"roles\").map(role=>({roleId:role.id,granted:(this.data.get(\"grants\")[role.id]||[]).indexOf(resource.id)>=0}))}));},grantedCount(){return this.data.get(\"roles\").reduce((sum,role)=>sum+(this.data.get(\"grants\")[role.id]||[]).length,0);},coverage(){const grantedCount=this.data.get(\"grantedCount\");const roles=this.data.get(\"roles\");const resources=this.data.get(\"resources\");return Math.round((grantedCount/(roles.length*resources.length))*100);},selectedRoleName(){const roles=this.data.get(\"roles\");const selectedRoleId=this.data.get(\"selectedRoleId\");const role=roles.find(item=>item.id===selectedRoleId);return role?role.name:\"--\";}},updateQuery(event){this.data.set(\"query\",event.target.value);},selectRole(id){this.data.set(\"selectedRoleId\",id);},hasGrant(roleId,resourceId){return(this.data.get(\"grants\")[roleId]||[]).indexOf(resourceId)>=0;},setGrant(roleId,resourceId,granted){const current=(this.data.get(\"grants\")[roleId]||[]).slice();const next=granted?Array.from(new Set(current.concat(resourceId))):current.filter(id=>id!==resourceId);const grants={...this.data.get(\"grants\")};grants[roleId]=next;this.data.set(\"grants\",grants);},toggleCell(resourceId,roleId){const granted=!this.hasGrant(roleId,resourceId);this.setGrant(roleId,resourceId,granted);this.record(`${roleId} \u5bf9 ${resourceId} ${granted?'\u6388\u6743':'\u64a4\u6743'}`);this.changed();},toggleRow(resourceId){const grantAll=this.data.get(\"roles\").some(role=>!this.hasGrant(role.id,resourceId));this.data.get(\"roles\").forEach(role=>this.setGrant(role.id,resourceId,grantAll));this.record(`${resourceId} \u6574\u884c${grantAll?'\u6388\u6743':'\u6e05\u7a7a'}`);this.changed();},toggleColumn(roleId){const grantAll=this.data.get(\"resources\").some(resource=>!this.hasGrant(roleId,resource.id));const resources=this.data.get(\"resources\");const next=grantAll?resources.map(resource=>resource.id):[];const grants={...this.data.get(\"grants\")};grants[roleId]=next;this.data.set(\"grants\",grants);this.record(`${roleId} \u6574\u5217${grantAll?'\u6388\u6743':'\u6e05\u7a7a'}`);this.changed();},setAllForRole(granted){const selectedRoleId=this.data.get(\"selectedRoleId\");const resources=this.data.get(\"resources\");const next=granted?resources.map(resource=>resource.id):[];const grants={...this.data.get(\"grants\")};grants[selectedRoleId]=next;this.data.set(\"grants\",grants);this.record(`${selectedRoleId} ${granted?'\u5168\u9009':'\u6e05\u7a7a'}`);this.changed();},record(message){const nextAuditId=this.data.get(\"nextAuditId\");const time=new Date().toLocaleTimeString(\"zh-CN\",{hour:\"2-digit\",minute:\"2-digit\"});const audit=[{id:nextAuditId,message,time},...this.data.get(\"audit\")];this.data.set(\"audit\",audit.slice(0,8));this.data.set(\"nextAuditId\",nextAuditId+1);},changed(){this.data.set(\"dirty\",true);this.scheduleAutosave();this.fire(\"change\",JSON.parse(JSON.stringify(this.data.get(\"grants\"))));},scheduleAutosave(){clearTimeout(this.data.get(\"autosaveTimer\"));if(!this.data.get(\"locked\")&&this.data.get(\"dirty\")){this.data.set(\"autosaveTimer\",setTimeout(()=>this.save(),800));}},async save(){if(this.data.get(\"locked\")||!this.data.get(\"dirty\"))return;this.data.set(\"saveState\",\"saving\");await Promise.resolve();this.data.set(\"dirty\",false);this.data.set(\"saveState\",\"saved\");this.data.set(\"lastSaved\",new Date().toLocaleTimeString(\"zh-CN\",{hour:\"2-digit\",minute:\"2-digit\"}));this.fire(\"save\",JSON.parse(JSON.stringify(this.data.get(\"grants\"))));},toggleAudit(){this.data.set(\"showAudit\",!this.data.get(\"showAudit\"));},clearAudit(){this.data.set(\"audit\",[]);}});</script><style>\n.access-matrix[data-v-cmbfa2ed8fed13] { width: 860px; padding: 24px; border: 1px solid #cbd5e1; border-radius: 7px; background: #f8fafc; color: #172026; font-family: Arial, sans-serif;\n}\n.matrix-header[data-v-cmbfa2ed8fed13] { display: flex; justify-content: space-between; gap: 24px;\n}\n.matrix-header h1[data-v-cmbfa2ed8fed13] { margin: 3px 0; font-size: 24px;\n}\n.matrix-header p[data-v-cmbfa2ed8fed13], .eyebrow[data-v-cmbfa2ed8fed13] { color: #64748b; font-size: 12px;\n}\n.header-actions[data-v-cmbfa2ed8fed13] { display: flex; gap: 8px;\n}\n.access-matrix button[data-v-cmbfa2ed8fed13] { padding: 7px 10px; border: 1px solid #1d4ed8; border-radius: 4px; background: #1d4ed8; color: #ffffff; cursor: pointer;\n}\n.access-matrix button.secondary[data-v-cmbfa2ed8fed13] { border-color: #94a3b8; background: #ffffff; color: #334155;\n}\n.matrix-stats[data-v-cmbfa2ed8fed13] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0;\n}\n.matrix-stats article[data-v-cmbfa2ed8fed13] { padding: 12px; border-left: 3px solid #1d4ed8; background: #ffffff;\n}\n.matrix-stats span[data-v-cmbfa2ed8fed13] { display: block; color: #64748b; font-size: 12px;\n}\n.matrix-stats strong[data-v-cmbfa2ed8fed13] { font-size: 21px;\n}\n.matrix-toolbar[data-v-cmbfa2ed8fed13] { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; margin-bottom: 12px;\n}\n.matrix-toolbar label[data-v-cmbfa2ed8fed13] { display: grid; gap: 5px; color: #475569; font-size: 12px;\n}\n.matrix-toolbar input[data-v-cmbfa2ed8fed13] { padding: 8px; border: 1px solid #94a3b8;\n}\n.role-tabs[data-v-cmbfa2ed8fed13] { grid-column: 1 / -1; display: flex; gap: 5px;\n}\n.role-tabs button[data-v-cmbfa2ed8fed13] { background: #ffffff; color: #334155; border-color: #cbd5e1;\n}\n.role-tabs button.active[data-v-cmbfa2ed8fed13] { background: #dbeafe; border-color: #2563eb; color: #1e40af;\n}\n.matrix-shell[data-v-cmbfa2ed8fed13] { overflow-x: auto; border: 1px solid #d1d5db; background: #ffffff;\n}\n.matrix-shell table[data-v-cmbfa2ed8fed13] { width: 100%; border-collapse: collapse;\n}\n.matrix-shell th[data-v-cmbfa2ed8fed13], .matrix-shell td[data-v-cmbfa2ed8fed13] { padding: 9px; border: 1px solid #e5e7eb; text-align: center;\n}\n.matrix-shell th[data-v-cmbfa2ed8fed13]:first-child { text-align: left;\n}\n.matrix-shell th small[data-v-cmbfa2ed8fed13] { display: block; color: #64748b;\n}\n.matrix-shell thead[data-v-cmbfa2ed8fed13] { background: #eff6ff;\n}\n.matrix-shell thead th span[data-v-cmbfa2ed8fed13] { display: block; margin-bottom: 6px;\n}\n.matrix-shell thead button[data-v-cmbfa2ed8fed13], .row-toggle[data-v-cmbfa2ed8fed13] { padding: 4px 6px; border-color: #94a3b8; background: #ffffff; color: #475569; font-size: 11px;\n}\n.grant-cell[data-v-cmbfa2ed8fed13] { min-width: 58px; border-color: #cbd5e1 !important; background: #f8fafc !important; color: #64748b !important;\n}\n.grant-cell.granted[data-v-cmbfa2ed8fed13] { border-color: #16a34a !important; background: #dcfce7 !important; color: #166534 !important;\n}\n.empty-matrix[data-v-cmbfa2ed8fed13] { padding: 28px; text-align: center; color: #94a3b8;\n}\n.audit-panel[data-v-cmbfa2ed8fed13] { margin-top: 14px; padding: 14px; border: 1px solid #fde68a; background: #fffbeb;\n}\n.audit-panel > div[data-v-cmbfa2ed8fed13], .audit-panel li[data-v-cmbfa2ed8fed13] { display: flex; justify-content: space-between; gap: 16px;\n}\n.audit-panel ol[data-v-cmbfa2ed8fed13] { padding-left: 20px;\n}\n.audit-panel li[data-v-cmbfa2ed8fed13] { margin: 6px 0;\n}\n.audit-panel small[data-v-cmbfa2ed8fed13] { color: #78716c;\n}\n.matrix-footer[data-v-cmbfa2ed8fed13] { display: flex; justify-content: space-between; margin-top: 14px; color: #64748b; font-size: 12px;\n}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/a09fd4cbe3814f6897becd5e21ecda5f/revisions/2.san",
+    "sha256": "1ad4ba1d15f48ec1ceab91d20ff05cc72736c4c9036ac4988e7d19b61dbb9776"
+  },
+  "number": 2,
+  "origin": "rule_repair",
+  "parent": "66c03715b41f6132632e1ef166fa925e91e239ed2fb32b95053c6678e9ab2409",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 2585,
+      "replacement": "compiled(){this.save=this.save.bind(this);},",
+      "rule": "source_native_method_receivers_v1",
+      "start": 2585
+    },
+    {
+      "end": 1506,
+      "replacement": "",
+      "rule": "source_owned_loop_child_placement_v19",
+      "start": 1466
+    },
+    {
+      "end": 1510,
+      "replacement": " s-for=\"row in matrixRows trackby row.id\"",
+      "rule": "source_owned_loop_child_placement_v19",
+      "start": 1510
+    },
+    {
+      "end": 186,
+      "replacement": " type=\"button\"",
+      "rule": "source_native_static_attribute_fidelity_v1",
+      "start": 186
+    },
+    {
+      "end": 957,
+      "replacement": " className=\"{{selectedRoleId === role.id ? 'active' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 957
+    },
+    {
+      "end": 700,
+      "replacement": "",
+      "rule": "source_text_only_span_unwrap_v1",
+      "start": 694
+    },
+    {
+      "end": 711,
+      "replacement": "",
+      "rule": "source_text_only_span_unwrap_v1",
+      "start": 704
+    },
+    {
+      "end": 2423,
+      "replacement": "",
+      "rule": "source_text_only_span_unwrap_v1",
+      "start": 2417
+    },
+    {
+      "end": 2453,
+      "replacement": "",
+      "rule": "source_text_only_span_unwrap_v1",
+      "start": 2446
+    },
+    {
+      "end": 758,
+      "replacement": " VALUE=\"{{query}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 758
+    },
+    {
+      "end": 758,
+      "replacement": "value=\"{{query}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 739
+    },
+    {
+      "end": 1766,
+      "replacement": "class=\"{{cell.granted?'grant-cell granted':'grant-cell'}}\"",
+      "rule": "source_finite_class_serialization_v19",
+      "start": 1714
+    },
+    [
+      "source_class_binding_normalizer",
+      "source_ordered_class_string_normalization_v33"
+    ],
+    {
+      "end": 15,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 15
+    },
+    {
+      "end": 45,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 45
+    },
+    {
+      "end": 72,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 72
+    },
+    {
+      "end": 78,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 78
+    },
+    {
+      "end": 109,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 109
+    },
+    {
+      "end": 126,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 126
+    },
+    {
+      "end": 155,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 155
+    },
+    {
+      "end": 186,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 186
+    },
+    {
+      "end": 289,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 289
+    },
+    {
+      "end": 427,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 427
+    },
+    {
+      "end": 457,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 457
+    },
+    {
+      "end": 463,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 463
+    },
+    {
+      "end": 483,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 483
+    },
+    {
+      "end": 527,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 527
+    },
+    {
+      "end": 533,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 533
+    },
+    {
+      "end": 553,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 553
+    },
+    {
+      "end": 594,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 594
+    },
+    {
+      "end": 600,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 600
+    },
+    {
+      "end": 619,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 619
+    },
+    {
+      "end": 677,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 677
+    },
+    {
+      "end": 707,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 707
+    },
+    {
+      "end": 718,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 718
+    },
+    {
+      "end": 810,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 810
+    },
+    {
+      "end": 836,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 836
+    },
+    {
+      "end": 1063,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1063
+    },
+    {
+      "end": 1171,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1171
+    },
+    {
+      "end": 1291,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1291
+    },
+    {
+      "end": 1319,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1319
+    },
+    {
+      "end": 1326,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1326
+    },
+    {
+      "end": 1330,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1330
+    },
+    {
+      "end": 1334,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1334
+    },
+    {
+      "end": 1345,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1345
+    },
+    {
+      "end": 1389,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1389
+    },
+    {
+      "end": 1417,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1417
+    },
+    {
+      "end": 1508,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1508
+    },
+    {
+      "end": 1535,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1535
+    },
+    {
+      "end": 1540,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1540
+    },
+    {
+      "end": 1585,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1585
+    },
+    {
+      "end": 1593,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1593
+    },
+    {
+      "end": 1621,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1621
+    },
+    {
+      "end": 1651,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1651
+    },
+    {
+      "end": 1705,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1705
+    },
+    {
+      "end": 1891,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1891
+    },
+    {
+      "end": 1899,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1899
+    },
+    {
+      "end": 2027,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2027
+    },
+    {
+      "end": 2103,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2103
+    },
+    {
+      "end": 2145,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2145
+    },
+    {
+      "end": 2153,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2153
+    },
+    {
+      "end": 2174,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2174
+    },
+    {
+      "end": 2231,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2231
+    },
+    {
+      "end": 2235,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2235
+    },
+    {
+      "end": 2281,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2281
+    },
+    {
+      "end": 2312,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2312
+    },
+    {
+      "end": 2347,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2347
+    },
+    {
+      "end": 2394,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2394
+    },
+    {
+      "end": 2422,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2422
+    },
+    {
+      "end": 2487,
+      "replacement": " data-v-cmbfa2ed8fed13",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2487
+    },
+    {
+      "end": 10742,
+      "replacement": "\n.access-matrix[data-v-cmbfa2ed8fed13] { width: 860px; padding: 24px; border: 1px solid #cbd5e1; border-radius: 7px; background: #f8fafc; color: #172026; font-family: Arial, sans-serif;\n}\n.matrix-header[data-v-cmbfa2ed8fed13] { display: flex; justify-content: space-between; gap: 24px;\n}\n.matrix-header h1[data-v-cmbfa2ed8fed13] { margin: 3px 0; font-size: 24px;\n}\n.matrix-header p[data-v-cmbfa2ed8fed13], .eyebrow[data-v-cmbfa2ed8fed13] { color: #64748b; font-size: 12px;\n}\n.header-actions[data-v-cmbfa2ed8fed13] { display: flex; gap: 8px;\n}\n.access-matrix button[data-v-cmbfa2ed8fed13] { padding: 7px 10px; border: 1px solid #1d4ed8; border-radius: 4px; background: #1d4ed8; color: #ffffff; cursor: pointer;\n}\n.access-matrix button.secondary[data-v-cmbfa2ed8fed13] { border-color: #94a3b8; background: #ffffff; color: #334155;\n}\n.matrix-stats[data-v-cmbfa2ed8fed13] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0;\n}\n.matrix-stats article[data-v-cmbfa2ed8fed13] { padding: 12px; border-left: 3px solid #1d4ed8; background: #ffffff;\n}\n.matrix-stats span[data-v-cmbfa2ed8fed13] { display: block; color: #64748b; font-size: 12px;\n}\n.matrix-stats strong[data-v-cmbfa2ed8fed13] { font-size: 21px;\n}\n.matrix-toolbar[data-v-cmbfa2ed8fed13] { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; margin-bottom: 12px;\n}\n.matrix-toolbar label[data-v-cmbfa2ed8fed13] { display: grid; gap: 5px; color: #475569; font-size: 12px;\n}\n.matrix-toolbar input[data-v-cmbfa2ed8fed13] { padding: 8px; border: 1px solid #94a3b8;\n}\n.role-tabs[data-v-cmbfa2ed8fed13] { grid-column: 1 / -1; display: flex; gap: 5px;\n}\n.role-tabs button[data-v-cmbfa2ed8fed13] { background: #ffffff; color: #334155; border-color: #cbd5e1;\n}\n.role-tabs button.active[data-v-cmbfa2ed8fed13] { background: #dbeafe; border-color: #2563eb; color: #1e40af;\n}\n.matrix-shell[data-v-cmbfa2ed8fed13] { overflow-x: auto; border: 1px solid #d1d5db; background: #ffffff;\n}\n.matrix-shell table[data-v-cmbfa2ed8fed13] { width: 100%; border-collapse: collapse;\n}\n.matrix-shell th[data-v-cmbfa2ed8fed13], .matrix-shell td[data-v-cmbfa2ed8fed13] { padding: 9px; border: 1px solid #e5e7eb; text-align: center;\n}\n.matrix-shell th[data-v-cmbfa2ed8fed13]:first-child { text-align: left;\n}\n.matrix-shell th small[data-v-cmbfa2ed8fed13] { display: block; color: #64748b;\n}\n.matrix-shell thead[data-v-cmbfa2ed8fed13] { background: #eff6ff;\n}\n.matrix-shell thead th span[data-v-cmbfa2ed8fed13] { display: block; margin-bottom: 6px;\n}\n.matrix-shell thead button[data-v-cmbfa2ed8fed13], .row-toggle[data-v-cmbfa2ed8fed13] { padding: 4px 6px; border-color: #94a3b8; background: #ffffff; color: #475569; font-size: 11px;\n}\n.grant-cell[data-v-cmbfa2ed8fed13] { min-width: 58px; border-color: #cbd5e1 !important; background: #f8fafc !important; color: #64748b !important;\n}\n.grant-cell.granted[data-v-cmbfa2ed8fed13] { border-color: #16a34a !important; background: #dcfce7 !important; color: #166534 !important;\n}\n.empty-matrix[data-v-cmbfa2ed8fed13] { padding: 28px; text-align: center; color: #94a3b8;\n}\n.audit-panel[data-v-cmbfa2ed8fed13] { margin-top: 14px; padding: 14px; border: 1px solid #fde68a; background: #fffbeb;\n}\n.audit-panel > div[data-v-cmbfa2ed8fed13], .audit-panel li[data-v-cmbfa2ed8fed13] { display: flex; justify-content: space-between; gap: 16px;\n}\n.audit-panel ol[data-v-cmbfa2ed8fed13] { padding-left: 20px;\n}\n.audit-panel li[data-v-cmbfa2ed8fed13] { margin: 6px 0;\n}\n.audit-panel small[data-v-cmbfa2ed8fed13] { color: #78716c;\n}\n.matrix-footer[data-v-cmbfa2ed8fed13] { display: flex; justify-content: space-between; margin-top: 14px; color: #64748b; font-size: 12px;\n}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 7935
+    }
+  ]
+}

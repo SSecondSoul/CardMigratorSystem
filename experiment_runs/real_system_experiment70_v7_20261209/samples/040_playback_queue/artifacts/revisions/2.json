@@ -1,0 +1,118 @@
+{
+  "code": "<template><section data-v-cm55ab7b5d3a7b class=\"playback-queue\"><header data-v-cm55ab7b5d3a7b><div data-v-cm55ab7b5d3a7b><p data-v-cm55ab7b5d3a7b class=\"muted\">\u6b63\u5728\u64ad\u653e</p><h2 data-v-cm55ab7b5d3a7b>{{currentTrack ? currentTrack.title : '\u5c1a\u672a\u9009\u62e9'}}</h2></div><button data-v-cm55ab7b5d3a7b class=\"{{loop ? 'active' : ''}}\" className=\"{{loop ? 'active' : ''}}\" on-click=\"toggleLoop\">\u5faa\u73af {{loop ? '\u5f00' : '\u5173'}}</button></header><ol data-v-cm55ab7b5d3a7b><li data-v-cm55ab7b5d3a7b s-for=\"track, index in queue trackby track.id\" class=\"{{track.id===currentId?'playing':''}}\" className=\"{{track.id===currentId?'playing':''}}\"><button data-v-cm55ab7b5d3a7b class=\"track-title\" on-click=\"play(track.id)\">{{track.title}}</button><span data-v-cm55ab7b5d3a7b>{{formatTime(track.duration)}}</span><button data-v-cm55ab7b5d3a7b disabled=\"{{index === 0}}\" on-click=\"moveUp(index)\">\u2191</button><button data-v-cm55ab7b5d3a7b on-click=\"remove(track.id)\">\u79fb\u9664</button></li></ol><footer data-v-cm55ab7b5d3a7b>\u603b\u65f6\u957f {{formatTime(totalDuration)}}</footer></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"PlaybackQueue\",dataTypes:{tracks:DataTypes.array},initData(){return {\ntracks: [{\n  \"id\": 1,\n  \"title\": \"\u6668\u95f4\u5e8f\u66f2\",\n  \"duration\": 185\n}, {\n  \"id\": 2,\n  \"title\": \"\u57ce\u5e02\u6f2b\u6b65\",\n  \"duration\": 214\n}, {\n  \"id\": 3,\n  \"title\": \"\u591c\u822a\",\n  \"duration\": 197\n}],\nqueue:[],currentId:null,loop:false}},inited(){this.data.set(\"queue\",this.data.get(\"tracks\").map(item=>Object.assign({},item)))},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},play(id){this.data.set(\"currentId\",id);this.fire(\"play\",id)},moveUp(index){if(index<1)return;const list=this.data.get(\"queue\").slice();const item=list.splice(index,1)[0];list.splice(index-1,0,item);this.data.set(\"queue\",list);this.fire(\"change\",list.slice())},remove(id){const list=this.data.get(\"queue\").filter(item=>item.id!==id);this.data.set(\"queue\",list);if(this.data.get(\"currentId\")===id)this.data.set(\"currentId\",null);this.fire(\"change\",list.slice())},toggleLoop(){this.data.set(\"loop\",!this.data.get(\"loop\"))},formatTime(seconds){const minutes=Math.floor(seconds/60);return minutes+':'+String(seconds%60).padStart(2,'0')},computed:{currentTrack(){return this.data.get(\"queue\").find(item=>item.id===this.data.get(\"currentId\"))||null},totalDuration(){return this.data.get(\"queue\").reduce((sum,item)=>sum+item.duration,0)}}});</script><style>\n.playback-queue[data-v-cm55ab7b5d3a7b] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.playback-queue[data-v-cm55ab7b5d3a7b] * { box-sizing: border-box;\n}\n.playback-queue h2[data-v-cm55ab7b5d3a7b], .playback-queue h3[data-v-cm55ab7b5d3a7b], .playback-queue p[data-v-cm55ab7b5d3a7b] { margin-top: 0;\n}\n.playback-queue h2[data-v-cm55ab7b5d3a7b] { margin-bottom: 14px; font-size: 21px;\n}\n.playback-queue button[data-v-cm55ab7b5d3a7b] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.playback-queue button.primary[data-v-cm55ab7b5d3a7b] { border-color: #be185d; background: #be185d; color: #fff;\n}\n.playback-queue button[data-v-cm55ab7b5d3a7b]:disabled { opacity: .45; cursor: not-allowed;\n}\n.playback-queue input[data-v-cm55ab7b5d3a7b], .playback-queue select[data-v-cm55ab7b5d3a7b], .playback-queue textarea[data-v-cm55ab7b5d3a7b] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.playback-queue .toolbar[data-v-cm55ab7b5d3a7b], .playback-queue .summary[data-v-cm55ab7b5d3a7b], .playback-queue .actions[data-v-cm55ab7b5d3a7b] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.playback-queue .muted[data-v-cm55ab7b5d3a7b] { color: #71808e; font-size: 12px;\n}\n.playback-queue .empty[data-v-cm55ab7b5d3a7b] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\nheader[data-v-cm55ab7b5d3a7b]{display:flex;justify-content:space-between}header button.active[data-v-cm55ab7b5d3a7b]{background:#fce7f3;border-color:#be185d}ol[data-v-cm55ab7b5d3a7b]{padding-left:24px}li[data-v-cm55ab7b5d3a7b]{display:grid;grid-template-columns:1fr 55px 38px auto;gap:7px;padding:8px}li.playing[data-v-cm55ab7b5d3a7b]{background:#fdf2f8}.track-title[data-v-cm55ab7b5d3a7b]{text-align:left;border:0}\n\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/f74fc296cbbf4178a8f9cbfedb78deae/revisions/2.san",
+    "sha256": "2b408fe568cdaea4997c0f2f315471262ab56d9393853c3b65920e3a0ef39cb2"
+  },
+  "number": 2,
+  "origin": "rule_repair",
+  "parent": "827d1fd8677787232dea5eef3ff5f5199e0d643da9e26844d2cd7242a5bd6240",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 181,
+      "replacement": " className=\"{{loop ? 'active' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 181
+    },
+    [
+      "source_template_bindings",
+      "restored_source_class_interpolation_delimiter"
+    ],
+    [
+      "bounded_ast_semantics",
+      "restored_source_matched_computed_option_shape"
+    ],
+    {
+      "end": 382,
+      "replacement": " className=\"{{track.id===currentId?'playing':''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 382
+    },
+    {
+      "end": 18,
+      "replacement": " data-v-cm55ab7b5d3a7b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 49,
+      "replacement": " data-v-cm55ab7b5d3a7b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 49
+    },
+    {
+      "end": 54,
+      "replacement": " data-v-cm55ab7b5d3a7b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 54
+    },
+    {
+      "end": 57,
+      "replacement": " data-v-cm55ab7b5d3a7b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 57
+    },
+    {
+      "end": 83,
+      "replacement": " data-v-cm55ab7b5d3a7b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 83
+    },
+    {
+      "end": 148,
+      "replacement": " data-v-cm55ab7b5d3a7b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 148
+    },
+    {
+      "end": 285,
+      "replacement": " data-v-cm55ab7b5d3a7b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 285
+    },
+    {
+      "end": 289,
+      "replacement": " data-v-cm55ab7b5d3a7b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 289
+    },
+    {
+      "end": 440,
+      "replacement": " data-v-cm55ab7b5d3a7b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 440
+    },
+    {
+      "end": 516,
+      "replacement": " data-v-cm55ab7b5d3a7b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 516
+    },
+    {
+      "end": 561,
+      "replacement": " data-v-cm55ab7b5d3a7b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 561
+    },
+    {
+      "end": 631,
+      "replacement": " data-v-cm55ab7b5d3a7b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 631
+    },
+    {
+      "end": 688,
+      "replacement": " data-v-cm55ab7b5d3a7b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 688
+    },
+    {
+      "end": 3605,
+      "replacement": "\n.playback-queue[data-v-cm55ab7b5d3a7b] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.playback-queue[data-v-cm55ab7b5d3a7b] * { box-sizing: border-box;\n}\n.playback-queue h2[data-v-cm55ab7b5d3a7b], .playback-queue h3[data-v-cm55ab7b5d3a7b], .playback-queue p[data-v-cm55ab7b5d3a7b] { margin-top: 0;\n}\n.playback-queue h2[data-v-cm55ab7b5d3a7b] { margin-bottom: 14px; font-size: 21px;\n}\n.playback-queue button[data-v-cm55ab7b5d3a7b] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.playback-queue button.primary[data-v-cm55ab7b5d3a7b] { border-color: #be185d; background: #be185d; color: #fff;\n}\n.playback-queue button[data-v-cm55ab7b5d3a7b]:disabled { opacity: .45; cursor: not-allowed;\n}\n.playback-queue input[data-v-cm55ab7b5d3a7b], .playback-queue select[data-v-cm55ab7b5d3a7b], .playback-queue textarea[data-v-cm55ab7b5d3a7b] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.playback-queue .toolbar[data-v-cm55ab7b5d3a7b], .playback-queue .summary[data-v-cm55ab7b5d3a7b], .playback-queue .actions[data-v-cm55ab7b5d3a7b] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.playback-queue .muted[data-v-cm55ab7b5d3a7b] { color: #71808e; font-size: 12px;\n}\n.playback-queue .empty[data-v-cm55ab7b5d3a7b] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\nheader[data-v-cm55ab7b5d3a7b]{display:flex;justify-content:space-between}header button.active[data-v-cm55ab7b5d3a7b]{background:#fce7f3;border-color:#be185d}ol[data-v-cm55ab7b5d3a7b]{padding-left:24px}li[data-v-cm55ab7b5d3a7b]{display:grid;grid-template-columns:1fr 55px 38px auto;gap:7px;padding:8px}li.playing[data-v-cm55ab7b5d3a7b]{background:#fdf2f8}.track-title[data-v-cm55ab7b5d3a7b]{text-align:left;border:0}\n\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2166
+    }
+  ]
+}

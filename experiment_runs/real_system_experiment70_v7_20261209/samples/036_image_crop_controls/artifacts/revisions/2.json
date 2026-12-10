@@ -1,0 +1,121 @@
+{
+  "code": "<template><section data-v-cm52828a56cbf6 class=\"image-crop-controls\"><h2 data-v-cm52828a56cbf6>\u88c1\u526a\u53c2\u6570</h2><div data-v-cm52828a56cbf6 class=\"crop-layout\"><div data-v-cm52828a56cbf6 class=\"canvas\"><div data-v-cm52828a56cbf6 class=\"crop-box\" style=\"{{cropStyle}}\"></div></div><div data-v-cm52828a56cbf6 class=\"controls\"><label data-v-cm52828a56cbf6 s-for=\"field, index in ['x','y','width','height'] trackby field\"><input data-v-cm52828a56cbf6 type=\"number\" value=\"{= crop[field] =}\" on-input=\"update(field, $event)\"><span data-v-cm52828a56cbf6>{{field}}</span></label><label data-v-cm52828a56cbf6><input data-v-cm52828a56cbf6 type=\"checkbox\" checked=\"{{locked===''||!!locked}}\" defaultChecked=\"{{locked===''||!!locked}}\" on-change=\"toggleLock\"> \u9501\u5b9a\u5bbd\u9ad8\u6bd4</label><button data-v-cm52828a56cbf6 on-click=\"reset\">\u91cd\u7f6e</button></div></div></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({disposed(){this.__sourceShallowWatchDispose_v7();},name:\"ImageCropControls\",dataTypes:{canvas:DataTypes.object,initialCrop:DataTypes.object},initData(){return {crop:{},locked:false,canvas:{width:640,height:360},initialCrop:{x:10,y:10,width:45,height:55}}},inited(){{\n  let alive = true,\n    waiting = false,\n    flushing = false,\n    cursor = 0;\n  const queue = [],\n    pending = [],\n    previous = [this.data.get(\"locked\")],\n    handlers = [() => {\n      const current = this.data.get(\"locked\");\n      if (!(current !== previous[0] && (current === current || previous[0] === previous[0]) || current !== null && typeof current === 'object')) return;\n      previous[0] = current;\n      if (this.data.get(\"locked\")) this.data.set('crop', Object.assign({}, this.data.get(\"crop\"), {\n        height: Math.round(this.data.get(\"crop\").width * this.data.get(\"canvas\").width / this.data.get(\"canvas\").height)\n      }));\n    }];\n  const reset = () => {\n    queue.length = 0;\n    pending.length = 0;\n    waiting = false;\n    flushing = false;\n    cursor = 0;\n  };\n  const flush = () => {\n    if (!alive) {\n      reset();\n      return;\n    }\n    flushing = true;\n    try {\n      for (cursor = 0; cursor < queue.length; cursor++) {\n        if (!alive) break;\n        const index = queue[cursor];\n        pending[index] = false;\n        handlers[index]();\n      }\n    } finally {\n      reset();\n    }\n  };\n  const enqueue = index => {\n    if (!alive || pending[index]) return;\n    pending[index] = true;\n    queue.push(index);\n    if (!waiting) {\n      waiting = true;\n      Promise.resolve().then(flush);\n    }\n  };\n  this.__sourceShallowWatchDispose_v7 = () => {\n    alive = false;\n    queue.length = 0;\n    pending.length = 0;\n  };\n  this.watch(\"locked\", () => enqueue(0));\n}\nthis.data.set(\"crop\",Object.assign({},this.data.get(\"initialCrop\")));},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},update(field,event){let value=Math.max(0,Math.min(100,Number(event.target.value)||0));const crop=Object.assign({},this.data.get(\"crop\"),{[field]:value});if(this.data.get(\"locked\")&&field===\"width\")crop.height=Math.min(100,Math.round(value*this.data.get(\"canvas\").width/this.data.get(\"canvas\").height));this.data.set(\"crop\",crop);this.fire(\"change\",crop);},toggleLock(event){this.data.set(\"locked\",event.target.checked)},reset(){this.data.set(\"crop\",Object.assign({},this.data.get(\"initialCrop\")))},computed:{cropStyle(){return \"left:\"+this.data.get(\"crop\").x+\"%;top:\"+this.data.get(\"crop\").y+\"%;width:\"+this.data.get(\"crop\").width+\"%;height:\"+this.data.get(\"crop\").height+\"%\"}}});</script><style>\n.image-crop-controls[data-v-cm52828a56cbf6]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.image-crop-controls[data-v-cm52828a56cbf6] *{box-sizing:border-box}\n.image-crop-controls h2[data-v-cm52828a56cbf6],.image-crop-controls h3[data-v-cm52828a56cbf6],.image-crop-controls p[data-v-cm52828a56cbf6]{margin-top:0}\n.image-crop-controls button[data-v-cm52828a56cbf6]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.image-crop-controls button.primary[data-v-cm52828a56cbf6]{border-color:#db2777;background:#db2777;color:#fff}\n.image-crop-controls button[data-v-cm52828a56cbf6]:disabled{opacity:.45;cursor:not-allowed}\n.image-crop-controls input[data-v-cm52828a56cbf6],.image-crop-controls select[data-v-cm52828a56cbf6],.image-crop-controls textarea[data-v-cm52828a56cbf6]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.image-crop-controls .muted[data-v-cm52828a56cbf6]{color:#71808e;font-size:12px}\n.image-crop-controls .toolbar[data-v-cm52828a56cbf6],.image-crop-controls .actions[data-v-cm52828a56cbf6]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.crop-layout[data-v-cm52828a56cbf6]{display:grid;grid-template-columns:1fr 190px;gap:14px}.canvas[data-v-cm52828a56cbf6]{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#dbeafe,#fce7f3);overflow:hidden}.crop-box[data-v-cm52828a56cbf6]{position:absolute;border:3px solid #db2777;background:#fff4}.controls[data-v-cm52828a56cbf6]{display:grid;gap:7px}.controls label[data-v-cm52828a56cbf6]{display:grid;grid-template-columns:55px 1fr;align-items:center}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/9820c141d24a4d68a284fb78c563f9b6/revisions/2.san",
+    "sha256": "d3a3b5a8128269a5f8f6f10a5587c36b40c76e891802a0d203c8b38df20c3ad7"
+  },
+  "number": 2,
+  "origin": "model_repair",
+  "parent": "277972fb404b9324600daf683555e0568ec03ec15e2d7fc7c4881b0535197d8e",
+  "raw_model_output": {
+    "kind": "raw_model_san",
+    "relative_path": "migrations/9820c141d24a4d68a284fb78c563f9b6/model-outputs/2.san",
+    "sha256": "8f6f2def5b91dcfc0c9cb453a22d9f3a7170328dc9fc030ab86338ba67c6b3b2"
+  },
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 460,
+      "replacement": "<input type=\"checkbox\" checked=\"{{ locked }}\" on-change=\"toggleLock\"> \u9501\u5b9a\u5bbd\u9ad8\u6bd4",
+      "rule": "source_owned_void_text_unwrap_and_order_v10",
+      "start": 372
+    },
+    {
+      "end": 417,
+      "replacement": "checked=\"{{locked===''||!!locked}}\" defaultChecked=\"{{locked===''||!!locked}}\"",
+      "rule": "source_native_checked_attribute_reflection_v19",
+      "start": 395
+    },
+    [
+      "bounded_ast_semantics",
+      "restored_source_primitive_shallow_watch_group_v8"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_callers_v7"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:update"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cm52828a56cbf6",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 50,
+      "replacement": " data-v-cm52828a56cbf6",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 50
+    },
+    {
+      "end": 64,
+      "replacement": " data-v-cm52828a56cbf6",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 64
+    },
+    {
+      "end": 89,
+      "replacement": " data-v-cm52828a56cbf6",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 89
+    },
+    {
+      "end": 109,
+      "replacement": " data-v-cm52828a56cbf6",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 109
+    },
+    {
+      "end": 165,
+      "replacement": " data-v-cm52828a56cbf6",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 165
+    },
+    {
+      "end": 189,
+      "replacement": " data-v-cm52828a56cbf6",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 189
+    },
+    {
+      "end": 261,
+      "replacement": " data-v-cm52828a56cbf6",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 261
+    },
+    {
+      "end": 340,
+      "replacement": " data-v-cm52828a56cbf6",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 340
+    },
+    {
+      "end": 371,
+      "replacement": " data-v-cm52828a56cbf6",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 371
+    },
+    {
+      "end": 378,
+      "replacement": " data-v-cm52828a56cbf6",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 378
+    },
+    {
+      "end": 518,
+      "replacement": " data-v-cm52828a56cbf6",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 518
+    },
+    {
+      "end": 4597,
+      "replacement": "\n.image-crop-controls[data-v-cm52828a56cbf6]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.image-crop-controls[data-v-cm52828a56cbf6] *{box-sizing:border-box}\n.image-crop-controls h2[data-v-cm52828a56cbf6],.image-crop-controls h3[data-v-cm52828a56cbf6],.image-crop-controls p[data-v-cm52828a56cbf6]{margin-top:0}\n.image-crop-controls button[data-v-cm52828a56cbf6]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.image-crop-controls button.primary[data-v-cm52828a56cbf6]{border-color:#db2777;background:#db2777;color:#fff}\n.image-crop-controls button[data-v-cm52828a56cbf6]:disabled{opacity:.45;cursor:not-allowed}\n.image-crop-controls input[data-v-cm52828a56cbf6],.image-crop-controls select[data-v-cm52828a56cbf6],.image-crop-controls textarea[data-v-cm52828a56cbf6]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.image-crop-controls .muted[data-v-cm52828a56cbf6]{color:#71808e;font-size:12px}\n.image-crop-controls .toolbar[data-v-cm52828a56cbf6],.image-crop-controls .actions[data-v-cm52828a56cbf6]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.crop-layout[data-v-cm52828a56cbf6]{display:grid;grid-template-columns:1fr 190px;gap:14px}.canvas[data-v-cm52828a56cbf6]{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#dbeafe,#fce7f3);overflow:hidden}.crop-box[data-v-cm52828a56cbf6]{position:absolute;border:3px solid #db2777;background:#fff4}.controls[data-v-cm52828a56cbf6]{display:grid;gap:7px}.controls label[data-v-cm52828a56cbf6]{display:grid;grid-template-columns:55px 1fr;align-items:center}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 3306
+    }
+  ]
+}

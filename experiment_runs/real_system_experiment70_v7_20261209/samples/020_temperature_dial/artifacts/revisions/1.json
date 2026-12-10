@@ -1,0 +1,84 @@
+{
+  "code": "<template><section data-v-cm8b62d6079477 class=\"temperature-dial\"><header data-v-cm8b62d6079477><h2 data-v-cm8b62d6079477>\u5ba4\u5185\u6e29\u5ea6</h2><strong data-v-cm8b62d6079477>{{value}}\u00b0C</strong></header><input data-v-cm8b62d6079477 type=\"range\" min=\"{{min}}\" max=\"{{max}}\" value=\"{{value}}\" VALUE=\"{{value}}\" on-input=\"update\"/><div data-v-cm8b62d6079477 class=\"scale\"><span data-v-cm8b62d6079477 style=\"{{fillStyle}}\"></span></div><p data-v-cm8b62d6079477>{{comfort}}</p><button data-v-cm8b62d6079477 on-click=\"reset\">\u6062\u590d\u63a8\u8350\u6e29\u5ea6</button></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"TemperatureDial\",dataTypes:{min:DataTypes.number,max:DataTypes.number,recommended:DataTypes.number},initData(){return {\nmin: 16,\nmax: 30,\nrecommended: 24,\nvalue:24}},computed:{comfort(){const value=this.data.get(\"value\");return value<20?\"\u504f\u51b7\":value>26?\"\u504f\u70ed\":\"\u8212\u9002\"},fillStyle(){const value=this.data.get(\"value\"),min=this.data.get(\"min\"),max=this.data.get(\"max\");return \"width:\"+Math.round((value-min)/(max-min)*100)+\"%\"}},\"inited\"(){this.setValue(\"value\",this.data.get(\"recommended\"))},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},update(event){const value=Number(event.target.value);this.setValue(\"value\",value);this.emitEvent(\"change\",value)},reset(){this.setValue(\"value\",this.data.get(\"recommended\"))}});</script><style>\n.temperature-dial[data-v-cm8b62d6079477]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.temperature-dial[data-v-cm8b62d6079477] *{box-sizing:border-box}\n.temperature-dial h2[data-v-cm8b62d6079477],.temperature-dial h3[data-v-cm8b62d6079477],.temperature-dial p[data-v-cm8b62d6079477]{margin-top:0}\n.temperature-dial button[data-v-cm8b62d6079477]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.temperature-dial button.primary[data-v-cm8b62d6079477]{border-color:#ea580c;background:#ea580c;color:#fff}\n.temperature-dial button[data-v-cm8b62d6079477]:disabled{opacity:.45;cursor:not-allowed}\n.temperature-dial input[data-v-cm8b62d6079477],.temperature-dial select[data-v-cm8b62d6079477],.temperature-dial textarea[data-v-cm8b62d6079477]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.temperature-dial .muted[data-v-cm8b62d6079477]{color:#71808e;font-size:12px}\n.temperature-dial .toolbar[data-v-cm8b62d6079477],.temperature-dial .actions[data-v-cm8b62d6079477]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.temperature-dial header[data-v-cm8b62d6079477]{display:flex;justify-content:space-between}.temperature-dial input[data-v-cm8b62d6079477]{width:100%}.scale[data-v-cm8b62d6079477]{height:7px;background:#e5e7eb}.scale span[data-v-cm8b62d6079477]{display:block;height:100%;background:#ea580c}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/241c2a528ba54a1cb9247e248f81cb4f/revisions/1.san",
+    "sha256": "79a3a73c5dee38bb2d077eb361c90362686b2f297374a9a7220e166417d527ab"
+  },
+  "number": 1,
+  "origin": "rule_repair",
+  "parent": "6d64f9028aec874faa5f099bcd5db78967dce2e314a9ca44add8c8bb6d00169b",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 167,
+      "replacement": " VALUE=\"{{value}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 167
+    },
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cm8b62d6079477",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 51,
+      "replacement": " data-v-cm8b62d6079477",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 51
+    },
+    {
+      "end": 55,
+      "replacement": " data-v-cm8b62d6079477",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 55
+    },
+    {
+      "end": 72,
+      "replacement": " data-v-cm8b62d6079477",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 72
+    },
+    {
+      "end": 108,
+      "replacement": " data-v-cm8b62d6079477",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 108
+    },
+    {
+      "end": 209,
+      "replacement": " data-v-cm8b62d6079477",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 209
+    },
+    {
+      "end": 229,
+      "replacement": " data-v-cm8b62d6079477",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 229
+    },
+    {
+      "end": 267,
+      "replacement": " data-v-cm8b62d6079477",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 267
+    },
+    {
+      "end": 290,
+      "replacement": " data-v-cm8b62d6079477",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 290
+    },
+    {
+      "end": 2308,
+      "replacement": "\n.temperature-dial[data-v-cm8b62d6079477]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.temperature-dial[data-v-cm8b62d6079477] *{box-sizing:border-box}\n.temperature-dial h2[data-v-cm8b62d6079477],.temperature-dial h3[data-v-cm8b62d6079477],.temperature-dial p[data-v-cm8b62d6079477]{margin-top:0}\n.temperature-dial button[data-v-cm8b62d6079477]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.temperature-dial button.primary[data-v-cm8b62d6079477]{border-color:#ea580c;background:#ea580c;color:#fff}\n.temperature-dial button[data-v-cm8b62d6079477]:disabled{opacity:.45;cursor:not-allowed}\n.temperature-dial input[data-v-cm8b62d6079477],.temperature-dial select[data-v-cm8b62d6079477],.temperature-dial textarea[data-v-cm8b62d6079477]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.temperature-dial .muted[data-v-cm8b62d6079477]{color:#71808e;font-size:12px}\n.temperature-dial .toolbar[data-v-cm8b62d6079477],.temperature-dial .actions[data-v-cm8b62d6079477]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.temperature-dial header[data-v-cm8b62d6079477]{display:flex;justify-content:space-between}.temperature-dial input[data-v-cm8b62d6079477]{width:100%}.scale[data-v-cm8b62d6079477]{height:7px;background:#e5e7eb}.scale span[data-v-cm8b62d6079477]{display:block;height:100%;background:#ea580c}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1220
+    }
+  ]
+}

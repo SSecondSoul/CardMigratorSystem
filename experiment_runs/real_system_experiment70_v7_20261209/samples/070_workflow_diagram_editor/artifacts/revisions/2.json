@@ -1,0 +1,218 @@
+{
+  "code": "<template><section data-v-cm42f0edeffdce class=\"workflow-diagram-editor\"><header data-v-cm42f0edeffdce><div data-v-cm42f0edeffdce><small data-v-cm42f0edeffdce>\u56fe\u6821\u9a8c \u00b7 {{validationErrors.length}} \u4e2a\u95ee\u9898</small><h2 data-v-cm42f0edeffdce>{{title}}</h2></div><div data-v-cm42f0edeffdce><button data-v-cm42f0edeffdce on-click=\"undo\" disabled=\"{{!undoStack.length}}\">\u64a4\u9500</button><button data-v-cm42f0edeffdce class=\"primary\" on-click=\"run\" disabled=\"{{!canRun}}\">\u6a21\u62df\u8fd0\u884c</button></div></header><nav data-v-cm42f0edeffdce><button data-v-cm42f0edeffdce s-for=\"type in nodeTypes trackby type\" on-click=\"addNode(type)\">\u65b0\u589e {{type}}</button><span data-v-cm42f0edeffdce>\u8fde\u7ebf\uff1a{{edgeSummary || '\u6682\u65e0'}}</span></nav><div data-v-cm42f0edeffdce class=\"diagram-layout\"><main data-v-cm42f0edeffdce class=\"canvas\"><article data-v-cm42f0edeffdce s-for=\"node in nodes trackby node.id\" class=\"{{selectedId===node.id?node.enabled?'selected':'selected disabled':node.enabled?'':'disabled'}}\" className=\"{{selectedId===node.id?node.enabled?'selected':'selected disabled':node.enabled?'':'disabled'}}\" style=\"{{nodeStyle(node)}}\" on-click=\"selectNode(node.id)\"><strong data-v-cm42f0edeffdce>{{node.label}}</strong><small data-v-cm42f0edeffdce>{{node.type}} #{{node.id}}</small><button data-v-cm42f0edeffdce on-click=\"beginConnect(node.id)\">{{connectFrom === node.id ? '\u9009\u62e9\u76ee\u6807' : '\u8fde\u7ebf'}}</button></article></main><aside data-v-cm42f0edeffdce><h3 data-v-cm42f0edeffdce>\u8282\u70b9\u5c5e\u6027</h3><div data-v-cm42f0edeffdce s-if=\"selectedNode\"><strong data-v-cm42f0edeffdce>{{selectedNode.label}}</strong><p data-v-cm42f0edeffdce>\u4f4d\u7f6e {{selectedNode.x}}, {{selectedNode.y}}</p><div data-v-cm42f0edeffdce class=\"nudge\"><button data-v-cm42f0edeffdce on-click=\"nudgeNode(selectedNode.id, -5, 0)\">\u2190</button><button data-v-cm42f0edeffdce on-click=\"nudgeNode(selectedNode.id, 0, -5)\">\u2191</button><button data-v-cm42f0edeffdce on-click=\"nudgeNode(selectedNode.id, 0, 5)\">\u2193</button><button data-v-cm42f0edeffdce on-click=\"nudgeNode(selectedNode.id, 5, 0)\">\u2192</button></div><button data-v-cm42f0edeffdce on-click=\"toggleNode(selectedNode.id)\">{{selectedNode.enabled ? '\u505c\u7528' : '\u542f\u7528'}}</button></div><ul data-v-cm42f0edeffdce><li data-v-cm42f0edeffdce s-for=\"error in validationErrors trackby error\">{{error}}</li></ul></aside></div><footer data-v-cm42f0edeffdce><span data-v-cm42f0edeffdce s-for=\"entry in runLog trackby entry.id\">{{entry.text}}</span></footer></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"WorkflowDiagramEditor\",dataTypes:{title:DataTypes.string,initialNodes:DataTypes.array,initialEdges:DataTypes.array,nodeTypes:DataTypes.array,readonly:DataTypes.bool},initData(){return {\ntitle: \"\u8ba2\u5355\u5c65\u7ea6\u5de5\u4f5c\u6d41\",\ninitialNodes: [{\n  \"id\": 1,\n  \"label\": \"\u63a5\u6536\u8ba2\u5355\",\n  \"type\": \"trigger\",\n  \"x\": 8,\n  \"y\": 18,\n  \"enabled\": true\n}, {\n  \"id\": 2,\n  \"label\": \"\u5e93\u5b58\u6821\u9a8c\",\n  \"type\": \"condition\",\n  \"x\": 38,\n  \"y\": 48,\n  \"enabled\": true\n}, {\n  \"id\": 3,\n  \"label\": \"\u521b\u5efa\u8fd0\u5355\",\n  \"type\": \"action\",\n  \"x\": 70,\n  \"y\": 20,\n  \"enabled\": true\n}],\ninitialEdges: [{\n  \"from\": 1,\n  \"to\": 2\n}, {\n  \"from\": 2,\n  \"to\": 3\n}],\nnodeTypes: [\"trigger\", \"condition\", \"action\"],\nreadonly: false,\nnodes:[],edges:[],selectedId:null,connectFrom:null,undoStack:[],validationErrors:[],runLog:[],nextId:10}},inited(){this.setValue(\"nodes\",this.data.get(\"initialNodes\").map(item=>Object.assign({},item)));this.setValue(\"edges\",this.data.get(\"initialEdges\").map(item=>Object.assign({},item)));this.validateGraph()},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},snapshot(){this.data.set(\"undoStack\",[{nodes:this.data.get(\"nodes\").map(item=>Object.assign({},item)),edges:this.data.get(\"edges\").map(item=>Object.assign({},item))}].concat(this.data.get(\"undoStack\")).slice(0,8))},selectNode(id){this.data.set(\"selectedId\",id)},addNode(type){if(this.data.get(\"readonly\"))return;this.snapshot();const id=this.data.get(\"nextId\");this.data.set(\"nodes\",this.data.get(\"nodes\").concat({id,label:\"\u65b0\"+type,type,x:12+id*5%70,y:15+id*9%60,enabled:true}));this.data.set(\"nextId\",id+1);this.validateGraph()},nudgeNode(id,dx,dy){if(this.data.get(\"readonly\"))return;this.snapshot();this.data.set(\"nodes\",this.data.get(\"nodes\").map(node=>node.id===id?Object.assign({},node,{x:Math.max(0,Math.min(86,node.x+dx)),y:Math.max(0,Math.min(75,node.y+dy))}):node));this.emitEvent(\"graph-change\",{nodes:this.data.get(\"nodes\"),edges:this.data.get(\"edges\")})},beginConnect(id){if(this.data.get(\"connectFrom\")===null){this.data.set(\"connectFrom\",id);return}if(this.data.get(\"connectFrom\")!==id&&!this.data.get(\"edges\").some(edge=>edge.from===this.data.get(\"connectFrom\")&&edge.to===id)){this.snapshot();this.data.set(\"edges\",this.data.get(\"edges\").concat({from:this.data.get(\"connectFrom\"),to:id}))}this.data.set(\"connectFrom\",null);this.validateGraph()},toggleNode(id){this.snapshot();this.data.set(\"nodes\",this.data.get(\"nodes\").map(node=>node.id===id?Object.assign({},node,{enabled:!node.enabled}):node));this.validateGraph()},validateGraph(){const ids=this.data.get(\"nodes\").map(item=>item.id);const incoming={};this.data.get(\"edges\").forEach(edge=>{incoming[edge.to]=true});const errors=[];if(!this.data.get(\"nodes\").some(item=>item.type===\"trigger\"))errors.push(\"\u7f3a\u5c11\u89e6\u53d1\u8282\u70b9\");this.data.get(\"nodes\").forEach((node,index)=>{if(index&&!incoming[node.id])errors.push(node.label+\" \u6ca1\u6709\u5165\u8fb9\")});if(this.data.get(\"edges\").some(edge=>ids.indexOf(edge.from)<0||ids.indexOf(edge.to)<0))errors.push(\"\u5b58\u5728\u60ac\u7a7a\u8fde\u7ebf\");this.data.set(\"validationErrors\",errors);this.emitEvent(\"validate\",errors)},run(){if(!this.data.get(\"canRun\"))return;this.data.set(\"runLog\",this.data.get(\"enabledNodes\").map((node,index)=>({id:index+1,text:\"\u6267\u884c\uff1a\"+node.label})));this.emitEvent(\"run\",this.data.get(\"enabledNodes\"))},undo(){if(!this.data.get(\"undoStack\").length)return;const previous=this.data.get(\"undoStack\")[0];this.data.set(\"nodes\",previous.nodes);this.data.set(\"edges\",previous.edges);this.data.set(\"undoStack\",this.data.get(\"undoStack\").slice(1));this.validateGraph()},nodeStyle(node){return \"left:\"+node.x+\"%;top:\"+node.y+\"%\"},computed:{selectedNode(){return this.data.get(\"nodes\").find(item=>item.id===this.data.get(\"selectedId\"))||null},enabledNodes(){return this.data.get(\"nodes\").filter(item=>item.enabled)},canRun(){return this.data.get(\"validationErrors\").length===0&&this.data.get(\"nodes\").length>1},edgeSummary(){return this.data.get(\"edges\").map(edge=>edge.from+\"\u2192\"+edge.to).join(\"\uff0c\")}}});</script><style>\n.workflow-diagram-editor[data-v-cm42f0edeffdce]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.workflow-diagram-editor[data-v-cm42f0edeffdce] *{box-sizing:border-box}\n.workflow-diagram-editor h2[data-v-cm42f0edeffdce],.workflow-diagram-editor h3[data-v-cm42f0edeffdce],.workflow-diagram-editor p[data-v-cm42f0edeffdce]{margin-top:0}\n.workflow-diagram-editor button[data-v-cm42f0edeffdce]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.workflow-diagram-editor button.primary[data-v-cm42f0edeffdce]{border-color:#7c3aed;background:#7c3aed;color:#fff}\n.workflow-diagram-editor button[data-v-cm42f0edeffdce]:disabled{opacity:.45;cursor:not-allowed}\n.workflow-diagram-editor input[data-v-cm42f0edeffdce],.workflow-diagram-editor select[data-v-cm42f0edeffdce],.workflow-diagram-editor textarea[data-v-cm42f0edeffdce]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.workflow-diagram-editor .muted[data-v-cm42f0edeffdce]{color:#71808e;font-size:12px}\n.workflow-diagram-editor .toolbar[data-v-cm42f0edeffdce],.workflow-diagram-editor .actions[data-v-cm42f0edeffdce]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cm42f0edeffdce],nav[data-v-cm42f0edeffdce]{display:flex;justify-content:space-between;gap:8px;align-items:center}.diagram-layout[data-v-cm42f0edeffdce]{display:grid;grid-template-columns:1fr 210px;gap:12px;margin-top:12px}.canvas[data-v-cm42f0edeffdce]{position:relative;min-height:360px;background:linear-gradient(#eef2ff 1px,transparent 1px),linear-gradient(90deg,#eef2ff 1px,transparent 1px);background-size:24px 24px}.canvas article[data-v-cm42f0edeffdce]{position:absolute;width:130px;padding:10px;background:white;border:2px solid #a5b4fc;border-radius:10px}.canvas article.selected[data-v-cm42f0edeffdce]{border-color:#4f46e5;box-shadow:0 0 0 3px #e0e7ff}.canvas article.disabled[data-v-cm42f0edeffdce]{opacity:.45}.canvas small[data-v-cm42f0edeffdce],.canvas button[data-v-cm42f0edeffdce]{display:block;margin-top:5px}.diagram-layout aside[data-v-cm42f0edeffdce]{padding:12px;background:#f8fafc}.nudge[data-v-cm42f0edeffdce]{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.diagram-layout ul[data-v-cm42f0edeffdce]{padding-left:18px;color:#b91c1c}footer[data-v-cm42f0edeffdce]{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}footer span[data-v-cm42f0edeffdce]{padding:5px 8px;background:#ecfdf5}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/5581161c5d564ba99b433f20a20b86f9/revisions/2.san",
+    "sha256": "fd5df4645808f2141b9159f9ae9295fd8b9656f3cef3cc9e9ef272da39ce87b8"
+  },
+  "number": 2,
+  "origin": "rule_repair",
+  "parent": "a8ed6d9976ca201d3ff52c228756d28dee02a44220368f7b424e1ae0f8bd48fe",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 631,
+      "replacement": "class=\"{{selectedId===node.id?node.enabled?'selected':'selected disabled':node.enabled?'':'disabled'}}\" className=\"{{selectedId===node.id?node.enabled?'selected':'selected disabled':node.enabled?'':'disabled'}}\"",
+      "rule": "source_finite_class_serialization_v19",
+      "start": 541
+    },
+    {
+      "end": 18,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 58,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 58
+    },
+    {
+      "end": 63,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 63
+    },
+    {
+      "end": 70,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 70
+    },
+    {
+      "end": 119,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 119
+    },
+    {
+      "end": 144,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 144
+    },
+    {
+      "end": 152,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 152
+    },
+    {
+      "end": 220,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 220
+    },
+    {
+      "end": 307,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 307
+    },
+    {
+      "end": 315,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 315
+    },
+    {
+      "end": 405,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 405
+    },
+    {
+      "end": 449,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 449
+    },
+    {
+      "end": 478,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 478
+    },
+    {
+      "end": 502,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 502
+    },
+    {
+      "end": 819,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 819
+    },
+    {
+      "end": 849,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 849
+    },
+    {
+      "end": 891,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 891
+    },
+    {
+      "end": 1000,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1000
+    },
+    {
+      "end": 1004,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1004
+    },
+    {
+      "end": 1018,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1018
+    },
+    {
+      "end": 1046,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1046
+    },
+    {
+      "end": 1080,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1080
+    },
+    {
+      "end": 1130,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1130
+    },
+    {
+      "end": 1152,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1152
+    },
+    {
+      "end": 1215,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1215
+    },
+    {
+      "end": 1278,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1278
+    },
+    {
+      "end": 1340,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1340
+    },
+    {
+      "end": 1408,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1408
+    },
+    {
+      "end": 1504,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1504
+    },
+    {
+      "end": 1508,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1508
+    },
+    {
+      "end": 1597,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1597
+    },
+    {
+      "end": 1603,
+      "replacement": " data-v-cm42f0edeffdce",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1603
+    },
+    {
+      "end": 7635,
+      "replacement": "\n.workflow-diagram-editor[data-v-cm42f0edeffdce]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.workflow-diagram-editor[data-v-cm42f0edeffdce] *{box-sizing:border-box}\n.workflow-diagram-editor h2[data-v-cm42f0edeffdce],.workflow-diagram-editor h3[data-v-cm42f0edeffdce],.workflow-diagram-editor p[data-v-cm42f0edeffdce]{margin-top:0}\n.workflow-diagram-editor button[data-v-cm42f0edeffdce]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.workflow-diagram-editor button.primary[data-v-cm42f0edeffdce]{border-color:#7c3aed;background:#7c3aed;color:#fff}\n.workflow-diagram-editor button[data-v-cm42f0edeffdce]:disabled{opacity:.45;cursor:not-allowed}\n.workflow-diagram-editor input[data-v-cm42f0edeffdce],.workflow-diagram-editor select[data-v-cm42f0edeffdce],.workflow-diagram-editor textarea[data-v-cm42f0edeffdce]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.workflow-diagram-editor .muted[data-v-cm42f0edeffdce]{color:#71808e;font-size:12px}\n.workflow-diagram-editor .toolbar[data-v-cm42f0edeffdce],.workflow-diagram-editor .actions[data-v-cm42f0edeffdce]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cm42f0edeffdce],nav[data-v-cm42f0edeffdce]{display:flex;justify-content:space-between;gap:8px;align-items:center}.diagram-layout[data-v-cm42f0edeffdce]{display:grid;grid-template-columns:1fr 210px;gap:12px;margin-top:12px}.canvas[data-v-cm42f0edeffdce]{position:relative;min-height:360px;background:linear-gradient(#eef2ff 1px,transparent 1px),linear-gradient(90deg,#eef2ff 1px,transparent 1px);background-size:24px 24px}.canvas article[data-v-cm42f0edeffdce]{position:absolute;width:130px;padding:10px;background:white;border:2px solid #a5b4fc;border-radius:10px}.canvas article.selected[data-v-cm42f0edeffdce]{border-color:#4f46e5;box-shadow:0 0 0 3px #e0e7ff}.canvas article.disabled[data-v-cm42f0edeffdce]{opacity:.45}.canvas small[data-v-cm42f0edeffdce],.canvas button[data-v-cm42f0edeffdce]{display:block;margin-top:5px}.diagram-layout aside[data-v-cm42f0edeffdce]{padding:12px;background:#f8fafc}.nudge[data-v-cm42f0edeffdce]{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.diagram-layout ul[data-v-cm42f0edeffdce]{padding-left:18px;color:#b91c1c}footer[data-v-cm42f0edeffdce]{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}footer span[data-v-cm42f0edeffdce]{padding:5px 8px;background:#ecfdf5}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 5738
+    }
+  ]
+}

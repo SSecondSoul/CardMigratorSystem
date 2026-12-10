@@ -1,0 +1,28 @@
+<template><section data-v-cmc646db8cf352 class="batch-renamer"><h2 data-v-cmc646db8cf352>批量重命名</h2><div data-v-cmc646db8cf352 class="rename-rules"><label data-v-cmc646db8cf352>前缀<input data-v-cmc646db8cf352 value="{{prefix}}" VALUE="{{prefix}}" on-input="updatePrefix"></label><label data-v-cmc646db8cf352>起始序号<input data-v-cmc646db8cf352 type="number" min="1" value="{{startAt}}" VALUE="{{startAt}}" on-input="updateStart"></label><button data-v-cmc646db8cf352 on-click="togglePreview">{{previewVisible ? '隐藏预览' : '显示预览'}}</button></div><p data-v-cmc646db8cf352 class="warning" s-if="hasDuplicates">新文件名存在冲突</p><table data-v-cmc646db8cf352 s-if="previewVisible"><thead data-v-cmc646db8cf352><tr data-v-cmc646db8cf352><th data-v-cmc646db8cf352>原文件名</th><th data-v-cmc646db8cf352>新文件名</th></tr></thead><tbody data-v-cmc646db8cf352><tr data-v-cmc646db8cf352 s-for="item in previews trackby item.oldName"><td data-v-cmc646db8cf352>{{item.oldName}}</td><td data-v-cmc646db8cf352>{{item.newName}}</td></tr></tbody></table><button data-v-cmc646db8cf352 class="primary" disabled="{{ hasDuplicates || !prefix }}" on-click="apply">应用规则</button></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({name: 'BatchRenamer',dataTypes: {files: DataTypes.array},initData() {return {
+files: ["cover.png", "hero.png", "thumb.png"],
+currentFiles: [],prefix: 'asset',startAt: 1,previewVisible: true};},inited() {this.data.set('currentFiles', this.data.get('files').slice());},setValue(key, value) {this.data.set(key, value);},emitEvent(name, payload) {this.fire(name, payload);},updatePrefix(event) {this.data.set('prefix', event.target.value);},updateStart(event) {this.data.set('startAt', Number(event.target.value) || 1);},togglePreview() {this.data.set('previewVisible', !this.data.get('previewVisible'));},apply() {if (this.data.get('hasDuplicates') || !this.data.get('prefix').trim()) return;const next = this.data.get('previews').map(item => item.newName);this.data.set('currentFiles', next);this.emitEvent('apply', next.slice());},computed: {previews() {const currentFiles = this.data.get('currentFiles');const prefix = this.data.get('prefix');const startAt = this.data.get('startAt');return currentFiles.map((oldName, index) => {const dot = oldName.lastIndexOf('.');const ext = dot >= 0 ? oldName.slice(dot) : '';return {oldName, newName: prefix + '-' + (startAt + index) + ext};});},hasDuplicates() {const previews = this.data.get('previews');const names = previews.map(item => item.newName);return new Set(names).size !== names.length;}}});</script><style>
+.batch-renamer[data-v-cmc646db8cf352] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;
+}
+.batch-renamer[data-v-cmc646db8cf352] * { box-sizing: border-box;
+}
+.batch-renamer h2[data-v-cmc646db8cf352], .batch-renamer h3[data-v-cmc646db8cf352], .batch-renamer p[data-v-cmc646db8cf352] { margin-top: 0;
+}
+.batch-renamer h2[data-v-cmc646db8cf352] { margin-bottom: 14px; font-size: 21px;
+}
+.batch-renamer button[data-v-cmc646db8cf352] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;
+}
+.batch-renamer button.primary[data-v-cmc646db8cf352] { border-color: #c2410c; background: #c2410c; color: #fff;
+}
+.batch-renamer button[data-v-cmc646db8cf352]:disabled { opacity: .45; cursor: not-allowed;
+}
+.batch-renamer input[data-v-cmc646db8cf352], .batch-renamer select[data-v-cmc646db8cf352], .batch-renamer textarea[data-v-cmc646db8cf352] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;
+}
+.batch-renamer .toolbar[data-v-cmc646db8cf352], .batch-renamer .summary[data-v-cmc646db8cf352], .batch-renamer .actions[data-v-cmc646db8cf352] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.batch-renamer .muted[data-v-cmc646db8cf352] { color: #71808e; font-size: 12px;
+}
+.batch-renamer .empty[data-v-cmc646db8cf352] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;
+}
+.rename-rules[data-v-cmc646db8cf352]{display:grid;grid-template-columns:1fr 150px auto;gap:10px;align-items:end}.rename-rules label[data-v-cmc646db8cf352]{display:grid;gap:5px}table[data-v-cmc646db8cf352]{width:100%;margin:14px 0;border-collapse:collapse}th[data-v-cmc646db8cf352],td[data-v-cmc646db8cf352]{padding:8px;border:1px solid #e0e4e8;text-align:left}.warning[data-v-cmc646db8cf352]{color:#b42318}
+
+</style>

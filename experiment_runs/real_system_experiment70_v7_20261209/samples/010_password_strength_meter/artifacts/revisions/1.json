@@ -1,0 +1,94 @@
+{
+  "code": "<template><section data-v-cmde4677bc542a class=\"password-strength-meter\"><h2 data-v-cmde4677bc542a>{{label}}</h2><div data-v-cmde4677bc542a class=\"field-row\"><input data-v-cmde4677bc542a type=\"password\" placeholder=\"\u8f93\u5165\u5bc6\u7801\" value=\"{{password}}\" defaultValue=\"{{password}}\" VALUE=\"{{password}}\" on-input=\"updatePassword\"/><button data-v-cmde4677bc542a on-click=\"clear\" disabled=\"{{ !password }}\">\u6e05\u7a7a</button></div><div data-v-cmde4677bc542a class=\"meter\"><span data-v-cmde4677bc542a class=\"{{ 'level-' + strength }}\" style=\"{{ barStyle }}\"></span></div><p data-v-cmde4677bc542a>{{strengthLabel}} \u00b7 \u81f3\u5c11 {{minLength}} \u4f4d</p></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"PasswordStrengthMeter\",dataTypes:{label:DataTypes.string,minLength:DataTypes.number},initData(){return {\nlabel: \"\u8bbe\u7f6e\u8bbf\u95ee\u5bc6\u7801\",\nminLength: 8,\npassword:\"\"}},computed:{strength(){let score=0;const value=this.data.get(\"password\");if(value.length>=this.data.get(\"minLength\"))score+=1;if(/[A-Z]/.test(value))score+=1;if(/[0-9]/.test(value))score+=1;return score},strengthLabel(){return[\"\u672a\u8f93\u5165\",\"\u8f83\u5f31\",\"\u4e00\u822c\",\"\u8f83\u5f3a\"][this.data.get(\"strength\")]},barStyle(){return\"width:\"+this.data.get(\"strength\")*33.33+\"%\"}},\"setValue\"(key,value){this.data.set(key,value)},\"updatePassword\"(event){this.data.set(\"password\",event.target.value)},\"clear\"(){this.data.set(\"password\",\"\")},\nemitEvent(name, payload) {\n  this.fire(name, payload);\n}\n});</script><style>\n.password-strength-meter[data-v-cmde4677bc542a] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.password-strength-meter[data-v-cmde4677bc542a] * { box-sizing: border-box;\n}\n.password-strength-meter h2[data-v-cmde4677bc542a], .password-strength-meter h3[data-v-cmde4677bc542a], .password-strength-meter p[data-v-cmde4677bc542a] { margin-top: 0;\n}\n.password-strength-meter h2[data-v-cmde4677bc542a] { margin-bottom: 14px; font-size: 21px;\n}\n.password-strength-meter button[data-v-cmde4677bc542a] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.password-strength-meter button.primary[data-v-cmde4677bc542a] { border-color: #2563eb; background: #2563eb; color: #fff;\n}\n.password-strength-meter button[data-v-cmde4677bc542a]:disabled { opacity: .45; cursor: not-allowed;\n}\n.password-strength-meter input[data-v-cmde4677bc542a], .password-strength-meter select[data-v-cmde4677bc542a], .password-strength-meter textarea[data-v-cmde4677bc542a] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.password-strength-meter .toolbar[data-v-cmde4677bc542a], .password-strength-meter .summary[data-v-cmde4677bc542a], .password-strength-meter .actions[data-v-cmde4677bc542a] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.password-strength-meter .muted[data-v-cmde4677bc542a] { color: #71808e; font-size: 12px;\n}\n.password-strength-meter .empty[data-v-cmde4677bc542a] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\n.field-row[data-v-cmde4677bc542a]{display:grid;grid-template-columns:1fr auto;gap:8px}.meter[data-v-cmde4677bc542a]{height:8px;background:#e6ebf0;overflow:hidden}.meter span[data-v-cmde4677bc542a]{display:block;height:100%;background:#2563eb;transition:.2s}.level-1[data-v-cmde4677bc542a]{opacity:.45}.level-2[data-v-cmde4677bc542a]{opacity:.7}.level-3[data-v-cmde4677bc542a]{opacity:1}\n\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/3bd040b813fa4af7a709c39b3e66101d/revisions/1.san",
+    "sha256": "5cd223a7c8b512d9a797e80eb7c18771b870b23f2719b3f1d85c2fd2f83c7934"
+  },
+  "number": 1,
+  "origin": "rule_repair",
+  "parent": "5f90154f8b93b7f6e554d6262469bfda1245a3fd9f23398bcfe177bddb9f9d2f",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 156,
+      "replacement": " VALUE=\"{{password}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 156
+    },
+    {
+      "end": 156,
+      "replacement": "value=\"{{password}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 134
+    },
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    [
+      "bounded_ast_semantics",
+      "restored_source_event_forwarding_interfaces"
+    ],
+    {
+      "end": 154,
+      "replacement": " defaultValue=\"{{password}}\"",
+      "rule": "source_nonnullable_native_value_attribute_reflection_v1",
+      "start": 154
+    },
+    {
+      "end": 18,
+      "replacement": " data-v-cmde4677bc542a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 54,
+      "replacement": " data-v-cmde4677bc542a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 54
+    },
+    {
+      "end": 73,
+      "replacement": " data-v-cmde4677bc542a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 73
+    },
+    {
+      "end": 98,
+      "replacement": " data-v-cmde4677bc542a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 98
+    },
+    {
+      "end": 238,
+      "replacement": " data-v-cmde4677bc542a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 238
+    },
+    {
+      "end": 304,
+      "replacement": " data-v-cmde4677bc542a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 304
+    },
+    {
+      "end": 324,
+      "replacement": " data-v-cmde4677bc542a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 324
+    },
+    {
+      "end": 397,
+      "replacement": " data-v-cmde4677bc542a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 397
+    },
+    {
+      "end": 2853,
+      "replacement": "\n.password-strength-meter[data-v-cmde4677bc542a] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.password-strength-meter[data-v-cmde4677bc542a] * { box-sizing: border-box;\n}\n.password-strength-meter h2[data-v-cmde4677bc542a], .password-strength-meter h3[data-v-cmde4677bc542a], .password-strength-meter p[data-v-cmde4677bc542a] { margin-top: 0;\n}\n.password-strength-meter h2[data-v-cmde4677bc542a] { margin-bottom: 14px; font-size: 21px;\n}\n.password-strength-meter button[data-v-cmde4677bc542a] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.password-strength-meter button.primary[data-v-cmde4677bc542a] { border-color: #2563eb; background: #2563eb; color: #fff;\n}\n.password-strength-meter button[data-v-cmde4677bc542a]:disabled { opacity: .45; cursor: not-allowed;\n}\n.password-strength-meter input[data-v-cmde4677bc542a], .password-strength-meter select[data-v-cmde4677bc542a], .password-strength-meter textarea[data-v-cmde4677bc542a] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.password-strength-meter .toolbar[data-v-cmde4677bc542a], .password-strength-meter .summary[data-v-cmde4677bc542a], .password-strength-meter .actions[data-v-cmde4677bc542a] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.password-strength-meter .muted[data-v-cmde4677bc542a] { color: #71808e; font-size: 12px;\n}\n.password-strength-meter .empty[data-v-cmde4677bc542a] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\n.field-row[data-v-cmde4677bc542a]{display:grid;grid-template-columns:1fr auto;gap:8px}.meter[data-v-cmde4677bc542a]{height:8px;background:#e6ebf0;overflow:hidden}.meter span[data-v-cmde4677bc542a]{display:block;height:100%;background:#2563eb;transition:.2s}.level-1[data-v-cmde4677bc542a]{opacity:.45}.level-2[data-v-cmde4677bc542a]{opacity:.7}.level-3[data-v-cmde4677bc542a]{opacity:1}\n\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1290
+    }
+  ]
+}

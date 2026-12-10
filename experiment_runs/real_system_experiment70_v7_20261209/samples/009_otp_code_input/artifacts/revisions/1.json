@@ -1,0 +1,84 @@
+{
+  "code": "<template><section data-v-cm2a2aff08d9e9 class=\"otp-code-input\"><h2 data-v-cm2a2aff08d9e9>\u8f93\u5165\u9a8c\u8bc1\u7801</h2><input data-v-cm2a2aff08d9e9 inputmode=\"numeric\" placeholder=\"\u4ec5\u8f93\u5165\u6570\u5b57\" maxlength=\"{= length =}\" value=\"{{code}}\" VALUE=\"{{code}}\" on-input=\"updateCode\"/><p data-v-cm2a2aff08d9e9>{{complete ? '\u9a8c\u8bc1\u7801\u957f\u5ea6\u6b63\u786e' : '\u8fd8\u9700 ' + remaining + ' \u4f4d'}}</p><div data-v-cm2a2aff08d9e9 class=\"actions\"><button data-v-cm2a2aff08d9e9 on-click=\"clear\">\u6e05\u7a7a</button><button data-v-cm2a2aff08d9e9 class=\"primary\" disabled=\"{{ !complete }}\" on-click=\"verify\">\u9a8c\u8bc1</button></div><strong data-v-cm2a2aff08d9e9 s-if=\"submitted\">\u5df2\u63d0\u4ea4\u9a8c\u8bc1</strong></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"OtpCodeInput\",dataTypes:{length:DataTypes.number},initData(){return {\nlength: 6,\ncode:\"\",submitted:false}},computed:{remaining(){return Math.max(0,this.data.get(\"length\")-this.data.get(\"code\").length)},complete(){return this.data.get(\"code\").length===this.data.get(\"length\")}},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},updateCode(event){this.data.set(\"code\",event.target.value.replace(/\\D/g,\"\").slice(0,this.data.get(\"length\")));this.data.set(\"submitted\",false)},clear(){this.data.set(\"code\",\"\");this.data.set(\"submitted\",false)},verify(){if(!this.data.get(\"complete\"))return;this.data.set(\"submitted\",true);this.fire(\"complete\",this.data.get(\"code\"))}});</script><style>\n.otp-code-input[data-v-cm2a2aff08d9e9]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.otp-code-input[data-v-cm2a2aff08d9e9] *{box-sizing:border-box}\n.otp-code-input h2[data-v-cm2a2aff08d9e9],.otp-code-input h3[data-v-cm2a2aff08d9e9],.otp-code-input p[data-v-cm2a2aff08d9e9]{margin-top:0}\n.otp-code-input button[data-v-cm2a2aff08d9e9]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.otp-code-input button.primary[data-v-cm2a2aff08d9e9]{border-color:#dc2626;background:#dc2626;color:#fff}\n.otp-code-input button[data-v-cm2a2aff08d9e9]:disabled{opacity:.45;cursor:not-allowed}\n.otp-code-input input[data-v-cm2a2aff08d9e9],.otp-code-input select[data-v-cm2a2aff08d9e9],.otp-code-input textarea[data-v-cm2a2aff08d9e9]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.otp-code-input .muted[data-v-cm2a2aff08d9e9]{color:#71808e;font-size:12px}\n.otp-code-input .toolbar[data-v-cm2a2aff08d9e9],.otp-code-input .actions[data-v-cm2a2aff08d9e9]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.otp-code-input input[data-v-cm2a2aff08d9e9]{width:100%;font-size:24px;letter-spacing:8px}.otp-code-input>strong[data-v-cm2a2aff08d9e9]{display:block;margin-top:10px;color:#15803d}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/1b75293cfd5b44ce99815649895181aa/revisions/1.san",
+    "sha256": "e03e6750b10b35ac2437ceb8afc2181dd980380c51bf321bccb1202554866d2f"
+  },
+  "number": 1,
+  "origin": "rule_repair",
+  "parent": "4ce05d949a6b16130ba34ba4d72f336b24a3b3391dddff3d72c6014e12cd35af",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 146,
+      "replacement": " VALUE=\"{{code}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 146
+    },
+    {
+      "end": 146,
+      "replacement": "value=\"{{code}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 128
+    },
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cm2a2aff08d9e9",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 45,
+      "replacement": " data-v-cm2a2aff08d9e9",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 45
+    },
+    {
+      "end": 62,
+      "replacement": " data-v-cm2a2aff08d9e9",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 62
+    },
+    {
+      "end": 187,
+      "replacement": " data-v-cm2a2aff08d9e9",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 187
+    },
+    {
+      "end": 247,
+      "replacement": " data-v-cm2a2aff08d9e9",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 247
+    },
+    {
+      "end": 271,
+      "replacement": " data-v-cm2a2aff08d9e9",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 271
+    },
+    {
+      "end": 307,
+      "replacement": " data-v-cm2a2aff08d9e9",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 307
+    },
+    {
+      "end": 393,
+      "replacement": " data-v-cm2a2aff08d9e9",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 393
+    },
+    {
+      "end": 2272,
+      "replacement": "\n.otp-code-input[data-v-cm2a2aff08d9e9]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.otp-code-input[data-v-cm2a2aff08d9e9] *{box-sizing:border-box}\n.otp-code-input h2[data-v-cm2a2aff08d9e9],.otp-code-input h3[data-v-cm2a2aff08d9e9],.otp-code-input p[data-v-cm2a2aff08d9e9]{margin-top:0}\n.otp-code-input button[data-v-cm2a2aff08d9e9]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.otp-code-input button.primary[data-v-cm2a2aff08d9e9]{border-color:#dc2626;background:#dc2626;color:#fff}\n.otp-code-input button[data-v-cm2a2aff08d9e9]:disabled{opacity:.45;cursor:not-allowed}\n.otp-code-input input[data-v-cm2a2aff08d9e9],.otp-code-input select[data-v-cm2a2aff08d9e9],.otp-code-input textarea[data-v-cm2a2aff08d9e9]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.otp-code-input .muted[data-v-cm2a2aff08d9e9]{color:#71808e;font-size:12px}\n.otp-code-input .toolbar[data-v-cm2a2aff08d9e9],.otp-code-input .actions[data-v-cm2a2aff08d9e9]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.otp-code-input input[data-v-cm2a2aff08d9e9]{width:100%;font-size:24px;letter-spacing:8px}.otp-code-input>strong[data-v-cm2a2aff08d9e9]{display:block;margin-top:10px;color:#15803d}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1275
+    }
+  ]
+}

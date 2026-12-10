@@ -1,0 +1,270 @@
+{
+  "code": "<template><section data-v-cmbe3e9c989191 class=\"crisis-communication-hub\"><header data-v-cmbe3e9c989191><div data-v-cmbe3e9c989191><small data-v-cmbe3e9c989191>\u53d7\u4f17 {{recipientCount}} \u4eba \u00b7 \u5ba1\u6279 {{approvals.length}}/{{requiredApprovals}}</small><h2 data-v-cmbe3e9c989191>{{incidentTitle}}</h2></div><button data-v-cmbe3e9c989191 class=\"primary\" on-click=\"send\" disabled=\"{{!canSend}}\">\u7acb\u5373\u53d1\u9001</button></header><div data-v-cmbe3e9c989191 class=\"crisis-layout\"><aside data-v-cmbe3e9c989191><h3 data-v-cmbe3e9c989191>\u6d88\u606f\u7248\u672c</h3><button data-v-cmbe3e9c989191 s-for=\"version in versions trackby version.id\" class=\"{{activeVersionId === version.id ? 'active' : ''}}\" className=\"{{activeVersionId === version.id ? 'active' : ''}}\" on-click=\"selectVersion(version.id)\"><strong data-v-cmbe3e9c989191>v{{version.id}} \u00b7 {{version.status}}</strong><span data-v-cmbe3e9c989191>{{version.subject}}</span></button><button data-v-cmbe3e9c989191 on-click=\"saveVersion\">\u53e6\u5b58\u4e3a\u65b0\u7248\u672c</button></aside><main data-v-cmbe3e9c989191><label data-v-cmbe3e9c989191>\u6807\u9898<input data-v-cmbe3e9c989191 value=\"{{editSubject}}\" VALUE=\"{{editSubject}}\" on-input=\"updateDraft('editSubject', $event)\"></label><label data-v-cmbe3e9c989191>\u6b63\u6587<textarea data-v-cmbe3e9c989191 value=\"{{editBody}}\" VALUE=\"{{editBody}}\" on-input=\"updateDraft('editBody', $event)\"></textarea></label><div data-v-cmbe3e9c989191 class=\"selectors\"><section data-v-cmbe3e9c989191><h3 data-v-cmbe3e9c989191>\u53d7\u4f17</h3><button data-v-cmbe3e9c989191 s-for=\"audience in audiences trackby audience.id\" class=\"{{isSelected(audience.id, selectedAudienceIds) ? 'selected' : ''}}\" className=\"{{isSelected(audience.id, selectedAudienceIds) ? 'selected' : ''}}\" on-click=\"toggleAudience(audience.id)\">{{audience.name}} \u00b7 {{audience.count}}</button></section><section data-v-cmbe3e9c989191><h3 data-v-cmbe3e9c989191>\u6e20\u9053</h3><button data-v-cmbe3e9c989191 s-for=\"channel in channels trackby channel.id\" class=\"{{isSelected(channel.id, selectedChannelIds) ? 'selected' : ''}}\" className=\"{{isSelected(channel.id, selectedChannelIds) ? 'selected' : ''}}\" on-click=\"toggleChannel(channel.id)\">{{channel.name}}</button></section></div><button data-v-cmbe3e9c989191 on-click=\"requestApproval\" disabled=\"{{!canRequestApproval}}\">\u63d0\u4ea4\u5ba1\u6279</button></main><aside data-v-cmbe3e9c989191 class=\"approval\"><h3 data-v-cmbe3e9c989191>\u5ba1\u6279\u94fe</h3><button data-v-cmbe3e9c989191 s-for=\"person in approvers trackby person\" class=\"{{hasApproval(person, approvals) ? 'approved' : ''}}\" className=\"{{hasApproval(person, approvals) ? 'approved' : ''}}\" on-click=\"approve(person)\">{{person}} \u00b7 {{hasApproval(person, approvals) ? '\u5df2\u6279\u51c6' : '\u5f85\u6279\u51c6'}}</button><h3 data-v-cmbe3e9c989191>\u53d1\u9001\u8bb0\u5f55</h3><p data-v-cmbe3e9c989191 s-for=\"entry in deliveryLog trackby entry.id\">{{entry.channelId}} \u00b7 {{entry.recipients}}\u4eba \u00b7 {{entry.status}}</p></aside></div></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"CrisisCommunicationHub\",dataTypes:{incidentTitle:DataTypes.string,audiences:DataTypes.array,channels:DataTypes.array,approvers:DataTypes.array,requiredApprovals:DataTypes.number},initData(){return {\nincidentTitle: \"\u533a\u57df\u670d\u52a1\u4e2d\u65ad\u901a\u62a5\",\naudiences: [{\n  \"id\": \"customers\",\n  \"name\": \"\u53d7\u5f71\u54cd\u5ba2\u6237\",\n  \"count\": 1280\n}, {\n  \"id\": \"staff\",\n  \"name\": \"\u5185\u90e8\u5458\u5de5\",\n  \"count\": 230\n}, {\n  \"id\": \"media\",\n  \"name\": \"\u5a92\u4f53\u8054\u7cfb\u4eba\",\n  \"count\": 18\n}],\nchannels: [{\n  \"id\": \"sms\",\n  \"name\": \"\u77ed\u4fe1\"\n}, {\n  \"id\": \"email\",\n  \"name\": \"\u90ae\u4ef6\"\n}, {\n  \"id\": \"status\",\n  \"name\": \"\u72b6\u6001\u9875\"\n}],\napprovers: [\"\u503c\u73ed\u7ecf\u7406\", \"\u6cd5\u52a1\u8d1f\u8d23\u4eba\"],\nrequiredApprovals: 2,\nversions:[{id:1,subject:\"\u670d\u52a1\u5f02\u5e38\u901a\u77e5\",body:\"\u6211\u4eec\u6b63\u5728\u5904\u7406\u533a\u57df\u670d\u52a1\u4e2d\u65ad\uff0c\u4e0b\u4e00\u6b21\u66f4\u65b0\u5c06\u572830\u5206\u949f\u5185\u53d1\u5e03\u3002\",author:\"\u54cd\u5e94\u7ec4\",status:\"draft\"}],activeVersionId:1,selectedAudienceIds:[\"customers\"],selectedChannelIds:[\"email\",\"status\"],approvals:[],deliveryLog:[],editSubject:\"\",editBody:\"\",nextVersionId:2}},computed:{activeVersion(){const versions=this.data.get(\"versions\");const activeVersionId=this.data.get(\"activeVersionId\");return versions.find(item=>item.id===activeVersionId)||null},recipientCount(){const audiences=this.data.get(\"audiences\");const selectedAudienceIds=this.data.get(\"selectedAudienceIds\");return audiences.filter(item=>selectedAudienceIds.indexOf(item.id)>=0).reduce((sum,item)=>sum+item.count,0)},canRequestApproval(){const editSubject=this.data.get(\"editSubject\");const editBody=this.data.get(\"editBody\");const selectedAudienceIds=this.data.get(\"selectedAudienceIds\");const selectedChannelIds=this.data.get(\"selectedChannelIds\");return editSubject.trim().length>0&&editBody.trim().length>=20&&selectedAudienceIds.length>0&&selectedChannelIds.length>0},canSend(){const canRequestApproval=this.data.get(\"canRequestApproval\");const approvals=this.data.get(\"approvals\");const requiredApprovals=this.data.get(\"requiredApprovals\");const activeVersion=this.data.get(\"activeVersion\");return canRequestApproval&&approvals.length>=requiredApprovals&&activeVersion&&activeVersion.status===\"approved\"}},inited(){\n  const active = this.data.get(\"versions\")[0];\n  this.setValue('editSubject', active.subject);\n  this.setValue('editBody', active.body);\n},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},updateDraft(field,event){\n  this.setValue(field, event.target.value);\n  this.setValue('approvals', []);\n  this.setValue('versions', this.data.get(\"versions\").map(item => item.id === this.data.get(\"activeVersionId\") ? Object.assign({}, item, {\n    status: 'draft'\n  }) : item));\n},toggleAudience(id){const ids=this.data.get(\"selectedAudienceIds\");this.data.set(\"selectedAudienceIds\",ids.indexOf(id)>=0?ids.filter(item=>item!==id):ids.concat(id));this.data.set(\"approvals\",[])},toggleChannel(id){const ids=this.data.get(\"selectedChannelIds\");this.data.set(\"selectedChannelIds\",ids.indexOf(id)>=0?ids.filter(item=>item!==id):ids.concat(id));this.data.set(\"approvals\",[])},saveVersion(){if(!this.data.get(\"canRequestApproval\"))return;const version={id:this.data.get(\"nextVersionId\"),subject:this.data.get(\"editSubject\"),body:this.data.get(\"editBody\"),author:\"\u54cd\u5e94\u7ec4\",status:\"draft\"};this.data.set(\"versions\",this.data.get(\"versions\").concat(version));this.data.set(\"activeVersionId\",version.id);this.data.set(\"nextVersionId\",version.id+1);this.data.set(\"approvals\",[]);this.fire(\"version\",version);},selectVersion(id){const version=this.data.get(\"versions\").find(item=>item.id===id);if(!version)return;this.data.set(\"activeVersionId\",id);this.data.set(\"editSubject\",version.subject);this.data.set(\"editBody\",version.body);this.data.set(\"approvals\",[]);},requestApproval(){if(!this.data.get(\"canRequestApproval\"))return;this.data.set(\"versions\",this.data.get(\"versions\").map(item=>item.id===this.data.get(\"activeVersionId\")?Object.assign({},item,{subject:this.data.get(\"editSubject\"),body:this.data.get(\"editBody\"),status:\"reviewing\"}):item));this.fire(\"review\",this.data.get(\"activeVersionId\"));},approve(person){if(!this.data.get(\"activeVersion\")||this.data.get(\"activeVersion\").status!==\"reviewing\"||this.data.get(\"approvals\").indexOf(person)>=0)return;const approvals=this.data.get(\"approvals\").concat(person);this.data.set(\"approvals\",approvals);if(approvals.length>=this.data.get(\"requiredApprovals\"))this.data.set(\"versions\",this.data.get(\"versions\").map(item=>item.id===this.data.get(\"activeVersionId\")?Object.assign({},item,{status:\"approved\"}):item));this.fire(\"approve\",{person,versionId:this.data.get(\"activeVersionId\")});},send(){if(!this.data.get(\"canSend\"))return;const deliveries=this.data.get(\"selectedChannelIds\").map((channelId,index)=>({id:Date.now()+index,channelId,recipients:this.data.get(\"recipientCount\"),status:\"sent\"}));this.data.set(\"deliveryLog\",deliveries.concat(this.data.get(\"deliveryLog\")));this.data.set(\"versions\",this.data.get(\"versions\").map(item=>item.id===this.data.get(\"activeVersionId\")?Object.assign({},item,{status:\"sent\"}):item));this.fire(\"send\",{versionId:this.data.get(\"activeVersionId\"),audiences:this.data.get(\"selectedAudienceIds\"),channels:this.data.get(\"selectedChannelIds\")});},isSelected(id,list){return list.indexOf(id)>=0},hasApproval(person,approvals){return approvals.indexOf(person)>=0}});</script><style>\n.crisis-communication-hub[data-v-cmbe3e9c989191]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.crisis-communication-hub[data-v-cmbe3e9c989191] *{box-sizing:border-box}\n.crisis-communication-hub h2[data-v-cmbe3e9c989191],.crisis-communication-hub h3[data-v-cmbe3e9c989191],.crisis-communication-hub p[data-v-cmbe3e9c989191]{margin-top:0}\n.crisis-communication-hub button[data-v-cmbe3e9c989191]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.crisis-communication-hub button.primary[data-v-cmbe3e9c989191]{border-color:#b91c1c;background:#b91c1c;color:#fff}\n.crisis-communication-hub button[data-v-cmbe3e9c989191]:disabled{opacity:.45;cursor:not-allowed}\n.crisis-communication-hub input[data-v-cmbe3e9c989191],.crisis-communication-hub select[data-v-cmbe3e9c989191],.crisis-communication-hub textarea[data-v-cmbe3e9c989191]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.crisis-communication-hub .muted[data-v-cmbe3e9c989191]{color:#71808e;font-size:12px}\n.crisis-communication-hub .toolbar[data-v-cmbe3e9c989191],.crisis-communication-hub .actions[data-v-cmbe3e9c989191]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cmbe3e9c989191]{display:flex;justify-content:space-between}.crisis-layout[data-v-cmbe3e9c989191]{display:grid;grid-template-columns:200px 1fr 220px;gap:12px}.crisis-layout>aside[data-v-cmbe3e9c989191]{padding:10px;background:#f8fafc}.crisis-layout>aside>button[data-v-cmbe3e9c989191]{display:grid;width:100%;text-align:left;margin-bottom:7px}.crisis-layout>aside>button.active[data-v-cmbe3e9c989191]{background:#fef3c7;border-color:#d97706}.crisis-layout main label[data-v-cmbe3e9c989191]{display:grid;margin-bottom:10px}.crisis-layout textarea[data-v-cmbe3e9c989191]{min-height:150px}.selectors[data-v-cmbe3e9c989191]{display:grid;grid-template-columns:1fr 1fr;gap:10px}.selectors section[data-v-cmbe3e9c989191]{padding:10px;border:1px solid #e2e8f0}.selectors button[data-v-cmbe3e9c989191]{display:block;width:100%;margin:5px 0}.selectors button.selected[data-v-cmbe3e9c989191]{background:#fef3c7}.approval button.approved[data-v-cmbe3e9c989191]{background:#dcfce7;color:#166534}.approval p[data-v-cmbe3e9c989191]{padding:6px;background:white}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/b5ef2ae505814ee3b4719332e4b48385/revisions/2.san",
+    "sha256": "b9e94bdee43a7e58f52b9ab574d7af9fde77db89c037a6d98f4f4e70b35e8089"
+  },
+  "number": 2,
+  "origin": "rule_repair",
+  "parent": "6576509052feab284a957e1be645807bee7ba1f928d9adffff67cbd8eb8d02d4",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 429,
+      "replacement": " className=\"{{activeVersionId === version.id ? 'active' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 429
+    },
+    {
+      "end": 660,
+      "replacement": " VALUE=\"{{editSubject}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 660
+    },
+    {
+      "end": 754,
+      "replacement": " VALUE=\"{{editBody}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 754
+    },
+    {
+      "end": 992,
+      "replacement": " className=\"{{isSelected(audience.id, selectedAudienceIds) ? 'selected' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 992
+    },
+    {
+      "end": 1236,
+      "replacement": " className=\"{{isSelected(channel.id, selectedChannelIds) ? 'selected' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 1236
+    },
+    {
+      "end": 1552,
+      "replacement": " className=\"{{hasApproval(person, approvals) ? 'approved' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 1552
+    },
+    [
+      "bounded_ast_semantics",
+      "restored_source_internal_setter_caller_bodies"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_callers_v7"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:saveVersion"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:selectVersion"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:requestApproval"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:approve"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:send"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 59,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 59
+    },
+    {
+      "end": 64,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 64
+    },
+    {
+      "end": 71,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 71
+    },
+    {
+      "end": 154,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 154
+    },
+    {
+      "end": 190,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 190
+    },
+    {
+      "end": 273,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 273
+    },
+    {
+      "end": 302,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 302
+    },
+    {
+      "end": 306,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 306
+    },
+    {
+      "end": 323,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 323
+    },
+    {
+      "end": 537,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 537
+    },
+    {
+      "end": 588,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 588
+    },
+    {
+      "end": 631,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 631
+    },
+    {
+      "end": 683,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 683
+    },
+    {
+      "end": 690,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 690
+    },
+    {
+      "end": 699,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 699
+    },
+    {
+      "end": 808,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 808
+    },
+    {
+      "end": 820,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 820
+    },
+    {
+      "end": 929,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 929
+    },
+    {
+      "end": 956,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 956
+    },
+    {
+      "end": 960,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 960
+    },
+    {
+      "end": 975,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 975
+    },
+    {
+      "end": 1284,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1284
+    },
+    {
+      "end": 1288,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1288
+    },
+    {
+      "end": 1303,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1303
+    },
+    {
+      "end": 1586,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1586
+    },
+    {
+      "end": 1675,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1675
+    },
+    {
+      "end": 1696,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1696
+    },
+    {
+      "end": 1712,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1712
+    },
+    {
+      "end": 1984,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1984
+    },
+    {
+      "end": 1996,
+      "replacement": " data-v-cmbe3e9c989191",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1996
+    },
+    {
+      "end": 9169,
+      "replacement": "\n.crisis-communication-hub[data-v-cmbe3e9c989191]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.crisis-communication-hub[data-v-cmbe3e9c989191] *{box-sizing:border-box}\n.crisis-communication-hub h2[data-v-cmbe3e9c989191],.crisis-communication-hub h3[data-v-cmbe3e9c989191],.crisis-communication-hub p[data-v-cmbe3e9c989191]{margin-top:0}\n.crisis-communication-hub button[data-v-cmbe3e9c989191]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.crisis-communication-hub button.primary[data-v-cmbe3e9c989191]{border-color:#b91c1c;background:#b91c1c;color:#fff}\n.crisis-communication-hub button[data-v-cmbe3e9c989191]:disabled{opacity:.45;cursor:not-allowed}\n.crisis-communication-hub input[data-v-cmbe3e9c989191],.crisis-communication-hub select[data-v-cmbe3e9c989191],.crisis-communication-hub textarea[data-v-cmbe3e9c989191]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.crisis-communication-hub .muted[data-v-cmbe3e9c989191]{color:#71808e;font-size:12px}\n.crisis-communication-hub .toolbar[data-v-cmbe3e9c989191],.crisis-communication-hub .actions[data-v-cmbe3e9c989191]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cmbe3e9c989191]{display:flex;justify-content:space-between}.crisis-layout[data-v-cmbe3e9c989191]{display:grid;grid-template-columns:200px 1fr 220px;gap:12px}.crisis-layout>aside[data-v-cmbe3e9c989191]{padding:10px;background:#f8fafc}.crisis-layout>aside>button[data-v-cmbe3e9c989191]{display:grid;width:100%;text-align:left;margin-bottom:7px}.crisis-layout>aside>button.active[data-v-cmbe3e9c989191]{background:#fef3c7;border-color:#d97706}.crisis-layout main label[data-v-cmbe3e9c989191]{display:grid;margin-bottom:10px}.crisis-layout textarea[data-v-cmbe3e9c989191]{min-height:150px}.selectors[data-v-cmbe3e9c989191]{display:grid;grid-template-columns:1fr 1fr;gap:10px}.selectors section[data-v-cmbe3e9c989191]{padding:10px;border:1px solid #e2e8f0}.selectors button[data-v-cmbe3e9c989191]{display:block;width:100%;margin:5px 0}.selectors button.selected[data-v-cmbe3e9c989191]{background:#fef3c7}.approval button.approved[data-v-cmbe3e9c989191]{background:#dcfce7;color:#166534}.approval p[data-v-cmbe3e9c989191]{padding:6px;background:white}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 7406
+    }
+  ]
+}

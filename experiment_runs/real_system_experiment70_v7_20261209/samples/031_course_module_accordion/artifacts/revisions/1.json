@@ -1,0 +1,122 @@
+{
+  "code": "<template><section data-v-cmc1d727c46538 class=\"course-module-accordion\"><header data-v-cmc1d727c46538><h2 data-v-cmc1d727c46538>\u8bfe\u7a0b\u8fdb\u5ea6 {{progress}}%</h2><label data-v-cmc1d727c46538><input data-v-cmc1d727c46538 type=\"checkbox\" on-change=\"toggleFilter\" checked=\"{{unfinishedOnly===''||!!unfinishedOnly}}\" defaultChecked=\"{{unfinishedOnly===''||!!unfinishedOnly}}\"/> \u4ec5\u672a\u5b8c\u6210</label></header><article data-v-cmc1d727c46538 s-for=\"module in modules trackby module.id\"><button data-v-cmc1d727c46538 class=\"module-head\" on-click=\"toggleModule(module.id)\"><strong data-v-cmc1d727c46538>{{module.title}}</strong><span data-v-cmc1d727c46538>{{isOpen(module.id, openIds) ? '\u6536\u8d77' : '\u5c55\u5f00'}}</span></button><div data-v-cmc1d727c46538 class=\"lessons\" s-if=\"isOpen(module.id, openIds)\"><label data-v-cmc1d727c46538 s-for=\"lesson in visibleLessons(module.lessons, completedIds, unfinishedOnly) trackby lesson.id\" class=\"{{isCompleted(lesson.id, completedIds) ? 'done' : ''}}\" className=\"{{isCompleted(lesson.id, completedIds) ? 'done' : ''}}\"><input data-v-cmc1d727c46538 type=\"checkbox\" on-change=\"toggleLesson(lesson.id)\" checked=\"{{isCompleted(lesson.id,completedIds)===''||!!isCompleted(lesson.id,completedIds)}}\" defaultChecked=\"{{isCompleted(lesson.id,completedIds)===''||!!isCompleted(lesson.id,completedIds)}}\"/> {{lesson.title}}</label></div></article></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"CourseModuleAccordion\",dataTypes:{modules:DataTypes.array,initiallyOpen:DataTypes.number},initData(){return {openIds:[],completedIds:[],unfinishedOnly:false}},inited(){this.data.set(\"openIds\",[this.data.get(\"initiallyOpen\")])},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},toggleModule(id){const open=this.data.get(\"openIds\");this.data.set(\"openIds\",open.indexOf(id)>=0?open.filter(item=>item!==id):open.concat(id))},isOpen(id,openIds){return openIds.indexOf(id)>=0},toggleLesson(id){const completed=this.data.get(\"completedIds\");this.data.set(\"completedIds\",completed.indexOf(id)>=0?completed.filter(item=>item!==id):completed.concat(id));this.fire(\"progress\",this.data.get(\"completedIds\"));},isCompleted(id,completedIds){return completedIds.indexOf(id)>=0},toggleFilter(event){this.data.set(\"unfinishedOnly\",event.target.checked)},visibleLessons(lessons,completedIds,unfinishedOnly){return unfinishedOnly?lessons.filter(item=>completedIds.indexOf(item.id)<0):lessons},computed:{totalLessons(){return this.data.get(\"modules\").reduce((sum,module)=>sum+module.lessons.length,0)},progress(){return Math.round(this.data.get(\"completedIds\").length/(this.data.get(\"totalLessons\")||1)*100)}}});</script><style>\n.course-module-accordion[data-v-cmc1d727c46538]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.course-module-accordion[data-v-cmc1d727c46538] *{box-sizing:border-box}\n.course-module-accordion h2[data-v-cmc1d727c46538],.course-module-accordion h3[data-v-cmc1d727c46538],.course-module-accordion p[data-v-cmc1d727c46538]{margin-top:0}\n.course-module-accordion button[data-v-cmc1d727c46538]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.course-module-accordion button.primary[data-v-cmc1d727c46538]{border-color:#4f46e5;background:#4f46e5;color:#fff}\n.course-module-accordion button[data-v-cmc1d727c46538]:disabled{opacity:.45;cursor:not-allowed}\n.course-module-accordion input[data-v-cmc1d727c46538],.course-module-accordion select[data-v-cmc1d727c46538],.course-module-accordion textarea[data-v-cmc1d727c46538]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.course-module-accordion .muted[data-v-cmc1d727c46538]{color:#71808e;font-size:12px}\n.course-module-accordion .toolbar[data-v-cmc1d727c46538],.course-module-accordion .actions[data-v-cmc1d727c46538]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cmc1d727c46538]{display:flex;justify-content:space-between}.course-module-accordion article[data-v-cmc1d727c46538]{border:1px solid #e2e8f0}.module-head[data-v-cmc1d727c46538]{display:flex;width:100%;justify-content:space-between;border:0}.lessons[data-v-cmc1d727c46538]{display:grid;padding:10px}.lessons label[data-v-cmc1d727c46538]{padding:7px}.lessons label.done[data-v-cmc1d727c46538]{text-decoration:line-through;color:#64748b}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/3753a705450d4cdf89cb70e00bf425d7/revisions/1.san",
+    "sha256": "15f79407a422dc2f6d64aac21bf7f702ec28e621bd7a83f141ecefde285371de"
+  },
+  "number": 1,
+  "origin": "rule_repair",
+  "parent": "16a7fed1b8bf4cc5947c2cecbcaa7e05d08272c0b910fc6674a580be4faed046",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 629,
+      "replacement": " className=\"{{isCompleted(lesson.id, completedIds) ? 'done' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 629
+    },
+    {
+      "end": 169,
+      "replacement": "checked=\"{{unfinishedOnly===''||!!unfinishedOnly}}\" defaultChecked=\"{{unfinishedOnly===''||!!unfinishedOnly}}\"",
+      "rule": "source_native_checked_attribute_reflection_v19",
+      "start": 141
+    },
+    {
+      "end": 806,
+      "replacement": "checked=\"{{isCompleted(lesson.id,completedIds)===''||!!isCompleted(lesson.id,completedIds)}}\" defaultChecked=\"{{isCompleted(lesson.id,completedIds)===''||!!isCompleted(lesson.id,completedIds)}}\"",
+      "rule": "source_native_checked_attribute_reflection_v19",
+      "start": 756
+    },
+    [
+      "bounded_ast_semantics",
+      "source_declared_computed_namespace_value_read"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_callers_v7"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:toggleLesson"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cmc1d727c46538",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 58,
+      "replacement": " data-v-cmc1d727c46538",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 58
+    },
+    {
+      "end": 62,
+      "replacement": " data-v-cmc1d727c46538",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 62
+    },
+    {
+      "end": 92,
+      "replacement": " data-v-cmc1d727c46538",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 92
+    },
+    {
+      "end": 99,
+      "replacement": " data-v-cmc1d727c46538",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 99
+    },
+    {
+      "end": 283,
+      "replacement": " data-v-cmc1d727c46538",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 283
+    },
+    {
+      "end": 335,
+      "replacement": " data-v-cmc1d727c46538",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 335
+    },
+    {
+      "end": 398,
+      "replacement": " data-v-cmc1d727c46538",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 398
+    },
+    {
+      "end": 429,
+      "replacement": " data-v-cmc1d727c46538",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 429
+    },
+    {
+      "end": 494,
+      "replacement": " data-v-cmc1d727c46538",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 494
+    },
+    {
+      "end": 551,
+      "replacement": " data-v-cmc1d727c46538",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 551
+    },
+    {
+      "end": 785,
+      "replacement": " data-v-cmc1d727c46538",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 785
+    },
+    {
+      "end": 3752,
+      "replacement": "\n.course-module-accordion[data-v-cmc1d727c46538]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.course-module-accordion[data-v-cmc1d727c46538] *{box-sizing:border-box}\n.course-module-accordion h2[data-v-cmc1d727c46538],.course-module-accordion h3[data-v-cmc1d727c46538],.course-module-accordion p[data-v-cmc1d727c46538]{margin-top:0}\n.course-module-accordion button[data-v-cmc1d727c46538]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.course-module-accordion button.primary[data-v-cmc1d727c46538]{border-color:#4f46e5;background:#4f46e5;color:#fff}\n.course-module-accordion button[data-v-cmc1d727c46538]:disabled{opacity:.45;cursor:not-allowed}\n.course-module-accordion input[data-v-cmc1d727c46538],.course-module-accordion select[data-v-cmc1d727c46538],.course-module-accordion textarea[data-v-cmc1d727c46538]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.course-module-accordion .muted[data-v-cmc1d727c46538]{color:#71808e;font-size:12px}\n.course-module-accordion .toolbar[data-v-cmc1d727c46538],.course-module-accordion .actions[data-v-cmc1d727c46538]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cmc1d727c46538]{display:flex;justify-content:space-between}.course-module-accordion article[data-v-cmc1d727c46538]{border:1px solid #e2e8f0}.module-head[data-v-cmc1d727c46538]{display:flex;width:100%;justify-content:space-between;border:0}.lessons[data-v-cmc1d727c46538]{display:grid;padding:10px}.lessons label[data-v-cmc1d727c46538]{padding:7px}.lessons label.done[data-v-cmc1d727c46538]{text-decoration:line-through;color:#64748b}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2454
+    }
+  ]
+}

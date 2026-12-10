@@ -1,0 +1,82 @@
+{
+  "code": "<template><article data-v-cm2a057ec6591b class=\"delivery-phase-card\"><header data-v-cm2a057ec6591b><span data-v-cm2a057ec6591b>\u8ba2\u5355 {{orderNumber}}</span><strong data-v-cm2a057ec6591b>{{currentPhase.label}}</strong></header><div data-v-cm2a057ec6591b class=\"phase-track\"><span data-v-cm2a057ec6591b s-for=\"phase, index in phases trackby phase.key\" class=\"{{index<=phaseIndex?'reached':''}}\" className=\"{{index <= phaseIndex ? 'reached' : ''}}\"></span></div><p data-v-cm2a057ec6591b>{{currentPhase.message}}</p><button data-v-cm2a057ec6591b type=\"button\" on-click=\"advance\">\u63a8\u8fdb\u5230\u4e0b\u4e00\u9636\u6bb5</button></article></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"DeliveryPhaseCard\",dataTypes:{orderNumber:DataTypes.string,initialPhase:DataTypes.string},initData(){return {\norderNumber: 'A-1024',\ninitialPhase: 'packed',\nphaseIndex:0,phases:[{key:\"packed\",label:\"\u5df2\u6253\u5305\",message:\"\u5305\u88f9\u7b49\u5f85\u63fd\u6536\"},{key:\"transit\",label:\"\u8fd0\u8f93\u4e2d\",message:\"\u5305\u88f9\u6b63\u5728\u524d\u5f80\u76ee\u7684\u5730\"},{key:\"delivered\",label:\"\u5df2\u9001\u8fbe\",message:\"\u5305\u88f9\u5df2\u5b8c\u6210\u7b7e\u6536\"}]}},inited(){const index=this.data.get(\"phases\").findIndex((phase)=>phase.key===this.data.get(\"initialPhase\"));this.data.set(\"phaseIndex\",index<0?0:index)},computed:{currentPhase(){const phases=this.data.get(\"phases\");const phaseIndex=this.data.get(\"phaseIndex\");return phases[phaseIndex]||phases[0]}},advance(){const phaseIndex=this.data.get(\"phaseIndex\");const phases=this.data.get(\"phases\");this.data.set(\"phaseIndex\",(phaseIndex+1)%phases.length)}});</script><style>\n.delivery-phase-card[data-v-cm2a057ec6591b] { width: 310px; padding: 18px; border: 1px solid #d4d4d8; border-radius: 6px; background: #fafafa; color: #27272a; font-family: Arial, sans-serif;\n}\n.delivery-phase-card header[data-v-cm2a057ec6591b] { display: flex; justify-content: space-between; gap: 16px;\n}\n.delivery-phase-card header span[data-v-cm2a057ec6591b] { color: #71717a; font-size: 13px;\n}\n.phase-track[data-v-cm2a057ec6591b] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 18px 0;\n}\n.phase-track span[data-v-cm2a057ec6591b] { height: 7px; background: #d4d4d8;\n}\n.phase-track span.reached[data-v-cm2a057ec6591b] { background: #c2410c;\n}\n.delivery-phase-card p[data-v-cm2a057ec6591b] { min-height: 20px; color: #52525b;\n}\n.delivery-phase-card button[data-v-cm2a057ec6591b] { width: 100%; padding: 9px; border: 0; border-radius: 4px; background: #292524; color: #ffffff; cursor: pointer;\n}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/efe30ae641f94f5aa746976d101c2322/revisions/1.san",
+    "sha256": "8090d6cc1720b00412ec1c0327f380c0f1071f60d2bb7e0d91289f406f520f12"
+  },
+  "number": 1,
+  "origin": "rule_repair",
+  "parent": "19072bb69f9609eb0021e0b0438554c88e2715be9c6620294a5b32c60ca2d1fa",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 262,
+      "replacement": " className=\"{{index <= phaseIndex ? 'reached' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 262
+    },
+    [
+      "source_class_binding_normalizer",
+      "source_ordered_class_string_normalization_v33"
+    ],
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cm2a057ec6591b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 54,
+      "replacement": " data-v-cm2a057ec6591b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 54
+    },
+    {
+      "end": 60,
+      "replacement": " data-v-cm2a057ec6591b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 60
+    },
+    {
+      "end": 93,
+      "replacement": " data-v-cm2a057ec6591b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 93
+    },
+    {
+      "end": 138,
+      "replacement": " data-v-cm2a057ec6591b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 138
+    },
+    {
+      "end": 164,
+      "replacement": " data-v-cm2a057ec6591b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 164
+    },
+    {
+      "end": 325,
+      "replacement": " data-v-cm2a057ec6591b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 325
+    },
+    {
+      "end": 361,
+      "replacement": " data-v-cm2a057ec6591b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 361
+    },
+    {
+      "end": 1973,
+      "replacement": "\n.delivery-phase-card[data-v-cm2a057ec6591b] { width: 310px; padding: 18px; border: 1px solid #d4d4d8; border-radius: 6px; background: #fafafa; color: #27272a; font-family: Arial, sans-serif;\n}\n.delivery-phase-card header[data-v-cm2a057ec6591b] { display: flex; justify-content: space-between; gap: 16px;\n}\n.delivery-phase-card header span[data-v-cm2a057ec6591b] { color: #71717a; font-size: 13px;\n}\n.phase-track[data-v-cm2a057ec6591b] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 18px 0;\n}\n.phase-track span[data-v-cm2a057ec6591b] { height: 7px; background: #d4d4d8;\n}\n.phase-track span.reached[data-v-cm2a057ec6591b] { background: #c2410c;\n}\n.delivery-phase-card p[data-v-cm2a057ec6591b] { min-height: 20px; color: #52525b;\n}\n.delivery-phase-card button[data-v-cm2a057ec6591b] { width: 100%; padding: 9px; border: 0; border-radius: 4px; background: #292524; color: #ffffff; cursor: pointer;\n}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1324
+    }
+  ]
+}

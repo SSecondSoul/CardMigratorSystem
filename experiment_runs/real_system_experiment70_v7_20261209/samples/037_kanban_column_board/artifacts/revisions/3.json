@@ -1,0 +1,153 @@
+{
+  "code": "<template><section data-v-cm7d947e869dfd class=\"kanban-column-board\"><header data-v-cm7d947e869dfd><h2 data-v-cm7d947e869dfd>\u5185\u5bb9\u5236\u4f5c\u770b\u677f</h2><div data-v-cm7d947e869dfd class=\"actions\"><button data-v-cm7d947e869dfd disabled=\"{{!selectedTask}}\" on-click=\"move(-1)\">\u2190 \u5de6\u79fb</button><button data-v-cm7d947e869dfd disabled=\"{{!selectedTask}}\" on-click=\"move(1)\">\u53f3\u79fb \u2192</button></div></header><div data-v-cm7d947e869dfd class=\"board\"><article data-v-cm7d947e869dfd s-for=\"column in boardColumns trackby column.id\"><h3 data-v-cm7d947e869dfd>{{column.label}} \u00b7 {{column.count}}</h3><button data-v-cm7d947e869dfd class=\"{{task.id === selectedId ? 'selected' : ''}}\" className=\"{{task.id === selectedId ? 'selected' : ''}}\" on-click=\"select(task.id)\" s-for=\"task in column.tasks trackby task.id\">{{task.title}}</button></article></div><form data-v-cm7d947e869dfd on-submit=\"add\"><input data-v-cm7d947e869dfd placeholder=\"\u65b0\u589e\u5f85\u5904\u7406\u4efb\u52a1\" value=\"{{draft}}\" VALUE=\"{{draft}}\" on-input=\"updateDraft\"/><button data-v-cm7d947e869dfd class=\"primary\" type=\"submit\">\u6dfb\u52a0</button></form></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({name: 'KanbanColumnBoard',dataTypes: {initialTasks: DataTypes.array,columns: DataTypes.array},initData() {return {\ninitialTasks: [{\n  \"id\": 1,\n  \"title\": \"\u9700\u6c42\u62c6\u89e3\",\n  \"status\": \"todo\"\n}, {\n  \"id\": 2,\n  \"title\": \"\u7ec4\u4ef6\u5b9e\u73b0\",\n  \"status\": \"doing\"\n}, {\n  \"id\": 3,\n  \"title\": \"\u4eba\u5de5\u590d\u6838\",\n  \"status\": \"done\"\n}],\ncolumns: [{\n  \"id\": \"todo\",\n  \"label\": \"\u5f85\u5904\u7406\"\n}, {\n  \"id\": \"doing\",\n  \"label\": \"\u8fdb\u884c\u4e2d\"\n}, {\n  \"id\": \"done\",\n  \"label\": \"\u5df2\u5b8c\u6210\"\n}],\ntasks: [],selectedId: null,draft: '',nextId: 10}},computed: {boardColumns() {const columns = this.data.get('columns');const tasks = this.data.get('tasks');return columns.map(column => {const columnTasks = tasks.filter(item => item.status === column.id);return Object.assign({}, column, {tasks: columnTasks,count: columnTasks.length});});},selectedTask() {const tasks = this.data.get('tasks');const selectedId = this.data.get('selectedId');return tasks.find(item => item.id === selectedId) || null;}},inited() {\n  this.setValue('tasks', this.data.get(\"initialTasks\").map(item => Object.assign({}, item)));\n},setValue(key, value) {this.data.set(key, value);},emitEvent(name, payload) {this.fire(name, payload);},select(id) {this.data.set('selectedId', id);},move(delta){const task=this.data.get(\"selectedTask\");if(!task)return;const index=this.data.get(\"columns\").findIndex(item=>item.id===task.status);const target=this.data.get(\"columns\")[index+delta];if(!target)return;this.data.set(\"tasks\",this.data.get(\"tasks\").map(item=>item.id===task.id?Object.assign({},item,{status:target.id}):item));this.fire(\"move\",{id:task.id,status:target.id});},updateDraft(event) {this.data.set('draft', event.target.value);},add(event){event.preventDefault();const title=this.data.get(\"draft\").trim();if(!title)return;const task={id:this.data.get(\"nextId\"),title,status:\"todo\"};this.data.set(\"tasks\",this.data.get(\"tasks\").concat(task));this.data.set(\"nextId\",this.data.get(\"nextId\")+1);this.data.set(\"draft\",\"\");this.fire(\"add\",task);}});</script><style>\n.kanban-column-board[data-v-cm7d947e869dfd]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.kanban-column-board[data-v-cm7d947e869dfd] *{box-sizing:border-box}\n.kanban-column-board h2[data-v-cm7d947e869dfd],.kanban-column-board h3[data-v-cm7d947e869dfd],.kanban-column-board p[data-v-cm7d947e869dfd]{margin-top:0}\n.kanban-column-board button[data-v-cm7d947e869dfd]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.kanban-column-board button.primary[data-v-cm7d947e869dfd]{border-color:#7c3aed;background:#7c3aed;color:#fff}\n.kanban-column-board button[data-v-cm7d947e869dfd]:disabled{opacity:.45;cursor:not-allowed}\n.kanban-column-board input[data-v-cm7d947e869dfd],.kanban-column-board select[data-v-cm7d947e869dfd],.kanban-column-board textarea[data-v-cm7d947e869dfd]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.kanban-column-board .muted[data-v-cm7d947e869dfd]{color:#71808e;font-size:12px}\n.kanban-column-board .toolbar[data-v-cm7d947e869dfd],.kanban-column-board .actions[data-v-cm7d947e869dfd]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cm7d947e869dfd]{display:flex;justify-content:space-between}.board[data-v-cm7d947e869dfd]{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.board article[data-v-cm7d947e869dfd]{min-height:190px;padding:10px;background:#f8fafc}.board article>button[data-v-cm7d947e869dfd]{display:block;width:100%;margin:6px 0;text-align:left}.board button.selected[data-v-cm7d947e869dfd]{background:#ede9fe;border-color:#7c3aed}form[data-v-cm7d947e869dfd]{display:flex;gap:8px;margin-top:12px}form input[data-v-cm7d947e869dfd]{flex:1}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/47ba7e8bd9464e62bc64cdd6d4357ff1/revisions/3.san",
+    "sha256": "3183b735a9f1bd33afdabcd08f0de6b91882349e465579804bd8e8342528490a"
+  },
+  "number": 3,
+  "origin": "model_repair",
+  "parent": "2e86709b260881b962bd7836c71c7cc1e2ff60727e00cc49987e5db23451aefe",
+  "raw_model_output": {
+    "kind": "raw_model_san",
+    "relative_path": "migrations/47ba7e8bd9464e62bc64cdd6d4357ff1/model-outputs/3.san",
+    "sha256": "59dd35096bd24cbb8a3934c553f7df0456e01c15358718761e730aa43214de24"
+  },
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 328,
+      "replacement": "s-for=\"column in boardColumns trackby column.id\"",
+      "rule": "source_matched_san_loop_alias_and_collection_v1",
+      "start": 273
+    },
+    {
+      "end": 433,
+      "replacement": " className=\"{{task.id === selectedId ? 'selected' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 433
+    },
+    {
+      "end": 516,
+      "replacement": "s-for=\"task in column.tasks trackby task.id\"",
+      "rule": "source_matched_san_loop_alias_and_collection_v1",
+      "start": 461
+    },
+    {
+      "end": 626,
+      "replacement": " VALUE=\"{{draft}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 626
+    },
+    {
+      "end": 665,
+      "replacement": "value=\"{{draft}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 646
+    },
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    [
+      "bounded_ast_semantics",
+      "restored_source_internal_setter_caller_bodies"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_callers_v7"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:move"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:add"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cm7d947e869dfd",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 54,
+      "replacement": " data-v-cm7d947e869dfd",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 54
+    },
+    {
+      "end": 58,
+      "replacement": " data-v-cm7d947e869dfd",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 58
+    },
+    {
+      "end": 74,
+      "replacement": " data-v-cm7d947e869dfd",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 74
+    },
+    {
+      "end": 98,
+      "replacement": " data-v-cm7d947e869dfd",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 98
+    },
+    {
+      "end": 168,
+      "replacement": " data-v-cm7d947e869dfd",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 168
+    },
+    {
+      "end": 249,
+      "replacement": " data-v-cm7d947e869dfd",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 249
+    },
+    {
+      "end": 272,
+      "replacement": " data-v-cm7d947e869dfd",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 272
+    },
+    {
+      "end": 325,
+      "replacement": " data-v-cm7d947e869dfd",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 325
+    },
+    {
+      "end": 373,
+      "replacement": " data-v-cm7d947e869dfd",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 373
+    },
+    {
+      "end": 600,
+      "replacement": " data-v-cm7d947e869dfd",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 600
+    },
+    {
+      "end": 623,
+      "replacement": " data-v-cm7d947e869dfd",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 623
+    },
+    {
+      "end": 713,
+      "replacement": " data-v-cm7d947e869dfd",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 713
+    },
+    {
+      "end": 4156,
+      "replacement": "\n.kanban-column-board[data-v-cm7d947e869dfd]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.kanban-column-board[data-v-cm7d947e869dfd] *{box-sizing:border-box}\n.kanban-column-board h2[data-v-cm7d947e869dfd],.kanban-column-board h3[data-v-cm7d947e869dfd],.kanban-column-board p[data-v-cm7d947e869dfd]{margin-top:0}\n.kanban-column-board button[data-v-cm7d947e869dfd]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.kanban-column-board button.primary[data-v-cm7d947e869dfd]{border-color:#7c3aed;background:#7c3aed;color:#fff}\n.kanban-column-board button[data-v-cm7d947e869dfd]:disabled{opacity:.45;cursor:not-allowed}\n.kanban-column-board input[data-v-cm7d947e869dfd],.kanban-column-board select[data-v-cm7d947e869dfd],.kanban-column-board textarea[data-v-cm7d947e869dfd]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.kanban-column-board .muted[data-v-cm7d947e869dfd]{color:#71808e;font-size:12px}\n.kanban-column-board .toolbar[data-v-cm7d947e869dfd],.kanban-column-board .actions[data-v-cm7d947e869dfd]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cm7d947e869dfd]{display:flex;justify-content:space-between}.board[data-v-cm7d947e869dfd]{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.board article[data-v-cm7d947e869dfd]{min-height:190px;padding:10px;background:#f8fafc}.board article>button[data-v-cm7d947e869dfd]{display:block;width:100%;margin:6px 0;text-align:left}.board button.selected[data-v-cm7d947e869dfd]{background:#ede9fe;border-color:#7c3aed}form[data-v-cm7d947e869dfd]{display:flex;gap:8px;margin-top:12px}form input[data-v-cm7d947e869dfd]{flex:1}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2845
+    }
+  ]
+}

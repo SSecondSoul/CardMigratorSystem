@@ -1,0 +1,131 @@
+<template><section data-v-cm45ec026c2279 class="inventory-batch-manager"><header data-v-cm45ec026c2279 class="page-head"><div data-v-cm45ec026c2279><p data-v-cm45ec026c2279 class="muted">最后同步 {{lastSynced}}</p><h2 data-v-cm45ec026c2279>{{title}}</h2></div><button data-v-cm45ec026c2279 on-click="exportData">导出视图</button></header><div data-v-cm45ec026c2279 class="metric-strip"><article data-v-cm45ec026c2279><span data-v-cm45ec026c2279>库存件数</span><strong data-v-cm45ec026c2279>{{summary.units}}</strong></article><article data-v-cm45ec026c2279><span data-v-cm45ec026c2279>临期批次</span><strong data-v-cm45ec026c2279>{{summary.expiring}}</strong></article><article data-v-cm45ec026c2279><span data-v-cm45ec026c2279>低库存</span><strong data-v-cm45ec026c2279>{{summary.low}}</strong></article></div><div data-v-cm45ec026c2279 class="toolbar"><select data-v-cm45ec026c2279 on-change="updateWarehouse" value="{{warehouse}}" s-ref="__migrationNativeSelect0" VALUE="{{warehouse}}"><option data-v-cm45ec026c2279 value="all">全部仓库</option><option data-v-cm45ec026c2279 s-for="item in warehouses trackby item" value="{{item}}">{{item}}</option></select><label data-v-cm45ec026c2279><input data-v-cm45ec026c2279 type="checkbox" on-change="toggleRisk" checked="{{riskOnly===''||!!riskOnly}}" defaultChecked="{{riskOnly===''||!!riskOnly}}"> 仅看风险</label><button data-v-cm45ec026c2279 on-click="selectVisible">全选结果</button><button data-v-cm45ec026c2279 on-click="undo" disabled="{{!history.length}}">撤销</button></div><div data-v-cm45ec026c2279 class="inventory-layout"><div data-v-cm45ec026c2279><table data-v-cm45ec026c2279><thead data-v-cm45ec026c2279><tr data-v-cm45ec026c2279><th data-v-cm45ec026c2279></th><th data-v-cm45ec026c2279>批次</th><th data-v-cm45ec026c2279>仓库</th><th data-v-cm45ec026c2279>库存</th><th data-v-cm45ec026c2279>保质期</th></tr></thead><tbody data-v-cm45ec026c2279><tr data-v-cm45ec026c2279 s-for="batch in visibleBatches trackby batch.id" class="{{ (isSelected(batch.id) ? 'selected ' : '') + (batch.expiryDays <= 3 ? 'risk' : '') }}"><td data-v-cm45ec026c2279><input data-v-cm45ec026c2279 type="checkbox" on-change="toggleBatch(batch.id)" checked="{{__sourceDependency_isSelected(batch.id,selectedIds)}}"></td><td data-v-cm45ec026c2279><strong data-v-cm45ec026c2279>{{batch.product}}</strong><small data-v-cm45ec026c2279>{{batch.sku}}</small></td><td data-v-cm45ec026c2279>{{batch.warehouse}}</td><td data-v-cm45ec026c2279><div data-v-cm45ec026c2279 class="stock-bar" style="{{ stockStyle(batch) }}"><span data-v-cm45ec026c2279></span></div>{{batch.quantity}}/{{batch.capacity}}</td><td data-v-cm45ec026c2279>{{batch.expiryDays}} 天</td></tr></tbody></table><p data-v-cm45ec026c2279 class="empty" s-if="!visibleBatches.length">没有匹配批次</p></div><aside data-v-cm45ec026c2279><h3 data-v-cm45ec026c2279>批量调整</h3><p data-v-cm45ec026c2279>已选 {{selectedCount}} 批</p><label data-v-cm45ec026c2279>数量变化<input data-v-cm45ec026c2279 type="number" on-input="updateAdjustment" value="{{adjustment}}" VALUE="{{adjustment}}"></label><label data-v-cm45ec026c2279>原因<select data-v-cm45ec026c2279 on-change="updateReason" value="{{reason}}" s-ref="__migrationNativeSelect1" VALUE="{{reason}}"><option data-v-cm45ec026c2279>盘点修正</option><option data-v-cm45ec026c2279>损耗登记</option><option data-v-cm45ec026c2279>入库补录</option></select></label><button data-v-cm45ec026c2279 class="primary" on-click="applyAdjustment" disabled="{{!canApply}}">应用</button><h3 data-v-cm45ec026c2279>操作历史</h3><ol data-v-cm45ec026c2279><li data-v-cm45ec026c2279 s-for="entry in history trackby entry.id">{{entry.reason}}：{{entry.count}} 批</li></ol></aside></div></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({
+__sourceDependency_isSelected(id,__sourceField_selectedIds){return __sourceField_selectedIds.indexOf(id)>=0;},
+__migrationSyncSelectValues() {
+  const node0 = this.ref("__migrationNativeSelect0");
+  if (node0) node0.value = this.data.get("warehouse") == null ? "" : this.data.get("warehouse");
+  const node1 = this.ref("__migrationNativeSelect1");
+  if (node1) {
+    if (node1.options[0]) node1.options[0].removeAttribute("value");
+    if (node1.options[1]) node1.options[1].removeAttribute("value");
+    if (node1.options[2]) node1.options[2].removeAttribute("value");
+    node1.value = this.data.get("reason") == null ? "" : this.data.get("reason");
+  }
+},
+updated(){this.__migrationSyncSelectValues();},
+name: 'InventoryBatchManager',dataTypes: {title: DataTypes.string,warehouses: DataTypes.array,initialBatches: DataTypes.array},initData() {return {
+title: "冷链库存控制台",
+warehouses: ["华东仓", "华南仓"],
+initialBatches: [{
+  "id": 1,
+  "sku": "FD-101",
+  "product": "鲜奶",
+  "warehouse": "华东仓",
+  "quantity": 38,
+  "capacity": 80,
+  "expiryDays": 2
+}, {
+  "id": 2,
+  "sku": "FD-205",
+  "product": "酸奶",
+  "warehouse": "华东仓",
+  "quantity": 64,
+  "capacity": 80,
+  "expiryDays": 8
+}, {
+  "id": 3,
+  "sku": "FR-311",
+  "product": "果汁",
+  "warehouse": "华南仓",
+  "quantity": 21,
+  "capacity": 60,
+  "expiryDays": 14
+}, {
+  "id": 4,
+  "sku": "FD-402",
+  "product": "奶酪",
+  "warehouse": "华南仓",
+  "quantity": 9,
+  "capacity": 40,
+  "expiryDays": 1
+}],
+batches: [],warehouse: 'all',riskOnly: false,selectedIds: [],adjustment: 0,reason: '盘点修正',history: [],lastSynced: '',timer: null};},inited() {{
+  let alive = true,
+    waiting = false,
+    flushing = false,
+    cursor = 0;
+  const queue = [],
+    pending = [],
+    previous = [this.data.get("warehouse")],
+    handlers = [() => {
+      const current = this.data.get("warehouse");
+      if (!(current !== previous[0] && (current === current || previous[0] === previous[0]) || current !== null && typeof current === 'object')) return;
+      previous[0] = current;
+      this.data.set('selectedIds', []);
+    }];
+  const reset = () => {
+    queue.length = 0;
+    pending.length = 0;
+    waiting = false;
+    flushing = false;
+    cursor = 0;
+  };
+  const flush = () => {
+    if (!alive) {
+      reset();
+      return;
+    }
+    flushing = true;
+    try {
+      for (cursor = 0; cursor < queue.length; cursor++) {
+        if (!alive) break;
+        const index = queue[cursor];
+        pending[index] = false;
+        handlers[index]();
+      }
+    } finally {
+      reset();
+    }
+  };
+  const enqueue = index => {
+    if (!alive || pending[index]) return;
+    pending[index] = true;
+    queue.push(index);
+    if (!waiting) {
+      waiting = true;
+      Promise.resolve().then(flush);
+    }
+  };
+  this.__sourceShallowWatchDispose_v7 = () => {
+    alive = false;
+    queue.length = 0;
+    pending.length = 0;
+  };
+  this.watch("warehouse", () => enqueue(0));
+}
+this.data.set('batches', this.data.get('initialBatches').map(item => Object.assign({}, item)));},attached() {this.__migrationSyncSelectValues();
+this.refreshClock();this._timer = setInterval(() => this.refreshClock(), 30000);},disposed() {this.__sourceShallowWatchDispose_v7();clearInterval(this._timer);},setValue(key, value) {this.data.set(key, value);},emitEvent(name, payload) {this.fire(name, payload);},refreshClock() {this.data.set('lastSynced', new Date().toLocaleTimeString('zh-CN', { hour12: false }));},updateWarehouse(event) {this.data.set('warehouse', event.target.value);},toggleRisk(event) {this.data.set('riskOnly', event.target.checked);},isSelected(id) {return this.data.get('selectedIds').indexOf(id) >= 0;},toggleBatch(id) {const list = this.data.get('selectedIds');this.data.set('selectedIds', list.indexOf(id) >= 0 ? list.filter(item => item !== id) : list.concat(id));},selectVisible() {this.data.set('selectedIds', this.data.get('visibleBatches').map(item => item.id));},updateAdjustment(event) {this.data.set('adjustment', Number(event.target.value) || 0);},updateReason(event) {this.data.set('reason', event.target.value);},applyAdjustment(){if(!this.data.get("canApply"))return;const ids=this.data.get("selectedIds");const before=this.data.get("batches").map(item=>Object.assign({},item));const next=this.data.get("batches").map(item=>ids.indexOf(item.id)>=0?Object.assign({},item,{quantity:Math.max(0,Math.min(item.capacity,item.quantity+this.data.get("adjustment")))}):item);this.data.set("batches",next);this.data.set("history",[{id:Date.now(),reason:this.data.get("reason"),count:ids.length,delta:this.data.get("adjustment"),before}].concat(this.data.get("history")).slice(0,5));this.data.set("selectedIds",[]);this.data.set("adjustment",0);this.fire("inventory-change",next);},undo(){const history=this.data.get("history");if(!history.length)return;this.data.set("batches",history[0].before.map(item=>Object.assign({},item)));this.data.set("history",history.slice(1));this.fire("inventory-change",this.data.get("batches"));},exportData(){this.fire("export",this.data.get("visibleBatches"));},stockStyle(batch) {return 'width:' + Math.round(batch.quantity / batch.capacity * 100) + '%';},batchRowClass(batch) {return (this.isSelected(batch.id) ? 'selected ' : '') + (batch.expiryDays <= 3 ? 'risk' : '');},computed: {visibleBatches() {return this.data.get('batches').filter(item => (this.data.get('warehouse') === 'all' || item.warehouse === this.data.get('warehouse')) && (!this.data.get('riskOnly') || item.expiryDays <= 3 || item.quantity <= 10));},summary() {return this.data.get('batches').reduce((result, item) => { result.units += item.quantity; if (item.expiryDays <= 3) result.expiring += 1; if (item.quantity <= 10) result.low += 1; return result; }, { units: 0, expiring: 0, low: 0 });},selectedCount() {return this.data.get('selectedIds').length;},canApply() {return this.data.get('selectedCount') > 0 && this.data.get('adjustment') !== 0;}}});</script><style>
+.inventory-batch-manager[data-v-cm45ec026c2279] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;
+}
+.inventory-batch-manager[data-v-cm45ec026c2279] * { box-sizing: border-box;
+}
+.inventory-batch-manager h2[data-v-cm45ec026c2279], .inventory-batch-manager h3[data-v-cm45ec026c2279], .inventory-batch-manager p[data-v-cm45ec026c2279] { margin-top: 0;
+}
+.inventory-batch-manager h2[data-v-cm45ec026c2279] { margin-bottom: 14px; font-size: 21px;
+}
+.inventory-batch-manager button[data-v-cm45ec026c2279] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;
+}
+.inventory-batch-manager button.primary[data-v-cm45ec026c2279] { border-color: #0f766e; background: #0f766e; color: #fff;
+}
+.inventory-batch-manager button[data-v-cm45ec026c2279]:disabled { opacity: .45; cursor: not-allowed;
+}
+.inventory-batch-manager input[data-v-cm45ec026c2279], .inventory-batch-manager select[data-v-cm45ec026c2279], .inventory-batch-manager textarea[data-v-cm45ec026c2279] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;
+}
+.inventory-batch-manager .toolbar[data-v-cm45ec026c2279], .inventory-batch-manager .summary[data-v-cm45ec026c2279], .inventory-batch-manager .actions[data-v-cm45ec026c2279] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.inventory-batch-manager .muted[data-v-cm45ec026c2279] { color: #71808e; font-size: 12px;
+}
+.inventory-batch-manager .empty[data-v-cm45ec026c2279] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;
+}
+.page-head[data-v-cm45ec026c2279],.metric-strip[data-v-cm45ec026c2279]{display:flex;justify-content:space-between}.metric-strip[data-v-cm45ec026c2279]{margin:12px 0;gap:8px}.metric-strip article[data-v-cm45ec026c2279]{flex:1;padding:12px;background:#edf7f5}.metric-strip strong[data-v-cm45ec026c2279]{display:block;font-size:23px}.inventory-layout[data-v-cm45ec026c2279]{display:grid;grid-template-columns:1fr 200px;gap:14px}table[data-v-cm45ec026c2279]{width:100%;border-collapse:collapse}th[data-v-cm45ec026c2279],td[data-v-cm45ec026c2279]{padding:9px;border-bottom:1px solid #e0e5e9;text-align:left}td small[data-v-cm45ec026c2279]{display:block}tr.selected[data-v-cm45ec026c2279]{background:#ecfdf5}tr.risk[data-v-cm45ec026c2279]{box-shadow:inset 3px 0 #dc2626}.stock-bar[data-v-cm45ec026c2279]{width:75px;height:6px;background:#e5e7eb}.stock-bar span[data-v-cm45ec026c2279]{display:block;height:100%;background:#0f766e}aside[data-v-cm45ec026c2279]{padding:12px;background:#f7f9fa}aside label[data-v-cm45ec026c2279]{display:grid;gap:5px;margin:8px 0}
+
+</style>

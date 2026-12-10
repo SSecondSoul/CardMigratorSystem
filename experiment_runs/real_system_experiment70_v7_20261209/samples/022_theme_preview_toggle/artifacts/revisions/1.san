@@ -1,0 +1,14 @@
+<template><section data-v-cme7f6e0d3f700 class="theme-preview-toggle {{theme === 'dark' ? 'dark' : ''}}"><div data-v-cme7f6e0d3f700 class="preview"><h2 data-v-cme7f6e0d3f700>{{themeLabel}}</h2><p data-v-cme7f6e0d3f700>正文与控件将共同切换主题。</p></div><div data-v-cme7f6e0d3f700 class="actions"><button data-v-cme7f6e0d3f700 class="primary" on-click="toggle">切换主题</button><button data-v-cme7f6e0d3f700 on-click="reset">恢复默认</button></div></section></template><script>const san=require("san");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:"ThemePreviewToggle",dataTypes:{initialTheme:DataTypes.string},initData(){return {
+initialTheme: "light",
+theme:"light"}},inited(){this.data.set("theme",this.data.get("initialTheme"))},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},toggle(){const next=this.data.get("theme")==="dark"?"light":"dark";this.data.set("theme",next);this.fire("change",next);},reset(){this.data.set("theme",this.data.get("initialTheme"));},computed:{themeLabel(){return this.data.get("theme")==="dark"?"深色主题":"浅色主题"}}});</script><style>
+.theme-preview-toggle[data-v-cme7f6e0d3f700]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}
+.theme-preview-toggle[data-v-cme7f6e0d3f700] *{box-sizing:border-box}
+.theme-preview-toggle h2[data-v-cme7f6e0d3f700],.theme-preview-toggle h3[data-v-cme7f6e0d3f700],.theme-preview-toggle p[data-v-cme7f6e0d3f700]{margin-top:0}
+.theme-preview-toggle button[data-v-cme7f6e0d3f700]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}
+.theme-preview-toggle button.primary[data-v-cme7f6e0d3f700]{border-color:#334155;background:#334155;color:#fff}
+.theme-preview-toggle button[data-v-cme7f6e0d3f700]:disabled{opacity:.45;cursor:not-allowed}
+.theme-preview-toggle input[data-v-cme7f6e0d3f700],.theme-preview-toggle select[data-v-cme7f6e0d3f700],.theme-preview-toggle textarea[data-v-cme7f6e0d3f700]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}
+.theme-preview-toggle .muted[data-v-cme7f6e0d3f700]{color:#71808e;font-size:12px}
+.theme-preview-toggle .toolbar[data-v-cme7f6e0d3f700],.theme-preview-toggle .actions[data-v-cme7f6e0d3f700]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.theme-preview-toggle.dark[data-v-cme7f6e0d3f700]{background:#111827;color:#f8fafc}.preview[data-v-cme7f6e0d3f700]{padding:16px;border:1px dashed currentColor}.theme-preview-toggle .actions[data-v-cme7f6e0d3f700]{margin-top:12px}
+</style>

@@ -1,0 +1,473 @@
+{
+  "code": "<template><section data-v-cm45ec026c2279 class=\"inventory-batch-manager\"><header data-v-cm45ec026c2279 class=\"page-head\"><div data-v-cm45ec026c2279><p data-v-cm45ec026c2279 class=\"muted\">\u6700\u540e\u540c\u6b65 {{lastSynced}}</p><h2 data-v-cm45ec026c2279>{{title}}</h2></div><button data-v-cm45ec026c2279 on-click=\"exportData\">\u5bfc\u51fa\u89c6\u56fe</button></header><div data-v-cm45ec026c2279 class=\"metric-strip\"><article data-v-cm45ec026c2279><span data-v-cm45ec026c2279>\u5e93\u5b58\u4ef6\u6570</span><strong data-v-cm45ec026c2279>{{summary.units}}</strong></article><article data-v-cm45ec026c2279><span data-v-cm45ec026c2279>\u4e34\u671f\u6279\u6b21</span><strong data-v-cm45ec026c2279>{{summary.expiring}}</strong></article><article data-v-cm45ec026c2279><span data-v-cm45ec026c2279>\u4f4e\u5e93\u5b58</span><strong data-v-cm45ec026c2279>{{summary.low}}</strong></article></div><div data-v-cm45ec026c2279 class=\"toolbar\"><select data-v-cm45ec026c2279 on-change=\"updateWarehouse\" value=\"{{warehouse}}\" s-ref=\"__migrationNativeSelect0\" VALUE=\"{{warehouse}}\"><option data-v-cm45ec026c2279 value=\"all\">\u5168\u90e8\u4ed3\u5e93</option><option data-v-cm45ec026c2279 s-for=\"item in warehouses trackby item\" value=\"{{item}}\">{{item}}</option></select><label data-v-cm45ec026c2279><input data-v-cm45ec026c2279 type=\"checkbox\" on-change=\"toggleRisk\" checked=\"{{riskOnly===''||!!riskOnly}}\" defaultChecked=\"{{riskOnly===''||!!riskOnly}}\"> \u4ec5\u770b\u98ce\u9669</label><button data-v-cm45ec026c2279 on-click=\"selectVisible\">\u5168\u9009\u7ed3\u679c</button><button data-v-cm45ec026c2279 on-click=\"undo\" disabled=\"{{!history.length}}\">\u64a4\u9500</button></div><div data-v-cm45ec026c2279 class=\"inventory-layout\"><div data-v-cm45ec026c2279><table data-v-cm45ec026c2279><thead data-v-cm45ec026c2279><tr data-v-cm45ec026c2279><th data-v-cm45ec026c2279></th><th data-v-cm45ec026c2279>\u6279\u6b21</th><th data-v-cm45ec026c2279>\u4ed3\u5e93</th><th data-v-cm45ec026c2279>\u5e93\u5b58</th><th data-v-cm45ec026c2279>\u4fdd\u8d28\u671f</th></tr></thead><tbody data-v-cm45ec026c2279><tr data-v-cm45ec026c2279 s-for=\"batch in visibleBatches trackby batch.id\" class=\"{{ (isSelected(batch.id) ? 'selected ' : '') + (batch.expiryDays <= 3 ? 'risk' : '') }}\"><td data-v-cm45ec026c2279><input data-v-cm45ec026c2279 type=\"checkbox\" on-change=\"toggleBatch(batch.id)\" checked=\"{{__sourceDependency_isSelected(batch.id,selectedIds)}}\"></td><td data-v-cm45ec026c2279><strong data-v-cm45ec026c2279>{{batch.product}}</strong><small data-v-cm45ec026c2279>{{batch.sku}}</small></td><td data-v-cm45ec026c2279>{{batch.warehouse}}</td><td data-v-cm45ec026c2279><div data-v-cm45ec026c2279 class=\"stock-bar\" style=\"{{ stockStyle(batch) }}\"><span data-v-cm45ec026c2279></span></div>{{batch.quantity}}/{{batch.capacity}}</td><td data-v-cm45ec026c2279>{{batch.expiryDays}} \u5929</td></tr></tbody></table><p data-v-cm45ec026c2279 class=\"empty\" s-if=\"!visibleBatches.length\">\u6ca1\u6709\u5339\u914d\u6279\u6b21</p></div><aside data-v-cm45ec026c2279><h3 data-v-cm45ec026c2279>\u6279\u91cf\u8c03\u6574</h3><p data-v-cm45ec026c2279>\u5df2\u9009 {{selectedCount}} \u6279</p><label data-v-cm45ec026c2279>\u6570\u91cf\u53d8\u5316<input data-v-cm45ec026c2279 type=\"number\" on-input=\"updateAdjustment\" value=\"{{adjustment}}\" VALUE=\"{{adjustment}}\"></label><label data-v-cm45ec026c2279>\u539f\u56e0<select data-v-cm45ec026c2279 on-change=\"updateReason\" value=\"{{reason}}\" s-ref=\"__migrationNativeSelect1\" VALUE=\"{{reason}}\"><option data-v-cm45ec026c2279>\u76d8\u70b9\u4fee\u6b63</option><option data-v-cm45ec026c2279>\u635f\u8017\u767b\u8bb0</option><option data-v-cm45ec026c2279>\u5165\u5e93\u8865\u5f55</option></select></label><button data-v-cm45ec026c2279 class=\"primary\" on-click=\"applyAdjustment\" disabled=\"{{!canApply}}\">\u5e94\u7528</button><h3 data-v-cm45ec026c2279>\u64cd\u4f5c\u5386\u53f2</h3><ol data-v-cm45ec026c2279><li data-v-cm45ec026c2279 s-for=\"entry in history trackby entry.id\">{{entry.reason}}\uff1a{{entry.count}} \u6279</li></ol></aside></div></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({\n__sourceDependency_isSelected(id,__sourceField_selectedIds){return __sourceField_selectedIds.indexOf(id)>=0;},\n__migrationSyncSelectValues() {\n  const node0 = this.ref(\"__migrationNativeSelect0\");\n  if (node0) node0.value = this.data.get(\"warehouse\") == null ? \"\" : this.data.get(\"warehouse\");\n  const node1 = this.ref(\"__migrationNativeSelect1\");\n  if (node1) {\n    if (node1.options[0]) node1.options[0].removeAttribute(\"value\");\n    if (node1.options[1]) node1.options[1].removeAttribute(\"value\");\n    if (node1.options[2]) node1.options[2].removeAttribute(\"value\");\n    node1.value = this.data.get(\"reason\") == null ? \"\" : this.data.get(\"reason\");\n  }\n},\nupdated(){this.__migrationSyncSelectValues();},\nname: 'InventoryBatchManager',dataTypes: {title: DataTypes.string,warehouses: DataTypes.array,initialBatches: DataTypes.array},initData() {return {\ntitle: \"\u51b7\u94fe\u5e93\u5b58\u63a7\u5236\u53f0\",\nwarehouses: [\"\u534e\u4e1c\u4ed3\", \"\u534e\u5357\u4ed3\"],\ninitialBatches: [{\n  \"id\": 1,\n  \"sku\": \"FD-101\",\n  \"product\": \"\u9c9c\u5976\",\n  \"warehouse\": \"\u534e\u4e1c\u4ed3\",\n  \"quantity\": 38,\n  \"capacity\": 80,\n  \"expiryDays\": 2\n}, {\n  \"id\": 2,\n  \"sku\": \"FD-205\",\n  \"product\": \"\u9178\u5976\",\n  \"warehouse\": \"\u534e\u4e1c\u4ed3\",\n  \"quantity\": 64,\n  \"capacity\": 80,\n  \"expiryDays\": 8\n}, {\n  \"id\": 3,\n  \"sku\": \"FR-311\",\n  \"product\": \"\u679c\u6c41\",\n  \"warehouse\": \"\u534e\u5357\u4ed3\",\n  \"quantity\": 21,\n  \"capacity\": 60,\n  \"expiryDays\": 14\n}, {\n  \"id\": 4,\n  \"sku\": \"FD-402\",\n  \"product\": \"\u5976\u916a\",\n  \"warehouse\": \"\u534e\u5357\u4ed3\",\n  \"quantity\": 9,\n  \"capacity\": 40,\n  \"expiryDays\": 1\n}],\nbatches: [],warehouse: 'all',riskOnly: false,selectedIds: [],adjustment: 0,reason: '\u76d8\u70b9\u4fee\u6b63',history: [],lastSynced: '',timer: null};},inited() {{\n  let alive = true,\n    waiting = false,\n    flushing = false,\n    cursor = 0;\n  const queue = [],\n    pending = [],\n    previous = [this.data.get(\"warehouse\")],\n    handlers = [() => {\n      const current = this.data.get(\"warehouse\");\n      if (!(current !== previous[0] && (current === current || previous[0] === previous[0]) || current !== null && typeof current === 'object')) return;\n      previous[0] = current;\n      this.data.set('selectedIds', []);\n    }];\n  const reset = () => {\n    queue.length = 0;\n    pending.length = 0;\n    waiting = false;\n    flushing = false;\n    cursor = 0;\n  };\n  const flush = () => {\n    if (!alive) {\n      reset();\n      return;\n    }\n    flushing = true;\n    try {\n      for (cursor = 0; cursor < queue.length; cursor++) {\n        if (!alive) break;\n        const index = queue[cursor];\n        pending[index] = false;\n        handlers[index]();\n      }\n    } finally {\n      reset();\n    }\n  };\n  const enqueue = index => {\n    if (!alive || pending[index]) return;\n    pending[index] = true;\n    queue.push(index);\n    if (!waiting) {\n      waiting = true;\n      Promise.resolve().then(flush);\n    }\n  };\n  this.__sourceShallowWatchDispose_v7 = () => {\n    alive = false;\n    queue.length = 0;\n    pending.length = 0;\n  };\n  this.watch(\"warehouse\", () => enqueue(0));\n}\nthis.data.set('batches', this.data.get('initialBatches').map(item => Object.assign({}, item)));},attached() {this.__migrationSyncSelectValues();\nthis.refreshClock();this._timer = setInterval(() => this.refreshClock(), 30000);},disposed() {this.__sourceShallowWatchDispose_v7();clearInterval(this._timer);},setValue(key, value) {this.data.set(key, value);},emitEvent(name, payload) {this.fire(name, payload);},refreshClock() {this.data.set('lastSynced', new Date().toLocaleTimeString('zh-CN', { hour12: false }));},updateWarehouse(event) {this.data.set('warehouse', event.target.value);},toggleRisk(event) {this.data.set('riskOnly', event.target.checked);},isSelected(id) {return this.data.get('selectedIds').indexOf(id) >= 0;},toggleBatch(id) {const list = this.data.get('selectedIds');this.data.set('selectedIds', list.indexOf(id) >= 0 ? list.filter(item => item !== id) : list.concat(id));},selectVisible() {this.data.set('selectedIds', this.data.get('visibleBatches').map(item => item.id));},updateAdjustment(event) {this.data.set('adjustment', Number(event.target.value) || 0);},updateReason(event) {this.data.set('reason', event.target.value);},applyAdjustment(){if(!this.data.get(\"canApply\"))return;const ids=this.data.get(\"selectedIds\");const before=this.data.get(\"batches\").map(item=>Object.assign({},item));const next=this.data.get(\"batches\").map(item=>ids.indexOf(item.id)>=0?Object.assign({},item,{quantity:Math.max(0,Math.min(item.capacity,item.quantity+this.data.get(\"adjustment\")))}):item);this.data.set(\"batches\",next);this.data.set(\"history\",[{id:Date.now(),reason:this.data.get(\"reason\"),count:ids.length,delta:this.data.get(\"adjustment\"),before}].concat(this.data.get(\"history\")).slice(0,5));this.data.set(\"selectedIds\",[]);this.data.set(\"adjustment\",0);this.fire(\"inventory-change\",next);},undo(){const history=this.data.get(\"history\");if(!history.length)return;this.data.set(\"batches\",history[0].before.map(item=>Object.assign({},item)));this.data.set(\"history\",history.slice(1));this.fire(\"inventory-change\",this.data.get(\"batches\"));},exportData(){this.fire(\"export\",this.data.get(\"visibleBatches\"));},stockStyle(batch) {return 'width:' + Math.round(batch.quantity / batch.capacity * 100) + '%';},batchRowClass(batch) {return (this.isSelected(batch.id) ? 'selected ' : '') + (batch.expiryDays <= 3 ? 'risk' : '');},computed: {visibleBatches() {return this.data.get('batches').filter(item => (this.data.get('warehouse') === 'all' || item.warehouse === this.data.get('warehouse')) && (!this.data.get('riskOnly') || item.expiryDays <= 3 || item.quantity <= 10));},summary() {return this.data.get('batches').reduce((result, item) => { result.units += item.quantity; if (item.expiryDays <= 3) result.expiring += 1; if (item.quantity <= 10) result.low += 1; return result; }, { units: 0, expiring: 0, low: 0 });},selectedCount() {return this.data.get('selectedIds').length;},canApply() {return this.data.get('selectedCount') > 0 && this.data.get('adjustment') !== 0;}}});</script><style>\n.inventory-batch-manager[data-v-cm45ec026c2279] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.inventory-batch-manager[data-v-cm45ec026c2279] * { box-sizing: border-box;\n}\n.inventory-batch-manager h2[data-v-cm45ec026c2279], .inventory-batch-manager h3[data-v-cm45ec026c2279], .inventory-batch-manager p[data-v-cm45ec026c2279] { margin-top: 0;\n}\n.inventory-batch-manager h2[data-v-cm45ec026c2279] { margin-bottom: 14px; font-size: 21px;\n}\n.inventory-batch-manager button[data-v-cm45ec026c2279] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.inventory-batch-manager button.primary[data-v-cm45ec026c2279] { border-color: #0f766e; background: #0f766e; color: #fff;\n}\n.inventory-batch-manager button[data-v-cm45ec026c2279]:disabled { opacity: .45; cursor: not-allowed;\n}\n.inventory-batch-manager input[data-v-cm45ec026c2279], .inventory-batch-manager select[data-v-cm45ec026c2279], .inventory-batch-manager textarea[data-v-cm45ec026c2279] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.inventory-batch-manager .toolbar[data-v-cm45ec026c2279], .inventory-batch-manager .summary[data-v-cm45ec026c2279], .inventory-batch-manager .actions[data-v-cm45ec026c2279] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.inventory-batch-manager .muted[data-v-cm45ec026c2279] { color: #71808e; font-size: 12px;\n}\n.inventory-batch-manager .empty[data-v-cm45ec026c2279] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\n.page-head[data-v-cm45ec026c2279],.metric-strip[data-v-cm45ec026c2279]{display:flex;justify-content:space-between}.metric-strip[data-v-cm45ec026c2279]{margin:12px 0;gap:8px}.metric-strip article[data-v-cm45ec026c2279]{flex:1;padding:12px;background:#edf7f5}.metric-strip strong[data-v-cm45ec026c2279]{display:block;font-size:23px}.inventory-layout[data-v-cm45ec026c2279]{display:grid;grid-template-columns:1fr 200px;gap:14px}table[data-v-cm45ec026c2279]{width:100%;border-collapse:collapse}th[data-v-cm45ec026c2279],td[data-v-cm45ec026c2279]{padding:9px;border-bottom:1px solid #e0e5e9;text-align:left}td small[data-v-cm45ec026c2279]{display:block}tr.selected[data-v-cm45ec026c2279]{background:#ecfdf5}tr.risk[data-v-cm45ec026c2279]{box-shadow:inset 3px 0 #dc2626}.stock-bar[data-v-cm45ec026c2279]{width:75px;height:6px;background:#e5e7eb}.stock-bar span[data-v-cm45ec026c2279]{display:block;height:100%;background:#0f766e}aside[data-v-cm45ec026c2279]{padding:12px;background:#f7f9fa}aside label[data-v-cm45ec026c2279]{display:grid;gap:5px;margin:8px 0}\n\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/f09d206271ec4835974019b8e267aff5/revisions/3.san",
+    "sha256": "341921835ad49207817c85957250db02429d1f12132182ed57fdfb7768d9342a"
+  },
+  "number": 3,
+  "origin": "model_repair",
+  "parent": "a5056bc63efa1e2a472ad7e1b5d429a79addc35d40df066fae9730f11f7cdb30",
+  "raw_model_output": {
+    "kind": "raw_model_san",
+    "relative_path": "migrations/f09d206271ec4835974019b8e267aff5/model-outputs/3.san",
+    "sha256": "b29b5f7832d27019ee7263d6b1cdb97e5a211ae34a68c8946b6db7c694a86aae"
+  },
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 724,
+      "replacement": "<input type=\"checkbox\" on-change=\"toggleRisk\" checked=\"{{riskOnly}}\"> \u4ec5\u770b\u98ce\u9669",
+      "rule": "source_owned_void_text_sibling_order_v9",
+      "start": 650
+    },
+    {
+      "end": 1036,
+      "replacement": "s-for=\"batch in visibleBatches trackby batch.id\"",
+      "rule": "source_matched_san_loop_alias_and_collection_v1",
+      "start": 981
+    },
+    {
+      "end": 1699,
+      "replacement": " VALUE=\"{{adjustment}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 1699
+    },
+    {
+      "end": 2183,
+      "replacement": "__migrationSyncSelectValues() {\n  const node0 = this.ref(\"__migrationNativeSelect0\");\n  if (node0) node0.value = this.data.get(\"warehouse\") == null ? \"\" : this.data.get(\"warehouse\");\n  const node1 = this.ref(\"__migrationNativeSelect1\");\n  if (node1) {\n    if (node1.options[0]) node1.options[0].removeAttribute(\"value\");\n    if (node1.options[1]) node1.options[1].removeAttribute(\"value\");\n    if (node1.options[2]) node1.options[2].removeAttribute(\"value\");\n    node1.value = this.data.get(\"reason\") == null ? \"\" : this.data.get(\"reason\");\n  }\n},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 2183
+    },
+    {
+      "end": 2648,
+      "replacement": "this.__migrationSyncSelectValues();\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 2648
+    },
+    {
+      "end": 2183,
+      "replacement": "updated(){this.__migrationSyncSelectValues();},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 2183
+    },
+    {
+      "end": 518,
+      "replacement": " s-ref=\"__migrationNativeSelect0\" VALUE=\"{{warehouse}}\"",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 518
+    },
+    {
+      "end": 1768,
+      "replacement": " s-ref=\"__migrationNativeSelect1\" VALUE=\"{{reason}}\"",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 1768
+    },
+    {
+      "end": 773,
+      "replacement": "checked=\"{{riskOnly===''||!!riskOnly}}\" defaultChecked=\"{{riskOnly===''||!!riskOnly}}\"",
+      "rule": "source_native_checked_attribute_reflection_v19",
+      "start": 751
+    },
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    [
+      "source_readonly_render_graph",
+      "explicit_source_readonly_render_dependency_graph"
+    ],
+    [
+      "bounded_ast_semantics",
+      "restored_source_primitive_shallow_watch_group_v8"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_callers_v7"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:applyAdjustment"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:undo"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:exportData"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 58,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 58
+    },
+    {
+      "end": 81,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 81
+    },
+    {
+      "end": 84,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 84
+    },
+    {
+      "end": 125,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 125
+    },
+    {
+      "end": 153,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 153
+    },
+    {
+      "end": 202,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 202
+    },
+    {
+      "end": 232,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 232
+    },
+    {
+      "end": 238,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 238
+    },
+    {
+      "end": 257,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 257
+    },
+    {
+      "end": 302,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 302
+    },
+    {
+      "end": 308,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 308
+    },
+    {
+      "end": 327,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 327
+    },
+    {
+      "end": 375,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 375
+    },
+    {
+      "end": 381,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 381
+    },
+    {
+      "end": 399,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 399
+    },
+    {
+      "end": 444,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 444
+    },
+    {
+      "end": 468,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 468
+    },
+    {
+      "end": 581,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 581
+    },
+    {
+      "end": 614,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 614
+    },
+    {
+      "end": 704,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 704
+    },
+    {
+      "end": 711,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 711
+    },
+    {
+      "end": 858,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 858
+    },
+    {
+      "end": 904,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 904
+    },
+    {
+      "end": 973,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 973
+    },
+    {
+      "end": 1003,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1003
+    },
+    {
+      "end": 1010,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1010
+    },
+    {
+      "end": 1017,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1017
+    },
+    {
+      "end": 1021,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1021
+    },
+    {
+      "end": 1025,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1025
+    },
+    {
+      "end": 1034,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1034
+    },
+    {
+      "end": 1045,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1045
+    },
+    {
+      "end": 1056,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1056
+    },
+    {
+      "end": 1067,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1067
+    },
+    {
+      "end": 1095,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1095
+    },
+    {
+      "end": 1099,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1099
+    },
+    {
+      "end": 1248,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1248
+    },
+    {
+      "end": 1255,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1255
+    },
+    {
+      "end": 1380,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1380
+    },
+    {
+      "end": 1388,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1388
+    },
+    {
+      "end": 1421,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1421
+    },
+    {
+      "end": 1451,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1451
+    },
+    {
+      "end": 1479,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1479
+    },
+    {
+      "end": 1484,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1484
+    },
+    {
+      "end": 1540,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1540
+    },
+    {
+      "end": 1599,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1599
+    },
+    {
+      "end": 1650,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1650
+    },
+    {
+      "end": 1717,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1717
+    },
+    {
+      "end": 1721,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1721
+    },
+    {
+      "end": 1733,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1733
+    },
+    {
+      "end": 1766,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1766
+    },
+    {
+      "end": 1777,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1777
+    },
+    {
+      "end": 1880,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1880
+    },
+    {
+      "end": 1890,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1890
+    },
+    {
+      "end": 1994,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1994
+    },
+    {
+      "end": 2015,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2015
+    },
+    {
+      "end": 2036,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2036
+    },
+    {
+      "end": 2074,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2074
+    },
+    {
+      "end": 2157,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2157
+    },
+    {
+      "end": 2170,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2170
+    },
+    {
+      "end": 2174,
+      "replacement": " data-v-cm45ec026c2279",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2174
+    },
+    {
+      "end": 10305,
+      "replacement": "\n.inventory-batch-manager[data-v-cm45ec026c2279] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.inventory-batch-manager[data-v-cm45ec026c2279] * { box-sizing: border-box;\n}\n.inventory-batch-manager h2[data-v-cm45ec026c2279], .inventory-batch-manager h3[data-v-cm45ec026c2279], .inventory-batch-manager p[data-v-cm45ec026c2279] { margin-top: 0;\n}\n.inventory-batch-manager h2[data-v-cm45ec026c2279] { margin-bottom: 14px; font-size: 21px;\n}\n.inventory-batch-manager button[data-v-cm45ec026c2279] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.inventory-batch-manager button.primary[data-v-cm45ec026c2279] { border-color: #0f766e; background: #0f766e; color: #fff;\n}\n.inventory-batch-manager button[data-v-cm45ec026c2279]:disabled { opacity: .45; cursor: not-allowed;\n}\n.inventory-batch-manager input[data-v-cm45ec026c2279], .inventory-batch-manager select[data-v-cm45ec026c2279], .inventory-batch-manager textarea[data-v-cm45ec026c2279] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.inventory-batch-manager .toolbar[data-v-cm45ec026c2279], .inventory-batch-manager .summary[data-v-cm45ec026c2279], .inventory-batch-manager .actions[data-v-cm45ec026c2279] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.inventory-batch-manager .muted[data-v-cm45ec026c2279] { color: #71808e; font-size: 12px;\n}\n.inventory-batch-manager .empty[data-v-cm45ec026c2279] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\n.page-head[data-v-cm45ec026c2279],.metric-strip[data-v-cm45ec026c2279]{display:flex;justify-content:space-between}.metric-strip[data-v-cm45ec026c2279]{margin:12px 0;gap:8px}.metric-strip article[data-v-cm45ec026c2279]{flex:1;padding:12px;background:#edf7f5}.metric-strip strong[data-v-cm45ec026c2279]{display:block;font-size:23px}.inventory-layout[data-v-cm45ec026c2279]{display:grid;grid-template-columns:1fr 200px;gap:14px}table[data-v-cm45ec026c2279]{width:100%;border-collapse:collapse}th[data-v-cm45ec026c2279],td[data-v-cm45ec026c2279]{padding:9px;border-bottom:1px solid #e0e5e9;text-align:left}td small[data-v-cm45ec026c2279]{display:block}tr.selected[data-v-cm45ec026c2279]{background:#ecfdf5}tr.risk[data-v-cm45ec026c2279]{box-shadow:inset 3px 0 #dc2626}.stock-bar[data-v-cm45ec026c2279]{width:75px;height:6px;background:#e5e7eb}.stock-bar span[data-v-cm45ec026c2279]{display:block;height:100%;background:#0f766e}aside[data-v-cm45ec026c2279]{padding:12px;background:#f7f9fa}aside label[data-v-cm45ec026c2279]{display:grid;gap:5px;margin:8px 0}\n\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 8303
+    }
+  ]
+}

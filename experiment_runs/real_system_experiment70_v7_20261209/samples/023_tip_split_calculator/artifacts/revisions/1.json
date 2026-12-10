@@ -1,0 +1,108 @@
+{
+  "code": "<template><section data-v-cm49555185c27b class=\"tip-split-calculator\"><h2 data-v-cm49555185c27b>\u805a\u9910\u5206\u644a</h2><label data-v-cm49555185c27b>\u8d26\u5355<input data-v-cm49555185c27b type=\"number\" value=\"{{bill}}\" VALUE=\"{{bill}}\" on-input=\"updateBill\"></label><button data-v-cm49555185c27b on-click=\"cycleTip\">\u5c0f\u8d39 {{tipRate}}%</button><div data-v-cm49555185c27b class=\"people\"><button data-v-cm49555185c27b on-click=\"changePeople(-1)\">\u2212</button><span data-v-cm49555185c27b>{{people}} \u4eba</span><button data-v-cm49555185c27b on-click=\"changePeople(1)\">\uff0b</button></div><output data-v-cm49555185c27b>\u603b\u8ba1 \u00a5{{total}} \u00b7 \u6bcf\u4eba \u00a5{{perPerson}}</output></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"TipSplitCalculator\",dataTypes:{initialBill:DataTypes.number},initData(){return {\ninitialBill: 268,\nbill:268,tipRate:10,people:2}},inited(){this.setValue(\"bill\",this.data.get(\"initialBill\"))},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},updateBill(event){this.setValue(\"bill\",Math.max(0,Number(event.target.value)||0))},cycleTip(){const rates=[0,10,15,20];const index=rates.indexOf(this.data.get(\"tipRate\"));this.setValue(\"tipRate\",rates[(index+1)%rates.length])},changePeople(delta){this.setValue(\"people\",Math.max(1,this.data.get(\"people\")+delta))},computed:{total(){return(this.data.get(\"bill\")*(1+this.data.get(\"tipRate\")/100)).toFixed(2)},perPerson(){return((this.data.get(\"bill\")*(1+this.data.get(\"tipRate\")/100))/this.data.get(\"people\")).toFixed(2)}}});</script><style>\n.tip-split-calculator[data-v-cm49555185c27b]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.tip-split-calculator[data-v-cm49555185c27b] *{box-sizing:border-box}\n.tip-split-calculator h2[data-v-cm49555185c27b],.tip-split-calculator h3[data-v-cm49555185c27b],.tip-split-calculator p[data-v-cm49555185c27b]{margin-top:0}\n.tip-split-calculator button[data-v-cm49555185c27b]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.tip-split-calculator button.primary[data-v-cm49555185c27b]{border-color:#0891b2;background:#0891b2;color:#fff}\n.tip-split-calculator button[data-v-cm49555185c27b]:disabled{opacity:.45;cursor:not-allowed}\n.tip-split-calculator input[data-v-cm49555185c27b],.tip-split-calculator select[data-v-cm49555185c27b],.tip-split-calculator textarea[data-v-cm49555185c27b]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.tip-split-calculator .muted[data-v-cm49555185c27b]{color:#71808e;font-size:12px}\n.tip-split-calculator .toolbar[data-v-cm49555185c27b],.tip-split-calculator .actions[data-v-cm49555185c27b]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.tip-split-calculator[data-v-cm49555185c27b]{display:grid;grid-template-columns:1fr auto;gap:10px}.tip-split-calculator label[data-v-cm49555185c27b]{display:grid}.people[data-v-cm49555185c27b]{display:flex;align-items:center;gap:8px}.tip-split-calculator output[data-v-cm49555185c27b]{grid-column:1/-1;padding:14px;background:#ecfeff}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/3578021940404368a7e66653cc75b775/revisions/1.san",
+    "sha256": "4a06493fef58ff2c2bd20933241d198a12d87a9b4b8aa1aa207e8b73de0a5dbc"
+  },
+  "number": 1,
+  "origin": "rule_repair",
+  "parent": "58291043e9ffbd4f262b9356c365905bb054e83ce86e98817c16ab96c67d9b55",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 74,
+      "replacement": "",
+      "rule": "source_text_only_span_unwrap_v1",
+      "start": 68
+    },
+    {
+      "end": 83,
+      "replacement": "",
+      "rule": "source_text_only_span_unwrap_v1",
+      "start": 76
+    },
+    {
+      "end": 109,
+      "replacement": " VALUE=\"{{bill}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 109
+    },
+    {
+      "end": 109,
+      "replacement": "value=\"{{bill}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 91
+    },
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cm49555185c27b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 51,
+      "replacement": " data-v-cm49555185c27b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 51
+    },
+    {
+      "end": 67,
+      "replacement": " data-v-cm49555185c27b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 67
+    },
+    {
+      "end": 76,
+      "replacement": " data-v-cm49555185c27b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 76
+    },
+    {
+      "end": 162,
+      "replacement": " data-v-cm49555185c27b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 162
+    },
+    {
+      "end": 211,
+      "replacement": " data-v-cm49555185c27b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 211
+    },
+    {
+      "end": 234,
+      "replacement": " data-v-cm49555185c27b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 234
+    },
+    {
+      "end": 278,
+      "replacement": " data-v-cm49555185c27b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 278
+    },
+    {
+      "end": 305,
+      "replacement": " data-v-cm49555185c27b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 305
+    },
+    {
+      "end": 356,
+      "replacement": " data-v-cm49555185c27b",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 356
+    },
+    {
+      "end": 2539,
+      "replacement": "\n.tip-split-calculator[data-v-cm49555185c27b]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.tip-split-calculator[data-v-cm49555185c27b] *{box-sizing:border-box}\n.tip-split-calculator h2[data-v-cm49555185c27b],.tip-split-calculator h3[data-v-cm49555185c27b],.tip-split-calculator p[data-v-cm49555185c27b]{margin-top:0}\n.tip-split-calculator button[data-v-cm49555185c27b]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.tip-split-calculator button.primary[data-v-cm49555185c27b]{border-color:#0891b2;background:#0891b2;color:#fff}\n.tip-split-calculator button[data-v-cm49555185c27b]:disabled{opacity:.45;cursor:not-allowed}\n.tip-split-calculator input[data-v-cm49555185c27b],.tip-split-calculator select[data-v-cm49555185c27b],.tip-split-calculator textarea[data-v-cm49555185c27b]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.tip-split-calculator .muted[data-v-cm49555185c27b]{color:#71808e;font-size:12px}\n.tip-split-calculator .toolbar[data-v-cm49555185c27b],.tip-split-calculator .actions[data-v-cm49555185c27b]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.tip-split-calculator[data-v-cm49555185c27b]{display:grid;grid-template-columns:1fr auto;gap:10px}.tip-split-calculator label[data-v-cm49555185c27b]{display:grid}.people[data-v-cm49555185c27b]{display:flex;align-items:center;gap:8px}.tip-split-calculator output[data-v-cm49555185c27b]{grid-column:1/-1;padding:14px;background:#ecfeff}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1350
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "code": "<template><section data-v-cm95df61905d72 class=\"seat-booking-map\"><header data-v-cm95df61905d72><h2 data-v-cm95df61905d72>\u5c0f\u5267\u573a\u9009\u5ea7</h2><div data-v-cm95df61905d72 class=\"legend\"><span data-v-cm95df61905d72>\u53ef\u9009 {{availableCount}}</span><span data-v-cm95df61905d72>\u5df2\u9009 {{selectedCount}}</span></div></header><div data-v-cm95df61905d72 class=\"screen\">\u94f6\u5e55</div><div data-v-cm95df61905d72 class=\"seat-rows\"><div data-v-cm95df61905d72 class=\"seat-row\" s-for=\"row in rows trackby row.label\"><strong data-v-cm95df61905d72>{{row.label}}</strong><button data-v-cm95df61905d72 s-for=\"seat in row.seats trackby seat.id\" class=\"{{__sourceDependency_seatClass(seat,selectedIds)}}\" on-click=\"toggleSeat(seat)\" disabled=\"{{seat.reserved}}\">{{seat.id}}</button></div></div><footer data-v-cm95df61905d72><button data-v-cm95df61905d72 on-click=\"clearSelection\">\u6e05\u7a7a</button><button data-v-cm95df61905d72 class=\"primary\" on-click=\"confirm\" disabled=\"{{!selectedCount}}\">\u786e\u8ba4 {{selectedCount}} \u4e2a\u5ea7\u4f4d</button></footer></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({\n__sourceDependency_seatClass(seat,__sourceField_selectedIds){if(seat.reserved)return'reserved';return __sourceField_selectedIds.indexOf(seat.id)>=0?'selected':'available';},\nname:\"SeatBookingMap\",dataTypes:{rowLabels:DataTypes.array,seatsPerRow:DataTypes.number},initData(){return {\nrowLabels: [\"A\", \"B\", \"C\"],\nseatsPerRow: 5,\nrows:[],selectedIds:[]}},computed:{selectedCount(){return this.data.get(\"selectedIds\").length},availableCount(){const rows=this.data.get(\"rows\");return rows.reduce((sum,row)=>sum+row.seats.filter(seat=>!seat.reserved).length,0)}},inited(){\n  const rows = this.data.get(\"rowLabels\").map((label, rowIndex) => ({\n    label,\n    seats: Array.from({\n      length: this.data.get(\"seatsPerRow\")\n    }, (_, index) => ({\n      id: label + (index + 1),\n      reserved: (rowIndex + index) % 4 === 0\n    }))\n  }));\n  this.setValue('rows', rows);\n},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},seatClass(seat){if(seat.reserved)return\"reserved\";return this.data.get(\"selectedIds\").indexOf(seat.id)>=0?\"selected\":\"available\"},toggleSeat(seat){if(seat.reserved)return;const list=this.data.get(\"selectedIds\");this.data.set(\"selectedIds\",list.indexOf(seat.id)>=0?list.filter(id=>id!==seat.id):list.concat(seat.id));},clearSelection(){this.data.set(\"selectedIds\",[])},confirm(){if(!this.data.get(\"selectedIds\").length)return;this.fire(\"confirm\",this.data.get(\"selectedIds\").slice());}});</script><style>\n.seat-booking-map[data-v-cm95df61905d72] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.seat-booking-map[data-v-cm95df61905d72] * { box-sizing: border-box;\n}\n.seat-booking-map h2[data-v-cm95df61905d72], .seat-booking-map h3[data-v-cm95df61905d72], .seat-booking-map p[data-v-cm95df61905d72] { margin-top: 0;\n}\n.seat-booking-map h2[data-v-cm95df61905d72] { margin-bottom: 14px; font-size: 21px;\n}\n.seat-booking-map button[data-v-cm95df61905d72] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.seat-booking-map button.primary[data-v-cm95df61905d72] { border-color: #047857; background: #047857; color: #fff;\n}\n.seat-booking-map button[data-v-cm95df61905d72]:disabled { opacity: .45; cursor: not-allowed;\n}\n.seat-booking-map input[data-v-cm95df61905d72], .seat-booking-map select[data-v-cm95df61905d72], .seat-booking-map textarea[data-v-cm95df61905d72] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.seat-booking-map .toolbar[data-v-cm95df61905d72], .seat-booking-map .summary[data-v-cm95df61905d72], .seat-booking-map .actions[data-v-cm95df61905d72] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.seat-booking-map .muted[data-v-cm95df61905d72] { color: #71808e; font-size: 12px;\n}\n.seat-booking-map .empty[data-v-cm95df61905d72] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\nheader[data-v-cm95df61905d72],footer[data-v-cm95df61905d72]{display:flex;justify-content:space-between}.legend[data-v-cm95df61905d72]{display:flex;gap:12px}.screen[data-v-cm95df61905d72]{margin:14px 50px 22px;padding:7px;background:#dfe7e3;text-align:center}.seat-row[data-v-cm95df61905d72]{display:grid;grid-template-columns:28px repeat(5,1fr);gap:8px;margin:8px 0}.seat-row button.reserved[data-v-cm95df61905d72]{background:#e5e7eb}.seat-row button.selected[data-v-cm95df61905d72]{background:#047857;color:#fff}\n\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/65e20806c718484a93f879026509bc9a/revisions/1.san",
+    "sha256": "7d278db04fdc6acd4dbcae06e2a67c1573ddaa217c01bb748b2cf62cac522459"
+  },
+  "number": 1,
+  "origin": "rule_repair",
+  "parent": "6e4ac79a1de4e4520dc1003f16a4f7638ba3b4eb2ead9eda65ee37d8c2bfa5b5",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    [
+      "source_readonly_render_graph",
+      "explicit_source_readonly_render_dependency_graph"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_callers_v7"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:confirm"
+    ],
+    [
+      "bounded_ast_semantics",
+      "restored_source_internal_setter_caller_bodies"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:toggleSeat"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 51,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 51
+    },
+    {
+      "end": 55,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 55
+    },
+    {
+      "end": 70,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 70
+    },
+    {
+      "end": 91,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 91
+    },
+    {
+      "end": 125,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 125
+    },
+    {
+      "end": 172,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 172
+    },
+    {
+      "end": 200,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 200
+    },
+    {
+      "end": 223,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 223
+    },
+    {
+      "end": 286,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 286
+    },
+    {
+      "end": 316,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 316
+    },
+    {
+      "end": 514,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 514
+    },
+    {
+      "end": 522,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 522
+    },
+    {
+      "end": 567,
+      "replacement": " data-v-cm95df61905d72",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 567
+    },
+    {
+      "end": 3806,
+      "replacement": "\n.seat-booking-map[data-v-cm95df61905d72] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.seat-booking-map[data-v-cm95df61905d72] * { box-sizing: border-box;\n}\n.seat-booking-map h2[data-v-cm95df61905d72], .seat-booking-map h3[data-v-cm95df61905d72], .seat-booking-map p[data-v-cm95df61905d72] { margin-top: 0;\n}\n.seat-booking-map h2[data-v-cm95df61905d72] { margin-bottom: 14px; font-size: 21px;\n}\n.seat-booking-map button[data-v-cm95df61905d72] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.seat-booking-map button.primary[data-v-cm95df61905d72] { border-color: #047857; background: #047857; color: #fff;\n}\n.seat-booking-map button[data-v-cm95df61905d72]:disabled { opacity: .45; cursor: not-allowed;\n}\n.seat-booking-map input[data-v-cm95df61905d72], .seat-booking-map select[data-v-cm95df61905d72], .seat-booking-map textarea[data-v-cm95df61905d72] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.seat-booking-map .toolbar[data-v-cm95df61905d72], .seat-booking-map .summary[data-v-cm95df61905d72], .seat-booking-map .actions[data-v-cm95df61905d72] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.seat-booking-map .muted[data-v-cm95df61905d72] { color: #71808e; font-size: 12px;\n}\n.seat-booking-map .empty[data-v-cm95df61905d72] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\nheader[data-v-cm95df61905d72],footer[data-v-cm95df61905d72]{display:flex;justify-content:space-between}.legend[data-v-cm95df61905d72]{display:flex;gap:12px}.screen[data-v-cm95df61905d72]{margin:14px 50px 22px;padding:7px;background:#dfe7e3;text-align:center}.seat-row[data-v-cm95df61905d72]{display:grid;grid-template-columns:28px repeat(5,1fr);gap:8px;margin:8px 0}.seat-row button.reserved[data-v-cm95df61905d72]{background:#e5e7eb}.seat-row button.selected[data-v-cm95df61905d72]{background:#047857;color:#fff}\n\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2257
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "code": "<template><section data-v-cm7f20a991a058 class=\"file-drop-indicator\"><h2 data-v-cm7f20a991a058>\u4e0a\u4f20\u5c01\u9762</h2><div data-v-cm7f20a991a058 class=\"{{dragging?'drop-zone dragging':'drop-zone'}}\" on-dragenter=\"enter\" on-dragleave=\"leave\"><strong data-v-cm7f20a991a058>{{hint}}</strong><span data-v-cm7f20a991a058 s-if=\"fileName\">{{fileName}}</span></div><div data-v-cm7f20a991a058 class=\"actions\"><button data-v-cm7f20a991a058 class=\"primary\" on-click=\"selectDemo\">\u9009\u62e9\u793a\u4f8b\u6587\u4ef6</button><button data-v-cm7f20a991a058 on-click=\"clear\" disabled=\"{{!fileName}}\">\u6e05\u9664</button></div></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"FileDropIndicator\",dataTypes:{extensions:DataTypes.array},initData(){return {\nextensions: [\"png\", \"jpg\", \"webp\"],\ndragging:false,fileName:\"\",accepted:false}},computed:{hint(){return this.data.get(\"fileName\")?this.data.get(\"accepted\")?\"\u6587\u4ef6\u53ef\u7528\":\"\u683c\u5f0f\u4e0d\u652f\u6301\":\"\u62d6\u5165\u56fe\u7247\u6587\u4ef6\"}},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},enter(){this.setValue(\"dragging\",true)},leave(){this.setValue(\"dragging\",false)},selectDemo(){this.setValue(\"fileName\",\"cover.png\");this.setValue(\"accepted\",this.data.get(\"extensions\").indexOf(\"png\")>=0);this.emitEvent(\"select\",{name:\"cover.png\",accepted:this.data.get(\"accepted\")})},clear(){this.setValue(\"fileName\",\"\");this.setValue(\"accepted\",false)}});</script><style>\n.file-drop-indicator[data-v-cm7f20a991a058]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.file-drop-indicator[data-v-cm7f20a991a058] *{box-sizing:border-box}\n.file-drop-indicator h2[data-v-cm7f20a991a058],.file-drop-indicator h3[data-v-cm7f20a991a058],.file-drop-indicator p[data-v-cm7f20a991a058]{margin-top:0}\n.file-drop-indicator button[data-v-cm7f20a991a058]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.file-drop-indicator button.primary[data-v-cm7f20a991a058]{border-color:#0369a1;background:#0369a1;color:#fff}\n.file-drop-indicator button[data-v-cm7f20a991a058]:disabled{opacity:.45;cursor:not-allowed}\n.file-drop-indicator input[data-v-cm7f20a991a058],.file-drop-indicator select[data-v-cm7f20a991a058],.file-drop-indicator textarea[data-v-cm7f20a991a058]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.file-drop-indicator .muted[data-v-cm7f20a991a058]{color:#71808e;font-size:12px}\n.file-drop-indicator .toolbar[data-v-cm7f20a991a058],.file-drop-indicator .actions[data-v-cm7f20a991a058]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.drop-zone[data-v-cm7f20a991a058]{display:grid;place-items:center;min-height:140px;border:2px dashed #94a3b8}.drop-zone.dragging[data-v-cm7f20a991a058]{border-color:#0369a1;background:#e0f2fe}.drop-zone span[data-v-cm7f20a991a058]{display:block}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/960b15c66fc6496184bc559b97c1b51a/revisions/1.san",
+    "sha256": "284b8feef2e3e230a29abb423af6ce70e0bb9c7bcbfc69c4ec1ed2cbb961bf1c"
+  },
+  "number": 1,
+  "origin": "rule_repair",
+  "parent": "3e5f53f73993b6926b02fecd7d9a7bc25b6c11736dbb933429d2a9f6dd2bbc78",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 137,
+      "replacement": "class=\"{{'drop-zone ' + (dragging ? 'dragging' : '')}}\"",
+      "rule": "source_matched_template_data_path_v1",
+      "start": 65
+    },
+    {
+      "end": 243,
+      "replacement": "s-if=\"fileName\"",
+      "rule": "source_matched_template_data_path_v1",
+      "start": 211
+    },
+    {
+      "end": 273,
+      "replacement": "{{fileName}}",
+      "rule": "source_matched_template_data_path_v1",
+      "start": 244
+    },
+    {
+      "end": 434,
+      "replacement": "disabled=\"{{!fileName}}\"",
+      "rule": "source_matched_template_data_path_v1",
+      "start": 393
+    },
+    {
+      "end": 120,
+      "replacement": "class=\"{{dragging?'drop-zone dragging':'drop-zone'}}\"",
+      "rule": "source_string_class_trim_v1",
+      "start": 65
+    },
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cm7f20a991a058",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 50,
+      "replacement": " data-v-cm7f20a991a058",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 50
+    },
+    {
+      "end": 64,
+      "replacement": " data-v-cm7f20a991a058",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 64
+    },
+    {
+      "end": 168,
+      "replacement": " data-v-cm7f20a991a058",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 168
+    },
+    {
+      "end": 191,
+      "replacement": " data-v-cm7f20a991a058",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 191
+    },
+    {
+      "end": 237,
+      "replacement": " data-v-cm7f20a991a058",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 237
+    },
+    {
+      "end": 261,
+      "replacement": " data-v-cm7f20a991a058",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 261
+    },
+    {
+      "end": 322,
+      "replacement": " data-v-cm7f20a991a058",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 322
+    },
+    {
+      "end": 2344,
+      "replacement": "\n.file-drop-indicator[data-v-cm7f20a991a058]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.file-drop-indicator[data-v-cm7f20a991a058] *{box-sizing:border-box}\n.file-drop-indicator h2[data-v-cm7f20a991a058],.file-drop-indicator h3[data-v-cm7f20a991a058],.file-drop-indicator p[data-v-cm7f20a991a058]{margin-top:0}\n.file-drop-indicator button[data-v-cm7f20a991a058]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.file-drop-indicator button.primary[data-v-cm7f20a991a058]{border-color:#0369a1;background:#0369a1;color:#fff}\n.file-drop-indicator button[data-v-cm7f20a991a058]:disabled{opacity:.45;cursor:not-allowed}\n.file-drop-indicator input[data-v-cm7f20a991a058],.file-drop-indicator select[data-v-cm7f20a991a058],.file-drop-indicator textarea[data-v-cm7f20a991a058]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.file-drop-indicator .muted[data-v-cm7f20a991a058]{color:#71808e;font-size:12px}\n.file-drop-indicator .toolbar[data-v-cm7f20a991a058],.file-drop-indicator .actions[data-v-cm7f20a991a058]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.drop-zone[data-v-cm7f20a991a058]{display:grid;place-items:center;min-height:140px;border:2px dashed #94a3b8}.drop-zone.dragging[data-v-cm7f20a991a058]{border-color:#0369a1;background:#e0f2fe}.drop-zone span[data-v-cm7f20a991a058]{display:block}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1235
+    }
+  ]
+}

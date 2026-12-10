@@ -1,0 +1,162 @@
+{
+  "code": "<template><section data-v-cm4e3bf3b999b4 class=\"form-rule-playground\"><h2 data-v-cm4e3bf3b999b4>{{title}}</h2><div data-v-cm4e3bf3b999b4 class=\"rule-strip\" ><label data-v-cm4e3bf3b999b4 s-for=\"rule in rules trackby rule.id\"><input data-v-cm4e3bf3b999b4 type=\"checkbox\" on-change=\"toggleRule(rule.id)\" checked=\"{{isEnabled(rule.id,enabled)===''||!!isEnabled(rule.id,enabled)}}\" defaultChecked=\"{{isEnabled(rule.id,enabled)===''||!!isEnabled(rule.id,enabled)}}\">{{rule.label}}</label></div><form data-v-cm4e3bf3b999b4 on-submit=\"submit\"><input data-v-cm4e3bf3b999b4 placeholder=\"\u7528\u6237\u540d\" value=\"{{form.name}}\" VALUE=\"{{form.name}}\" on-input=\"updateField('name', $event)\"><input data-v-cm4e3bf3b999b4 placeholder=\"\u90ae\u7bb1\" value=\"{{form.email}}\" VALUE=\"{{form.email}}\" on-input=\"updateField('email', $event)\"><input data-v-cm4e3bf3b999b4 placeholder=\"\u5e74\u9f84\" type=\"number\" value=\"{{form.age}}\" VALUE=\"{{form.age}}\" on-input=\"updateField('age', $event)\"><button data-v-cm4e3bf3b999b4 class=\"primary\" type=\"submit\">\u9a8c\u8bc1\u5e76\u63d0\u4ea4</button></form><ul data-v-cm4e3bf3b999b4 s-if=\"submitted && errors.length\"><li data-v-cm4e3bf3b999b4 s-for=\"error in errors trackby error\">{{error}}</li></ul><p data-v-cm4e3bf3b999b4 class=\"success\" s-if=\"submitted && valid\">\u8868\u5355\u901a\u8fc7\u5168\u90e8\u542f\u7528\u89c4\u5219</p></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"FormRulePlayground\",dataTypes:{rules:DataTypes.array,title:DataTypes.string},initData(){return {\nrules: [{\n  \"id\": \"email\",\n  \"label\": \"\u90ae\u7bb1\u683c\u5f0f\"\n}, {\n  \"id\": \"adult\",\n  \"label\": \"\u5e74\u9f84\u4e0d\u5c11\u4e8e 18\"\n}, {\n  \"id\": \"name\",\n  \"label\": \"\u7528\u6237\u540d\u4e0d\u5c11\u4e8e 3 \u4f4d\"\n}],\ntitle: \"\u8d26\u53f7\u89c4\u5219\u6d4b\u8bd5\",\nform:{name:\"\",email:\"\",age:18},enabled:[\"email\",\"adult\",\"name\"],submitted:false}},computed:{errors(){const errors=[];if(this.data.get(\"enabled\").indexOf(\"name\")>=0&&this.data.get(\"form\").name.trim().length<3)errors.push(\"\u7528\u6237\u540d\u81f3\u5c11 3 \u4f4d\");if(this.data.get(\"enabled\").indexOf(\"email\")>=0&&this.data.get(\"form\").email.indexOf(\"@\")<0)errors.push(\"\u90ae\u7bb1\u683c\u5f0f\u65e0\u6548\");if(this.data.get(\"enabled\").indexOf(\"adult\")>=0&&Number(this.data.get(\"form\").age)<18)errors.push(\"\u5e74\u9f84\u5fc5\u987b\u4e0d\u5c11\u4e8e 18\");return errors;},valid(){return this.data.get(\"errors\").length===0;}},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},updateField(field,event){this.data.set(\"form\",Object.assign({},this.data.get(\"form\"),{[field]:event.target.value}));this.data.set(\"submitted\",false)},toggleRule(id){const list=this.data.get(\"enabled\");this.data.set(\"enabled\",list.indexOf(id)>=0?list.filter(item=>item!==id):list.concat(id))},isEnabled(id,enabled){return enabled.indexOf(id)>=0},submit(event){event.preventDefault();this.data.set(\"submitted\",true);if(this.data.get(\"valid\"))this.fire(\"submit\",Object.assign({},this.data.get(\"form\")))}});</script><style>\n.form-rule-playground[data-v-cm4e3bf3b999b4]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.form-rule-playground[data-v-cm4e3bf3b999b4] *{box-sizing:border-box}\n.form-rule-playground h2[data-v-cm4e3bf3b999b4],.form-rule-playground h3[data-v-cm4e3bf3b999b4],.form-rule-playground p[data-v-cm4e3bf3b999b4]{margin-top:0}\n.form-rule-playground button[data-v-cm4e3bf3b999b4]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.form-rule-playground button.primary[data-v-cm4e3bf3b999b4]{border-color:#dc2626;background:#dc2626;color:#fff}\n.form-rule-playground button[data-v-cm4e3bf3b999b4]:disabled{opacity:.45;cursor:not-allowed}\n.form-rule-playground input[data-v-cm4e3bf3b999b4],.form-rule-playground select[data-v-cm4e3bf3b999b4],.form-rule-playground textarea[data-v-cm4e3bf3b999b4]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.form-rule-playground .muted[data-v-cm4e3bf3b999b4]{color:#71808e;font-size:12px}\n.form-rule-playground .toolbar[data-v-cm4e3bf3b999b4],.form-rule-playground .actions[data-v-cm4e3bf3b999b4]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.rule-strip[data-v-cm4e3bf3b999b4]{display:flex;gap:10px;flex-wrap:wrap;padding:10px;background:#f8fafc}form[data-v-cm4e3bf3b999b4]{display:grid;grid-template-columns:1fr 1fr 100px auto;gap:8px;margin-top:12px}ul[data-v-cm4e3bf3b999b4]{color:#b91c1c}.success[data-v-cm4e3bf3b999b4]{color:#15803d}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/c1d704959789481da884066d0d683d41/revisions/1.san",
+    "sha256": "870f17d07b3d0cf72459c7ea252c39cec3f58ad5fb442fa53f1ee0690f9ecbc9"
+  },
+  "number": 1,
+  "origin": "rule_repair",
+  "parent": "0bb34483816cc9b3b72408cf4e544719d2aedc5101f89bb3e0c6102d289abc1e",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 127,
+      "replacement": "",
+      "rule": "source_owned_loop_child_placement_v19",
+      "start": 90
+    },
+    {
+      "end": 134,
+      "replacement": " s-for=\"rule in rules trackby rule.id\"",
+      "rule": "source_owned_loop_child_placement_v19",
+      "start": 134
+    },
+    {
+      "end": 234,
+      "replacement": "checked=\"{{isEnabled(rule.id, enabled)}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 191
+    },
+    {
+      "end": 336,
+      "replacement": "value=\"{{form.name}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 313
+    },
+    {
+      "end": 424,
+      "replacement": "value=\"{{form.email}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 400
+    },
+    {
+      "end": 525,
+      "replacement": "value=\"{{form.age}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 503
+    },
+    {
+      "end": 232,
+      "replacement": "checked=\"{{isEnabled(rule.id,enabled)===''||!!isEnabled(rule.id,enabled)}}\" defaultChecked=\"{{isEnabled(rule.id,enabled)===''||!!isEnabled(rule.id,enabled)}}\"",
+      "rule": "source_native_checked_attribute_reflection_v19",
+      "start": 191
+    },
+    {
+      "end": 332,
+      "replacement": " VALUE=\"{{form.name}}\"",
+      "rule": "source_native_member_value_reflection_v19",
+      "start": 332
+    },
+    {
+      "end": 418,
+      "replacement": " VALUE=\"{{form.email}}\"",
+      "rule": "source_native_member_value_reflection_v19",
+      "start": 418
+    },
+    {
+      "end": 517,
+      "replacement": " VALUE=\"{{form.age}}\"",
+      "rule": "source_native_member_value_reflection_v19",
+      "start": 517
+    },
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cm4e3bf3b999b4",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 51,
+      "replacement": " data-v-cm4e3bf3b999b4",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 51
+    },
+    {
+      "end": 70,
+      "replacement": " data-v-cm4e3bf3b999b4",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 70
+    },
+    {
+      "end": 97,
+      "replacement": " data-v-cm4e3bf3b999b4",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 97
+    },
+    {
+      "end": 142,
+      "replacement": " data-v-cm4e3bf3b999b4",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 142
+    },
+    {
+      "end": 383,
+      "replacement": " data-v-cm4e3bf3b999b4",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 383
+    },
+    {
+      "end": 409,
+      "replacement": " data-v-cm4e3bf3b999b4",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 409
+    },
+    {
+      "end": 517,
+      "replacement": " data-v-cm4e3bf3b999b4",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 517
+    },
+    {
+      "end": 627,
+      "replacement": " data-v-cm4e3bf3b999b4",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 627
+    },
+    {
+      "end": 746,
+      "replacement": " data-v-cm4e3bf3b999b4",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 746
+    },
+    {
+      "end": 801,
+      "replacement": " data-v-cm4e3bf3b999b4",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 801
+    },
+    {
+      "end": 839,
+      "replacement": " data-v-cm4e3bf3b999b4",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 839
+    },
+    {
+      "end": 899,
+      "replacement": " data-v-cm4e3bf3b999b4",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 899
+    },
+    {
+      "end": 3627,
+      "replacement": "\n.form-rule-playground[data-v-cm4e3bf3b999b4]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.form-rule-playground[data-v-cm4e3bf3b999b4] *{box-sizing:border-box}\n.form-rule-playground h2[data-v-cm4e3bf3b999b4],.form-rule-playground h3[data-v-cm4e3bf3b999b4],.form-rule-playground p[data-v-cm4e3bf3b999b4]{margin-top:0}\n.form-rule-playground button[data-v-cm4e3bf3b999b4]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.form-rule-playground button.primary[data-v-cm4e3bf3b999b4]{border-color:#dc2626;background:#dc2626;color:#fff}\n.form-rule-playground button[data-v-cm4e3bf3b999b4]:disabled{opacity:.45;cursor:not-allowed}\n.form-rule-playground input[data-v-cm4e3bf3b999b4],.form-rule-playground select[data-v-cm4e3bf3b999b4],.form-rule-playground textarea[data-v-cm4e3bf3b999b4]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.form-rule-playground .muted[data-v-cm4e3bf3b999b4]{color:#71808e;font-size:12px}\n.form-rule-playground .toolbar[data-v-cm4e3bf3b999b4],.form-rule-playground .actions[data-v-cm4e3bf3b999b4]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.rule-strip[data-v-cm4e3bf3b999b4]{display:flex;gap:10px;flex-wrap:wrap;padding:10px;background:#f8fafc}form[data-v-cm4e3bf3b999b4]{display:grid;grid-template-columns:1fr 1fr 100px auto;gap:8px;margin-top:12px}ul[data-v-cm4e3bf3b999b4]{color:#b91c1c}.success[data-v-cm4e3bf3b999b4]{color:#15803d}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2476
+    }
+  ]
+}

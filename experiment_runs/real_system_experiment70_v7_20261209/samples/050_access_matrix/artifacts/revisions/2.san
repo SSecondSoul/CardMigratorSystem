@@ -1,0 +1,109 @@
+<template><main data-v-cmbfa2ed8fed13 class="access-matrix"><header data-v-cmbfa2ed8fed13 class="matrix-header"><div data-v-cmbfa2ed8fed13><span data-v-cmbfa2ed8fed13 class="eyebrow">访问治理</span><h1 data-v-cmbfa2ed8fed13>{{title}}</h1><p data-v-cmbfa2ed8fed13>按角色和资源维护最小权限集合</p></div><div data-v-cmbfa2ed8fed13 class="header-actions"><button data-v-cmbfa2ed8fed13 type="button" class="secondary" on-click="toggleAudit">{{showAudit ? '隐藏审计' : '查看审计'}}</button><button data-v-cmbfa2ed8fed13 type="button" on-click="save" disabled="{{locked || !dirty}}">{{saveState === 'saving' ? '保存中' : '保存变更'}}</button></div></header><section data-v-cmbfa2ed8fed13 class="matrix-stats"><article data-v-cmbfa2ed8fed13><span data-v-cmbfa2ed8fed13>已授权单元</span><strong data-v-cmbfa2ed8fed13>{{grantedCount}}</strong></article><article data-v-cmbfa2ed8fed13><span data-v-cmbfa2ed8fed13>授权覆盖率</span><strong data-v-cmbfa2ed8fed13>{{coverage}}%</strong></article><article data-v-cmbfa2ed8fed13><span data-v-cmbfa2ed8fed13>当前角色</span><strong data-v-cmbfa2ed8fed13>{{selectedRoleName}}</strong></article></section><section data-v-cmbfa2ed8fed13 class="matrix-toolbar"><label data-v-cmbfa2ed8fed13>筛选资源<input data-v-cmbfa2ed8fed13 placeholder="名称或分组" value="{{query}}" VALUE="{{query}}" on-input="updateQuery"></label><div data-v-cmbfa2ed8fed13 class="role-tabs"><button data-v-cmbfa2ed8fed13 type="button" s-for="role in roles trackby role.id" on-click="selectRole(role.id)" class="{{selectedRoleId===role.id?'active':''}}" className="{{selectedRoleId === role.id ? 'active' : ''}}">{{role.name}}</button></div><button data-v-cmbfa2ed8fed13 class="secondary" type="button" on-click="setAllForRole(true)" disabled="{{locked}}">当前角色全选</button><button data-v-cmbfa2ed8fed13 class="secondary" type="button" on-click="setAllForRole(false)" disabled="{{locked}}">当前角色清空</button></section><section data-v-cmbfa2ed8fed13 class="matrix-shell"><table data-v-cmbfa2ed8fed13><thead data-v-cmbfa2ed8fed13><tr data-v-cmbfa2ed8fed13><th data-v-cmbfa2ed8fed13>资源</th><th data-v-cmbfa2ed8fed13 s-for="role in roles trackby role.id"><span data-v-cmbfa2ed8fed13>{{role.name}}</span><button data-v-cmbfa2ed8fed13 type="button" on-click="toggleColumn(role.id)" disabled="{{locked}}">整列切换</button></th><th data-v-cmbfa2ed8fed13>批量</th></tr></thead><tbody data-v-cmbfa2ed8fed13 ><tr data-v-cmbfa2ed8fed13 s-for="row in matrixRows trackby row.id"><th data-v-cmbfa2ed8fed13><strong data-v-cmbfa2ed8fed13>{{row.name}}</strong><small data-v-cmbfa2ed8fed13>{{row.group}}</small></th><td data-v-cmbfa2ed8fed13 s-for="cell in row.cells trackby cell.roleId"><button data-v-cmbfa2ed8fed13 class="{{cell.granted?'grant-cell granted':'grant-cell'}}" type="button" on-click="toggleCell(row.id, cell.roleId)" disabled="{{locked}}">{{cell.granted ? '允许' : '拒绝'}}</button></td><td data-v-cmbfa2ed8fed13><button data-v-cmbfa2ed8fed13 class="row-toggle" type="button" on-click="toggleRow(row.id)" disabled="{{locked}}">整行切换</button></td></tr></tbody></table><div data-v-cmbfa2ed8fed13 class="empty-matrix" s-if="!matrixRows.length">没有匹配资源</div></section><aside data-v-cmbfa2ed8fed13 class="audit-panel" s-if="showAudit"><div data-v-cmbfa2ed8fed13><strong data-v-cmbfa2ed8fed13>最近操作</strong><button data-v-cmbfa2ed8fed13 type="button" on-click="clearAudit">清空</button></div><ol data-v-cmbfa2ed8fed13><li data-v-cmbfa2ed8fed13 s-for="entry in audit trackby entry.id"><span data-v-cmbfa2ed8fed13>{{entry.message}}</span><small data-v-cmbfa2ed8fed13>{{entry.time}}</small></li></ol><p data-v-cmbfa2ed8fed13 s-if="!audit.length">暂无操作记录</p></aside><footer data-v-cmbfa2ed8fed13 class="matrix-footer"><span data-v-cmbfa2ed8fed13>{{locked ? '矩阵已锁定' : dirty ? '存在未保存更改' : '所有更改已保存'}}</span><span data-v-cmbfa2ed8fed13>最近保存：{{lastSaved || '尚未保存'}}</span></footer></main></template><script>const san=require("san");const DataTypes=san.DataTypes;module.exports=san.defineComponent({compiled(){this.save=this.save.bind(this);},name:"AccessMatrix",dataTypes:{title:DataTypes.string,roles:DataTypes.array,resources:DataTypes.array,initialGrants:DataTypes.object,locked:DataTypes.bool},initData(){return {
+title: '项目空间权限',
+roles: [{
+  id: 'owner',
+  name: '管理员'
+}, {
+  id: 'editor',
+  name: '编辑者'
+}, {
+  id: 'viewer',
+  name: '访客'
+}],
+resources: [{
+  id: 'docs',
+  name: '文档库',
+  group: '内容'
+}, {
+  id: 'data',
+  name: '数据集',
+  group: '资产'
+}, {
+  id: 'runs',
+  name: '实验任务',
+  group: '运行'
+}, {
+  id: 'reports',
+  name: '评估报告',
+  group: '内容'
+}, {
+  id: 'settings',
+  name: '系统设置',
+  group: '管理'
+}],
+initialGrants: {
+  owner: ['docs', 'data', 'runs', 'reports', 'settings'],
+  editor: ['docs', 'data', 'runs'],
+  viewer: ['docs', 'reports']
+},
+locked: false,
+grants:null,query:"",selectedRoleId:null,audit:[],dirty:false,saveState:"idle",lastSaved:"",showAudit:false,autosaveTimer:null,nextAuditId:1}},inited(){const initialGrants=this.data.get("initialGrants");this.data.set("grants",JSON.parse(JSON.stringify(initialGrants)));const roles=this.data.get("roles");this.data.set("selectedRoleId",roles&&roles.length?roles[0].id:null);this.watch("initialGrants",value=>{this.data.set("grants",JSON.parse(JSON.stringify(value)));});this.watch("roles",value=>{if(value&&value.length){this.data.set("selectedRoleId",value[0].id);}});this.scheduleAutosave();},attached(){this.scheduleAutosave();},disposed(){clearTimeout(this.data.get("autosaveTimer"));},computed:{filteredResources(){const query=this.data.get("query").trim().toLowerCase();return this.data.get("resources").filter(resource=>!query||resource.name.toLowerCase().includes(query)||resource.group.toLowerCase().includes(query));},matrixRows(){return this.data.get("filteredResources").map(resource=>({id:resource.id,name:resource.name,group:resource.group,cells:this.data.get("roles").map(role=>({roleId:role.id,granted:(this.data.get("grants")[role.id]||[]).indexOf(resource.id)>=0}))}));},grantedCount(){return this.data.get("roles").reduce((sum,role)=>sum+(this.data.get("grants")[role.id]||[]).length,0);},coverage(){const grantedCount=this.data.get("grantedCount");const roles=this.data.get("roles");const resources=this.data.get("resources");return Math.round((grantedCount/(roles.length*resources.length))*100);},selectedRoleName(){const roles=this.data.get("roles");const selectedRoleId=this.data.get("selectedRoleId");const role=roles.find(item=>item.id===selectedRoleId);return role?role.name:"--";}},updateQuery(event){this.data.set("query",event.target.value);},selectRole(id){this.data.set("selectedRoleId",id);},hasGrant(roleId,resourceId){return(this.data.get("grants")[roleId]||[]).indexOf(resourceId)>=0;},setGrant(roleId,resourceId,granted){const current=(this.data.get("grants")[roleId]||[]).slice();const next=granted?Array.from(new Set(current.concat(resourceId))):current.filter(id=>id!==resourceId);const grants={...this.data.get("grants")};grants[roleId]=next;this.data.set("grants",grants);},toggleCell(resourceId,roleId){const granted=!this.hasGrant(roleId,resourceId);this.setGrant(roleId,resourceId,granted);this.record(`${roleId} 对 ${resourceId} ${granted?'授权':'撤权'}`);this.changed();},toggleRow(resourceId){const grantAll=this.data.get("roles").some(role=>!this.hasGrant(role.id,resourceId));this.data.get("roles").forEach(role=>this.setGrant(role.id,resourceId,grantAll));this.record(`${resourceId} 整行${grantAll?'授权':'清空'}`);this.changed();},toggleColumn(roleId){const grantAll=this.data.get("resources").some(resource=>!this.hasGrant(roleId,resource.id));const resources=this.data.get("resources");const next=grantAll?resources.map(resource=>resource.id):[];const grants={...this.data.get("grants")};grants[roleId]=next;this.data.set("grants",grants);this.record(`${roleId} 整列${grantAll?'授权':'清空'}`);this.changed();},setAllForRole(granted){const selectedRoleId=this.data.get("selectedRoleId");const resources=this.data.get("resources");const next=granted?resources.map(resource=>resource.id):[];const grants={...this.data.get("grants")};grants[selectedRoleId]=next;this.data.set("grants",grants);this.record(`${selectedRoleId} ${granted?'全选':'清空'}`);this.changed();},record(message){const nextAuditId=this.data.get("nextAuditId");const time=new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"});const audit=[{id:nextAuditId,message,time},...this.data.get("audit")];this.data.set("audit",audit.slice(0,8));this.data.set("nextAuditId",nextAuditId+1);},changed(){this.data.set("dirty",true);this.scheduleAutosave();this.fire("change",JSON.parse(JSON.stringify(this.data.get("grants"))));},scheduleAutosave(){clearTimeout(this.data.get("autosaveTimer"));if(!this.data.get("locked")&&this.data.get("dirty")){this.data.set("autosaveTimer",setTimeout(()=>this.save(),800));}},async save(){if(this.data.get("locked")||!this.data.get("dirty"))return;this.data.set("saveState","saving");await Promise.resolve();this.data.set("dirty",false);this.data.set("saveState","saved");this.data.set("lastSaved",new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));this.fire("save",JSON.parse(JSON.stringify(this.data.get("grants"))));},toggleAudit(){this.data.set("showAudit",!this.data.get("showAudit"));},clearAudit(){this.data.set("audit",[]);}});</script><style>
+.access-matrix[data-v-cmbfa2ed8fed13] { width: 860px; padding: 24px; border: 1px solid #cbd5e1; border-radius: 7px; background: #f8fafc; color: #172026; font-family: Arial, sans-serif;
+}
+.matrix-header[data-v-cmbfa2ed8fed13] { display: flex; justify-content: space-between; gap: 24px;
+}
+.matrix-header h1[data-v-cmbfa2ed8fed13] { margin: 3px 0; font-size: 24px;
+}
+.matrix-header p[data-v-cmbfa2ed8fed13], .eyebrow[data-v-cmbfa2ed8fed13] { color: #64748b; font-size: 12px;
+}
+.header-actions[data-v-cmbfa2ed8fed13] { display: flex; gap: 8px;
+}
+.access-matrix button[data-v-cmbfa2ed8fed13] { padding: 7px 10px; border: 1px solid #1d4ed8; border-radius: 4px; background: #1d4ed8; color: #ffffff; cursor: pointer;
+}
+.access-matrix button.secondary[data-v-cmbfa2ed8fed13] { border-color: #94a3b8; background: #ffffff; color: #334155;
+}
+.matrix-stats[data-v-cmbfa2ed8fed13] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0;
+}
+.matrix-stats article[data-v-cmbfa2ed8fed13] { padding: 12px; border-left: 3px solid #1d4ed8; background: #ffffff;
+}
+.matrix-stats span[data-v-cmbfa2ed8fed13] { display: block; color: #64748b; font-size: 12px;
+}
+.matrix-stats strong[data-v-cmbfa2ed8fed13] { font-size: 21px;
+}
+.matrix-toolbar[data-v-cmbfa2ed8fed13] { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; margin-bottom: 12px;
+}
+.matrix-toolbar label[data-v-cmbfa2ed8fed13] { display: grid; gap: 5px; color: #475569; font-size: 12px;
+}
+.matrix-toolbar input[data-v-cmbfa2ed8fed13] { padding: 8px; border: 1px solid #94a3b8;
+}
+.role-tabs[data-v-cmbfa2ed8fed13] { grid-column: 1 / -1; display: flex; gap: 5px;
+}
+.role-tabs button[data-v-cmbfa2ed8fed13] { background: #ffffff; color: #334155; border-color: #cbd5e1;
+}
+.role-tabs button.active[data-v-cmbfa2ed8fed13] { background: #dbeafe; border-color: #2563eb; color: #1e40af;
+}
+.matrix-shell[data-v-cmbfa2ed8fed13] { overflow-x: auto; border: 1px solid #d1d5db; background: #ffffff;
+}
+.matrix-shell table[data-v-cmbfa2ed8fed13] { width: 100%; border-collapse: collapse;
+}
+.matrix-shell th[data-v-cmbfa2ed8fed13], .matrix-shell td[data-v-cmbfa2ed8fed13] { padding: 9px; border: 1px solid #e5e7eb; text-align: center;
+}
+.matrix-shell th[data-v-cmbfa2ed8fed13]:first-child { text-align: left;
+}
+.matrix-shell th small[data-v-cmbfa2ed8fed13] { display: block; color: #64748b;
+}
+.matrix-shell thead[data-v-cmbfa2ed8fed13] { background: #eff6ff;
+}
+.matrix-shell thead th span[data-v-cmbfa2ed8fed13] { display: block; margin-bottom: 6px;
+}
+.matrix-shell thead button[data-v-cmbfa2ed8fed13], .row-toggle[data-v-cmbfa2ed8fed13] { padding: 4px 6px; border-color: #94a3b8; background: #ffffff; color: #475569; font-size: 11px;
+}
+.grant-cell[data-v-cmbfa2ed8fed13] { min-width: 58px; border-color: #cbd5e1 !important; background: #f8fafc !important; color: #64748b !important;
+}
+.grant-cell.granted[data-v-cmbfa2ed8fed13] { border-color: #16a34a !important; background: #dcfce7 !important; color: #166534 !important;
+}
+.empty-matrix[data-v-cmbfa2ed8fed13] { padding: 28px; text-align: center; color: #94a3b8;
+}
+.audit-panel[data-v-cmbfa2ed8fed13] { margin-top: 14px; padding: 14px; border: 1px solid #fde68a; background: #fffbeb;
+}
+.audit-panel > div[data-v-cmbfa2ed8fed13], .audit-panel li[data-v-cmbfa2ed8fed13] { display: flex; justify-content: space-between; gap: 16px;
+}
+.audit-panel ol[data-v-cmbfa2ed8fed13] { padding-left: 20px;
+}
+.audit-panel li[data-v-cmbfa2ed8fed13] { margin: 6px 0;
+}
+.audit-panel small[data-v-cmbfa2ed8fed13] { color: #78716c;
+}
+.matrix-footer[data-v-cmbfa2ed8fed13] { display: flex; justify-content: space-between; margin-top: 14px; color: #64748b; font-size: 12px;
+}
+</style>

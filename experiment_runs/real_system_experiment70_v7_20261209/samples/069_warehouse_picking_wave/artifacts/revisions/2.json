@@ -1,0 +1,293 @@
+{
+  "code": "<template><section data-v-cm8d90d710a14d class=\"warehouse-picking-wave\"><header data-v-cm8d90d710a14d><div data-v-cm8d90d710a14d><small data-v-cm8d90d710a14d>\u5f00\u653e\u8ba2\u5355 {{openOrders.length}} \u00b7 \u5f02\u5e38 {{unresolvedExceptions.length}}</small><h2 data-v-cm8d90d710a14d>{{warehouseName}} \u62e3\u9009\u6ce2\u6b21</h2></div><div data-v-cm8d90d710a14d><select data-v-cm8d90d710a14d value=\"{{picker}}\" s-ref=\"__migrationNativeSelect0\" VALUE=\"{{picker}}\" on-change=\"setPicker\"><option data-v-cm8d90d710a14d s-for=\"person, index in pickers trackby index\" value=\"{{person}}\">{{person}}</option></select><button data-v-cm8d90d710a14d class=\"primary\" on-click=\"createWave\" disabled=\"{{!selectedOrderIds.length || selectedLineCount > maxLinesPerWave}}\">\u7ec4\u5efa\u6ce2\u6b21\uff08{{selectedLineCount}}/{{maxLinesPerWave}}\u884c\uff09</button></div></header><div data-v-cm8d90d710a14d class=\"wave-layout\"><aside data-v-cm8d90d710a14d><h3 data-v-cm8d90d710a14d>\u8ba2\u5355\u6c60</h3><button data-v-cm8d90d710a14d s-for=\"order in openOrders trackby order.id\" class=\"{{isOrderSelected(order.id, selectedOrderIds) ? 'selected' : ''}}\" className=\"{{isOrderSelected(order.id, selectedOrderIds) ? 'selected' : ''}}\" on-click=\"toggleOrder(order.id)\"><strong data-v-cm8d90d710a14d>{{order.id}}</strong><span data-v-cm8d90d710a14d>{{order.lines.length}} \u884c</span></button><h3 data-v-cm8d90d710a14d>\u6ce2\u6b21</h3><button data-v-cm8d90d710a14d s-for=\"wave in waves trackby wave.id\" class=\"{{activeWaveId === wave.id ? 'selected' : ''}}\" className=\"{{activeWaveId === wave.id ? 'selected' : ''}}\" on-click=\"selectWave(wave.id)\">\u6ce2\u6b21 {{wave.id}} \u00b7 {{wave.picker}} \u00b7 {{wave.status}}</button></aside><main data-v-cm8d90d710a14d><h3 data-v-cm8d90d710a14d>\u62e3\u9009\u8def\u5f84 \u00b7 {{waveProgress}}%</h3><article data-v-cm8d90d710a14d s-for=\"task in activeTasks trackby task.id\" class=\"{{task.picked ? 'picked' : ''}}\" className=\"{{task.picked ? 'picked' : ''}}\"><button data-v-cm8d90d710a14d on-click=\"togglePicked(task.orderId, task.id)\">{{task.picked ? '\u2713' : '\u25cb'}}</button><b data-v-cm8d90d710a14d>{{task.bin}}</b><strong data-v-cm8d90d710a14d>{{task.sku}}</strong><span data-v-cm8d90d710a14d>{{task.qty}} \u4ef6 \u00b7 {{task.orderId}}</span><button data-v-cm8d90d710a14d on-click=\"reportException(task)\">\u62a5\u5f02\u5e38</button></article><p data-v-cm8d90d710a14d s-if=\"!activeWave\">\u8bf7\u9009\u62e9\u6216\u521b\u5efa\u6ce2\u6b21</p><button data-v-cm8d90d710a14d class=\"primary complete\" on-click=\"completeWave\" disabled=\"{{waveProgress < 100 || unresolvedExceptions.length > 0}}\">\u5b8c\u6210\u6ce2\u6b21</button></main><aside data-v-cm8d90d710a14d class=\"exceptions\"><h3 data-v-cm8d90d710a14d>\u5f02\u5e38\u6d41</h3><article data-v-cm8d90d710a14d s-for=\"item in exceptions trackby item.id\" class=\"{{item.resolved ? 'resolved' : ''}}\" className=\"{{item.resolved ? 'resolved' : ''}}\"><strong data-v-cm8d90d710a14d>{{item.orderId}} \u00b7 {{item.reason}}</strong><button data-v-cm8d90d710a14d on-click=\"resolveException(item.id)\" disabled=\"{{item.resolved}}\">{{item.resolved ? '\u5df2\u5904\u7406' : '\u8865\u8d27\u5b8c\u6210'}}</button></article></aside></div></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({__migrationSyncSelectValues() {\n  const node0 = this.ref(\"__migrationNativeSelect0\");\n  if (node0) node0.value = this.data.get(\"picker\") == null ? \"\" : this.data.get(\"picker\");\n},\nattached(){this.__migrationSyncSelectValues();},\nupdated(){this.__migrationSyncSelectValues();},\nname: 'WarehousePickingWave',dataTypes: {warehouseName: DataTypes.string,initialOrders: DataTypes.array,pickers: DataTypes.array,maxLinesPerWave: DataTypes.number,zones: DataTypes.array},initData() {return {warehouseName: 'A3 \u667a\u80fd\u4ed3',initialOrders: [{id: 'W201',lines: [{sku: 'K11',bin: 'A-01',qty: 2},{sku: 'M20',bin: 'C-04',qty: 1}]},{id: 'W202',lines: [{sku: 'P08',bin: 'B-03',qty: 3}]},{id: 'W203',lines: [{sku: 'K11',bin: 'A-01',qty: 1},{sku: 'R77',bin: 'D-02',qty: 2}]}],pickers: ['\u5218\u4f73','\u5f6d\u8d8a','\u5b8b\u5b81'],maxLinesPerWave: 5,zones: ['A','B','C','D'],orders: [],waves: [],selectedOrderIds: [],activeWaveId: null,picker: '\u5218\u4f73',exceptions: [],nextWaveId: 1};},inited() {\n  this.setValue('orders', this.data.get(\"initialOrders\").map(order => Object.assign({}, order, {\n    status: 'open',\n    lines: order.lines.map((line, index) => Object.assign({}, line, {\n      id: order.id + '-' + index,\n      picked: false\n    }))\n  })));\n},computed: {openOrders() {return this.data.get('orders').filter(item => item.status === 'open');},selectedLineCount() {const ids = this.data.get('selectedOrderIds');return this.data.get('orders').filter(order => ids.indexOf(order.id) >= 0).reduce((sum, order) => sum + order.lines.length, 0);},activeWave() {const waves = this.data.get('waves');const activeWaveId = this.data.get('activeWaveId');return waves.find(item => item.id === activeWaveId) || null;},activeTasks() {const activeWave = this.data.get('activeWave');if (!activeWave) return [];const ids = activeWave.orderIds;return this.data.get('orders').filter(order => ids.indexOf(order.id) >= 0).reduce((out, order) => out.concat(order.lines.map(line => Object.assign({}, line, {orderId: order.id}))), []);},waveProgress() {const activeTasks = this.data.get('activeTasks');const pickedCount = activeTasks.filter(item => item.picked).length;return Math.round(pickedCount / (activeTasks.length || 1) * 100);},unresolvedExceptions() {return this.data.get('exceptions').filter(item => !item.resolved);}},setValue(key, value) {this.data.set(key, value);},emitEvent(name, payload) {this.fire(name, payload);},toggleOrder(id) {const ids = this.data.get('selectedOrderIds');this.data.set('selectedOrderIds', ids.indexOf(id) >= 0 ? ids.filter(item => item !== id) : ids.concat(id));},setPicker(event) {this.data.set('picker', event.target.value);},createWave() {if (!this.data.get('selectedOrderIds').length || this.data.get('selectedLineCount') > this.data.get('maxLinesPerWave')) return;const wave = {id: this.data.get('nextWaveId'),orderIds: this.data.get('selectedOrderIds').slice(),picker: this.data.get('picker'),status: 'picking'};const ids = this.data.get('selectedOrderIds');this.data.set('waves', this.data.get('waves').concat(wave));this.data.set('orders', this.data.get('orders').map(order => ids.indexOf(order.id) >= 0 ? Object.assign({}, order, {status: 'assigned',waveId: wave.id}) : order));this.data.set('activeWaveId', wave.id);this.data.set('nextWaveId', wave.id + 1);this.data.set('selectedOrderIds', []);this.fire('wave', wave);},selectWave(id) {this.data.set('activeWaveId', id);},togglePicked(orderId, lineId) {this.data.set('orders', this.data.get('orders').map(order => order.id !== orderId ? order : Object.assign({}, order, {lines: order.lines.map(line => line.id === lineId ? Object.assign({}, line, {picked: !line.picked}) : line)})));this.fire('pick', {orderId, lineId});},reportException(task) {this.data.set('exceptions', [{id: Date.now(),orderId: task.orderId,lineId: task.id,reason: '\u5e93\u4f4d\u7f3a\u8d27',resolved: false}].concat(this.data.get('exceptions')));},resolveException(id) {this.data.set('exceptions', this.data.get('exceptions').map(item => item.id === id ? Object.assign({}, item, {resolved: true}) : item));this.fire('exception', id);},completeWave() {if (!this.data.get('activeWave') || this.data.get('waveProgress') < 100 || this.data.get('unresolvedExceptions').length > 0) return;const waveId = this.data.get('activeWaveId');this.data.set('waves', this.data.get('waves').map(wave => wave.id === waveId ? Object.assign({}, wave, {status: 'completed'}) : wave));this.data.set('orders', this.data.get('orders').map(order => order.waveId === waveId ? Object.assign({}, order, {status: 'completed'}) : order));this.fire('complete', waveId);},isOrderSelected(id, selectedOrderIds) {return selectedOrderIds.indexOf(id) >= 0;}});</script><style>\n.warehouse-picking-wave[data-v-cm8d90d710a14d]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.warehouse-picking-wave[data-v-cm8d90d710a14d] *{box-sizing:border-box}\n.warehouse-picking-wave h2[data-v-cm8d90d710a14d],.warehouse-picking-wave h3[data-v-cm8d90d710a14d],.warehouse-picking-wave p[data-v-cm8d90d710a14d]{margin-top:0}\n.warehouse-picking-wave button[data-v-cm8d90d710a14d]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.warehouse-picking-wave button.primary[data-v-cm8d90d710a14d]{border-color:#ea580c;background:#ea580c;color:#fff}\n.warehouse-picking-wave button[data-v-cm8d90d710a14d]:disabled{opacity:.45;cursor:not-allowed}\n.warehouse-picking-wave input[data-v-cm8d90d710a14d],.warehouse-picking-wave select[data-v-cm8d90d710a14d],.warehouse-picking-wave textarea[data-v-cm8d90d710a14d]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.warehouse-picking-wave .muted[data-v-cm8d90d710a14d]{color:#71808e;font-size:12px}\n.warehouse-picking-wave .toolbar[data-v-cm8d90d710a14d],.warehouse-picking-wave .actions[data-v-cm8d90d710a14d]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cm8d90d710a14d]{display:flex;justify-content:space-between}.wave-layout[data-v-cm8d90d710a14d]{display:grid;grid-template-columns:200px 1fr 210px;gap:12px}.wave-layout>aside[data-v-cm8d90d710a14d]{padding:10px;background:#f8fafc}.wave-layout>aside>button[data-v-cm8d90d710a14d]{display:flex;justify-content:space-between;width:100%;margin:6px 0;text-align:left}.wave-layout>aside>button.selected[data-v-cm8d90d710a14d]{background:#fef3c7;border-color:#d97706}.wave-layout main article[data-v-cm8d90d710a14d]{display:grid;grid-template-columns:40px 70px 1fr 150px auto;gap:8px;align-items:center;padding:10px;border-bottom:1px solid #e2e8f0}.wave-layout main article.picked[data-v-cm8d90d710a14d]{background:#ecfdf5;text-decoration:line-through}.complete[data-v-cm8d90d710a14d]{width:100%;margin-top:12px}.exceptions article[data-v-cm8d90d710a14d]{padding:8px;margin:7px 0;background:#fee2e2}.exceptions article.resolved[data-v-cm8d90d710a14d]{background:#dcfce7;opacity:.7}.exceptions button[data-v-cm8d90d710a14d]{display:block;margin-top:5px}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/ad24cab32d234d73a941bcc4e7382e9f/revisions/2.san",
+    "sha256": "59c2b5457daf9b4b625e5d10fa9405f15bf033e8a083ddc8b02673339f4a524a"
+  },
+  "number": 2,
+  "origin": "model_repair",
+  "parent": "12a73f91678c92aa649b670fa1d966ac8fae80c19def44315c21eaa3ce1cef8b",
+  "raw_model_output": {
+    "kind": "raw_model_san",
+    "relative_path": "migrations/ad24cab32d234d73a941bcc4e7382e9f/model-outputs/2.san",
+    "sha256": "3dd0209cd57662bf242691c288cc67727aad70e42b5ffefe68c181ffb65a028f"
+  },
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 708,
+      "replacement": " className=\"{{isOrderSelected(order.id, selectedOrderIds) ? 'selected' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 708
+    },
+    {
+      "end": 634,
+      "replacement": "s-for=\"order in openOrders trackby order.id\"",
+      "rule": "source_matched_san_loop_alias_and_collection_v1",
+      "start": 583
+    },
+    {
+      "end": 935,
+      "replacement": " className=\"{{activeWaveId === wave.id ? 'selected' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 935
+    },
+    {
+      "end": 880,
+      "replacement": "s-for=\"wave in waves trackby wave.id\"",
+      "rule": "source_matched_san_loop_alias_and_collection_v1",
+      "start": 836
+    },
+    {
+      "end": 1172,
+      "replacement": " className=\"{{task.picked ? 'picked' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 1172
+    },
+    {
+      "end": 1132,
+      "replacement": "s-for=\"task in activeTasks trackby task.id\"",
+      "rule": "source_matched_san_loop_alias_and_collection_v1",
+      "start": 1082
+    },
+    {
+      "end": 1741,
+      "replacement": " className=\"{{item.resolved ? 'resolved' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 1741
+    },
+    {
+      "end": 1697,
+      "replacement": "s-for=\"item in exceptions trackby item.id\"",
+      "rule": "source_matched_san_loop_alias_and_collection_v1",
+      "start": 1648
+    },
+    {
+      "end": 2060,
+      "replacement": "__migrationSyncSelectValues() {\n  const node0 = this.ref(\"__migrationNativeSelect0\");\n  if (node0) node0.value = this.data.get(\"picker\") == null ? \"\" : this.data.get(\"picker\");\n},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 2060
+    },
+    {
+      "end": 2060,
+      "replacement": "attached(){this.__migrationSyncSelectValues();},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 2060
+    },
+    {
+      "end": 2060,
+      "replacement": "updated(){this.__migrationSyncSelectValues();},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 2060
+    },
+    {
+      "end": 209,
+      "replacement": " s-ref=\"__migrationNativeSelect0\" VALUE=\"{{picker}}\"",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 209
+    },
+    [
+      "bounded_ast_semantics",
+      "restored_source_internal_setter_caller_bodies"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 57,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 57
+    },
+    {
+      "end": 62,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 62
+    },
+    {
+      "end": 69,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 69
+    },
+    {
+      "end": 144,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 144
+    },
+    {
+      "end": 182,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 182
+    },
+    {
+      "end": 190,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 190
+    },
+    {
+      "end": 291,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 291
+    },
+    {
+      "end": 393,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 393
+    },
+    {
+      "end": 587,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 587
+    },
+    {
+      "end": 614,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 614
+    },
+    {
+      "end": 618,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 618
+    },
+    {
+      "end": 634,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 634
+    },
+    {
+      "end": 872,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 872
+    },
+    {
+      "end": 899,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 899
+    },
+    {
+      "end": 943,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 943
+    },
+    {
+      "end": 958,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 958
+    },
+    {
+      "end": 1214,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1214
+    },
+    {
+      "end": 1218,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1218
+    },
+    {
+      "end": 1256,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1256
+    },
+    {
+      "end": 1392,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1392
+    },
+    {
+      "end": 1478,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1478
+    },
+    {
+      "end": 1502,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1502
+    },
+    {
+      "end": 1529,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1529
+    },
+    {
+      "end": 1577,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1577
+    },
+    {
+      "end": 1635,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1635
+    },
+    {
+      "end": 1674,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1674
+    },
+    {
+      "end": 1819,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1819
+    },
+    {
+      "end": 1842,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1842
+    },
+    {
+      "end": 1859,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1859
+    },
+    {
+      "end": 2002,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2002
+    },
+    {
+      "end": 2053,
+      "replacement": " data-v-cm8d90d710a14d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2053
+    },
+    {
+      "end": 8711,
+      "replacement": "\n.warehouse-picking-wave[data-v-cm8d90d710a14d]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.warehouse-picking-wave[data-v-cm8d90d710a14d] *{box-sizing:border-box}\n.warehouse-picking-wave h2[data-v-cm8d90d710a14d],.warehouse-picking-wave h3[data-v-cm8d90d710a14d],.warehouse-picking-wave p[data-v-cm8d90d710a14d]{margin-top:0}\n.warehouse-picking-wave button[data-v-cm8d90d710a14d]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.warehouse-picking-wave button.primary[data-v-cm8d90d710a14d]{border-color:#ea580c;background:#ea580c;color:#fff}\n.warehouse-picking-wave button[data-v-cm8d90d710a14d]:disabled{opacity:.45;cursor:not-allowed}\n.warehouse-picking-wave input[data-v-cm8d90d710a14d],.warehouse-picking-wave select[data-v-cm8d90d710a14d],.warehouse-picking-wave textarea[data-v-cm8d90d710a14d]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.warehouse-picking-wave .muted[data-v-cm8d90d710a14d]{color:#71808e;font-size:12px}\n.warehouse-picking-wave .toolbar[data-v-cm8d90d710a14d],.warehouse-picking-wave .actions[data-v-cm8d90d710a14d]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cm8d90d710a14d]{display:flex;justify-content:space-between}.wave-layout[data-v-cm8d90d710a14d]{display:grid;grid-template-columns:200px 1fr 210px;gap:12px}.wave-layout>aside[data-v-cm8d90d710a14d]{padding:10px;background:#f8fafc}.wave-layout>aside>button[data-v-cm8d90d710a14d]{display:flex;justify-content:space-between;width:100%;margin:6px 0;text-align:left}.wave-layout>aside>button.selected[data-v-cm8d90d710a14d]{background:#fef3c7;border-color:#d97706}.wave-layout main article[data-v-cm8d90d710a14d]{display:grid;grid-template-columns:40px 70px 1fr 150px auto;gap:8px;align-items:center;padding:10px;border-bottom:1px solid #e2e8f0}.wave-layout main article.picked[data-v-cm8d90d710a14d]{background:#ecfdf5;text-decoration:line-through}.complete[data-v-cm8d90d710a14d]{width:100%;margin-top:12px}.exceptions article[data-v-cm8d90d710a14d]{padding:8px;margin:7px 0;background:#fee2e2}.exceptions article.resolved[data-v-cm8d90d710a14d]{background:#dcfce7;opacity:.7}.exceptions button[data-v-cm8d90d710a14d]{display:block;margin-top:5px}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 6931
+    }
+  ]
+}

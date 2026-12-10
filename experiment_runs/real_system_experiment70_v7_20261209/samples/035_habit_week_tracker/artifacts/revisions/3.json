@@ -1,0 +1,141 @@
+{
+  "code": "<template><section data-v-cmbb2082cd22d2 class=\"habit-week-tracker\"><header data-v-cmbb2082cd22d2><h2 data-v-cmbb2082cd22d2>\u672c\u5468\u4e60\u60ef</h2><button data-v-cmbb2082cd22d2 on-click=\"resetWeek\">\u91cd\u7f6e</button></header><div data-v-cmbb2082cd22d2 class=\"week-head\"><span data-v-cmbb2082cd22d2></span><b data-v-cmbb2082cd22d2 s-for=\"day in dayLabels trackby day\">{{day}}</b><span data-v-cmbb2082cd22d2>\u5b8c\u6210</span></div><div data-v-cmbb2082cd22d2 s-for=\"habit in habits trackby habit.id\" class=\"{{habit.id===selectedHabit?'habit-row active':'habit-row'}}\" on-click=\"selectHabit(habit.id)\"><strong data-v-cmbb2082cd22d2>{{habit.name}}</strong><button data-v-cmbb2082cd22d2 s-for=\"day, index in dayLabels trackby day\" class=\"{{isDone(habit.id, index, records) ? 'done' : ''}}\" className=\"{{isDone(habit.id, index, records) ? 'done' : ''}}\" on-click=\"stop:toggle(habit.id, index)\">\u2713</button><span data-v-cmbb2082cd22d2>{{rowCount(habit.id, records)}}/{{habit.goal}}</span></div><div data-v-cmbb2082cd22d2 class=\"progress\"><span data-v-cmbb2082cd22d2 style=\"{{barStyle}}\"></span></div><p data-v-cmbb2082cd22d2>\u603b\u5b8c\u6210\u7387 {{percent}}%</p></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({name: \"HabitWeekTracker\",dataTypes: {habits: DataTypes.array,dayLabels: DataTypes.array},initData() {return {\nhabits: [{\n  \"id\": \"read\",\n  \"name\": \"\u9605\u8bfb\",\n  \"goal\": 5\n}, {\n  \"id\": \"walk\",\n  \"name\": \"\u6b65\u884c\",\n  \"goal\": 7\n}, {\n  \"id\": \"sleep\",\n  \"name\": \"\u65e9\u7761\",\n  \"goal\": 4\n}],\ndayLabels: [\"\u4e00\", \"\u4e8c\", \"\u4e09\", \"\u56db\", \"\u4e94\", \"\u516d\", \"\u65e5\"],\nrecords: {},selectedHabit: \"read\"};},inited() {\n  const records = {};\n  this.data.get(\"habits\").forEach(habit => records[habit.id] = [false, false, false, false, false, false, false]);\n  this.setValue('records', records);\n  this.setValue('selectedHabit', this.data.get(\"habits\")[0] ? this.data.get(\"habits\")[0].id : '');\n},setValue(key, value) {this.data.set(key, value);},emitEvent(name, payload) {this.fire(name, payload);},toggle(habitId, index) {const records = Object.assign({}, this.data.get(\"records\"));const row = records[habitId].slice();row[index] = !row[index];records[habitId] = row;this.data.set(\"records\", records);this.fire(\"change\", records);},selectHabit(id) {this.data.set(\"selectedHabit\", id);},resetWeek() {const records = {};this.data.get(\"habits\").forEach(habit => records[habit.id] = this.data.get(\"dayLabels\").map(() => false));this.data.set(\"records\", records);},isDone(habitId, index, records) {return !!(records[habitId] && records[habitId][index]);},rowCount(habitId, records) {return records[habitId] ? records[habitId].filter(Boolean).length : 0;},computed: {totalDone() {return Object.keys(this.data.get(\"records\")).reduce((sum, key) => sum + this.data.get(\"records\")[key].filter(Boolean).length, 0);},percent() {const total = this.data.get(\"habits\").length * this.data.get(\"dayLabels\").length || 1;return Math.round(this.data.get(\"totalDone\") / total * 100);},barStyle() {return \"width:\" + this.data.get(\"percent\") + \"%\";}}});</script><style>\n.habit-week-tracker[data-v-cmbb2082cd22d2]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.habit-week-tracker[data-v-cmbb2082cd22d2] *{box-sizing:border-box}\n.habit-week-tracker h2[data-v-cmbb2082cd22d2],.habit-week-tracker h3[data-v-cmbb2082cd22d2],.habit-week-tracker p[data-v-cmbb2082cd22d2]{margin-top:0}\n.habit-week-tracker button[data-v-cmbb2082cd22d2]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.habit-week-tracker button.primary[data-v-cmbb2082cd22d2]{border-color:#16a34a;background:#16a34a;color:#fff}\n.habit-week-tracker button[data-v-cmbb2082cd22d2]:disabled{opacity:.45;cursor:not-allowed}\n.habit-week-tracker input[data-v-cmbb2082cd22d2],.habit-week-tracker select[data-v-cmbb2082cd22d2],.habit-week-tracker textarea[data-v-cmbb2082cd22d2]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.habit-week-tracker .muted[data-v-cmbb2082cd22d2]{color:#71808e;font-size:12px}\n.habit-week-tracker .toolbar[data-v-cmbb2082cd22d2],.habit-week-tracker .actions[data-v-cmbb2082cd22d2]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cmbb2082cd22d2]{display:flex;justify-content:space-between}.week-head[data-v-cmbb2082cd22d2],.habit-row[data-v-cmbb2082cd22d2]{display:grid;grid-template-columns:90px repeat(7,1fr) 55px;gap:5px;align-items:center}.week-head[data-v-cmbb2082cd22d2]{text-align:center}.habit-row[data-v-cmbb2082cd22d2]{padding:7px;border-left:3px solid transparent}.habit-row.active[data-v-cmbb2082cd22d2]{border-color:#16a34a;background:#f0fdf4}.habit-row button.done[data-v-cmbb2082cd22d2]{background:#16a34a;color:#fff}.progress[data-v-cmbb2082cd22d2]{height:7px;background:#e5e7eb}.progress span[data-v-cmbb2082cd22d2]{display:block;height:100%;background:#16a34a}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/6035889f479c4dba99ef618b5e29d883/revisions/3.san",
+    "sha256": "84872f25a58110da1afe969f2280e5f3c124292a4cbea7fba41152e62245403a"
+  },
+  "number": 3,
+  "origin": "model_repair",
+  "parent": "ef02964947a1f0315205180ad328eba3ab9a3437a02dc88bb4281562272619fe",
+  "raw_model_output": {
+    "kind": "raw_model_san",
+    "relative_path": "migrations/6035889f479c4dba99ef618b5e29d883/model-outputs/3.san",
+    "sha256": "3bf04af40dc7e420dbff75ef7cb94aaf44479ae36cf013d391b6227d5b5697e9"
+  },
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 516,
+      "replacement": " className=\"{{isDone(habit.id, index, records) ? 'done' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 516
+    },
+    {
+      "end": 551,
+      "replacement": "on-click=\"stop:toggle(habit.id, index)\"",
+      "rule": "source_proven_event_modifier_and_operand_v1",
+      "start": 517
+    },
+    {
+      "end": 341,
+      "replacement": "class=\"{{habit.id===selectedHabit?'habit-row active':'habit-row'}}\"",
+      "rule": "source_finite_class_serialization_v19",
+      "start": 270
+    },
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    [
+      "bounded_ast_semantics",
+      "restored_source_internal_setter_caller_bodies"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 53,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 53
+    },
+    {
+      "end": 57,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 57
+    },
+    {
+      "end": 74,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 74
+    },
+    {
+      "end": 120,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 120
+    },
+    {
+      "end": 144,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 144
+    },
+    {
+      "end": 154,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 154
+    },
+    {
+      "end": 208,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 208
+    },
+    {
+      "end": 228,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 228
+    },
+    {
+      "end": 378,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 378
+    },
+    {
+      "end": 409,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 409
+    },
+    {
+      "end": 631,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 631
+    },
+    {
+      "end": 695,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 695
+    },
+    {
+      "end": 718,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 718
+    },
+    {
+      "end": 755,
+      "replacement": " data-v-cmbb2082cd22d2",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 755
+    },
+    {
+      "end": 4067,
+      "replacement": "\n.habit-week-tracker[data-v-cmbb2082cd22d2]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.habit-week-tracker[data-v-cmbb2082cd22d2] *{box-sizing:border-box}\n.habit-week-tracker h2[data-v-cmbb2082cd22d2],.habit-week-tracker h3[data-v-cmbb2082cd22d2],.habit-week-tracker p[data-v-cmbb2082cd22d2]{margin-top:0}\n.habit-week-tracker button[data-v-cmbb2082cd22d2]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.habit-week-tracker button.primary[data-v-cmbb2082cd22d2]{border-color:#16a34a;background:#16a34a;color:#fff}\n.habit-week-tracker button[data-v-cmbb2082cd22d2]:disabled{opacity:.45;cursor:not-allowed}\n.habit-week-tracker input[data-v-cmbb2082cd22d2],.habit-week-tracker select[data-v-cmbb2082cd22d2],.habit-week-tracker textarea[data-v-cmbb2082cd22d2]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.habit-week-tracker .muted[data-v-cmbb2082cd22d2]{color:#71808e;font-size:12px}\n.habit-week-tracker .toolbar[data-v-cmbb2082cd22d2],.habit-week-tracker .actions[data-v-cmbb2082cd22d2]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cmbb2082cd22d2]{display:flex;justify-content:space-between}.week-head[data-v-cmbb2082cd22d2],.habit-row[data-v-cmbb2082cd22d2]{display:grid;grid-template-columns:90px repeat(7,1fr) 55px;gap:5px;align-items:center}.week-head[data-v-cmbb2082cd22d2]{text-align:center}.habit-row[data-v-cmbb2082cd22d2]{padding:7px;border-left:3px solid transparent}.habit-row.active[data-v-cmbb2082cd22d2]{border-color:#16a34a;background:#f0fdf4}.habit-row button.done[data-v-cmbb2082cd22d2]{background:#16a34a;color:#fff}.progress[data-v-cmbb2082cd22d2]{height:7px;background:#e5e7eb}.progress span[data-v-cmbb2082cd22d2]{display:block;height:100%;background:#16a34a}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2693
+    }
+  ]
+}

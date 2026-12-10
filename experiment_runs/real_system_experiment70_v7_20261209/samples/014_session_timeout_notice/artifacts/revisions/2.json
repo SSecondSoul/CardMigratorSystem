@@ -1,0 +1,61 @@
+{
+  "code": "<template><section data-v-cm49da9e215f24 class=\"session-timeout-notice {{ stateClass === 'warning' ? 'warning' : stateClass === 'expired' ? 'expired' : 'active' }}\"><h2 data-v-cm49da9e215f24>{{remaining ? '\u4f1a\u8bdd\u5269\u4f59 ' + remaining + ' \u79d2' : '\u4f1a\u8bdd\u5df2\u8fc7\u671f'}}</h2><p data-v-cm49da9e215f24>{{paused ? '\u8ba1\u65f6\u5df2\u6682\u505c' : '\u8bf7\u53ca\u65f6\u4fdd\u5b58\u5f53\u524d\u5de5\u4f5c'}}</p><div data-v-cm49da9e215f24 class=\"actions\"><button data-v-cm49da9e215f24 on-click=\"togglePause\" disabled=\"{{remaining === 0}}\">{{paused ? '\u7ee7\u7eed' : '\u6682\u505c'}}</button><button data-v-cm49da9e215f24 class=\"primary\" on-click=\"extend\">\u5ef6\u957f\u4f1a\u8bdd</button></div></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({name: 'SessionTimeoutNotice',dataTypes: {initialSeconds: DataTypes.number,warningAt: DataTypes.number},initData() {return {initialSeconds: 15,warningAt: 5,remaining: 15,paused: false};},inited() {this.data.set('remaining', this.data.get('initialSeconds'));},attached() {this._timer = setInterval(() => this.tick(), 1000);},disposed() {clearInterval(this._timer);},computed: {stateClass() {return this.data.get('remaining') === 0 ? 'expired' : this.data.get('remaining') <= this.data.get('warningAt') ? 'warning' : 'active';}},setValue(key, value) {this.data.set(key, value);},emitEvent(name, payload) {this.fire(name, payload);},tick() {if (this.data.get('paused') || this.data.get('remaining') <= 0) return;const next = this.data.get('remaining') - 1;this.data.set('remaining', next);if (next === 0) this.emitEvent('expire');},togglePause() {this.data.set('paused', !this.data.get('paused'));},extend() {this.data.set('remaining', this.data.get('initialSeconds'));this.data.set('paused', false);}});</script><style>\n.session-timeout-notice[data-v-cm49da9e215f24]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.session-timeout-notice[data-v-cm49da9e215f24] *{box-sizing:border-box}\n.session-timeout-notice h2[data-v-cm49da9e215f24],.session-timeout-notice h3[data-v-cm49da9e215f24],.session-timeout-notice p[data-v-cm49da9e215f24]{margin-top:0}\n.session-timeout-notice button[data-v-cm49da9e215f24]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.session-timeout-notice button.primary[data-v-cm49da9e215f24]{border-color:#b91c1c;background:#b91c1c;color:#fff}\n.session-timeout-notice button[data-v-cm49da9e215f24]:disabled{opacity:.45;cursor:not-allowed}\n.session-timeout-notice input[data-v-cm49da9e215f24],.session-timeout-notice select[data-v-cm49da9e215f24],.session-timeout-notice textarea[data-v-cm49da9e215f24]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.session-timeout-notice .muted[data-v-cm49da9e215f24]{color:#71808e;font-size:12px}\n.session-timeout-notice .toolbar[data-v-cm49da9e215f24],.session-timeout-notice .actions[data-v-cm49da9e215f24]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.session-timeout-notice.warning[data-v-cm49da9e215f24]{border-color:#d97706;background:#fffbeb}.session-timeout-notice.expired[data-v-cm49da9e215f24]{border-color:#dc2626;background:#fef2f2}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/9566b7c58e12409ba508cf9c35e8d801/revisions/2.san",
+    "sha256": "6b5d9c8792b3c127869774abc8a84f17b319c81052993cb730b9fc00b8f4d11d"
+  },
+  "number": 2,
+  "origin": "model_repair",
+  "parent": "8ad1adfc0e1d6e9e577183a18e230bedb61b0d707a7146841039444943924828",
+  "raw_model_output": {
+    "kind": "raw_model_san",
+    "relative_path": "migrations/9566b7c58e12409ba508cf9c35e8d801/model-outputs/2.san",
+    "sha256": "cf395a9ce3d8f4416096e3078eeb43fce11d133f7c0d48c35590285312db1cd0"
+  },
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 18,
+      "replacement": " data-v-cm49da9e215f24",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 146,
+      "replacement": " data-v-cm49da9e215f24",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 146
+    },
+    {
+      "end": 206,
+      "replacement": " data-v-cm49da9e215f24",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 206
+    },
+    {
+      "end": 249,
+      "replacement": " data-v-cm49da9e215f24",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 249
+    },
+    {
+      "end": 273,
+      "replacement": " data-v-cm49da9e215f24",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 273
+    },
+    {
+      "end": 368,
+      "replacement": " data-v-cm49da9e215f24",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 368
+    },
+    {
+      "end": 2683,
+      "replacement": "\n.session-timeout-notice[data-v-cm49da9e215f24]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.session-timeout-notice[data-v-cm49da9e215f24] *{box-sizing:border-box}\n.session-timeout-notice h2[data-v-cm49da9e215f24],.session-timeout-notice h3[data-v-cm49da9e215f24],.session-timeout-notice p[data-v-cm49da9e215f24]{margin-top:0}\n.session-timeout-notice button[data-v-cm49da9e215f24]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.session-timeout-notice button.primary[data-v-cm49da9e215f24]{border-color:#b91c1c;background:#b91c1c;color:#fff}\n.session-timeout-notice button[data-v-cm49da9e215f24]:disabled{opacity:.45;cursor:not-allowed}\n.session-timeout-notice input[data-v-cm49da9e215f24],.session-timeout-notice select[data-v-cm49da9e215f24],.session-timeout-notice textarea[data-v-cm49da9e215f24]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.session-timeout-notice .muted[data-v-cm49da9e215f24]{color:#71808e;font-size:12px}\n.session-timeout-notice .toolbar[data-v-cm49da9e215f24],.session-timeout-notice .actions[data-v-cm49da9e215f24]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.session-timeout-notice.warning[data-v-cm49da9e215f24]{border-color:#d97706;background:#fffbeb}.session-timeout-notice.expired[data-v-cm49da9e215f24]{border-color:#dc2626;background:#fef2f2}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1564
+    }
+  ]
+}

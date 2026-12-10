@@ -1,0 +1,157 @@
+{
+  "code": "<template><section data-v-cm222548055b3e class=\"quiz-navigator\"><header data-v-cm222548055b3e><div data-v-cm222548055b3e><span data-v-cm222548055b3e class=\"eyebrow\">\u77e5\u8bc6\u6d4b\u9a8c</span><h2 data-v-cm222548055b3e>{{title}}</h2></div><span data-v-cm222548055b3e>{{answeredCount}}/{{questions.length}}</span></header><div data-v-cm222548055b3e class=\"quiz-progress\"><span data-v-cm222548055b3e style=\"{{'width: ' + progress + '%'}}\"></span></div><div data-v-cm222548055b3e class=\"question-panel\" s-if=\"!finished\"><small data-v-cm222548055b3e>\u7b2c {{currentIndex + 1}} \u9898</small><h3 data-v-cm222548055b3e>{{currentQuestion.prompt}}</h3><div data-v-cm222548055b3e class=\"option-list\"><button data-v-cm222548055b3e type=\"button\" s-for=\"option in currentQuestion.options trackby option\" class=\"{{answers[currentQuestion.id] === option ? 'selected' : ''}}\" className=\"{{answers[currentQuestion.id] === option ? 'selected' : ''}}\" on-click=\"choose(option)\">{{option}}</button></div><footer data-v-cm222548055b3e><button data-v-cm222548055b3e type=\"button\" disabled=\"{{currentIndex === 0}}\" on-click=\"previous\">\u4e0a\u4e00\u9898</button><button data-v-cm222548055b3e type=\"button\" s-if=\"currentIndex < questions.length - 1\" on-click=\"next\">\u4e0b\u4e00\u9898</button><button data-v-cm222548055b3e type=\"button\" s-else on-click=\"finish\">\u63d0\u4ea4\u7b54\u6848</button></footer></div><div data-v-cm222548055b3e class=\"result-panel\" s-else><strong data-v-cm222548055b3e>{{score}} / {{questions.length}}</strong><p data-v-cm222548055b3e>\u6d4b\u9a8c\u5df2\u5b8c\u6210\uff0c\u53ef\u91cd\u65b0\u4f5c\u7b54\u3002</p><button data-v-cm222548055b3e type=\"button\" on-click=\"restart\">\u91cd\u65b0\u5f00\u59cb</button></div></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({name: 'QuizNavigator',dataTypes: {title: DataTypes.string,questions: DataTypes.array},initData() {return {title: '\u8fc1\u79fb\u57fa\u7840\u68c0\u67e5',questions: [{id: 1,prompt: 'Vue \u7684\u4e8b\u4ef6\u7b80\u5199\u662f\u4ec0\u4e48\uff1f',options: ['@', '#', '&'],answer: '@'},{id: 2,prompt: 'San \u4f7f\u7528\u54ea\u79cd\u65b9\u5f0f\u8bfb\u53d6\u6570\u636e\uff1f',options: ['this.data.get', 'this.state', 'this.value'],answer: 'this.data.get'},{id: 3,prompt: '\u7ec4\u4ef6\u8f93\u5165\u7c7b\u578b\u58f0\u660e\u5bf9\u5e94\u4ec0\u4e48\uff1f',options: ['dataTypes', 'filters', 'mixins'],answer: 'dataTypes'}],currentIndex: 0,answers: {},finished: false};},computed: {currentQuestion() {const questions = this.data.get('questions');const currentIndex = this.data.get('currentIndex');return questions[currentIndex];},answeredCount() {const answers = this.data.get('answers');return Object.keys(answers).length;},score() {const questions = this.data.get('questions');const answers = this.data.get('answers');return questions.filter(question => answers[question.id] === question.answer).length;},progress() {const answeredCount = this.data.get('answeredCount');const questions = this.data.get('questions');return Math.round((answeredCount / questions.length) * 100);}},choose(option) {const currentQuestion = this.data.get('currentQuestion');const answers = this.data.get('answers');const newAnswers = Object.assign({}, answers, {[currentQuestion.id]: option});this.data.set('answers', newAnswers);},previous() {const currentIndex = this.data.get('currentIndex');this.data.set('currentIndex', Math.max(0, currentIndex - 1));},next() {const currentIndex = this.data.get('currentIndex');const questions = this.data.get('questions');this.data.set('currentIndex', Math.min(questions.length - 1, currentIndex + 1));},finish() {this.data.set('finished', true);},restart() {this.data.set('currentIndex', 0);this.data.set('answers', {});this.data.set('finished', false);}});</script><style>\n.quiz-navigator[data-v-cm222548055b3e] { width: 520px; padding: 22px; border: 1px solid #d1d5db; border-radius: 7px; background: #fdfdfd; color: #1f2937; font-family: Arial, sans-serif;\n}\n.quiz-navigator header[data-v-cm222548055b3e] { display: flex; justify-content: space-between; align-items: flex-start;\n}\n.quiz-navigator h2[data-v-cm222548055b3e] { margin: 3px 0 0; font-size: 21px;\n}\n.eyebrow[data-v-cm222548055b3e], .question-panel small[data-v-cm222548055b3e] { color: #6b7280; font-size: 12px;\n}\n.quiz-progress[data-v-cm222548055b3e] { height: 6px; margin: 16px 0 20px; background: #e5e7eb;\n}\n.quiz-progress span[data-v-cm222548055b3e] { display: block; height: 100%; background: #7c3aed; transition: width 0.2s ease;\n}\n.question-panel h3[data-v-cm222548055b3e] { min-height: 48px;\n}\n.option-list[data-v-cm222548055b3e] { display: grid; gap: 8px;\n}\n.option-list button[data-v-cm222548055b3e] { padding: 10px; border: 1px solid #c4b5fd; border-radius: 4px; background: #ffffff; cursor: pointer; text-align: left;\n}\n.option-list button.selected[data-v-cm222548055b3e] { border-color: #7c3aed; background: #ede9fe;\n}\n.question-panel footer[data-v-cm222548055b3e] { display: flex; justify-content: space-between; margin-top: 18px;\n}\n.question-panel footer button[data-v-cm222548055b3e], .result-panel button[data-v-cm222548055b3e] { padding: 8px 12px; border: 1px solid #6d28d9; background: #6d28d9; color: #ffffff; cursor: pointer;\n}\n.result-panel[data-v-cm222548055b3e] { padding: 30px; text-align: center; background: #f5f3ff;\n}\n.result-panel strong[data-v-cm222548055b3e] { font-size: 30px; color: #5b21b6;\n}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/9f52c73f925b4cb3b8840c345692cc46/revisions/3.san",
+    "sha256": "19952942d62e2e17d9b19d8bc9130571f89b062ee98027a51b62662c78cc6c39"
+  },
+  "number": 3,
+  "origin": "model_repair",
+  "parent": "c164c105b485edfd575d9475ced9591630aa5996260718492628fd7cf28fb24b",
+  "raw_model_output": {
+    "kind": "raw_model_san",
+    "relative_path": "migrations/9f52c73f925b4cb3b8840c345692cc46/model-outputs/3.san",
+    "sha256": "156dc2d26e1457d23be62937476e0987a961441ad14bac1c6a3411cd5de4ddf7"
+  },
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 548,
+      "replacement": " className=\"{{answers[currentQuestion.id] === option ? 'selected' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 548
+    },
+    {
+      "end": 18,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 49,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 49
+    },
+    {
+      "end": 54,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 54
+    },
+    {
+      "end": 60,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 60
+    },
+    {
+      "end": 91,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 91
+    },
+    {
+      "end": 117,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 117
+    },
+    {
+      "end": 176,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 176
+    },
+    {
+      "end": 204,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 204
+    },
+    {
+      "end": 261,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 261
+    },
+    {
+      "end": 308,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 308
+    },
+    {
+      "end": 344,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 344
+    },
+    {
+      "end": 380,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 380
+    },
+    {
+      "end": 408,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 408
+    },
+    {
+      "end": 680,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 680
+    },
+    {
+      "end": 688,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 688
+    },
+    {
+      "end": 776,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 776
+    },
+    {
+      "end": 869,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 869
+    },
+    {
+      "end": 941,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 941
+    },
+    {
+      "end": 977,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 977
+    },
+    {
+      "end": 1021,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1021
+    },
+    {
+      "end": 1045,
+      "replacement": " data-v-cm222548055b3e",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1045
+    },
+    {
+      "end": 4242,
+      "replacement": "\n.quiz-navigator[data-v-cm222548055b3e] { width: 520px; padding: 22px; border: 1px solid #d1d5db; border-radius: 7px; background: #fdfdfd; color: #1f2937; font-family: Arial, sans-serif;\n}\n.quiz-navigator header[data-v-cm222548055b3e] { display: flex; justify-content: space-between; align-items: flex-start;\n}\n.quiz-navigator h2[data-v-cm222548055b3e] { margin: 3px 0 0; font-size: 21px;\n}\n.eyebrow[data-v-cm222548055b3e], .question-panel small[data-v-cm222548055b3e] { color: #6b7280; font-size: 12px;\n}\n.quiz-progress[data-v-cm222548055b3e] { height: 6px; margin: 16px 0 20px; background: #e5e7eb;\n}\n.quiz-progress span[data-v-cm222548055b3e] { display: block; height: 100%; background: #7c3aed; transition: width 0.2s ease;\n}\n.question-panel h3[data-v-cm222548055b3e] { min-height: 48px;\n}\n.option-list[data-v-cm222548055b3e] { display: grid; gap: 8px;\n}\n.option-list button[data-v-cm222548055b3e] { padding: 10px; border: 1px solid #c4b5fd; border-radius: 4px; background: #ffffff; cursor: pointer; text-align: left;\n}\n.option-list button.selected[data-v-cm222548055b3e] { border-color: #7c3aed; background: #ede9fe;\n}\n.question-panel footer[data-v-cm222548055b3e] { display: flex; justify-content: space-between; margin-top: 18px;\n}\n.question-panel footer button[data-v-cm222548055b3e], .result-panel button[data-v-cm222548055b3e] { padding: 8px 12px; border: 1px solid #6d28d9; background: #6d28d9; color: #ffffff; cursor: pointer;\n}\n.result-panel[data-v-cm222548055b3e] { padding: 30px; text-align: center; background: #f5f3ff;\n}\n.result-panel strong[data-v-cm222548055b3e] { font-size: 30px; color: #5b21b6;\n}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 3006
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "code": "<template><section data-v-cm26925603312a class=\"milestone-timeline\"><header data-v-cm26925603312a><div data-v-cm26925603312a><span data-v-cm26925603312a class=\"eyebrow\">\u91cc\u7a0b\u7891</span><h2 data-v-cm26925603312a>{{title}}</h2></div><strong data-v-cm26925603312a>{{completedCount}}/{{milestones.length}} \u5b8c\u6210</strong></header><form data-v-cm26925603312a class=\"milestone-entry\" s-if=\"!readonly\" on-submit=\"addMilestone\"><input data-v-cm26925603312a placeholder=\"\u65b0\u589e\u91cc\u7a0b\u7891\" value=\"{{draft}}\" VALUE=\"{{draft}}\" on-input=\"updateDraft\"/><button data-v-cm26925603312a type=\"submit\">\u6dfb\u52a0</button></form><ol data-v-cm26925603312a><li data-v-cm26925603312a s-for=\"milestone, index in milestones trackby milestone.id\" class=\"{{milestone.status}}\"><button data-v-cm26925603312a class=\"status-dot\" type=\"button\" on-click=\"cycleStatus(milestone.id)\">{{index + 1}}</button><div data-v-cm26925603312a><strong data-v-cm26925603312a>{{milestone.label}}</strong><small data-v-cm26925603312a>{{statusText(milestone.status)}}</small></div><div data-v-cm26925603312a class=\"row-actions\" s-if=\"!readonly\"><button data-v-cm26925603312a type=\"button\" disabled=\"{{index === 0}}\" on-click=\"moveUp(index)\">\u4e0a\u79fb</button><button data-v-cm26925603312a type=\"button\" on-click=\"removeMilestone(milestone.id)\">\u5220\u9664</button></div></li></ol><p data-v-cm26925603312a class=\"empty-state\" s-if=\"!milestones.length\">\u5c1a\u672a\u5b89\u6392\u91cc\u7a0b\u7891</p></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"MilestoneTimeline\",dataTypes:{title:DataTypes.string,initialMilestones:DataTypes.array,readonly:DataTypes.bool},initData(){return {\ntitle: '\u53d1\u5e03\u8ba1\u5212',\ninitialMilestones: [{\n  id: 1,\n  label: '\u9700\u6c42\u51bb\u7ed3',\n  status: 'done'\n}, {\n  id: 2,\n  label: '\u8054\u8c03\u9a8c\u6536',\n  status: 'active'\n}, {\n  id: 3,\n  label: '\u7070\u5ea6\u53d1\u5e03',\n  status: 'pending'\n}],\nreadonly: false,\nmilestones:[],draft:\"\",nextId:4}},computed:{completedCount(){return this.data.get(\"milestones\").filter((item)=>item.status===\"done\").length}},updateDraft(event){this.data.set(\"draft\",event.target.value)},addMilestone(event){event.preventDefault();if(!this.data.get(\"draft\").trim())return;this.data.get(\"milestones\").push({id:(()=>{let __sourceNumericValue_v11=this.data.get(\"nextId\");const __sourceNumericResult_v11=__sourceNumericValue_v11++;this.data.set(\"nextId\",__sourceNumericValue_v11);return __sourceNumericResult_v11;})(),label:this.data.get(\"draft\").trim(),status:\"pending\"});this.data.set(\"milestones\",this.data.get(\"milestones\"),{force:true});this.data.set(\"draft\",\"\");this.notify();},cycleStatus(id){const order=[\"pending\",\"active\",\"done\"];const milestone=this.data.get(\"milestones\").find(item=>item.id===id);milestone.status=order[(order.indexOf(milestone.status)+1)%order.length];this.data.fire({type:1,expr:{type:4,paths:[{type:1,value:\"milestones\"},{type:2,value:this.data.get(\"milestones\").indexOf(milestone)},{type:1,value:\"status\"}]},value:milestone.status,option:{force:true}});this.notify();},moveUp(index){if(index<1)return;const milestones=this.data.get(\"milestones\").slice();const item=milestones.splice(index,1)[0];milestones.splice(index-1,0,item);\n      this.data.set(\"milestones\", milestones);this.notify()},removeMilestone(id){this.data.set(\"milestones\",this.data.get(\"milestones\").filter((item)=>item.id!==id));this.notify()},statusText(status){return{pending:\"\u5f85\u5f00\u59cb\",active:\"\u8fdb\u884c\u4e2d\",done:\"\u5df2\u5b8c\u6210\"}[status]},notify(){this.fire(\"change\",this.data.get(\"milestones\").map((item)=>Object.assign({},item)))},inited(){\n  this.data.set(\"milestones\", this.data.get(\"initialMilestones\").map(item => Object.assign({}, item)));\n}});</script><style>\n.milestone-timeline[data-v-cm26925603312a] { width: 520px; padding: 22px; border: 1px solid #d1d5db; border-radius: 6px; background: #ffffff; color: #1f2937; font-family: Arial, sans-serif;\n}\n.milestone-timeline header[data-v-cm26925603312a] { display: flex; justify-content: space-between; align-items: flex-start;\n}\n.milestone-timeline h2[data-v-cm26925603312a] { margin: 3px 0 0; font-size: 21px;\n}\n.eyebrow[data-v-cm26925603312a] { color: #6b7280; font-size: 12px;\n}\n.milestone-entry[data-v-cm26925603312a] { display: flex; gap: 8px; margin: 18px 0;\n}\n.milestone-entry input[data-v-cm26925603312a] { flex: 1; padding: 9px; border: 1px solid #9ca3af;\n}\n.milestone-entry button[data-v-cm26925603312a], .row-actions button[data-v-cm26925603312a] { padding: 7px 10px; border: 1px solid #6b7280; background: #ffffff; cursor: pointer;\n}\n.milestone-timeline ol[data-v-cm26925603312a] { display: grid; gap: 0; margin: 0; padding: 0; list-style: none;\n}\n.milestone-timeline li[data-v-cm26925603312a] { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #e5e7eb;\n}\n.status-dot[data-v-cm26925603312a] { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #d1d5db; cursor: pointer;\n}\n.active .status-dot[data-v-cm26925603312a] { background: #fbbf24;\n}\n.done .status-dot[data-v-cm26925603312a] { background: #16a34a; color: #ffffff;\n}\n.milestone-timeline li small[data-v-cm26925603312a] { display: block; margin-top: 3px; color: #6b7280;\n}\n.row-actions[data-v-cm26925603312a] { display: flex; gap: 5px;\n}\n.empty-state[data-v-cm26925603312a] { text-align: center; color: #9ca3af;\n}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/bfe6fee3604c4ea2945c5b220155f329/revisions/3.san",
+    "sha256": "234a8614bd3a6ed454936aff13a496bc32b476648694fde0a0beb8fba349676f"
+  },
+  "number": 3,
+  "origin": "rule_repair",
+  "parent": "eb9b671492cfd0a5f481cba8d5a1306fba298d7cd33918202b1302fc19851985",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 247,
+      "replacement": "s-if=\"!readonly\"",
+      "rule": "source_matched_template_data_path_v1",
+      "start": 214
+    },
+    {
+      "end": 319,
+      "replacement": " VALUE=\"{{draft}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 319
+    },
+    {
+      "end": 468,
+      "replacement": "s-for=\"milestone, index in milestones trackby milestone.id\"",
+      "rule": "source_matched_san_loop_alias_and_collection_v1",
+      "start": 392
+    },
+    {
+      "end": 750,
+      "replacement": "s-if=\"!readonly\"",
+      "rule": "source_matched_template_data_path_v1",
+      "start": 717
+    },
+    {
+      "end": 991,
+      "replacement": "s-if=\"!milestones.length\"",
+      "rule": "source_matched_template_data_path_v1",
+      "start": 949
+    },
+    {
+      "end": 302,
+      "replacement": "value=\"{{draft}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 283
+    },
+    [
+      "source_array_transaction_contracts",
+      "detached_and_committed_source_array_transaction"
+    ],
+    [
+      "bounded_ast_semantics",
+      "restored_source_pure_prop_data_initialization_phase"
+    ],
+    [
+      "bounded_ast_semantics",
+      "restored_source_owned_live_array_method_v11"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 53,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 53
+    },
+    {
+      "end": 58,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 58
+    },
+    {
+      "end": 64,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 64
+    },
+    {
+      "end": 94,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 94
+    },
+    {
+      "end": 122,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 122
+    },
+    {
+      "end": 189,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 189
+    },
+    {
+      "end": 262,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 262
+    },
+    {
+      "end": 350,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 350
+    },
+    {
+      "end": 386,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 386
+    },
+    {
+      "end": 390,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 390
+    },
+    {
+      "end": 487,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 487
+    },
+    {
+      "end": 584,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 584
+    },
+    {
+      "end": 592,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 592
+    },
+    {
+      "end": 627,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 627
+    },
+    {
+      "end": 678,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 678
+    },
+    {
+      "end": 723,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 723
+    },
+    {
+      "end": 808,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 808
+    },
+    {
+      "end": 893,
+      "replacement": " data-v-cm26925603312a",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 893
+    },
+    {
+      "end": 4467,
+      "replacement": "\n.milestone-timeline[data-v-cm26925603312a] { width: 520px; padding: 22px; border: 1px solid #d1d5db; border-radius: 6px; background: #ffffff; color: #1f2937; font-family: Arial, sans-serif;\n}\n.milestone-timeline header[data-v-cm26925603312a] { display: flex; justify-content: space-between; align-items: flex-start;\n}\n.milestone-timeline h2[data-v-cm26925603312a] { margin: 3px 0 0; font-size: 21px;\n}\n.eyebrow[data-v-cm26925603312a] { color: #6b7280; font-size: 12px;\n}\n.milestone-entry[data-v-cm26925603312a] { display: flex; gap: 8px; margin: 18px 0;\n}\n.milestone-entry input[data-v-cm26925603312a] { flex: 1; padding: 9px; border: 1px solid #9ca3af;\n}\n.milestone-entry button[data-v-cm26925603312a], .row-actions button[data-v-cm26925603312a] { padding: 7px 10px; border: 1px solid #6b7280; background: #ffffff; cursor: pointer;\n}\n.milestone-timeline ol[data-v-cm26925603312a] { display: grid; gap: 0; margin: 0; padding: 0; list-style: none;\n}\n.milestone-timeline li[data-v-cm26925603312a] { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #e5e7eb;\n}\n.status-dot[data-v-cm26925603312a] { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #d1d5db; cursor: pointer;\n}\n.active .status-dot[data-v-cm26925603312a] { background: #fbbf24;\n}\n.done .status-dot[data-v-cm26925603312a] { background: #16a34a; color: #ffffff;\n}\n.milestone-timeline li small[data-v-cm26925603312a] { display: block; margin-top: 3px; color: #6b7280;\n}\n.row-actions[data-v-cm26925603312a] { display: flex; gap: 5px;\n}\n.empty-state[data-v-cm26925603312a] { text-align: center; color: #9ca3af;\n}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 3169
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "code": "<template><div data-v-cmce3c3d459679 class=\"{{isDarkMode?isCompactMode?'task-manager dark-theme compact-mode':'task-manager dark-theme':isCompactMode?'task-manager compact-mode':'task-manager'}}\"><header data-v-cmce3c3d459679 class=\"app-header\"><div data-v-cmce3c3d459679 class=\"logo-area\"><span data-v-cmce3c3d459679 class=\"logo\">\u2705</span><h1 data-v-cmce3c3d459679 class=\"title\">\u667a\u80fd\u4efb\u52a1\u7ba1\u5bb6</h1><span data-v-cmce3c3d459679 class=\"version\">v3.0</span></div><div data-v-cmce3c3d459679 class=\"header-actions\"><button data-v-cmce3c3d459679 class=\"icon-btn\" on-click=\"toggleCompactMode\" title=\"{{ isCompactMode ? '\u5c55\u5f00\u6a21\u5f0f' : '\u7d27\u51d1\u6a21\u5f0f' }}\">{{ isCompactMode ? '\ud83d\udcd0' : '\ud83d\udccf' }}</button><button data-v-cmce3c3d459679 class=\"icon-btn\" on-click=\"toggleTheme\" title=\"{{ isDarkMode ? '\u4eae\u8272\u6a21\u5f0f' : '\u6697\u8272\u6a21\u5f0f' }}\">{{ isDarkMode ? '\u2600\ufe0f' : '\ud83c\udf19' }}</button><button data-v-cmce3c3d459679 class=\"icon-btn\" on-click=\"exportData\" title=\"\u5bfc\u51fa\u6570\u636e\"> \ud83d\udce5 </button><button data-v-cmce3c3d459679 class=\"icon-btn\" on-click=\"setShowSettings(true)\" title=\"\u8bbe\u7f6e\"> \u2699\ufe0f </button></div></header><div data-v-cmce3c3d459679 class=\"stats-section\"><stat-card s-for=\"stat in statistics trackby stat.id\" label=\"{{ stat.label }}\" value=\"{{ stat.value }}\" icon=\"{{ stat.icon }}\" trend=\"{{ stat.trend }}\" color=\"{{ stat.color }}\" on-click=\"onStatClick(stat)\"></stat-card></div><div data-v-cmce3c3d459679 class=\"main-workspace\"><div data-v-cmce3c3d459679 class=\"tasks-panel\"><div data-v-cmce3c3d459679 class=\"panel-header\"><h2 data-v-cmce3c3d459679>\ud83d\udccb \u4efb\u52a1\u5217\u8868</h2><div data-v-cmce3c3d459679 class=\"task-controls\"><button data-v-cmce3c3d459679 class=\"primary-btn\" on-click=\"openTaskModal\"> + \u65b0\u5efa\u4efb\u52a1 </button><div data-v-cmce3c3d459679 class=\"search-box\"><input data-v-cmce3c3d459679 type=\"text\" placeholder=\"\u641c\u7d22\u4efb\u52a1...\" on-input=\"onSearchChange\" value=\"{{ searchKeyword }}\"><span data-v-cmce3c3d459679 class=\"search-icon\">\ud83d\udd0d</span></div></div></div><div data-v-cmce3c3d459679 class=\"filter-tabs\"><button data-v-cmce3c3d459679 class=\"{{currentFilter===filter.value?'filter-tab active':'filter-tab'}}\" s-for=\"filter in filters trackby filter.value\" on-click=\"setFilter(filter.value)\">{{ filter.label }} <span data-v-cmce3c3d459679 class=\"count\">{{ __sourceDependency_getTaskCount(filter.value,tasks) }}</span></button></div><div data-v-cmce3c3d459679 class=\"task-list\" on-dragover=\"prevent:__noop\" on-drop=\"onDropToEnd\"><task-item s-for=\"task, index in filteredTasks trackby task.id\" task=\"{{ task }}\" index=\"{{ index }}\" draggable=\"{{true}}\" on-toggle=\"toggleTaskStatus\" on-edit=\"editTask\" on-view=\"selectTask\" on-delete=\"deleteTask\" on-drag-start=\"onDragStart\" on-drag-end=\"onDragEnd\" on-drop-on=\"onDropOnTask\"></task-item><div data-v-cmce3c3d459679 class=\"empty-state\" s-if=\"filteredTasks.length === 0\"><span data-v-cmce3c3d459679 class=\"empty-icon\">\ud83d\udced</span><p data-v-cmce3c3d459679>\u6682\u65e0\u4efb\u52a1\uff0c\u521b\u5efa\u4e00\u4e2a\u5427\uff01</p></div></div></div><div data-v-cmce3c3d459679 class=\"detail-panel\" s-if=\"selectedTask\"><task-detail task=\"{{ selectedTask }}\" on-close=\"closeDetail\" on-update=\"updateTask\" on-comment=\"addComment\"></task-detail></div></div><div data-v-cmce3c3d459679 class=\"modal-overlay\" s-if=\"isModalOpen\" on-click=\"__sourceDomSelf_0($event)\"><div data-v-cmce3c3d459679 class=\"modal-content\"><div data-v-cmce3c3d459679 class=\"modal-header\"><h3 data-v-cmce3c3d459679>{{ editingTask ? '\u7f16\u8f91\u4efb\u52a1' : '\u65b0\u5efa\u4efb\u52a1' }}</h3><button data-v-cmce3c3d459679 class=\"close-btn\" on-click=\"closeModal\">\u2715</button></div><task-form s-for=\"__sourceKey_291d2dc138c1_item in __sourceKey_291d2dc138c1_slots trackby __sourceKey_291d2dc138c1_item.key\" task=\"{{ editingTask }}\" users=\"{{ users }}\" tags=\"{{ availableTags }}\" on-submit=\"handleTaskSubmit\" on-cancel=\"closeModal\"></task-form></div></div><div data-v-cmce3c3d459679 class=\"modal-overlay\" s-if=\"showSettings\" on-click=\"setShowSettings(false)\"><div data-v-cmce3c3d459679 class=\"modal-content\"><div data-v-cmce3c3d459679 class=\"modal-header\"><h3 data-v-cmce3c3d459679>\u2699\ufe0f \u7cfb\u7edf\u8bbe\u7f6e</h3><button data-v-cmce3c3d459679 class=\"close-btn\" on-click=\"setShowSettings(false)\">\u2715</button></div><settings-panel settings=\"{{ settings }}\" on-update=\"updateSettings($event.key,$event.value)\"></settings-panel></div></div><div data-v-cmce3c3d459679 class=\"notification {{ notification.type }}\" s-if=\"notification.show\"><span data-v-cmce3c3d459679>{{ notification.message }}</span><button data-v-cmce3c3d459679 on-click=\"hideNotification\">\u2715</button></div></div></template><script>const __sourceKey_291d2dc138c1_objects=new WeakMap(),__sourceKey_291d2dc138c1_symbols=new Map();let __sourceKey_291d2dc138c1_next=0;\nfunction __sourceKey_291d2dc138c1_token(value){if(value==null)return 'null';const type=typeof value;\nif(type==='object'||type==='function'){if(!__sourceKey_291d2dc138c1_objects.has(value))__sourceKey_291d2dc138c1_objects.set(value,++__sourceKey_291d2dc138c1_next);return 'object:'+__sourceKey_291d2dc138c1_objects.get(value)}\nif(type==='symbol'){if(!__sourceKey_291d2dc138c1_symbols.has(value))__sourceKey_291d2dc138c1_symbols.set(value,++__sourceKey_291d2dc138c1_next);return 'symbol:'+__sourceKey_291d2dc138c1_symbols.get(value)}\nif(type==='number'&&Number.isNaN(value))throw Error('source_nan_key_render_epoch_unsupported');return type+':'+String(value)}\n\nfunction __sanComputed_isOverdue_0(task) {\n    if (task.completed || !task.dueDate) return false;\n    const dueDate = new Date(task.dueDate);\n    const today = new Date();\n    today.setHours(0, 0, 0, 0);\n    return dueDate < today;\n  }\nconst san = require('san');const DataTypes = san.DataTypes;\n\nconst StatCard = san.defineComponent({\n__sourceRenderCall_0(_operand0){return Math.abs(_operand0);},\n\n  dataTypes: {label: DataTypes.any, value: DataTypes.any, icon: DataTypes.any, trend: DataTypes.any, color: DataTypes.any},\n  name: 'StatCard',\n  template: `<div data-v-cmce3c3d459679 class=\"stat-card\" on-click=\"fire('click')\"><div class=\"stat-card-icon\" style=\"{{ 'background: ' + color + ';' }}\">{{ icon }}</div><div class=\"stat-card-content\"><div class=\"stat-card-label\">{{ label }}</div><div class=\"stat-card-value\">{{ value }}</div><div class=\"stat-card-trend {{ trend >= 0 ? 'positive' : 'negative' }}\">{{ trend >= 0 ? '\u2191' : '\u2193' }} {{ __sourceRenderCall_0(trend) }}%</div></div></div>`\n});\n\nconst TaskItem = san.defineComponent({\n  dataTypes: {task: DataTypes.any, index: DataTypes.any, draggable: DataTypes.any},\n  name: 'TaskItem',\n  template: `<div data-v-cmce3c3d459679 class=\"{{task.completed?task.priority==='high'?'task-item completed urgent':'task-item completed':task.priority==='high'?'task-item urgent':'task-item'}}\" draggable=\"true\" on-dragstart=\"onDragStart\" on-dragover=\"prevent:__noop\" on-drop=\"stop:onDrop\" on-dragend=\"onDragEnd\"><div class=\"task-checkbox\" on-click=\"fire('toggle',task.id)\"><span class=\"checkbox\">{{ task.completed ? '\u2611' : '\u2610' }}</span></div><div class=\"task-content\" on-click=\"fire('view',task)\"><div class=\"task-title\">{{ task.title }}</div><div class=\"task-meta\"><span class=\"task-priority {{ task.priority }}\">{{ getPriorityLabel(task.priority) }}</span><span class=\"task-due-date\">\ud83d\udcc5 {{ formatDate(task.dueDate) }}</span></div><div class=\"task-tags\"><span s-for=\"tag in task.tags trackby tag\" class=\"task-tag\">{{ tag }}</span></div></div><div class=\"task-actions\"><button class=\"task-action-btn\" on-click=\"stop:fire('edit', task)\">\u270f\ufe0f</button><button class=\"task-action-btn\" on-click=\"stop:fire('delete', task.id)\">\ud83d\uddd1\ufe0f</button></div></div>`,\n  getPriorityLabel(priority) {\n    const labels = { high: '\u9ad8\u4f18\u5148\u7ea7', medium: '\u4e2d\u4f18\u5148\u7ea7', low: '\u4f4e\u4f18\u5148\u7ea7' };\n    return labels[priority] || priority;\n  },\n  formatDate(date) {\n    if (!date) return '\u65e0\u622a\u6b62\u65e5\u671f';\n    const d = new Date(date);\n    return `${d.getMonth() + 1}/${d.getDate()}`;\n  },\n  onDragStart(e) {\n    if (!this.data.get('draggable')) return;\n    e.dataTransfer.setData('text/plain', this.data.get('index'));\n    e.dataTransfer.effectAllowed = 'move';\n    this.fire('drag-start', {index: this.data.get('index')});\n  },\n  onDrop() {\n    this.fire('drop-on', {index: this.data.get('index')});\n  },\n  onDragEnd() {\n    this.fire('drag-end');\n  }\n});\n\nconst TaskDetail = san.defineComponent({\n  dataTypes: {task: DataTypes.any},\n  name: 'TaskDetail',\n  template: `<div data-v-cmce3c3d459679 class=\"task-detail\"><div class=\"detail-header\"><h3>\u4efb\u52a1\u8be6\u60c5</h3><div class=\"detail-actions\"><button class=\"edit-detail\" on-click=\"fire('update',task)\">\u7f16\u8f91</button><button class=\"close-detail\" on-click=\"fire('close')\">\u2715</button></div></div><div class=\"detail-content\"><div class=\"detail-field\"><label>\u6807\u9898</label><div class=\"field-value\">{{ task.title }}</div></div><div class=\"detail-field\"><label>\u63cf\u8ff0</label><div class=\"field-value\">{{ task.description || '\u65e0\u63cf\u8ff0' }}</div></div><div class=\"detail-field\"><label>\u4f18\u5148\u7ea7</label><div class=\"field-value {{ task.priority }}\">{{ getPriorityLabel(task.priority) }}</div></div><div class=\"detail-field\"><label>\u622a\u6b62\u65e5\u671f</label><div class=\"field-value\">{{ formatDate(task.dueDate) }}</div></div><div class=\"detail-field\"><label>\u6807\u7b7e</label><div class=\"field-value\"><span s-for=\"tag in task.tags trackby tag\" class=\"detail-tag\">{{ tag }}</span></div></div><div class=\"detail-field\"><label>\u8bc4\u8bba</label><div class=\"comments-section\"><div s-for=\"comment, idx in task.comments trackby idx\" class=\"comment-item\"><strong>{{ comment.user }}</strong>: {{ comment.text }}<small>{{ formatTime(comment.time) }}</small></div><div class=\"comment-input\"><input type=\"text\" placeholder=\"\u6dfb\u52a0\u8bc4\u8bba...\" on-keyup=\"enter:__onEnter($event)\" value=\"{{ newComment }}\"><button on-click=\"addComment\">\u53d1\u9001</button></div></div></div></div></div>`,\n  initData() {\n    return {newComment: ''};\n  },\n  getPriorityLabel(priority) {\n    const labels = { high: '\u9ad8\u4f18\u5148\u7ea7', medium: '\u4e2d\u4f18\u5148\u7ea7', low: '\u4f4e\u4f18\u5148\u7ea7' };\n    return labels[priority] || priority;\n  },\n  formatDate(date) {\n    if (!date) return '\u65e0\u622a\u6b62\u65e5\u671f';\n    const d = new Date(date);\n    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;\n  },\n  formatTime(time) {\n    const d = new Date(time);\n    return d.toLocaleTimeString();\n  },\n  __onEnter(event) {\n    if (event && (event.key ? event.key === 'Enter' : event.keyCode === 13)) {\n      this.addComment();\n    }\n  },\n  addComment() {\n    if (this.data.get('newComment').trim()) {\n      this.fire('comment', {taskId: this.data.get('task').id, text: this.data.get('newComment')});\n      this.data.set('newComment', '');\n    }\n  }\n});\n\nconst TaskForm = san.defineComponent({\n__sourceRenderCall_1(_operand0,_operand1){return _operand0.includes(_operand1);},\n\n  dataTypes: {task: DataTypes.any, users: DataTypes.array, tags: DataTypes.array},\n  name: 'TaskForm',\n  template: `<form data-v-cmce3c3d459679 class=\"task-form\" on-submit=\"prevent:handleSubmit\"><div class=\"form-group\"><label>\u4efb\u52a1\u6807\u9898 *</label><input type=\"text\" required placeholder=\"\u8f93\u5165\u4efb\u52a1\u6807\u9898\" value=\"{{ formData.title }}\"></div><div class=\"form-group\"><label>\u4efb\u52a1\u63cf\u8ff0</label><textarea rows=\"3\" placeholder=\"\u8be6\u7ec6\u63cf\u8ff0...\">{{ formData.description }}</textarea></div><div class=\"form-row\"><div class=\"form-group\"><label>\u4f18\u5148\u7ea7</label><select value=\"{{ formData.priority }}\"><option value=\"low\">\u4f4e\u4f18\u5148\u7ea7</option><option value=\"medium\">\u4e2d\u4f18\u5148\u7ea7</option><option value=\"high\">\u9ad8\u4f18\u5148\u7ea7</option></select></div><div class=\"form-group\"><label>\u622a\u6b62\u65e5\u671f</label><input type=\"date\" value=\"{{ formData.dueDate }}\"></div></div><div class=\"form-group\"><label>\u6807\u7b7e</label><div class=\"tag-selector\"><span s-for=\"tag in tags trackby tag\" class=\"selectable-tag {{ __sourceRenderCall_1(formData.tags,tag) ? 'selected' : '' }}\" on-click=\"toggleTag(tag)\">{{ tag }}</span></div></div><div class=\"form-group\"><label>\u8d1f\u8d23\u4eba</label><select value=\"{{ formData.assignee }}\"><option value=\"\">\u672a\u5206\u914d</option><option s-for=\"user in users trackby user.id\" value=\"{{ user.name }}\">{{ user.name }}</option></select></div><div class=\"form-actions\"><button type=\"button\" class=\"cancel-btn\" on-click=\"fire('cancel')\">\u53d6\u6d88</button><button type=\"submit\" class=\"submit-btn\">{{ task ? '\u66f4\u65b0' : '\u521b\u5efa' }}</button></div></form>`,\n  initData() {\n    return {formData: this.createFormData(this.data.get('task'))};\n  },\n  createFormData(task) {\n    return task ? {...task, tags: [...(task.tags || [])]} : {\n      title: '',\n      description: '',\n      priority: 'medium',\n      dueDate: '',\n      tags: [],\n      assignee: ''\n    };\n  },\n  toggleTag(tag) {\n    if (this.data.get('formData').tags.includes(tag)) {\n      this.data.set('formData', {\n        ...this.data.get('formData'),\n        tags: this.data.get('formData').tags.filter(t => t !== tag)\n      });\n    } else {\n      this.data.set('formData', {\n        ...this.data.get('formData'),\n        tags: [...this.data.get('formData').tags, tag]\n      });\n    }\n  },\n  handleSubmit() {\n    if (!this.data.get('formData').title.trim()) return;\n    this.fire('submit', this.data.get('formData'));\n  }\n});\n\nconst SettingsPanel = san.defineComponent({\n  dataTypes: {settings: DataTypes.object},\n  name: 'SettingsPanel',\n  template: `<div data-v-cmce3c3d459679 class=\"settings-panel\"><div class=\"setting-group\"><label>\u9ed8\u8ba4\u89c6\u56fe</label><select value=\"{{ settings.defaultView }}\" VALUE=\"{{settings.defaultView}}\" on-change=\"fire('update', {key: 'defaultView', value: $event.target.value})\"><option value=\"list\">\u5217\u8868\u89c6\u56fe</option><option value=\"board\">\u770b\u677f\u89c6\u56fe</option></select></div><div class=\"setting-group\"><label>\u81ea\u52a8\u4fdd\u5b58</label><input type=\"checkbox\" checked=\"{{settings.autoSave===''||!!settings.autoSave}}\" defaultChecked=\"{{settings.autoSave===''||!!settings.autoSave}}\" on-change=\"fire('update', {key: 'autoSave', value: $event.target.checked})\"></div><div class=\"setting-group\"><label>\u901a\u77e5\u63d0\u9192</label><input type=\"checkbox\" checked=\"{{settings.notifications===''||!!settings.notifications}}\" defaultChecked=\"{{settings.notifications===''||!!settings.notifications}}\" on-change=\"fire('update', {key: 'notifications', value: $event.target.checked})\"></div><div class=\"setting-group\"><label>\u6570\u636e\u540c\u6b65\u95f4\u9694</label><select value=\"{{ settings.syncInterval }}\" VALUE=\"{{settings.syncInterval}}\" on-change=\"fire('update', {key: 'syncInterval', value: $event.target.value})\"><option value=\"0\">\u624b\u52a8\u540c\u6b65</option><option value=\"30\">30\u79d2</option><option value=\"60\">1\u5206\u949f</option><option value=\"300\">5\u5206\u949f</option></select></div></div>`\n});\n\nmodule.exports = san.defineComponent({\n__sourceDependency_isOverdue(task){if(task.completed||!task.dueDate)return false;const dueDate=new Date(task.dueDate);const today=new Date();today.setHours(0,0,0,0);return dueDate<today;},\n__sourceDependency_getTaskCount(filterValue,__sourceField_tasks){switch(filterValue){case'all':return __sourceField_tasks.length;case'active':return __sourceField_tasks.filter(t=>!t.completed&&!this.__sourceDependency_isOverdue(t)).length;case'completed':return __sourceField_tasks.filter(t=>t.completed).length;case'overdue':return __sourceField_tasks.filter(t=>this.__sourceDependency_isOverdue(t)&&!t.completed).length;case'urgent':return __sourceField_tasks.filter(t=>t.priority==='high'&&!t.completed).length;default:return 0;}},\n\n__sourceDomSelf_0(event){if(event && event.target === event.currentTarget) this.closeModal();},\n\n  name: 'TaskManager',\n  dataTypes: {\n    isDarkMode: DataTypes.bool,\n    isCompactMode: DataTypes.bool,\n    showSettings: DataTypes.bool,\n    isModalOpen: DataTypes.bool,\n    tasks: DataTypes.array,\n    selectedTask: DataTypes.any,\n    editingTask: DataTypes.any,\n    currentFilter: DataTypes.string,\n    searchKeyword: DataTypes.string,\n    dragStartIndex: DataTypes.any,\n    users: DataTypes.array,\n    availableTags: DataTypes.array,\n    statistics: DataTypes.array,\n    filters: DataTypes.array,\n    settings: DataTypes.object,\n    notification: DataTypes.object,\n    syncTimer: DataTypes.any,\n    storageKey: DataTypes.string\n  },\n  initData() {\n    return {\n      isDarkMode: false,\n      isCompactMode: false,\n      showSettings: false,\n      isModalOpen: false,\n      tasks: [],\n      selectedTask: null,\n      editingTask: null,\n      currentFilter: 'all',\n      searchKeyword: '',\n      dragStartIndex: null,\n      users: [\n        { id: 1, name: '\u5f20\u4e09' },\n        { id: 2, name: '\u674e\u56db' },\n        { id: 3, name: '\u738b\u4e94' }\n      ],\n      availableTags: ['\u5de5\u4f5c', '\u4e2a\u4eba', '\u7d27\u6025', '\u5b66\u4e60', '\u4f11\u95f2', '\u4f1a\u8bae'],\n      statistics: [\n        { id: 1, label: '\u603b\u4efb\u52a1', value: 0, icon: '\ud83d\udcca', trend: 12, color: '#3b82f6' },\n        { id: 2, label: '\u5df2\u5b8c\u6210', value: 0, icon: '\u2705', trend: 8, color: '#10b981' },\n        { id: 3, label: '\u8fdb\u884c\u4e2d', value: 0, icon: '\ud83d\udd04', trend: -3, color: '#f59e0b' },\n        { id: 4, label: '\u903e\u671f\u4efb\u52a1', value: 0, icon: '\u26a0\ufe0f', trend: 5, color: '#ef4444' }\n      ],\n      filters: [\n        { value: 'all', label: '\u5168\u90e8' },\n        { value: 'active', label: '\u8fdb\u884c\u4e2d' },\n        { value: 'completed', label: '\u5df2\u5b8c\u6210' },\n        { value: 'overdue', label: '\u5df2\u903e\u671f' },\n        { value: 'urgent', label: '\u7d27\u6025' }\n      ],\n      settings: {\n        defaultView: 'list',\n        autoSave: true,\n        notifications: true,\n        syncInterval: 60\n      },\n      notification: {\n        show: false,\n        message: '',\n        type: 'info'\n      },\n      syncTimer: null,\n      storageKey: 'task_manager_data'\n    };\n  },\n  components: {\n    'stat-card': StatCard,\n    'task-item': TaskItem,\n    'task-detail': TaskDetail,\n    'task-form': TaskForm,\n    'settings-panel': SettingsPanel\n  },\n  computed: {\n    filteredTasks() {\n      let result = [...this.data.get('tasks')];\n      if (this.data.get('currentFilter') !== 'all') {\n        result = result.filter(task => {\n          switch (this.data.get('currentFilter')) {\n            case 'active': return !task.completed && !__sanComputed_isOverdue_0(task);\n            case 'completed': return task.completed;\n            case 'overdue': return __sanComputed_isOverdue_0(task) && !task.completed;\n            case 'urgent': return task.priority === 'high' && !task.completed;\n            default: return true;\n          }\n        });\n      }\n      if (this.data.get('searchKeyword')) {\n        const keyword = this.data.get('searchKeyword').toLowerCase();\n        result = result.filter(task =>\n          task.title.toLowerCase().includes(keyword) ||\n          (task.description && task.description.toLowerCase().includes(keyword))\n        );\n      }\n      return result;\n    }\n  ,__sourceKey_291d2dc138c1_slots(){return [{key:__sourceKey_291d2dc138c1_token(this.data.get('editingTask')?this.data.get('editingTask').id:'new-task')}]}},\n  inited() {\n    this.loadInitialData();\n    this.watch('tasks', () => {\n      this.updateStatistics();\n      if (this.data.get('settings').autoSave) {\n        this.saveToLocalStorage();\n      }\n    });\n    this.watch('settings', () => {\n      if (this.data.get('settings').autoSave) {\n        this.saveToLocalStorage();\n      }\n      this.updateSyncInterval();\n    });\n  },\n  attached() {\n    this.startAutoSync();\n    this.showNotification('\u7cfb\u7edf\u521d\u59cb\u5316\u5b8c\u6210', 'success');\n  },\n  disposed() {\n    if (this.data.get('syncTimer')) {\n      clearInterval(this.data.get('syncTimer'));\n    }\n    this.saveToLocalStorage();\n  },\n  __noop() {},\n  setShowSettings(value) {\n    this.data.set('showSettings', value);\n  },\n  loadInitialData() {\n    const saved = localStorage.getItem(this.data.get('storageKey'));\n    if (saved) {\n      try {\n        const data = JSON.parse(saved);\n        this.data.set('tasks', data.tasks || this.getSampleTasks());\n        this.data.set('settings', {...this.data.get('settings'), ...data.settings});\n      } catch (e) {\n        this.data.set('tasks', this.getSampleTasks());\n      }\n    } else {\n      this.data.set('tasks', this.getSampleTasks());\n    }\n    this.updateStatistics();\n  },\n  getSampleTasks() {\n    return [\n      {\n        id: 1,\n        title: '\u5b8c\u6210\u9879\u76ee\u62a5\u544a',\n        description: '\u7f16\u5199Q4\u5b63\u5ea6\u9879\u76ee\u603b\u7ed3\u62a5\u544a\uff0c\u5305\u542b\u6570\u636e\u5206\u6790\u548c\u6539\u8fdb\u5efa\u8bae',\n        priority: 'high',\n        dueDate: new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0],\n        tags: ['\u5de5\u4f5c', '\u7d27\u6025'],\n        completed: false,\n        comments: [],\n        assignee: '\u5f20\u4e09'\n      },\n      {\n        id: 2,\n        title: '\u5b66\u4e60Vue\u9ad8\u7ea7\u7279\u6027',\n        description: '\u6df1\u5165\u5b66\u4e60Vue3\u7ec4\u5408\u5f0fAPI\u548c\u54cd\u5e94\u5f0f\u539f\u7406',\n        priority: 'medium',\n        dueDate: new Date(Date.now() + 5 * 86400000).toISOString().split('T')[0],\n        tags: ['\u5b66\u4e60'],\n        completed: false,\n        comments: [],\n        assignee: '\u674e\u56db'\n      },\n      {\n        id: 3,\n        title: '\u56e2\u961f\u4f1a\u8bae',\n        description: '\u5468\u4f8b\u4f1a\uff0c\u8ba8\u8bba\u9879\u76ee\u8fdb\u5c55\u548c\u4e0b\u5468\u8ba1\u5212',\n        priority: 'medium',\n        dueDate: new Date(Date.now() - 1 * 86400000).toISOString().split('T')[0],\n        tags: ['\u5de5\u4f5c', '\u4f1a\u8bae'],\n        completed: true,\n        comments: [{ user: '\u5f20\u4e09', text: '\u4f1a\u8bae\u7eaa\u8981\u5df2\u66f4\u65b0', time: Date.now() - 86400000 }],\n        assignee: '\u738b\u4e94'\n      }\n    ];\n  },\n  updateStatistics() {\n    const total = this.data.get('tasks').length;\n    const completed = this.data.get('tasks').filter(t => t.completed).length;\n    const active = this.data.get('tasks').filter(t => !t.completed && !this.isOverdue(t)).length;\n    const overdue = this.data.get('tasks').filter(t => this.isOverdue(t) && !t.completed).length;\n    this.data.set('statistics', [\n      {...this.data.get('statistics')[0], value: total},\n      {...this.data.get('statistics')[1], value: completed},\n      {...this.data.get('statistics')[2], value: active},\n      {...this.data.get('statistics')[3], value: overdue}\n    ]);\n  },\n  isOverdue(task) {\n    if (task.completed || !task.dueDate) return false;\n    const dueDate = new Date(task.dueDate);\n    const today = new Date();\n    today.setHours(0, 0, 0, 0);\n    return dueDate < today;\n  },\n  openTaskModal() {\n    this.data.set('editingTask', null);\n    this.data.set('isModalOpen', true);\n  },\n  editTask(task) {\n    this.data.set('editingTask', {...task});\n    this.data.set('isModalOpen', true);\n  },\n  selectTask(task) {\n    this.data.set('selectedTask', task);\n  },\n  handleTaskSubmit(formData) {\n    if (this.data.get('editingTask')) {\n      const index = this.data.get('tasks').findIndex(t => t.id === this.data.get('editingTask').id);\n      if (index !== -1) {\n        const nextTasks = [\n          ...this.data.get('tasks').slice(0, index),\n          {...this.data.get('tasks')[index], ...formData, updatedAt: Date.now()},\n          ...this.data.get('tasks').slice(index + 1)\n        ];\n        this.data.set('tasks', nextTasks);\n        this.showNotification('\u4efb\u52a1\u66f4\u65b0\u6210\u529f', 'success');\n      }\n    } else {\n      const newTask = {\n        ...formData,\n        id: Date.now(),\n        completed: false,\n        comments: [],\n        createdAt: Date.now()\n      };\n      this.data.set('tasks', [newTask, ...this.data.get('tasks')]);\n      this.showNotification('\u4efb\u52a1\u521b\u5efa\u6210\u529f', 'success');\n    }\n    this.closeModal();\n  },\n  toggleTaskStatus(taskId) {\n    const tasks = this.data.get('tasks');\n    const index = tasks.findIndex(t => t.id === taskId);\n    if (index !== -1) {\n      const nextTasks = [\n        ...tasks.slice(0, index),\n        {...tasks[index], completed: !tasks[index].completed},\n        ...tasks.slice(index + 1)\n      ];\n      this.data.set('tasks', nextTasks);\n      this.showNotification(tasks[index].completed ? '\u4efb\u52a1\u5df2\u5b8c\u6210' : '\u4efb\u52a1\u5df2\u6062\u590d', 'info');\n    }\n  },\n  deleteTask(taskId) {\n    if (confirm('\u786e\u5b9a\u5220\u9664\u6b64\u4efb\u52a1\u5417\uff1f')) {\n      const nextTasks = this.data.get('tasks').filter(t => t.id !== taskId);\n      this.data.set('tasks', nextTasks);\n      if (this.data.get('selectedTask')?.id === taskId) {\n        this.data.set('selectedTask', null);\n      }\n      this.showNotification('\u4efb\u52a1\u5df2\u5220\u9664', 'warning');\n    }\n  },\n  updateTask(updatedData) {\n    this.editTask(updatedData);\n  },\n  addComment(commentData) {\n    const tasks = this.data.get('tasks');\n    const index = tasks.findIndex(t => t.id === commentData.taskId);\n    if (index !== -1) {\n      const task = tasks[index];\n      const nextComments = (task.comments || []).concat({\n        user: '\u5f53\u524d\u7528\u6237',\n        text: commentData.text,\n        time: Date.now()\n      });\n      const nextTasks = [\n        ...tasks.slice(0, index),\n        {...task, comments: nextComments},\n        ...tasks.slice(index + 1)\n      ];\n      this.data.set('tasks', nextTasks);\n      this.showNotification('\u8bc4\u8bba\u5df2\u6dfb\u52a0', 'success');\n    }\n  },\n  closeDetail() {\n    this.data.set('selectedTask', null);\n  },\n  onDragStart(index) {\n    this.data.set('dragStartIndex', index);\n  },\n  onDropOnTask(dropIndex) {\n    this.moveTask(this.data.get('dragStartIndex'), dropIndex);\n  },\n  onDropToEnd() {\n    this.moveTask(this.data.get('dragStartIndex'), this.data.get('filteredTasks').length - 1, true);\n  },\n  onDragEnd() {\n    this.data.set('dragStartIndex', null);\n  },\n  moveTask(fromFilteredIndex, toFilteredIndex, insertAfter = false) {\n    if (fromFilteredIndex === null || fromFilteredIndex === undefined) return;\n    const draggedTask = this.data.get('filteredTasks')[fromFilteredIndex];\n    const isMovingDown = fromFilteredIndex < toFilteredIndex;\n    const targetTask = this.data.get('filteredTasks')[toFilteredIndex];\n    if (!draggedTask || !targetTask || draggedTask.id === targetTask.id) return;\n    const originalIndex = this.data.get('tasks').findIndex(t => t.id === draggedTask.id);\n    let targetOriginalIndex = this.data.get('tasks').findIndex(t => t.id === targetTask.id);\n    if (originalIndex !== -1 && targetOriginalIndex !== -1) {\n      const [movedTask] = this.data.get('tasks').splice(originalIndex, 1);\n      if (originalIndex < targetOriginalIndex) {\n        targetOriginalIndex -= 1;\n      }\n      if (insertAfter || isMovingDown) {\n        targetOriginalIndex += 1;\n      }\n      const nextTasks = [...this.data.get('tasks')];\n      nextTasks.splice(targetOriginalIndex, 0, movedTask);\n      this.data.set('tasks', nextTasks);\n      this.data.set('dragStartIndex', null);\n      this.showNotification('\u4efb\u52a1\u987a\u5e8f\u5df2\u66f4\u65b0', 'info');\n    }\n  },\n  setFilter(filter) {\n    this.data.set('currentFilter', filter);\n    this.showNotification(`\u5df2\u7b5b\u9009\uff1a${this.data.get('filters').find(f => f.value === filter).label}`, 'info');\n  },\n  onSearchChange() {\n    if (this.data.get('searchKeyword')) {\n      this.showNotification(`\u641c\u7d22\uff1a${this.data.get('searchKeyword')}`, 'info');\n    }\n  },\n  getTaskCount(filterValue) {\n    switch (filterValue) {\n      case 'all': return this.data.get('tasks').length;\n      case 'active': return this.data.get('tasks').filter(t => !t.completed && !this.isOverdue(t)).length;\n      case 'completed': return this.data.get('tasks').filter(t => t.completed).length;\n      case 'overdue': return this.data.get('tasks').filter(t => this.isOverdue(t) && !t.completed).length;\n      case 'urgent': return this.data.get('tasks').filter(t => t.priority === 'high' && !t.completed).length;\n      default: return 0;\n    }\n  },\n  toggleTheme() {\n    this.data.set('isDarkMode', !this.data.get('isDarkMode'));\n    this.showNotification(`\u5df2\u5207\u6362\u5230${this.data.get('isDarkMode') ? '\u6697\u8272' : '\u4eae\u8272'}\u4e3b\u9898`, 'info');\n  },\n  toggleCompactMode() {\n    this.data.set('isCompactMode', !this.data.get('isCompactMode'));\n    this.showNotification(`\u5df2\u5207\u6362\u5230${this.data.get('isCompactMode') ? '\u7d27\u51d1' : '\u5c55\u5f00'}\u6a21\u5f0f`, 'info');\n  },\n  closeModal() {\n    this.data.set('isModalOpen', false);\n    this.data.set('editingTask', null);\n  },\n  onStatClick(stat) {\n    if (stat.id === 1) this.setFilter('all');\n    else if (stat.id === 2) this.setFilter('completed');\n    else if (stat.id === 3) this.setFilter('active');\n    else if (stat.id === 4) this.setFilter('overdue');\n    this.showNotification(`\u67e5\u770b${stat.label}`, 'info');\n  },\n  updateSettings(key, value) {\n    this.data.set('settings', {\n      ...this.data.get('settings'),\n      [key]: key === 'syncInterval' ? Number(value) : value\n    });\n    this.showNotification(`\u8bbe\u7f6e\u5df2\u66f4\u65b0\uff1a${key}`, 'success');\n  },\n  saveToLocalStorage() {\n    const data = {\n      tasks: this.data.get('tasks'),\n      settings: this.data.get('settings'),\n      lastSave: Date.now()\n    };\n    localStorage.setItem(this.data.get('storageKey'), JSON.stringify(data));\n  },\n  exportData() {\n    const data = {\n      tasks: this.data.get('tasks'),\n      statistics: this.data.get('statistics'),\n      exportTime: new Date().toISOString()\n    };\n    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });\n    const url = URL.createObjectURL(blob);\n    const a = document.createElement('a');\n    a.href = url;\n    a.download = `task_export_${Date.now()}.json`;\n    a.click();\n    URL.revokeObjectURL(url);\n    this.showNotification('\u6570\u636e\u5df2\u5bfc\u51fa', 'success');\n  },\n  startAutoSync() {\n    this.updateSyncInterval();\n  },\n  updateSyncInterval() {\n    if (this.data.get('syncTimer')) {\n      clearInterval(this.data.get('syncTimer'));\n    }\n    if (this.data.get('settings').syncInterval > 0) {\n      this.data.set('syncTimer', setInterval(() => {\n        this.autoSync();\n      }, this.data.get('settings').syncInterval * 1000));\n    }\n  },\n  async autoSync() {\n    this.showNotification('\u6b63\u5728\u540c\u6b65\u4e91\u7aef\u6570\u636e...', 'info');\n    await new Promise(resolve => setTimeout(resolve, 500));\n    this.showNotification('\u6570\u636e\u540c\u6b65\u5b8c\u6210', 'success');\n  },\n  showNotification(message, type = 'info') {\n    this.data.set('notification', {\n      show: true,\n      message,\n      type\n    });\n    setTimeout(() => {\n      this.hideNotification();\n    }, 3000);\n  },\n  hideNotification() {\n    this.data.set('notification', {...this.data.get('notification'), show: false});\n  }\n});\n</script><style>\r\n/* \u4e3b\u5bb9\u5668 */\n.task-manager[data-v-cmce3c3d459679] {\r\n  max-width: 1400px;\r\n  margin: 0 auto;\r\n  padding: 20px;\r\n  background: #f7f9fc;\r\n  min-height: 100vh;\r\n  transition: all 0.3s ease;\r\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;\n}\n.task-manager.dark-theme[data-v-cmce3c3d459679] {\r\n  background: #1a1a2e;\r\n  color: #e0e0e0;\n}\n.task-manager.compact-mode[data-v-cmce3c3d459679] {\r\n  padding: 12px;\n}\r\n\r\n/* \u5934\u90e8 */\n.app-header[data-v-cmce3c3d459679] {\r\n  background: white;\r\n  border-radius: 12px;\r\n  padding: 16px 24px;\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  margin-bottom: 24px;\r\n  box-shadow: 0 2px 8px rgba(0,0,0,0.05);\n}\n.dark-theme .app-header[data-v-cmce3c3d459679] {\r\n  background: #16213e;\n}\n.logo-area[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\n}\n.logo[data-v-cmce3c3d459679] {\r\n  font-size: 32px;\n}\n.title[data-v-cmce3c3d459679] {\r\n  font-size: 24px;\r\n  font-weight: 700;\r\n  margin: 0;\r\n  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\r\n  -webkit-background-clip: text;\r\n  -webkit-text-fill-color: transparent;\n}\n.version[data-v-cmce3c3d459679] {\r\n  font-size: 12px;\r\n  color: #94a3b8;\n}\n.header-actions[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 8px;\n}\n.icon-btn[data-v-cmce3c3d459679] {\r\n  padding: 8px 12px;\r\n  background: #f1f5f9;\r\n  border: none;\r\n  border-radius: 8px;\r\n  cursor: pointer;\r\n  font-size: 18px;\r\n  transition: all 0.2s;\n}\n.dark-theme .icon-btn[data-v-cmce3c3d459679] {\r\n  background: #1e293b;\n}\n.icon-btn[data-v-cmce3c3d459679]:hover {\r\n  transform: translateY(-2px);\n}\r\n\r\n/* \u7edf\u8ba1\u5361\u7247 */\n.stats-section[data-v-cmce3c3d459679] {\r\n  display: grid;\r\n  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\r\n  gap: 16px;\r\n  margin-bottom: 24px;\n}\n.stat-card[data-v-cmce3c3d459679] {\r\n  background: white;\r\n  border-radius: 12px;\r\n  padding: 16px;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 16px;\r\n  cursor: pointer;\r\n  transition: all 0.2s;\r\n  box-shadow: 0 2px 4px rgba(0,0,0,0.1);\n}\n.dark-theme .stat-card[data-v-cmce3c3d459679] {\r\n  background: #16213e;\n}\n.stat-card[data-v-cmce3c3d459679]:hover {\r\n  transform: translateY(-4px);\r\n  box-shadow: 0 4px 12px rgba(0,0,0,0.15);\n}\n.stat-card-icon[data-v-cmce3c3d459679] {\r\n  width: 48px;\r\n  height: 48px;\r\n  border-radius: 12px;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  font-size: 24px;\n}\n.stat-card-content[data-v-cmce3c3d459679] {\r\n  flex: 1;\n}\n.stat-card-label[data-v-cmce3c3d459679] {\r\n  font-size: 14px;\r\n  color: #64748b;\r\n  margin-bottom: 4px;\n}\n.stat-card-value[data-v-cmce3c3d459679] {\r\n  font-size: 28px;\r\n  font-weight: 700;\n}\n.stat-card-trend[data-v-cmce3c3d459679] {\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  margin-top: 4px;\n}\n.stat-card-trend.positive[data-v-cmce3c3d459679] {\r\n  color: #10b981;\n}\n.stat-card-trend.negative[data-v-cmce3c3d459679] {\r\n  color: #ef4444;\n}\r\n\r\n/* \u4e3b\u8981\u5de5\u4f5c\u533a */\n.main-workspace[data-v-cmce3c3d459679] {\r\n  display: grid;\r\n  grid-template-columns: 1fr 400px;\r\n  gap: 24px;\n}\n.tasks-panel[data-v-cmce3c3d459679], .detail-panel[data-v-cmce3c3d459679] {\r\n  background: white;\r\n  border-radius: 12px;\r\n  padding: 20px;\r\n  box-shadow: 0 2px 8px rgba(0,0,0,0.05);\n}\n.dark-theme .tasks-panel[data-v-cmce3c3d459679],\r\n.dark-theme .detail-panel[data-v-cmce3c3d459679] {\r\n  background: #16213e;\n}\n.panel-header[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  margin-bottom: 20px;\r\n  flex-wrap: wrap;\r\n  gap: 16px;\n}\n.panel-header h2[data-v-cmce3c3d459679] {\r\n  font-size: 20px;\r\n  margin: 0;\n}\n.task-controls[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 12px;\r\n  align-items: center;\n}\n.primary-btn[data-v-cmce3c3d459679] {\r\n  padding: 8px 16px;\r\n  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\r\n  color: white;\r\n  border: none;\r\n  border-radius: 8px;\r\n  cursor: pointer;\r\n  font-weight: 500;\r\n  transition: transform 0.2s;\n}\n.primary-btn[data-v-cmce3c3d459679]:hover {\r\n  transform: translateY(-2px);\n}\n.search-box[data-v-cmce3c3d459679] {\r\n  position: relative;\n}\n.search-box input[data-v-cmce3c3d459679] {\r\n  padding: 8px 12px 8px 32px;\r\n  border: 1px solid #e2e8f0;\r\n  border-radius: 8px;\r\n  width: 200px;\n}\n.dark-theme .search-box input[data-v-cmce3c3d459679] {\r\n  background: #1e293b;\r\n  border-color: #334155;\r\n  color: #e0e0e0;\n}\n.search-icon[data-v-cmce3c3d459679] {\r\n  position: absolute;\r\n  left: 8px;\r\n  top: 50%;\r\n  transform: translateY(-50%);\n}\r\n\r\n/* \u8fc7\u6ee4\u6807\u7b7e */\n.filter-tabs[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 8px;\r\n  margin-bottom: 20px;\r\n  flex-wrap: wrap;\n}\n.filter-tab[data-v-cmce3c3d459679] {\r\n  padding: 6px 12px;\r\n  background: #f1f5f9;\r\n  border: none;\r\n  border-radius: 20px;\r\n  cursor: pointer;\r\n  font-size: 14px;\r\n  transition: all 0.2s;\n}\n.dark-theme .filter-tab[data-v-cmce3c3d459679] {\r\n  background: #1e293b;\r\n  color: #e0e0e0;\n}\n.filter-tab.active[data-v-cmce3c3d459679] {\r\n  background: #667eea;\r\n  color: white;\n}\n.filter-tab .count[data-v-cmce3c3d459679] {\r\n  margin-left: 4px;\r\n  font-size: 12px;\r\n  opacity: 0.7;\n}\r\n\r\n/* \u4efb\u52a1\u5217\u8868 */\n.task-list[data-v-cmce3c3d459679] {\r\n  max-height: 600px;\r\n  overflow-y: auto;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 12px;\n}\n.task-item[data-v-cmce3c3d459679] {\r\n  background: #f8fafc;\r\n  border-radius: 10px;\r\n  padding: 12px;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\r\n  transition: all 0.2s;\r\n  cursor: grab;\n}\n.dark-theme .task-item[data-v-cmce3c3d459679] {\r\n  background: #1e293b;\n}\n.task-item[data-v-cmce3c3d459679]:active {\r\n  cursor: grabbing;\n}\n.task-item.completed .task-title[data-v-cmce3c3d459679] {\r\n  text-decoration: line-through;\r\n  opacity: 0.6;\n}\n.task-item.urgent[data-v-cmce3c3d459679] {\r\n  border-left: 4px solid #ef4444;\n}\n.task-checkbox[data-v-cmce3c3d459679] {\r\n  cursor: pointer;\n}\n.checkbox[data-v-cmce3c3d459679] {\r\n  font-size: 20px;\n}\n.task-content[data-v-cmce3c3d459679] {\r\n  flex: 1;\r\n  cursor: pointer;\n}\n.task-title[data-v-cmce3c3d459679] {\r\n  font-weight: 600;\r\n  margin-bottom: 4px;\n}\n.task-meta[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 12px;\r\n  font-size: 12px;\r\n  margin-bottom: 4px;\n}\n.task-priority[data-v-cmce3c3d459679] {\r\n  padding: 2px 6px;\r\n  border-radius: 4px;\r\n  font-size: 11px;\n}\n.task-priority.high[data-v-cmce3c3d459679] {\r\n  background: #fee2e2;\r\n  color: #991b1b;\n}\n.task-priority.medium[data-v-cmce3c3d459679] {\r\n  background: #fef3c7;\r\n  color: #92400e;\n}\n.task-priority.low[data-v-cmce3c3d459679] {\r\n  background: #dcfce7;\r\n  color: #166534;\n}\n.task-tags[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 6px;\r\n  flex-wrap: wrap;\n}\n.task-tag[data-v-cmce3c3d459679] {\r\n  font-size: 10px;\r\n  padding: 2px 6px;\r\n  background: #e2e8f0;\r\n  border-radius: 4px;\n}\n.task-actions[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 8px;\n}\n.task-action-btn[data-v-cmce3c3d459679] {\r\n  background: none;\r\n  border: none;\r\n  cursor: pointer;\r\n  padding: 4px;\r\n  border-radius: 4px;\r\n  transition: background 0.2s;\n}\n.task-action-btn[data-v-cmce3c3d459679]:hover {\r\n  background: #e2e8f0;\n}\r\n\r\n/* \u4efb\u52a1\u8be6\u60c5 */\n.task-detail[data-v-cmce3c3d459679] {\r\n  height: 100%;\r\n  display: flex;\r\n  flex-direction: column;\n}\n.detail-header[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  margin-bottom: 20px;\r\n  padding-bottom: 12px;\r\n  border-bottom: 1px solid #e2e8f0;\n}\n.detail-header h3[data-v-cmce3c3d459679] {\r\n  margin: 0;\n}\n.close-detail[data-v-cmce3c3d459679] {\r\n  background: none;\r\n  border: none;\r\n  font-size: 20px;\r\n  cursor: pointer;\n}\n.detail-content[data-v-cmce3c3d459679] {\r\n  flex: 1;\n}\n.detail-field[data-v-cmce3c3d459679] {\r\n  margin-bottom: 16px;\n}\n.detail-field label[data-v-cmce3c3d459679] {\r\n  font-weight: 600;\r\n  font-size: 12px;\r\n  color: #64748b;\r\n  display: block;\r\n  margin-bottom: 4px;\n}\n.field-value[data-v-cmce3c3d459679] {\r\n  font-size: 14px;\n}\n.detail-tag[data-v-cmce3c3d459679] {\r\n  display: inline-block;\r\n  padding: 4px 8px;\r\n  background: #e2e8f0;\r\n  border-radius: 4px;\r\n  font-size: 12px;\r\n  margin-right: 4px;\n}\n.comments-section[data-v-cmce3c3d459679] {\r\n  max-height: 200px;\r\n  overflow-y: auto;\n}\n.comment-item[data-v-cmce3c3d459679] {\r\n  padding: 8px;\r\n  background: #f1f5f9;\r\n  border-radius: 8px;\r\n  margin-bottom: 8px;\r\n  font-size: 12px;\n}\n.comment-item small[data-v-cmce3c3d459679] {\r\n  color: #94a3b8;\r\n  margin-left: 8px;\n}\n.comment-input[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 8px;\r\n  margin-top: 12px;\n}\n.comment-input input[data-v-cmce3c3d459679] {\r\n  flex: 1;\r\n  padding: 6px;\r\n  border: 1px solid #e2e8f0;\r\n  border-radius: 6px;\n}\n.comment-input button[data-v-cmce3c3d459679] {\r\n  padding: 6px 12px;\r\n  background: #667eea;\r\n  color: white;\r\n  border: none;\r\n  border-radius: 6px;\r\n  cursor: pointer;\n}\r\n\r\n/* \u6a21\u6001\u6846 */\n.modal-overlay[data-v-cmce3c3d459679] {\r\n  position: fixed;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  bottom: 0;\r\n  background: rgba(0,0,0,0.5);\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  z-index: 1000;\n}\n.modal-content[data-v-cmce3c3d459679] {\r\n  background: white;\r\n  border-radius: 16px;\r\n  width: 500px;\r\n  max-width: 90%;\r\n  max-height: 80vh;\r\n  overflow-y: auto;\n}\n.dark-theme .modal-content[data-v-cmce3c3d459679] {\r\n  background: #1e293b;\n}\n.modal-header[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  padding: 16px 20px;\r\n  border-bottom: 1px solid #e2e8f0;\n}\n.close-btn[data-v-cmce3c3d459679] {\r\n  background: none;\r\n  border: none;\r\n  font-size: 24px;\r\n  cursor: pointer;\n}\r\n\r\n/* \u8868\u5355 */\n.task-form[data-v-cmce3c3d459679] {\r\n  padding: 20px;\n}\n.form-group[data-v-cmce3c3d459679] {\r\n  margin-bottom: 16px;\n}\n.form-group label[data-v-cmce3c3d459679] {\r\n  display: block;\r\n  margin-bottom: 8px;\r\n  font-weight: 500;\r\n  font-size: 14px;\n}\n.form-group input[data-v-cmce3c3d459679],\r\n.form-group textarea[data-v-cmce3c3d459679],\r\n.form-group select[data-v-cmce3c3d459679] {\r\n  width: 100%;\r\n  padding: 8px 12px;\r\n  border: 1px solid #e2e8f0;\r\n  border-radius: 8px;\r\n  font-size: 14px;\n}\n.dark-theme .form-group input[data-v-cmce3c3d459679],\r\n.dark-theme .form-group textarea[data-v-cmce3c3d459679],\r\n.dark-theme .form-group select[data-v-cmce3c3d459679] {\r\n  background: #1e293b;\r\n  border-color: #334155;\r\n  color: #e0e0e0;\n}\n.form-row[data-v-cmce3c3d459679] {\r\n  display: grid;\r\n  grid-template-columns: 1fr 1fr;\r\n  gap: 16px;\n}\n.tag-selector[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 8px;\r\n  flex-wrap: wrap;\n}\n.selectable-tag[data-v-cmce3c3d459679] {\r\n  padding: 4px 12px;\r\n  background: #f1f5f9;\r\n  border-radius: 20px;\r\n  cursor: pointer;\r\n  font-size: 12px;\r\n  transition: all 0.2s;\n}\n.selectable-tag.selected[data-v-cmce3c3d459679] {\r\n  background: #667eea;\r\n  color: white;\n}\n.form-actions[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 12px;\r\n  justify-content: flex-end;\r\n  margin-top: 20px;\n}\n.cancel-btn[data-v-cmce3c3d459679] {\r\n  padding: 8px 16px;\r\n  background: #f1f5f9;\r\n  border: none;\r\n  border-radius: 8px;\r\n  cursor: pointer;\n}\n.submit-btn[data-v-cmce3c3d459679] {\r\n  padding: 8px 16px;\r\n  background: #667eea;\r\n  color: white;\r\n  border: none;\r\n  border-radius: 8px;\r\n  cursor: pointer;\n}\r\n\r\n/* \u8bbe\u7f6e\u9762\u677f */\n.settings-panel[data-v-cmce3c3d459679] {\r\n  padding: 20px;\n}\n.setting-group[data-v-cmce3c3d459679] {\r\n  margin-bottom: 20px;\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\n}\n.setting-group label[data-v-cmce3c3d459679] {\r\n  font-weight: 500;\n}\n.setting-group select[data-v-cmce3c3d459679] {\r\n  padding: 6px 12px;\r\n  border: 1px solid #e2e8f0;\r\n  border-radius: 6px;\n}\r\n\r\n/* \u6d88\u606f\u63d0\u793a */\n.notification[data-v-cmce3c3d459679] {\r\n  position: fixed;\r\n  bottom: 20px;\r\n  right: 20px;\r\n  padding: 12px 20px;\r\n  border-radius: 10px;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\r\n  z-index: 2000;\r\n  box-shadow: 0 4px 12px rgba(0,0,0,0.15);\r\n  animation: slideIn-cmce3c3d459679 0.3s ease;\n}\n.notification.success[data-v-cmce3c3d459679] {\r\n  background: #10b981;\r\n  color: white;\n}\n.notification.error[data-v-cmce3c3d459679] {\r\n  background: #ef4444;\r\n  color: white;\n}\n.notification.warning[data-v-cmce3c3d459679] {\r\n  background: #f59e0b;\r\n  color: white;\n}\n.notification.info[data-v-cmce3c3d459679] {\r\n  background: #3b82f6;\r\n  color: white;\n}\n.notification button[data-v-cmce3c3d459679] {\r\n  background: none;\r\n  border: none;\r\n  color: white;\r\n  cursor: pointer;\r\n  font-size: 16px;\n}\r\n\r\n/* \u7a7a\u72b6\u6001 */\n.empty-state[data-v-cmce3c3d459679] {\r\n  text-align: center;\r\n  padding: 60px 20px;\r\n  color: #94a3b8;\n}\n.empty-icon[data-v-cmce3c3d459679] {\r\n  font-size: 48px;\r\n  display: block;\r\n  margin-bottom: 16px;\n}\n@keyframes slideIn-cmce3c3d459679 {\nfrom {\r\n    transform: translateX(100%);\r\n    opacity: 0;\n}\nto {\r\n    transform: translateX(0);\r\n    opacity: 1;\n}\n}\r\n\r\n/* \u54cd\u5e94\u5f0f */\n@media (max-width: 768px) {\n.main-workspace[data-v-cmce3c3d459679] {\r\n    grid-template-columns: 1fr;\n}\n.stats-section[data-v-cmce3c3d459679] {\r\n    grid-template-columns: repeat(2, 1fr);\n}\n.panel-header[data-v-cmce3c3d459679] {\r\n    flex-direction: column;\n}\n.task-controls[data-v-cmce3c3d459679] {\r\n    width: 100%;\r\n    flex-direction: column;\n}\n.search-box input[data-v-cmce3c3d459679] {\r\n    width: 100%;\n}\n}\r\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/6e55858daecd477795b7b67b332d4693/revisions/2.san",
+    "sha256": "ffd83ce27669867677e3db7367a7319b016853c3936dffb6b524b5a597644344"
+  },
+  "number": 2,
+  "origin": "model_repair",
+  "parent": "2326ab7cf3d71949fbf155c2cc9bcd54b09897c2af4331eeb6d2c92fc08ad5c3",
+  "raw_model_output": {
+    "kind": "raw_model_san",
+    "relative_path": "migrations/6e55858daecd477795b7b67b332d4693/model-outputs/2.san",
+    "sha256": "99c7cf3555c4ac53e352dd4025989a0fc99233ecbd75646c7c84efbb0a119e29"
+  },
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 4410,
+      "replacement": "on-click=\"fire('toggle',task.id)\"",
+      "rule": "source_owned_emit_template_operands_v17",
+      "start": 4376
+    },
+    {
+      "end": 4534,
+      "replacement": "on-click=\"fire('view',task)\"",
+      "rule": "source_owned_emit_template_operands_v17",
+      "start": 4505
+    },
+    {
+      "end": 5996,
+      "replacement": "on-click=\"fire('update',task)\"",
+      "rule": "source_owned_emit_template_operands_v17",
+      "start": 5965
+    },
+    {
+      "end": 10484,
+      "replacement": " VALUE=\"{{settings.defaultView}}\"",
+      "rule": "source_native_member_value_reflection_v19",
+      "start": 10484
+    },
+    {
+      "end": 10748,
+      "replacement": "checked=\"{{settings.autoSave===''||!!settings.autoSave}}\" defaultChecked=\"{{settings.autoSave===''||!!settings.autoSave}}\"",
+      "rule": "source_native_checked_attribute_reflection_v19",
+      "start": 10715
+    },
+    {
+      "end": 10938,
+      "replacement": "checked=\"{{settings.notifications===''||!!settings.notifications}}\" defaultChecked=\"{{settings.notifications===''||!!settings.notifications}}\"",
+      "rule": "source_native_checked_attribute_reflection_v19",
+      "start": 10900
+    },
+    {
+      "end": 11117,
+      "replacement": " VALUE=\"{{settings.syncInterval}}\"",
+      "rule": "source_native_member_value_reflection_v19",
+      "start": 11117
+    },
+    [
+      "san_methods_wrapper_normalizer",
+      "unwrapped_san_component_methods_options"
+    ],
+    [
+      "source_class_binding_normalizer",
+      "source_ordered_class_string_normalization_v33"
+    ],
+    [
+      "residual_v2_ast",
+      "lifted_self_contained_computed_helper"
+    ],
+    [
+      "source_scoped_dom_contracts",
+      "restored_source_native_event_contract"
+    ],
+    [
+      "source_render_operand_contracts",
+      "lifted_source_render_calls_with_explicit_operands"
+    ],
+    [
+      "source_readonly_render_graph",
+      "explicit_source_readonly_render_dependency_graph"
+    ],
+    [
+      "source_literal_bindings",
+      "source_owned_literal_prop_and_color_binding_v68"
+    ],
+    {
+      "end": 2708,
+      "replacement": "s-for=\"__sourceKey_291d2dc138c1_item in __sourceKey_291d2dc138c1_slots trackby __sourceKey_291d2dc138c1_item.key\"",
+      "rule": "source_single_keyed_child_v40",
+      "start": 2655
+    },
+    {
+      "end": 3397,
+      "replacement": "const __sourceKey_291d2dc138c1_objects=new WeakMap(),__sourceKey_291d2dc138c1_symbols=new Map();let __sourceKey_291d2dc138c1_next=0;\nfunction __sourceKey_291d2dc138c1_token(value){if(value==null)return 'null';const type=typeof value;\nif(type==='object'||type==='function'){if(!__sourceKey_291d2dc138c1_objects.has(value))__sourceKey_291d2dc138c1_objects.set(value,++__sourceKey_291d2dc138c1_next);return 'object:'+__sourceKey_291d2dc138c1_objects.get(value)}\nif(type==='symbol'){if(!__sourceKey_291d2dc138c1_symbols.has(value))__sourceKey_291d2dc138c1_symbols.set(value,++__sourceKey_291d2dc138c1_next);return 'symbol:'+__sourceKey_291d2dc138c1_symbols.get(value)}\nif(type==='number'&&Number.isNaN(value))throw Error('source_nan_key_render_epoch_unsupported');return type+':'+String(value)}\n",
+      "rule": "source_single_keyed_child_v40",
+      "start": 3397
+    },
+    {
+      "end": 16129,
+      "replacement": ",__sourceKey_291d2dc138c1_slots(){return [{key:__sourceKey_291d2dc138c1_token(this.data.get('editingTask')?this.data.get('editingTask').id:'new-task')}]}",
+      "rule": "source_single_keyed_child_v40",
+      "start": 16129
+    },
+    {
+      "end": 14,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 14
+    },
+    {
+      "end": 181,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 181
+    },
+    {
+      "end": 205,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 205
+    },
+    {
+      "end": 229,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 229
+    },
+    {
+      "end": 254,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 254
+    },
+    {
+      "end": 285,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 285
+    },
+    {
+      "end": 323,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 323
+    },
+    {
+      "end": 354,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 354
+    },
+    {
+      "end": 496,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 496
+    },
+    {
+      "end": 626,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 626
+    },
+    {
+      "end": 699,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 699
+    },
+    {
+      "end": 793,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 793
+    },
+    {
+      "end": 1044,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1044
+    },
+    {
+      "end": 1072,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1072
+    },
+    {
+      "end": 1097,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1097
+    },
+    {
+      "end": 1122,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1122
+    },
+    {
+      "end": 1139,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1139
+    },
+    {
+      "end": 1169,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1169
+    },
+    {
+      "end": 1236,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1236
+    },
+    {
+      "end": 1262,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1262
+    },
+    {
+      "end": 1356,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1356
+    },
+    {
+      "end": 1408,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1408
+    },
+    {
+      "end": 1436,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1436
+    },
+    {
+      "end": 1617,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1617
+    },
+    {
+      "end": 1715,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1715
+    },
+    {
+      "end": 2094,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2094
+    },
+    {
+      "end": 2154,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2154
+    },
+    {
+      "end": 2185,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2185
+    },
+    {
+      "end": 2223,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2223
+    },
+    {
+      "end": 2404,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2404
+    },
+    {
+      "end": 2487,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2487
+    },
+    {
+      "end": 2514,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2514
+    },
+    {
+      "end": 2539,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2539
+    },
+    {
+      "end": 2587,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2587
+    },
+    {
+      "end": 2921,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2921
+    },
+    {
+      "end": 3002,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 3002
+    },
+    {
+      "end": 3029,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 3029
+    },
+    {
+      "end": 3054,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 3054
+    },
+    {
+      "end": 3074,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 3074
+    },
+    {
+      "end": 3270,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 3270
+    },
+    {
+      "end": 3346,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 3346
+    },
+    {
+      "end": 3387,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 3387
+    },
+    {
+      "end": 4809,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 4809
+    },
+    {
+      "end": 5383,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 5383
+    },
+    {
+      "end": 7154,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 7154
+    },
+    {
+      "end": 9522,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 9522
+    },
+    {
+      "end": 11775,
+      "replacement": " data-v-cmce3c3d459679",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 11775
+    },
+    {
+      "end": 38163,
+      "replacement": "\r\n/* \u4e3b\u5bb9\u5668 */\n.task-manager[data-v-cmce3c3d459679] {\r\n  max-width: 1400px;\r\n  margin: 0 auto;\r\n  padding: 20px;\r\n  background: #f7f9fc;\r\n  min-height: 100vh;\r\n  transition: all 0.3s ease;\r\n  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;\n}\n.task-manager.dark-theme[data-v-cmce3c3d459679] {\r\n  background: #1a1a2e;\r\n  color: #e0e0e0;\n}\n.task-manager.compact-mode[data-v-cmce3c3d459679] {\r\n  padding: 12px;\n}\r\n\r\n/* \u5934\u90e8 */\n.app-header[data-v-cmce3c3d459679] {\r\n  background: white;\r\n  border-radius: 12px;\r\n  padding: 16px 24px;\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  margin-bottom: 24px;\r\n  box-shadow: 0 2px 8px rgba(0,0,0,0.05);\n}\n.dark-theme .app-header[data-v-cmce3c3d459679] {\r\n  background: #16213e;\n}\n.logo-area[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\n}\n.logo[data-v-cmce3c3d459679] {\r\n  font-size: 32px;\n}\n.title[data-v-cmce3c3d459679] {\r\n  font-size: 24px;\r\n  font-weight: 700;\r\n  margin: 0;\r\n  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\r\n  -webkit-background-clip: text;\r\n  -webkit-text-fill-color: transparent;\n}\n.version[data-v-cmce3c3d459679] {\r\n  font-size: 12px;\r\n  color: #94a3b8;\n}\n.header-actions[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 8px;\n}\n.icon-btn[data-v-cmce3c3d459679] {\r\n  padding: 8px 12px;\r\n  background: #f1f5f9;\r\n  border: none;\r\n  border-radius: 8px;\r\n  cursor: pointer;\r\n  font-size: 18px;\r\n  transition: all 0.2s;\n}\n.dark-theme .icon-btn[data-v-cmce3c3d459679] {\r\n  background: #1e293b;\n}\n.icon-btn[data-v-cmce3c3d459679]:hover {\r\n  transform: translateY(-2px);\n}\r\n\r\n/* \u7edf\u8ba1\u5361\u7247 */\n.stats-section[data-v-cmce3c3d459679] {\r\n  display: grid;\r\n  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\r\n  gap: 16px;\r\n  margin-bottom: 24px;\n}\n.stat-card[data-v-cmce3c3d459679] {\r\n  background: white;\r\n  border-radius: 12px;\r\n  padding: 16px;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 16px;\r\n  cursor: pointer;\r\n  transition: all 0.2s;\r\n  box-shadow: 0 2px 4px rgba(0,0,0,0.1);\n}\n.dark-theme .stat-card[data-v-cmce3c3d459679] {\r\n  background: #16213e;\n}\n.stat-card[data-v-cmce3c3d459679]:hover {\r\n  transform: translateY(-4px);\r\n  box-shadow: 0 4px 12px rgba(0,0,0,0.15);\n}\n.stat-card-icon[data-v-cmce3c3d459679] {\r\n  width: 48px;\r\n  height: 48px;\r\n  border-radius: 12px;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  font-size: 24px;\n}\n.stat-card-content[data-v-cmce3c3d459679] {\r\n  flex: 1;\n}\n.stat-card-label[data-v-cmce3c3d459679] {\r\n  font-size: 14px;\r\n  color: #64748b;\r\n  margin-bottom: 4px;\n}\n.stat-card-value[data-v-cmce3c3d459679] {\r\n  font-size: 28px;\r\n  font-weight: 700;\n}\n.stat-card-trend[data-v-cmce3c3d459679] {\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  margin-top: 4px;\n}\n.stat-card-trend.positive[data-v-cmce3c3d459679] {\r\n  color: #10b981;\n}\n.stat-card-trend.negative[data-v-cmce3c3d459679] {\r\n  color: #ef4444;\n}\r\n\r\n/* \u4e3b\u8981\u5de5\u4f5c\u533a */\n.main-workspace[data-v-cmce3c3d459679] {\r\n  display: grid;\r\n  grid-template-columns: 1fr 400px;\r\n  gap: 24px;\n}\n.tasks-panel[data-v-cmce3c3d459679], .detail-panel[data-v-cmce3c3d459679] {\r\n  background: white;\r\n  border-radius: 12px;\r\n  padding: 20px;\r\n  box-shadow: 0 2px 8px rgba(0,0,0,0.05);\n}\n.dark-theme .tasks-panel[data-v-cmce3c3d459679],\r\n.dark-theme .detail-panel[data-v-cmce3c3d459679] {\r\n  background: #16213e;\n}\n.panel-header[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  margin-bottom: 20px;\r\n  flex-wrap: wrap;\r\n  gap: 16px;\n}\n.panel-header h2[data-v-cmce3c3d459679] {\r\n  font-size: 20px;\r\n  margin: 0;\n}\n.task-controls[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 12px;\r\n  align-items: center;\n}\n.primary-btn[data-v-cmce3c3d459679] {\r\n  padding: 8px 16px;\r\n  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\r\n  color: white;\r\n  border: none;\r\n  border-radius: 8px;\r\n  cursor: pointer;\r\n  font-weight: 500;\r\n  transition: transform 0.2s;\n}\n.primary-btn[data-v-cmce3c3d459679]:hover {\r\n  transform: translateY(-2px);\n}\n.search-box[data-v-cmce3c3d459679] {\r\n  position: relative;\n}\n.search-box input[data-v-cmce3c3d459679] {\r\n  padding: 8px 12px 8px 32px;\r\n  border: 1px solid #e2e8f0;\r\n  border-radius: 8px;\r\n  width: 200px;\n}\n.dark-theme .search-box input[data-v-cmce3c3d459679] {\r\n  background: #1e293b;\r\n  border-color: #334155;\r\n  color: #e0e0e0;\n}\n.search-icon[data-v-cmce3c3d459679] {\r\n  position: absolute;\r\n  left: 8px;\r\n  top: 50%;\r\n  transform: translateY(-50%);\n}\r\n\r\n/* \u8fc7\u6ee4\u6807\u7b7e */\n.filter-tabs[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 8px;\r\n  margin-bottom: 20px;\r\n  flex-wrap: wrap;\n}\n.filter-tab[data-v-cmce3c3d459679] {\r\n  padding: 6px 12px;\r\n  background: #f1f5f9;\r\n  border: none;\r\n  border-radius: 20px;\r\n  cursor: pointer;\r\n  font-size: 14px;\r\n  transition: all 0.2s;\n}\n.dark-theme .filter-tab[data-v-cmce3c3d459679] {\r\n  background: #1e293b;\r\n  color: #e0e0e0;\n}\n.filter-tab.active[data-v-cmce3c3d459679] {\r\n  background: #667eea;\r\n  color: white;\n}\n.filter-tab .count[data-v-cmce3c3d459679] {\r\n  margin-left: 4px;\r\n  font-size: 12px;\r\n  opacity: 0.7;\n}\r\n\r\n/* \u4efb\u52a1\u5217\u8868 */\n.task-list[data-v-cmce3c3d459679] {\r\n  max-height: 600px;\r\n  overflow-y: auto;\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 12px;\n}\n.task-item[data-v-cmce3c3d459679] {\r\n  background: #f8fafc;\r\n  border-radius: 10px;\r\n  padding: 12px;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\r\n  transition: all 0.2s;\r\n  cursor: grab;\n}\n.dark-theme .task-item[data-v-cmce3c3d459679] {\r\n  background: #1e293b;\n}\n.task-item[data-v-cmce3c3d459679]:active {\r\n  cursor: grabbing;\n}\n.task-item.completed .task-title[data-v-cmce3c3d459679] {\r\n  text-decoration: line-through;\r\n  opacity: 0.6;\n}\n.task-item.urgent[data-v-cmce3c3d459679] {\r\n  border-left: 4px solid #ef4444;\n}\n.task-checkbox[data-v-cmce3c3d459679] {\r\n  cursor: pointer;\n}\n.checkbox[data-v-cmce3c3d459679] {\r\n  font-size: 20px;\n}\n.task-content[data-v-cmce3c3d459679] {\r\n  flex: 1;\r\n  cursor: pointer;\n}\n.task-title[data-v-cmce3c3d459679] {\r\n  font-weight: 600;\r\n  margin-bottom: 4px;\n}\n.task-meta[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 12px;\r\n  font-size: 12px;\r\n  margin-bottom: 4px;\n}\n.task-priority[data-v-cmce3c3d459679] {\r\n  padding: 2px 6px;\r\n  border-radius: 4px;\r\n  font-size: 11px;\n}\n.task-priority.high[data-v-cmce3c3d459679] {\r\n  background: #fee2e2;\r\n  color: #991b1b;\n}\n.task-priority.medium[data-v-cmce3c3d459679] {\r\n  background: #fef3c7;\r\n  color: #92400e;\n}\n.task-priority.low[data-v-cmce3c3d459679] {\r\n  background: #dcfce7;\r\n  color: #166534;\n}\n.task-tags[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 6px;\r\n  flex-wrap: wrap;\n}\n.task-tag[data-v-cmce3c3d459679] {\r\n  font-size: 10px;\r\n  padding: 2px 6px;\r\n  background: #e2e8f0;\r\n  border-radius: 4px;\n}\n.task-actions[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 8px;\n}\n.task-action-btn[data-v-cmce3c3d459679] {\r\n  background: none;\r\n  border: none;\r\n  cursor: pointer;\r\n  padding: 4px;\r\n  border-radius: 4px;\r\n  transition: background 0.2s;\n}\n.task-action-btn[data-v-cmce3c3d459679]:hover {\r\n  background: #e2e8f0;\n}\r\n\r\n/* \u4efb\u52a1\u8be6\u60c5 */\n.task-detail[data-v-cmce3c3d459679] {\r\n  height: 100%;\r\n  display: flex;\r\n  flex-direction: column;\n}\n.detail-header[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  margin-bottom: 20px;\r\n  padding-bottom: 12px;\r\n  border-bottom: 1px solid #e2e8f0;\n}\n.detail-header h3[data-v-cmce3c3d459679] {\r\n  margin: 0;\n}\n.close-detail[data-v-cmce3c3d459679] {\r\n  background: none;\r\n  border: none;\r\n  font-size: 20px;\r\n  cursor: pointer;\n}\n.detail-content[data-v-cmce3c3d459679] {\r\n  flex: 1;\n}\n.detail-field[data-v-cmce3c3d459679] {\r\n  margin-bottom: 16px;\n}\n.detail-field label[data-v-cmce3c3d459679] {\r\n  font-weight: 600;\r\n  font-size: 12px;\r\n  color: #64748b;\r\n  display: block;\r\n  margin-bottom: 4px;\n}\n.field-value[data-v-cmce3c3d459679] {\r\n  font-size: 14px;\n}\n.detail-tag[data-v-cmce3c3d459679] {\r\n  display: inline-block;\r\n  padding: 4px 8px;\r\n  background: #e2e8f0;\r\n  border-radius: 4px;\r\n  font-size: 12px;\r\n  margin-right: 4px;\n}\n.comments-section[data-v-cmce3c3d459679] {\r\n  max-height: 200px;\r\n  overflow-y: auto;\n}\n.comment-item[data-v-cmce3c3d459679] {\r\n  padding: 8px;\r\n  background: #f1f5f9;\r\n  border-radius: 8px;\r\n  margin-bottom: 8px;\r\n  font-size: 12px;\n}\n.comment-item small[data-v-cmce3c3d459679] {\r\n  color: #94a3b8;\r\n  margin-left: 8px;\n}\n.comment-input[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 8px;\r\n  margin-top: 12px;\n}\n.comment-input input[data-v-cmce3c3d459679] {\r\n  flex: 1;\r\n  padding: 6px;\r\n  border: 1px solid #e2e8f0;\r\n  border-radius: 6px;\n}\n.comment-input button[data-v-cmce3c3d459679] {\r\n  padding: 6px 12px;\r\n  background: #667eea;\r\n  color: white;\r\n  border: none;\r\n  border-radius: 6px;\r\n  cursor: pointer;\n}\r\n\r\n/* \u6a21\u6001\u6846 */\n.modal-overlay[data-v-cmce3c3d459679] {\r\n  position: fixed;\r\n  top: 0;\r\n  left: 0;\r\n  right: 0;\r\n  bottom: 0;\r\n  background: rgba(0,0,0,0.5);\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  z-index: 1000;\n}\n.modal-content[data-v-cmce3c3d459679] {\r\n  background: white;\r\n  border-radius: 16px;\r\n  width: 500px;\r\n  max-width: 90%;\r\n  max-height: 80vh;\r\n  overflow-y: auto;\n}\n.dark-theme .modal-content[data-v-cmce3c3d459679] {\r\n  background: #1e293b;\n}\n.modal-header[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  padding: 16px 20px;\r\n  border-bottom: 1px solid #e2e8f0;\n}\n.close-btn[data-v-cmce3c3d459679] {\r\n  background: none;\r\n  border: none;\r\n  font-size: 24px;\r\n  cursor: pointer;\n}\r\n\r\n/* \u8868\u5355 */\n.task-form[data-v-cmce3c3d459679] {\r\n  padding: 20px;\n}\n.form-group[data-v-cmce3c3d459679] {\r\n  margin-bottom: 16px;\n}\n.form-group label[data-v-cmce3c3d459679] {\r\n  display: block;\r\n  margin-bottom: 8px;\r\n  font-weight: 500;\r\n  font-size: 14px;\n}\n.form-group input[data-v-cmce3c3d459679],\r\n.form-group textarea[data-v-cmce3c3d459679],\r\n.form-group select[data-v-cmce3c3d459679] {\r\n  width: 100%;\r\n  padding: 8px 12px;\r\n  border: 1px solid #e2e8f0;\r\n  border-radius: 8px;\r\n  font-size: 14px;\n}\n.dark-theme .form-group input[data-v-cmce3c3d459679],\r\n.dark-theme .form-group textarea[data-v-cmce3c3d459679],\r\n.dark-theme .form-group select[data-v-cmce3c3d459679] {\r\n  background: #1e293b;\r\n  border-color: #334155;\r\n  color: #e0e0e0;\n}\n.form-row[data-v-cmce3c3d459679] {\r\n  display: grid;\r\n  grid-template-columns: 1fr 1fr;\r\n  gap: 16px;\n}\n.tag-selector[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 8px;\r\n  flex-wrap: wrap;\n}\n.selectable-tag[data-v-cmce3c3d459679] {\r\n  padding: 4px 12px;\r\n  background: #f1f5f9;\r\n  border-radius: 20px;\r\n  cursor: pointer;\r\n  font-size: 12px;\r\n  transition: all 0.2s;\n}\n.selectable-tag.selected[data-v-cmce3c3d459679] {\r\n  background: #667eea;\r\n  color: white;\n}\n.form-actions[data-v-cmce3c3d459679] {\r\n  display: flex;\r\n  gap: 12px;\r\n  justify-content: flex-end;\r\n  margin-top: 20px;\n}\n.cancel-btn[data-v-cmce3c3d459679] {\r\n  padding: 8px 16px;\r\n  background: #f1f5f9;\r\n  border: none;\r\n  border-radius: 8px;\r\n  cursor: pointer;\n}\n.submit-btn[data-v-cmce3c3d459679] {\r\n  padding: 8px 16px;\r\n  background: #667eea;\r\n  color: white;\r\n  border: none;\r\n  border-radius: 8px;\r\n  cursor: pointer;\n}\r\n\r\n/* \u8bbe\u7f6e\u9762\u677f */\n.settings-panel[data-v-cmce3c3d459679] {\r\n  padding: 20px;\n}\n.setting-group[data-v-cmce3c3d459679] {\r\n  margin-bottom: 20px;\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\n}\n.setting-group label[data-v-cmce3c3d459679] {\r\n  font-weight: 500;\n}\n.setting-group select[data-v-cmce3c3d459679] {\r\n  padding: 6px 12px;\r\n  border: 1px solid #e2e8f0;\r\n  border-radius: 6px;\n}\r\n\r\n/* \u6d88\u606f\u63d0\u793a */\n.notification[data-v-cmce3c3d459679] {\r\n  position: fixed;\r\n  bottom: 20px;\r\n  right: 20px;\r\n  padding: 12px 20px;\r\n  border-radius: 10px;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\r\n  z-index: 2000;\r\n  box-shadow: 0 4px 12px rgba(0,0,0,0.15);\r\n  animation: slideIn-cmce3c3d459679 0.3s ease;\n}\n.notification.success[data-v-cmce3c3d459679] {\r\n  background: #10b981;\r\n  color: white;\n}\n.notification.error[data-v-cmce3c3d459679] {\r\n  background: #ef4444;\r\n  color: white;\n}\n.notification.warning[data-v-cmce3c3d459679] {\r\n  background: #f59e0b;\r\n  color: white;\n}\n.notification.info[data-v-cmce3c3d459679] {\r\n  background: #3b82f6;\r\n  color: white;\n}\n.notification button[data-v-cmce3c3d459679] {\r\n  background: none;\r\n  border: none;\r\n  color: white;\r\n  cursor: pointer;\r\n  font-size: 16px;\n}\r\n\r\n/* \u7a7a\u72b6\u6001 */\n.empty-state[data-v-cmce3c3d459679] {\r\n  text-align: center;\r\n  padding: 60px 20px;\r\n  color: #94a3b8;\n}\n.empty-icon[data-v-cmce3c3d459679] {\r\n  font-size: 48px;\r\n  display: block;\r\n  margin-bottom: 16px;\n}\n@keyframes slideIn-cmce3c3d459679 {\nfrom {\r\n    transform: translateX(100%);\r\n    opacity: 0;\n}\nto {\r\n    transform: translateX(0);\r\n    opacity: 1;\n}\n}\r\n\r\n/* \u54cd\u5e94\u5f0f */\n@media (max-width: 768px) {\n.main-workspace[data-v-cmce3c3d459679] {\r\n    grid-template-columns: 1fr;\n}\n.stats-section[data-v-cmce3c3d459679] {\r\n    grid-template-columns: repeat(2, 1fr);\n}\n.panel-header[data-v-cmce3c3d459679] {\r\n    flex-direction: column;\n}\n.task-controls[data-v-cmce3c3d459679] {\r\n    width: 100%;\r\n    flex-direction: column;\n}\n.search-box input[data-v-cmce3c3d459679] {\r\n    width: 100%;\n}\n}\r\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 27925
+    }
+  ]
+}

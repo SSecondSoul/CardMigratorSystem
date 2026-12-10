@@ -1,0 +1,78 @@
+{
+  "code": "<template><section data-v-cm1678b81d81fa class=\"{{'budget-threshold ' + (remaining < 0 ? 'over' : 'safe')}}\"><h2 data-v-cm1678b81d81fa>\u9879\u76ee\u9884\u7b97</h2><input data-v-cm1678b81d81fa type=\"number\" min=\"0\" value=\"{{amount}}\" defaultValue=\"{{amount}}\" VALUE=\"{{amount}}\" on-input=\"updateAmount\"><strong data-v-cm1678b81d81fa>{{statusText}}</strong><button data-v-cm1678b81d81fa on-click=\"reset\">\u5f52\u96f6</button></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"BudgetThreshold\",dataTypes:{limit:DataTypes.number},initData(){return {\nlimit: 5000,\namount:1200}},computed:{remaining(){return this.data.get(\"limit\")-this.data.get(\"amount\")},statusText(){const remaining=this.data.get(\"remaining\");return remaining<0?\"\u5df2\u8d85\u652f \"+Math.abs(remaining)+\" \u5143\":\"\u5269\u4f59 \"+remaining+\" \u5143\"}},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},updateAmount(event){this.setValue(\"amount\",Number(event.target.value)||0)},reset(){this.setValue(\"amount\",0)}});</script><style>\n.budget-threshold[data-v-cm1678b81d81fa] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.budget-threshold[data-v-cm1678b81d81fa] * { box-sizing: border-box;\n}\n.budget-threshold h2[data-v-cm1678b81d81fa], .budget-threshold h3[data-v-cm1678b81d81fa], .budget-threshold p[data-v-cm1678b81d81fa] { margin-top: 0;\n}\n.budget-threshold h2[data-v-cm1678b81d81fa] { margin-bottom: 14px; font-size: 21px;\n}\n.budget-threshold button[data-v-cm1678b81d81fa] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.budget-threshold button.primary[data-v-cm1678b81d81fa] { border-color: #c2410c; background: #c2410c; color: #fff;\n}\n.budget-threshold button[data-v-cm1678b81d81fa]:disabled { opacity: .45; cursor: not-allowed;\n}\n.budget-threshold input[data-v-cm1678b81d81fa], .budget-threshold select[data-v-cm1678b81d81fa], .budget-threshold textarea[data-v-cm1678b81d81fa] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.budget-threshold .toolbar[data-v-cm1678b81d81fa], .budget-threshold .summary[data-v-cm1678b81d81fa], .budget-threshold .actions[data-v-cm1678b81d81fa] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.budget-threshold .muted[data-v-cm1678b81d81fa] { color: #71808e; font-size: 12px;\n}\n.budget-threshold .empty[data-v-cm1678b81d81fa] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\n.budget-threshold[data-v-cm1678b81d81fa]{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.budget-threshold h2[data-v-cm1678b81d81fa]{grid-column:1/-1}.budget-threshold strong[data-v-cm1678b81d81fa]{color:#15803d}.budget-threshold.over strong[data-v-cm1678b81d81fa]{color:#b91c1c}\n\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/9fa0cac77f004511b867045cafa34171/revisions/1.san",
+    "sha256": "73fbc3084c08748d028af10e9345eefab0b897484ca01b376bd6a10e5bce9e4d"
+  },
+  "number": 1,
+  "origin": "rule_repair",
+  "parent": "10085194c95cf65896fb7089e0b221dbd68dc2921aac5024a3e669a60b3a466b",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 103,
+      "replacement": "class=\"{{'budget-threshold ' + (remaining < 0 ? 'over' : 'safe')}}\"",
+      "rule": "source_matched_template_data_path_v1",
+      "start": 19
+    },
+    {
+      "end": 166,
+      "replacement": " VALUE=\"{{amount}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 166
+    },
+    {
+      "end": 149,
+      "replacement": "value=\"{{amount}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 129
+    },
+    [
+      "source_parent_prop_contracts",
+      "restored_source_parent_prop_defaults"
+    ],
+    {
+      "end": 147,
+      "replacement": " defaultValue=\"{{amount}}\"",
+      "rule": "source_nonnullable_native_value_attribute_reflection_v1",
+      "start": 147
+    },
+    {
+      "end": 18,
+      "replacement": " data-v-cm1678b81d81fa",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 90,
+      "replacement": " data-v-cm1678b81d81fa",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 90
+    },
+    {
+      "end": 106,
+      "replacement": " data-v-cm1678b81d81fa",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 106
+    },
+    {
+      "end": 224,
+      "replacement": " data-v-cm1678b81d81fa",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 224
+    },
+    {
+      "end": 255,
+      "replacement": " data-v-cm1678b81d81fa",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 255
+    },
+    {
+      "end": 2347,
+      "replacement": "\n.budget-threshold[data-v-cm1678b81d81fa] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.budget-threshold[data-v-cm1678b81d81fa] * { box-sizing: border-box;\n}\n.budget-threshold h2[data-v-cm1678b81d81fa], .budget-threshold h3[data-v-cm1678b81d81fa], .budget-threshold p[data-v-cm1678b81d81fa] { margin-top: 0;\n}\n.budget-threshold h2[data-v-cm1678b81d81fa] { margin-bottom: 14px; font-size: 21px;\n}\n.budget-threshold button[data-v-cm1678b81d81fa] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.budget-threshold button.primary[data-v-cm1678b81d81fa] { border-color: #c2410c; background: #c2410c; color: #fff;\n}\n.budget-threshold button[data-v-cm1678b81d81fa]:disabled { opacity: .45; cursor: not-allowed;\n}\n.budget-threshold input[data-v-cm1678b81d81fa], .budget-threshold select[data-v-cm1678b81d81fa], .budget-threshold textarea[data-v-cm1678b81d81fa] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.budget-threshold .toolbar[data-v-cm1678b81d81fa], .budget-threshold .summary[data-v-cm1678b81d81fa], .budget-threshold .actions[data-v-cm1678b81d81fa] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.budget-threshold .muted[data-v-cm1678b81d81fa] { color: #71808e; font-size: 12px;\n}\n.budget-threshold .empty[data-v-cm1678b81d81fa] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\n.budget-threshold[data-v-cm1678b81d81fa]{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.budget-threshold h2[data-v-cm1678b81d81fa]{grid-column:1/-1}.budget-threshold strong[data-v-cm1678b81d81fa]{color:#15803d}.budget-threshold.over strong[data-v-cm1678b81d81fa]{color:#b91c1c}\n\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 939
+    }
+  ]
+}

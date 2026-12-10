@@ -1,0 +1,296 @@
+{
+  "code": "<template><section data-v-cm7aabd5c08bd0 class=\"fleet-dispatch-console\"><header data-v-cm7aabd5c08bd0><div data-v-cm7aabd5c08bd0><small data-v-cm7aabd5c08bd0>\u5f85\u914d\u9001 {{pendingUnits}} \u4ef6</small><h2 data-v-cm7aabd5c08bd0>{{depotName}}</h2></div><select data-v-cm7aabd5c08bd0 on-change=\"setZone\" value=\"{{zone}}\" s-ref=\"__migrationNativeSelect0\" VALUE=\"{{zone}}\"><option data-v-cm7aabd5c08bd0 s-for=\"item in zones trackby item\"  value=\"{{item}}\">{{item}}</option></select></header><div data-v-cm7aabd5c08bd0 class=\"dispatch-grid\"><aside data-v-cm7aabd5c08bd0><h3 data-v-cm7aabd5c08bd0>\u8f66\u8f86</h3><button data-v-cm7aabd5c08bd0 s-for=\"vehicle in vehicles trackby vehicle.id\"  class=\"{{(selectedVehicleId === vehicle.id ? 'selected ' : '') + vehicle.status}}\" on-click=\"chooseVehicle(vehicle.id)\"><strong data-v-cm7aabd5c08bd0>{{vehicle.id}} \u00b7 {{vehicle.driver}}</strong><span data-v-cm7aabd5c08bd0>\u5bb9\u91cf {{vehicle.capacity}} \u00b7 {{vehicle.status}}</span><i data-v-cm7aabd5c08bd0>{{vehicle.status === 'idle' ? '\u53ef\u6d3e\u5355' : '\u8fd0\u8f93\u4e2d'}}</i></button></aside><main data-v-cm7aabd5c08bd0><h3 data-v-cm7aabd5c08bd0>\u8ba2\u5355\u6c60</h3><article data-v-cm7aabd5c08bd0 s-for=\"order in visibleOrders trackby order.id\"  class=\"{{isSelected(order.id, selectedOrderIds) ? 'selected' : ''}}\" className=\"{{isSelected(order.id, selectedOrderIds) ? 'selected' : ''}}\" on-click=\"toggleOrder(order.id)\"><b data-v-cm7aabd5c08bd0>P{{order.priority}}</b><strong data-v-cm7aabd5c08bd0>{{order.id}}</strong><span data-v-cm7aabd5c08bd0>{{order.zone}}</span><em data-v-cm7aabd5c08bd0>{{order.units}} \u4ef6</em></article><p data-v-cm7aabd5c08bd0 s-if=\"!visibleOrders.length\">\u5f53\u524d\u533a\u57df\u65e0\u5f85\u5206\u914d\u8ba2\u5355</p></main><aside data-v-cm7aabd5c08bd0 class=\"summary\"><h3 data-v-cm7aabd5c08bd0>\u6d3e\u5355\u6458\u8981</h3><p data-v-cm7aabd5c08bd0>\u8f66\u8f86\uff1a{{selectedVehicle ? selectedVehicle.id : '\u672a\u9009\u62e9'}}</p><p data-v-cm7aabd5c08bd0>\u8ba2\u5355\uff1a{{selectedOrderIds.length}}/{{maxBatch}}</p><p data-v-cm7aabd5c08bd0>\u8f7d\u8377\uff1a{{selectedUnits}} / {{selectedVehicle ? selectedVehicle.capacity : 0}}</p><button data-v-cm7aabd5c08bd0 class=\"primary\" on-click=\"confirmDispatch\" disabled=\"{{!canDispatch}}\">\u786e\u8ba4\u6d3e\u5355</button><small data-v-cm7aabd5c08bd0>{{alert}}</small></aside></div><section data-v-cm7aabd5c08bd0 class=\"routes\"><article data-v-cm7aabd5c08bd0 s-for=\"route in dispatches trackby route.id\" ><span data-v-cm7aabd5c08bd0>{{route.vehicleId}} \u2192 {{routeOrders(route)}}</span><strong data-v-cm7aabd5c08bd0>{{route.units}} \u4ef6</strong><button data-v-cm7aabd5c08bd0 on-click=\"returnVehicle(route.vehicleId)\">\u5b8c\u6210\u8fd4\u4ed3</button></article></section></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({__migrationSyncSelectValues() {\n  const node0 = this.ref(\"__migrationNativeSelect0\");\n  if (node0) node0.value = this.data.get(\"zone\") == null ? \"\" : this.data.get(\"zone\");\n},\nattached(){this.__migrationSyncSelectValues();},\nupdated(){this.__migrationSyncSelectValues();},\nname:\"FleetDispatchConsole\",dataTypes:{depotName:DataTypes.string,initialVehicles:DataTypes.array,initialOrders:DataTypes.array,zones:DataTypes.array,maxBatch:DataTypes.number},initData(){return {\ndepotName: \"\u57ce\u5317\u914d\u9001\u4e2d\u5fc3\",\ninitialVehicles: [{\n  \"id\": \"V1\",\n  \"driver\": \"\u674e\u822a\",\n  \"capacity\": 12,\n  \"status\": \"idle\"\n}, {\n  \"id\": \"V2\",\n  \"driver\": \"\u5468\u654f\",\n  \"capacity\": 8,\n  \"status\": \"idle\"\n}, {\n  \"id\": \"V3\",\n  \"driver\": \"\u4f55\u9752\",\n  \"capacity\": 16,\n  \"status\": \"route\"\n}],\ninitialOrders: [{\n  \"id\": \"O101\",\n  \"zone\": \"\u4e1c\u533a\",\n  \"units\": 4,\n  \"priority\": 2\n}, {\n  \"id\": \"O102\",\n  \"zone\": \"\u897f\u533a\",\n  \"units\": 7,\n  \"priority\": 1\n}, {\n  \"id\": \"O103\",\n  \"zone\": \"\u4e1c\u533a\",\n  \"units\": 5,\n  \"priority\": 3\n}, {\n  \"id\": \"O104\",\n  \"zone\": \"\u5357\u533a\",\n  \"units\": 3,\n  \"priority\": 2\n}],\nzones: [\"\u5168\u90e8\", \"\u4e1c\u533a\", \"\u897f\u533a\", \"\u5357\u533a\"],\nmaxBatch: 3,\nvehicles:[],orders:[],selectedVehicleId:null,selectedOrderIds:[],zone:\"\u5168\u90e8\",dispatches:[],alert:\"\"}},computed:{visibleOrders(){return this.data.get(\"orders\").filter(order=>order.status===\"pending\"&&(this.data.get(\"zone\")===\"\u5168\u90e8\"||order.zone===this.data.get(\"zone\"))).sort((a,b)=>a.priority-b.priority)},selectedVehicle(){return this.data.get(\"vehicles\").find(item=>item.id===this.data.get(\"selectedVehicleId\"))||null},selectedUnits(){return this.data.get(\"orders\").filter(item=>this.data.get(\"selectedOrderIds\").indexOf(item.id)>=0).reduce((sum,item)=>sum+item.units,0)},canDispatch(){const selectedVehicle=this.data.get(\"selectedVehicle\");return !!selectedVehicle&&selectedVehicle.status===\"idle\"&&this.data.get(\"selectedOrderIds\").length>0&&this.data.get(\"selectedOrderIds\").length<=this.data.get(\"maxBatch\")&&this.data.get(\"selectedUnits\")<=selectedVehicle.capacity},pendingUnits(){return this.data.get(\"orders\").filter(item=>item.status===\"pending\").reduce((sum,item)=>sum+item.units,0)}},inited(){this.data.set(\"vehicles\",this.data.get(\"initialVehicles\").map(item=>Object.assign({},item)));this.data.set(\"orders\",this.data.get(\"initialOrders\").map(item=>Object.assign({},item,{status:\"pending\"})))},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},setZone(event){this.data.set(\"zone\",event.target.value);this.data.set(\"selectedOrderIds\",[])},chooseVehicle(id){this.data.set(\"selectedVehicleId\",id);this.data.set(\"alert\",\"\")},toggleOrder(id){const list=this.data.get(\"selectedOrderIds\");this.data.set(\"selectedOrderIds\",list.indexOf(id)>=0?list.filter(item=>item!==id):list.concat(id))},confirmDispatch(){if(!this.data.get(\"canDispatch\")){this.data.set(\"alert\",\"\u8bf7\u9009\u62e9\u7a7a\u95f2\u8f66\u8f86\uff0c\u5e76\u68c0\u67e5\u5bb9\u91cf\u4e0e\u6279\u91cf\u4e0a\u9650\");return}const ids=this.data.get(\"selectedOrderIds\").slice();const vehicleId=this.data.get(\"selectedVehicleId\");this.data.set(\"orders\",this.data.get(\"orders\").map(order=>ids.indexOf(order.id)>=0?Object.assign({},order,{status:\"assigned\",vehicleId}):order));this.data.set(\"vehicles\",this.data.get(\"vehicles\").map(vehicle=>vehicle.id===vehicleId?Object.assign({},vehicle,{status:\"route\"}):vehicle));this.data.set(\"dispatches\",[{\"id\":Date.now(),\"vehicleId\":vehicleId,\"orderIds\":ids,\"units\":this.data.get(\"selectedUnits\")}].concat(this.data.get(\"dispatches\")));this.data.set(\"selectedOrderIds\",[]);this.data.set(\"selectedVehicleId\",null);this.emitEvent(\"dispatch\",{vehicleId,orderIds:ids})},returnVehicle(id){this.data.set(\"vehicles\",this.data.get(\"vehicles\").map(vehicle=>vehicle.id===id?Object.assign({},vehicle,{status:\"idle\"}):vehicle));this.data.set(\"orders\",this.data.get(\"orders\").map(order=>order.vehicleId===id?Object.assign({},order,{status:\"delivered\"}):order));this.emitEvent(\"return\",id)},isSelected(id,selectedOrderIds){return selectedOrderIds.indexOf(id)>=0},routeOrders(route){return route.orderIds.join(\"\u3001\")}});</script><style>\n.fleet-dispatch-console[data-v-cm7aabd5c08bd0]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.fleet-dispatch-console[data-v-cm7aabd5c08bd0] *{box-sizing:border-box}\n.fleet-dispatch-console h2[data-v-cm7aabd5c08bd0],.fleet-dispatch-console h3[data-v-cm7aabd5c08bd0],.fleet-dispatch-console p[data-v-cm7aabd5c08bd0]{margin-top:0}\n.fleet-dispatch-console button[data-v-cm7aabd5c08bd0]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.fleet-dispatch-console button.primary[data-v-cm7aabd5c08bd0]{border-color:#0369a1;background:#0369a1;color:#fff}\n.fleet-dispatch-console button[data-v-cm7aabd5c08bd0]:disabled{opacity:.45;cursor:not-allowed}\n.fleet-dispatch-console input[data-v-cm7aabd5c08bd0],.fleet-dispatch-console select[data-v-cm7aabd5c08bd0],.fleet-dispatch-console textarea[data-v-cm7aabd5c08bd0]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.fleet-dispatch-console .muted[data-v-cm7aabd5c08bd0]{color:#71808e;font-size:12px}\n.fleet-dispatch-console .toolbar[data-v-cm7aabd5c08bd0],.fleet-dispatch-console .actions[data-v-cm7aabd5c08bd0]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cm7aabd5c08bd0]{display:flex;justify-content:space-between}.dispatch-grid[data-v-cm7aabd5c08bd0]{display:grid;grid-template-columns:200px 1fr 210px;gap:12px}.dispatch-grid>aside[data-v-cm7aabd5c08bd0]{padding:10px;background:#f8fafc}.dispatch-grid>aside>button[data-v-cm7aabd5c08bd0]{display:grid;width:100%;text-align:left;margin:7px 0}.dispatch-grid>aside>button.selected[data-v-cm7aabd5c08bd0]{border-color:#0284c7;background:#e0f2fe}.dispatch-grid>aside>button.route[data-v-cm7aabd5c08bd0]{opacity:.6}.dispatch-grid main article[data-v-cm7aabd5c08bd0]{display:grid;grid-template-columns:40px 1fr 70px 60px;gap:8px;padding:10px;border-bottom:1px solid #e2e8f0}.dispatch-grid main article.selected[data-v-cm7aabd5c08bd0]{background:#dbeafe}.dispatch-grid .summary p[data-v-cm7aabd5c08bd0]{display:flex;justify-content:space-between}.routes article[data-v-cm7aabd5c08bd0]{display:flex;gap:12px;align-items:center;padding:8px;margin-top:6px;background:#ecfeff}.routes article button[data-v-cm7aabd5c08bd0]{margin-left:auto}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/64d6453138534cd6b57cf31ba8a44c23/revisions/2.san",
+    "sha256": "33ceef2952c8b7e2ebcb16b6ca2036d89674250b6b46fb5dcfd117b16c3b8345"
+  },
+  "number": 2,
+  "origin": "rule_repair",
+  "parent": "b74eeafdbf834e6b4c13e0bb77223cc9a23980678c398b9f971b22e1c56b8ea9",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 234,
+      "replacement": "",
+      "rule": "source_matched_redundant_loop_key_v7",
+      "start": 218
+    },
+    {
+      "end": 411,
+      "replacement": "",
+      "rule": "source_matched_redundant_loop_key_v7",
+      "start": 389
+    },
+    {
+      "end": 874,
+      "replacement": " className=\"{{isSelected(order.id, selectedOrderIds) ? 'selected' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 874
+    },
+    {
+      "end": 805,
+      "replacement": "",
+      "rule": "source_matched_redundant_loop_key_v7",
+      "start": 785
+    },
+    {
+      "end": 1533,
+      "replacement": "",
+      "rule": "source_matched_redundant_loop_key_v7",
+      "start": 1513
+    },
+    {
+      "end": 1828,
+      "replacement": "__migrationSyncSelectValues() {\n  const node0 = this.ref(\"__migrationNativeSelect0\");\n  if (node0) node0.value = this.data.get(\"zone\") == null ? \"\" : this.data.get(\"zone\");\n},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 1828
+    },
+    {
+      "end": 1828,
+      "replacement": "attached(){this.__migrationSyncSelectValues();},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 1828
+    },
+    {
+      "end": 1828,
+      "replacement": "updated(){this.__migrationSyncSelectValues();},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 1828
+    },
+    {
+      "end": 174,
+      "replacement": " s-ref=\"__migrationNativeSelect0\" VALUE=\"{{zone}}\"",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 174
+    },
+    {
+      "end": 174,
+      "replacement": "value=\"{{zone}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 156
+    },
+    {
+      "end": 287,
+      "replacement": "value=\"{{item}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 269
+    },
+    {
+      "end": 1448,
+      "replacement": "disabled=\"{{!canDispatch}}\"",
+      "rule": "source_native_one_way_binding_mode_v19",
+      "start": 1419
+    },
+    {
+      "end": 18,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 57,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 57
+    },
+    {
+      "end": 62,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 62
+    },
+    {
+      "end": 69,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 69
+    },
+    {
+      "end": 103,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 103
+    },
+    {
+      "end": 135,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 135
+    },
+    {
+      "end": 230,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 230
+    },
+    {
+      "end": 323,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 323
+    },
+    {
+      "end": 352,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 352
+    },
+    {
+      "end": 356,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 356
+    },
+    {
+      "end": 371,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 371
+    },
+    {
+      "end": 547,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 547
+    },
+    {
+      "end": 597,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 597
+    },
+    {
+      "end": 651,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 651
+    },
+    {
+      "end": 723,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 723
+    },
+    {
+      "end": 727,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 727
+    },
+    {
+      "end": 744,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 744
+    },
+    {
+      "end": 971,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 971
+    },
+    {
+      "end": 1002,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1002
+    },
+    {
+      "end": 1029,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1029
+    },
+    {
+      "end": 1054,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1054
+    },
+    {
+      "end": 1089,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1089
+    },
+    {
+      "end": 1146,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1146
+    },
+    {
+      "end": 1166,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1166
+    },
+    {
+      "end": 1178,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1178
+    },
+    {
+      "end": 1236,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1236
+    },
+    {
+      "end": 1286,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1286
+    },
+    {
+      "end": 1371,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1371
+    },
+    {
+      "end": 1462,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1462
+    },
+    {
+      "end": 1502,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1502
+    },
+    {
+      "end": 1526,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1526
+    },
+    {
+      "end": 1578,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1578
+    },
+    {
+      "end": 1637,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1637
+    },
+    {
+      "end": 1671,
+      "replacement": " data-v-cm7aabd5c08bd0",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1671
+    },
+    {
+      "end": 7558,
+      "replacement": "\n.fleet-dispatch-console[data-v-cm7aabd5c08bd0]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.fleet-dispatch-console[data-v-cm7aabd5c08bd0] *{box-sizing:border-box}\n.fleet-dispatch-console h2[data-v-cm7aabd5c08bd0],.fleet-dispatch-console h3[data-v-cm7aabd5c08bd0],.fleet-dispatch-console p[data-v-cm7aabd5c08bd0]{margin-top:0}\n.fleet-dispatch-console button[data-v-cm7aabd5c08bd0]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.fleet-dispatch-console button.primary[data-v-cm7aabd5c08bd0]{border-color:#0369a1;background:#0369a1;color:#fff}\n.fleet-dispatch-console button[data-v-cm7aabd5c08bd0]:disabled{opacity:.45;cursor:not-allowed}\n.fleet-dispatch-console input[data-v-cm7aabd5c08bd0],.fleet-dispatch-console select[data-v-cm7aabd5c08bd0],.fleet-dispatch-console textarea[data-v-cm7aabd5c08bd0]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.fleet-dispatch-console .muted[data-v-cm7aabd5c08bd0]{color:#71808e;font-size:12px}\n.fleet-dispatch-console .toolbar[data-v-cm7aabd5c08bd0],.fleet-dispatch-console .actions[data-v-cm7aabd5c08bd0]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cm7aabd5c08bd0]{display:flex;justify-content:space-between}.dispatch-grid[data-v-cm7aabd5c08bd0]{display:grid;grid-template-columns:200px 1fr 210px;gap:12px}.dispatch-grid>aside[data-v-cm7aabd5c08bd0]{padding:10px;background:#f8fafc}.dispatch-grid>aside>button[data-v-cm7aabd5c08bd0]{display:grid;width:100%;text-align:left;margin:7px 0}.dispatch-grid>aside>button.selected[data-v-cm7aabd5c08bd0]{border-color:#0284c7;background:#e0f2fe}.dispatch-grid>aside>button.route[data-v-cm7aabd5c08bd0]{opacity:.6}.dispatch-grid main article[data-v-cm7aabd5c08bd0]{display:grid;grid-template-columns:40px 1fr 70px 60px;gap:8px;padding:10px;border-bottom:1px solid #e2e8f0}.dispatch-grid main article.selected[data-v-cm7aabd5c08bd0]{background:#dbeafe}.dispatch-grid .summary p[data-v-cm7aabd5c08bd0]{display:flex;justify-content:space-between}.routes article[data-v-cm7aabd5c08bd0]{display:flex;gap:12px;align-items:center;padding:8px;margin-top:6px;background:#ecfeff}.routes article button[data-v-cm7aabd5c08bd0]{margin-left:auto}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 5799
+    }
+  ]
+}

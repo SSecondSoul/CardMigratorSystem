@@ -1,0 +1,79 @@
+<template><section data-v-cm52828a56cbf6 class="image-crop-controls"><h2 data-v-cm52828a56cbf6>裁剪参数</h2><div data-v-cm52828a56cbf6 class="crop-layout"><div data-v-cm52828a56cbf6 class="canvas"><div data-v-cm52828a56cbf6 class="crop-box" style="{{cropStyle}}"></div></div><div data-v-cm52828a56cbf6 class="controls"><label data-v-cm52828a56cbf6 s-for="field in ['x','y','width','height'] trackby field">{{ field }}<input data-v-cm52828a56cbf6 type="number" value="{{crop[field]}}" VALUE="{{crop[field]}}" on-input="update(field, $event)"></label><label data-v-cm52828a56cbf6><input data-v-cm52828a56cbf6 type="checkbox" checked="{{locked===''||!!locked}}" defaultChecked="{{locked===''||!!locked}}" on-change="toggleLock"> 锁定宽高比</label><button data-v-cm52828a56cbf6 on-click="reset">重置</button></div></div></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({disposed(){this.__sourceShallowWatchDispose_v7();},name: 'ImageCropControls',dataTypes: {canvas: DataTypes.object,initialCrop: DataTypes.object},initData() {return {
+canvas: {
+  "width": 640,
+  "height": 360
+},
+initialCrop: {
+  "x": 10,
+  "y": 10,
+  "width": 45,
+  "height": 55
+},
+crop: {},locked: false}},inited() {{
+  let alive = true,
+    waiting = false,
+    flushing = false,
+    cursor = 0;
+  const queue = [],
+    pending = [],
+    previous = [this.data.get("locked")],
+    handlers = [() => {
+      const current = this.data.get("locked");
+      if (!(current !== previous[0] && (current === current || previous[0] === previous[0]) || current !== null && typeof current === 'object')) return;
+      previous[0] = current;
+      if (this.data.get("locked")) this.data.set('crop', Object.assign({}, this.data.get("crop"), {
+        height: Math.round(this.data.get("crop").width * this.data.get("canvas").width / this.data.get("canvas").height)
+      }));
+    }];
+  const reset = () => {
+    queue.length = 0;
+    pending.length = 0;
+    waiting = false;
+    flushing = false;
+    cursor = 0;
+  };
+  const flush = () => {
+    if (!alive) {
+      reset();
+      return;
+    }
+    flushing = true;
+    try {
+      for (cursor = 0; cursor < queue.length; cursor++) {
+        if (!alive) break;
+        const index = queue[cursor];
+        pending[index] = false;
+        handlers[index]();
+      }
+    } finally {
+      reset();
+    }
+  };
+  const enqueue = index => {
+    if (!alive || pending[index]) return;
+    pending[index] = true;
+    queue.push(index);
+    if (!waiting) {
+      waiting = true;
+      Promise.resolve().then(flush);
+    }
+  };
+  this.__sourceShallowWatchDispose_v7 = () => {
+    alive = false;
+    queue.length = 0;
+    pending.length = 0;
+  };
+  this.watch("locked", () => enqueue(0));
+}
+this.data.set('crop', Object.assign({}, this.data.get('initialCrop')));},setValue(key, value) {this.data.set(key, value);},emitEvent(name, payload) {this.fire(name, payload);},update(field,event){let value=Math.max(0,Math.min(100,Number(event.target.value)||0));const crop=Object.assign({},this.data.get("crop"),{[field]:value});if(this.data.get("locked")&&field==="width")crop.height=Math.min(100,Math.round(value*this.data.get("canvas").width/this.data.get("canvas").height));this.data.set("crop",crop);this.fire("change",crop);},toggleLock(event) {this.data.set('locked', event.target.checked);},reset() {this.data.set('crop', Object.assign({}, this.data.get('initialCrop')));},computed: {cropStyle() {return 'left:' + this.data.get('crop').x + '%;top:' + this.data.get('crop').y + '%;width:' + this.data.get('crop').width + '%;height:' + this.data.get('crop').height + '%';}}});</script><style>
+.image-crop-controls[data-v-cm52828a56cbf6]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}
+.image-crop-controls[data-v-cm52828a56cbf6] *{box-sizing:border-box}
+.image-crop-controls h2[data-v-cm52828a56cbf6],.image-crop-controls h3[data-v-cm52828a56cbf6],.image-crop-controls p[data-v-cm52828a56cbf6]{margin-top:0}
+.image-crop-controls button[data-v-cm52828a56cbf6]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}
+.image-crop-controls button.primary[data-v-cm52828a56cbf6]{border-color:#db2777;background:#db2777;color:#fff}
+.image-crop-controls button[data-v-cm52828a56cbf6]:disabled{opacity:.45;cursor:not-allowed}
+.image-crop-controls input[data-v-cm52828a56cbf6],.image-crop-controls select[data-v-cm52828a56cbf6],.image-crop-controls textarea[data-v-cm52828a56cbf6]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}
+.image-crop-controls .muted[data-v-cm52828a56cbf6]{color:#71808e;font-size:12px}
+.image-crop-controls .toolbar[data-v-cm52828a56cbf6],.image-crop-controls .actions[data-v-cm52828a56cbf6]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.crop-layout[data-v-cm52828a56cbf6]{display:grid;grid-template-columns:1fr 190px;gap:14px}.canvas[data-v-cm52828a56cbf6]{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#dbeafe,#fce7f3);overflow:hidden}.crop-box[data-v-cm52828a56cbf6]{position:absolute;border:3px solid #db2777;background:#fff4}.controls[data-v-cm52828a56cbf6]{display:grid;gap:7px}.controls label[data-v-cm52828a56cbf6]{display:grid;grid-template-columns:55px 1fr;align-items:center}
+</style>

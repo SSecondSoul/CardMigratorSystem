@@ -1,0 +1,18 @@
+{
+  "code": "<template><section class=\"theme-preview-toggle {{ theme === 'dark' ? 'dark' : '' }} {{ theme === 'light' ? 'light' : '' }}\"><div class=\"preview\"><h2>{{themeLabel}}</h2><p>\u6b63\u6587\u4e0e\u63a7\u4ef6\u5c06\u5171\u540c\u5207\u6362\u4e3b\u9898\u3002</p></div><div class=\"actions\"><button class=\"primary\" on-click=\"toggle\">\u5207\u6362\u4e3b\u9898</button><button on-click=\"reset\">\u6062\u590d\u9ed8\u8ba4</button></div></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({name: 'ThemePreviewToggle',dataTypes: {initialTheme: DataTypes.string},initData() {return {initialTheme: 'light',theme: 'light'};},inited() {this.data.set('theme', this.data.get('initialTheme'));},setValue(key, value) {this.data.set(key, value);},emitEvent(name, payload) {this.fire(name, payload);},toggle() {const next = this.data.get('theme') === 'dark' ? 'light' : 'dark';this.data.set('theme', next);this.fire('change', next);},reset() {this.data.set('theme', this.data.get('initialTheme'));},computed: {themeLabel() {return this.data.get('theme') === 'dark' ? '\u6df1\u8272\u4e3b\u9898' : '\u6d45\u8272\u4e3b\u9898';}}});</script><style>\n.theme-preview-toggle[data-v-cme7f6e0d3f700]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.theme-preview-toggle[data-v-cme7f6e0d3f700] *{box-sizing:border-box}\n.theme-preview-toggle h2[data-v-cme7f6e0d3f700],.theme-preview-toggle h3[data-v-cme7f6e0d3f700],.theme-preview-toggle p[data-v-cme7f6e0d3f700]{margin-top:0}\n.theme-preview-toggle button[data-v-cme7f6e0d3f700]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.theme-preview-toggle button.primary[data-v-cme7f6e0d3f700]{border-color:#334155;background:#334155;color:#fff}\n.theme-preview-toggle button[data-v-cme7f6e0d3f700]:disabled{opacity:.45;cursor:not-allowed}\n.theme-preview-toggle input[data-v-cme7f6e0d3f700],.theme-preview-toggle select[data-v-cme7f6e0d3f700],.theme-preview-toggle textarea[data-v-cme7f6e0d3f700]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.theme-preview-toggle .muted[data-v-cme7f6e0d3f700]{color:#71808e;font-size:12px}\n.theme-preview-toggle .toolbar[data-v-cme7f6e0d3f700],.theme-preview-toggle .actions[data-v-cme7f6e0d3f700]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.theme-preview-toggle.dark[data-v-cme7f6e0d3f700]{background:#111827;color:#f8fafc}.preview[data-v-cme7f6e0d3f700]{padding:16px;border:1px dashed currentColor}.theme-preview-toggle .actions[data-v-cme7f6e0d3f700]{margin-top:12px}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/dfbdefeee2864d49ad05041ba9881a19/revisions/2.san",
+    "sha256": "3d60904f1070494241914b18a0d6dbf530ab04d09f308d34edd6ecd422056752"
+  },
+  "number": 2,
+  "origin": "model_repair",
+  "parent": "9472e25d7a0a0b81a34c6e58fb7ecaa6c904c56b5bc5f19f511194e1e329ec37",
+  "raw_model_output": {
+    "kind": "raw_model_san",
+    "relative_path": "migrations/dfbdefeee2864d49ad05041ba9881a19/model-outputs/2.san",
+    "sha256": "3d60904f1070494241914b18a0d6dbf530ab04d09f308d34edd6ecd422056752"
+  },
+  "repair_focus": "semantics_and_observations",
+  "rules": []
+}

@@ -1,0 +1,126 @@
+{
+  "code": "<template><section data-v-cm7b5a1d3365f5 class=\"poll-results\"><header data-v-cm7b5a1d3365f5><h2 data-v-cm7b5a1d3365f5>{{question}}</h2><button data-v-cm7b5a1d3365f5 on-click=\"toggleResults\">{{showResults ? '\u9690\u85cf\u7ed3\u679c' : '\u67e5\u770b\u7ed3\u679c'}}</button></header><div data-v-cm7b5a1d3365f5 class=\"poll-list\"><article data-v-cm7b5a1d3365f5 s-for=\"item in results trackby item.id\" class=\"{{item.id === selectedId ? 'chosen' : ''}}\" className=\"{{item.id === selectedId ? 'chosen' : ''}}\"><button data-v-cm7b5a1d3365f5 on-click=\"vote(item.id)\">{{item.label}}</button><div data-v-cm7b5a1d3365f5 s-if=\"showResults\" class=\"result-line\"><span data-v-cm7b5a1d3365f5 style=\"{{item.bar}}\"></span><strong data-v-cm7b5a1d3365f5>{{item.percent}}%</strong></div></article></div><footer data-v-cm7b5a1d3365f5>{{totalVotes}} \u7968 <button data-v-cm7b5a1d3365f5 on-click=\"reset\">\u91cd\u7f6e</button></footer></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({name:\"PollResults\",dataTypes:{question:DataTypes.string,initialOptions:DataTypes.array},initData(){return {\nquestion: \"\u4e0b\u6b21\u5206\u4eab\u4e3b\u9898\uff1f\",\ninitialOptions: [{\n  \"id\": 1,\n  \"label\": \"\u6027\u80fd\u4f18\u5316\",\n  \"votes\": 8\n}, {\n  \"id\": 2,\n  \"label\": \"\u6d4b\u8bd5\u7b56\u7565\",\n  \"votes\": 5\n}, {\n  \"id\": 3,\n  \"label\": \"\u7ec4\u4ef6\u8bbe\u8ba1\",\n  \"votes\": 7\n}],\noptions:[],selectedId:null,showResults:false}},computed:{totalVotes(){const options=this.data.get(\"options\");return options.reduce((sum,item)=>sum+item.votes,0)},results(){const options=this.data.get(\"options\");const total=this.data.get(\"totalVotes\")||1;return options.map(item=>Object.assign({},item,{percent:Math.round(item.votes/total*100),bar:\"width:\"+item.votes/total*100+\"%\"}))}},inited(){this.data.set(\"options\",this.data.get(\"initialOptions\").map(item=>Object.assign({},item)))},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},vote(id){const old=this.data.get(\"selectedId\");const next=this.data.get(\"options\").map(item=>Object.assign({},item,{votes:item.votes+(item.id===id?1:0)-(item.id===old?1:0)}));this.data.set(\"options\",next);this.data.set(\"selectedId\",old===id?null:id);this.fire(\"vote\",id);},toggleResults(){this.data.set(\"showResults\",!this.data.get(\"showResults\"))},reset(){this.data.set(\"options\",this.data.get(\"initialOptions\").map(item=>Object.assign({},item)));this.data.set(\"selectedId\",null)}});</script><style>\n.poll-results[data-v-cm7b5a1d3365f5] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.poll-results[data-v-cm7b5a1d3365f5] * { box-sizing: border-box;\n}\n.poll-results h2[data-v-cm7b5a1d3365f5], .poll-results h3[data-v-cm7b5a1d3365f5], .poll-results p[data-v-cm7b5a1d3365f5] { margin-top: 0;\n}\n.poll-results h2[data-v-cm7b5a1d3365f5] { margin-bottom: 14px; font-size: 21px;\n}\n.poll-results button[data-v-cm7b5a1d3365f5] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.poll-results button.primary[data-v-cm7b5a1d3365f5] { border-color: #7c3aed; background: #7c3aed; color: #fff;\n}\n.poll-results button[data-v-cm7b5a1d3365f5]:disabled { opacity: .45; cursor: not-allowed;\n}\n.poll-results input[data-v-cm7b5a1d3365f5], .poll-results select[data-v-cm7b5a1d3365f5], .poll-results textarea[data-v-cm7b5a1d3365f5] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.poll-results .toolbar[data-v-cm7b5a1d3365f5], .poll-results .summary[data-v-cm7b5a1d3365f5], .poll-results .actions[data-v-cm7b5a1d3365f5] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.poll-results .muted[data-v-cm7b5a1d3365f5] { color: #71808e; font-size: 12px;\n}\n.poll-results .empty[data-v-cm7b5a1d3365f5] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\nheader[data-v-cm7b5a1d3365f5],footer[data-v-cm7b5a1d3365f5]{display:flex;justify-content:space-between;align-items:center}.poll-list article[data-v-cm7b5a1d3365f5]{padding:9px;border-bottom:1px solid #e4e8ec}.poll-list article.chosen[data-v-cm7b5a1d3365f5]{background:#f5f3ff}.result-line[data-v-cm7b5a1d3365f5]{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center;margin-top:6px;background:#eee}.result-line span[data-v-cm7b5a1d3365f5]{height:7px;background:#7c3aed}\n\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/d905ec02260a442f9ccb4e8b806b00c7/revisions/2.san",
+    "sha256": "41f038195fafae61b0689a7a0572c51d25e2700ac326d99f42eb5fce3d8c5d78"
+  },
+  "number": 2,
+  "origin": "rule_repair",
+  "parent": "822710d7aef5dfd0c71f6b471364c2d90df2f387d47f54940923e8756914052c",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 275,
+      "replacement": " className=\"{{item.id === selectedId ? 'chosen' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 275
+    },
+    {
+      "end": 480,
+      "replacement": "",
+      "rule": "source_text_only_span_unwrap_v1",
+      "start": 474
+    },
+    {
+      "end": 504,
+      "replacement": "",
+      "rule": "source_text_only_span_unwrap_v1",
+      "start": 497
+    },
+    [
+      "bounded_ast_semantics",
+      "source_declared_computed_namespace_value_read"
+    ],
+    [
+      "bounded_ast_semantics",
+      "restored_source_internal_setter_caller_bodies"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_callers_v7"
+    ],
+    [
+      "bounded_ast_semantics",
+      "normalized_complete_source_internal_caller_v7:vote"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cm7b5a1d3365f5",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 47,
+      "replacement": " data-v-cm7b5a1d3365f5",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 47
+    },
+    {
+      "end": 51,
+      "replacement": " data-v-cm7b5a1d3365f5",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 51
+    },
+    {
+      "end": 76,
+      "replacement": " data-v-cm7b5a1d3365f5",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 76
+    },
+    {
+      "end": 157,
+      "replacement": " data-v-cm7b5a1d3365f5",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 157
+    },
+    {
+      "end": 184,
+      "replacement": " data-v-cm7b5a1d3365f5",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 184
+    },
+    {
+      "end": 338,
+      "replacement": " data-v-cm7b5a1d3365f5",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 338
+    },
+    {
+      "end": 391,
+      "replacement": " data-v-cm7b5a1d3365f5",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 391
+    },
+    {
+      "end": 436,
+      "replacement": " data-v-cm7b5a1d3365f5",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 436
+    },
+    {
+      "end": 472,
+      "replacement": " data-v-cm7b5a1d3365f5",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 472
+    },
+    {
+      "end": 528,
+      "replacement": " data-v-cm7b5a1d3365f5",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 528
+    },
+    {
+      "end": 553,
+      "replacement": " data-v-cm7b5a1d3365f5",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 553
+    },
+    {
+      "end": 3432,
+      "replacement": "\n.poll-results[data-v-cm7b5a1d3365f5] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.poll-results[data-v-cm7b5a1d3365f5] * { box-sizing: border-box;\n}\n.poll-results h2[data-v-cm7b5a1d3365f5], .poll-results h3[data-v-cm7b5a1d3365f5], .poll-results p[data-v-cm7b5a1d3365f5] { margin-top: 0;\n}\n.poll-results h2[data-v-cm7b5a1d3365f5] { margin-bottom: 14px; font-size: 21px;\n}\n.poll-results button[data-v-cm7b5a1d3365f5] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.poll-results button.primary[data-v-cm7b5a1d3365f5] { border-color: #7c3aed; background: #7c3aed; color: #fff;\n}\n.poll-results button[data-v-cm7b5a1d3365f5]:disabled { opacity: .45; cursor: not-allowed;\n}\n.poll-results input[data-v-cm7b5a1d3365f5], .poll-results select[data-v-cm7b5a1d3365f5], .poll-results textarea[data-v-cm7b5a1d3365f5] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.poll-results .toolbar[data-v-cm7b5a1d3365f5], .poll-results .summary[data-v-cm7b5a1d3365f5], .poll-results .actions[data-v-cm7b5a1d3365f5] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.poll-results .muted[data-v-cm7b5a1d3365f5] { color: #71808e; font-size: 12px;\n}\n.poll-results .empty[data-v-cm7b5a1d3365f5] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\nheader[data-v-cm7b5a1d3365f5],footer[data-v-cm7b5a1d3365f5]{display:flex;justify-content:space-between;align-items:center}.poll-list article[data-v-cm7b5a1d3365f5]{padding:9px;border-bottom:1px solid #e4e8ec}.poll-list article.chosen[data-v-cm7b5a1d3365f5]{background:#f5f3ff}.result-line[data-v-cm7b5a1d3365f5]{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center;margin-top:6px;background:#eee}.result-line span[data-v-cm7b5a1d3365f5]{height:7px;background:#7c3aed}\n\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 2084
+    }
+  ]
+}

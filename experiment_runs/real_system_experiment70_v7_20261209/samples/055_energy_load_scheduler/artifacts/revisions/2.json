@@ -1,0 +1,210 @@
+{
+  "code": "<template><section data-v-cmcb802239016d class=\"energy-load-scheduler\"><header data-v-cmcb802239016d><div data-v-cmcb802239016d><small data-v-cmcb802239016d>{{optimized ? '\u5df2\u81ea\u52a8\u4f18\u5316' : '\u624b\u5de5\u6392\u7a0b'}}</small><h2 data-v-cmcb802239016d>{{siteName}}</h2></div><button data-v-cmcb802239016d class=\"primary\" on-click=\"optimize\">\u5e73\u8861\u5cf0\u503c</button></header><div data-v-cmcb802239016d class=\"energy-layout\"><main data-v-cmcb802239016d><div data-v-cmcb802239016d class=\"matrix-head\"><span data-v-cmcb802239016d>\u8bbe\u5907 / \u5c0f\u65f6</span><button data-v-cmcb802239016d s-for=\"hour in hours trackby hour\" class=\"{{selectedHour === hour ? 'active' : ''}}\" className=\"{{selectedHour === hour ? 'active' : ''}}\" on-click=\"selectHour(hour)\">{{hour}}\u65f6</button></div><div data-v-cmcb802239016d class=\"device-row\" s-for=\"device in devices trackby device.id\"><strong data-v-cmcb802239016d>{{device.name}}<small data-v-cmcb802239016d>{{device.kw}} kW</small></strong><button data-v-cmcb802239016d s-for=\"hour in hours trackby hour\" class=\"{{__sourceDependency_slotClass(device.id,hour,schedule)}}\" on-click=\"toggleSlot(device.id, hour)\">{{schedule[device.id][hour] ? '\u5f00' : '\u2014'}}</button></div><div data-v-cmcb802239016d class=\"load-chart\"><i data-v-cmcb802239016d s-for=\"load, index in hourlyLoads trackby index\" class=\"{{load > capacity ? 'over' : ''}}\" className=\"{{load > capacity ? 'over' : ''}}\" style=\"{{__sourceDependency_loadStyle(load,capacity)}}\"><span data-v-cmcb802239016d>{{load}}</span></i></div></main><aside data-v-cmcb802239016d><h3 data-v-cmcb802239016d>{{selectedHour}}:00 \u8be6\u60c5</h3><strong data-v-cmcb802239016d>{{selectedLoad}} / {{capacity}} kW</strong><p data-v-cmcb802239016d>\u5cf0\u503c {{peakLoad}} kW</p><p data-v-cmcb802239016d>\u9884\u8ba1\u6210\u672c \u00a5{{totalCost}}</p><p data-v-cmcb802239016d class=\"warn\" s-if=\"violations.length\">\u8d85\u9650\u65f6\u6bb5\uff1a{{violationsLabel}}</p><input data-v-cmcb802239016d value=\"{{scenarioName}}\" VALUE=\"{{scenarioName}}\" on-input=\"updateScenarioName\"/><button data-v-cmcb802239016d on-click=\"saveScenario\">\u4fdd\u5b58\u60c5\u666f</button><ul data-v-cmcb802239016d><li data-v-cmcb802239016d s-for=\"scenario in savedScenarios trackby scenario.id\">{{scenario.name}} \u00b7 \u00a5{{scenario.cost}} \u00b7 {{scenario.peak}}kW</li></ul></aside></div></section></template><script>const san=require(\"san\");const DataTypes=san.DataTypes;module.exports=san.defineComponent({\n__sourceDependency_slotClass(deviceId,hour,__sourceField_schedule){return __sourceField_schedule[deviceId]&&__sourceField_schedule[deviceId][hour]?'on':'off';},\n__sourceDependency_loadStyle(load,__sourceField_capacity){return'height:'+Math.min(100,load/__sourceField_capacity*100)+'%';},\nname:\"EnergyLoadScheduler\",dataTypes:{siteName:DataTypes.string,devices:DataTypes.array,hours:DataTypes.array,rates:DataTypes.array,capacity:DataTypes.number},initData(){return {\nsiteName: \"\u5fae\u7535\u7f51\u8d1f\u8f7d\u8ba1\u5212\",\ndevices: [{\n  \"id\": \"pump\",\n  \"name\": \"\u5faa\u73af\u6cf5\",\n  \"kw\": 20\n}, {\n  \"id\": \"chiller\",\n  \"name\": \"\u51b7\u6c34\u673a\",\n  \"kw\": 35\n}, {\n  \"id\": \"charge\",\n  \"name\": \"\u5145\u7535\u6869\",\n  \"kw\": 15\n}],\nhours: [0, 1, 2, 3, 4, 5, 6, 7],\nrates: [0.42, 0.38, 0.36, 0.4, 0.55, 0.72, 0.9, 0.8],\ncapacity: 55,\nschedule:{},selectedHour:0,scenarioName:\"\u57fa\u51c6\u65b9\u6848\",savedScenarios:[],optimized:false}},inited(){const schedule={};this.data.get(\"devices\").forEach((device,d)=>{schedule[device.id]={};this.data.get(\"hours\").forEach(hour=>{schedule[device.id][hour]=(hour+d)%3===0});});this.data.set(\"schedule\",schedule)},setValue(key,value){this.data.set(key,value)},emitEvent(name,payload){this.fire(name,payload)},toggleSlot(deviceId,hour){const deviceSchedule=Object.assign({},this.data.get(\"schedule\")[deviceId],{[hour]:!this.data.get(\"schedule\")[deviceId][hour]});this.data.set(\"schedule\",Object.assign({},this.data.get(\"schedule\"),{[deviceId]:deviceSchedule}));this.data.set(\"selectedHour\",hour);this.data.set(\"optimized\",false);this.emitEvent(\"schedule\",this.data.get(\"schedule\"))},selectHour(hour){this.data.set(\"selectedHour\",hour)},optimize(){const schedule={};this.data.get(\"devices\").forEach((device,deviceIndex)=>{schedule[device.id]={};this.data.get(\"hours\").forEach((hour,hourIndex)=>{schedule[device.id][hour]=(hourIndex+deviceIndex*2)%5===0&&this.data.get(\"rates\")[hourIndex]<0.7});});this.data.set(\"schedule\",schedule);this.data.set(\"optimized\",true);this.emitEvent(\"optimize\",{schedule,cost:this.data.get(\"totalCost\")})},updateScenarioName(event){this.data.set(\"scenarioName\",event.target.value)},saveScenario(){const scenario={id:Date.now(),name:this.data.get(\"scenarioName\"),cost:this.data.get(\"totalCost\"),peak:this.data.get(\"peakLoad\"),schedule:JSON.parse(JSON.stringify(this.data.get(\"schedule\")))};this.data.set(\"savedScenarios\",[scenario].concat(this.data.get(\"savedScenarios\")).slice(0,4));this.emitEvent(\"save\",scenario)},slotClass(deviceId,hour){return this.data.get(\"schedule\")[deviceId]&&this.data.get(\"schedule\")[deviceId][hour]?\"on\":\"off\"},loadStyle(load){return \"height:\"+Math.min(100,load/this.data.get(\"capacity\")*100)+\"%\"},computed:{hourlyLoads(){return this.data.get(\"hours\").map(hour=>this.data.get(\"devices\").reduce((sum,device)=>sum+(this.data.get(\"schedule\")[device.id]&&this.data.get(\"schedule\")[device.id][hour]?device.kw:0),0))},totalCost(){return this.data.get(\"hourlyLoads\").reduce((sum,load,index)=>sum+load*(this.data.get(\"rates\")[index]||0),0).toFixed(2)},peakLoad(){return Math.max.apply(Math,this.data.get(\"hourlyLoads\").concat(0))},violations(){return this.data.get(\"hours\").filter((hour,index)=>this.data.get(\"hourlyLoads\")[index]>this.data.get(\"capacity\"))},violationsLabel(){return this.data.get(\"violations\").join(\"\u3001\")},selectedLoad(){const index=this.data.get(\"hours\").indexOf(this.data.get(\"selectedHour\"));return index<0?0:this.data.get(\"hourlyLoads\")[index]}}});</script><style>\n.energy-load-scheduler[data-v-cmcb802239016d]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.energy-load-scheduler[data-v-cmcb802239016d] *{box-sizing:border-box}\n.energy-load-scheduler h2[data-v-cmcb802239016d],.energy-load-scheduler h3[data-v-cmcb802239016d],.energy-load-scheduler p[data-v-cmcb802239016d]{margin-top:0}\n.energy-load-scheduler button[data-v-cmcb802239016d]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.energy-load-scheduler button.primary[data-v-cmcb802239016d]{border-color:#059669;background:#059669;color:#fff}\n.energy-load-scheduler button[data-v-cmcb802239016d]:disabled{opacity:.45;cursor:not-allowed}\n.energy-load-scheduler input[data-v-cmcb802239016d],.energy-load-scheduler select[data-v-cmcb802239016d],.energy-load-scheduler textarea[data-v-cmcb802239016d]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.energy-load-scheduler .muted[data-v-cmcb802239016d]{color:#71808e;font-size:12px}\n.energy-load-scheduler .toolbar[data-v-cmcb802239016d],.energy-load-scheduler .actions[data-v-cmcb802239016d]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cmcb802239016d]{display:flex;justify-content:space-between}.energy-layout[data-v-cmcb802239016d]{display:grid;grid-template-columns:1fr 220px;gap:14px}.matrix-head[data-v-cmcb802239016d],.device-row[data-v-cmcb802239016d]{display:grid;grid-template-columns:130px repeat(8,1fr);gap:4px;margin-bottom:4px}.matrix-head button.active[data-v-cmcb802239016d]{background:#d1fae5}.device-row strong[data-v-cmcb802239016d]{display:grid}.device-row button.on[data-v-cmcb802239016d]{background:#059669;color:white}.device-row button.off[data-v-cmcb802239016d]{background:#f1f5f9;color:#94a3b8}.load-chart[data-v-cmcb802239016d]{height:130px;display:flex;align-items:flex-end;gap:8px;padding:16px 8px 0;border-bottom:1px solid}.load-chart i[data-v-cmcb802239016d]{flex:1;min-height:3px;background:#34d399;position:relative}.load-chart i.over[data-v-cmcb802239016d]{background:#ef4444}.load-chart span[data-v-cmcb802239016d]{position:absolute;top:-16px;font-size:10px}.energy-layout aside[data-v-cmcb802239016d]{padding:12px;background:#f8fafc}.energy-layout aside input[data-v-cmcb802239016d],.energy-layout aside button[data-v-cmcb802239016d]{width:100%;margin:5px 0}.warn[data-v-cmcb802239016d]{color:#b91c1c}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/f491e26b43a4449cae264c2fb720b736/revisions/2.san",
+    "sha256": "1fd83657a647b21261927cc9ddba82ab62bce9d0c40b5e183464eea02f225f28"
+  },
+  "number": 2,
+  "origin": "rule_repair",
+  "parent": "6534904b0daf4f465369967d15b1613708a4f9e8a1639f0b5a9ac6c1743229a2",
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 372,
+      "replacement": " className=\"{{selectedHour === hour ? 'active' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 372
+    },
+    {
+      "end": 850,
+      "replacement": " className=\"{{load > capacity ? 'over' : ''}}\"",
+      "rule": "source_string_class_native_attribute_reflection_v1",
+      "start": 850
+    },
+    {
+      "end": 1157,
+      "replacement": " VALUE=\"{{scenarioName}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 1157
+    },
+    [
+      "source_readonly_render_graph",
+      "explicit_source_readonly_render_dependency_graph"
+    ],
+    {
+      "end": 18,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 56,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 56
+    },
+    {
+      "end": 61,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 61
+    },
+    {
+      "end": 68,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 68
+    },
+    {
+      "end": 112,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 112
+    },
+    {
+      "end": 143,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 143
+    },
+    {
+      "end": 206,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 206
+    },
+    {
+      "end": 234,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 234
+    },
+    {
+      "end": 239,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 239
+    },
+    {
+      "end": 265,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 265
+    },
+    {
+      "end": 287,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 287
+    },
+    {
+      "end": 483,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 483
+    },
+    {
+      "end": 554,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 554
+    },
+    {
+      "end": 576,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 576
+    },
+    {
+      "end": 617,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 617
+    },
+    {
+      "end": 818,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 818
+    },
+    {
+      "end": 840,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 840
+    },
+    {
+      "end": 1039,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1039
+    },
+    {
+      "end": 1078,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1078
+    },
+    {
+      "end": 1082,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1082
+    },
+    {
+      "end": 1117,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1117
+    },
+    {
+      "end": 1163,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1163
+    },
+    {
+      "end": 1188,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1188
+    },
+    {
+      "end": 1214,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1214
+    },
+    {
+      "end": 1287,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1287
+    },
+    {
+      "end": 1376,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1376
+    },
+    {
+      "end": 1417,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1417
+    },
+    {
+      "end": 1421,
+      "replacement": " data-v-cmcb802239016d",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1421
+    },
+    {
+      "end": 6857,
+      "replacement": "\n.energy-load-scheduler[data-v-cmcb802239016d]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.energy-load-scheduler[data-v-cmcb802239016d] *{box-sizing:border-box}\n.energy-load-scheduler h2[data-v-cmcb802239016d],.energy-load-scheduler h3[data-v-cmcb802239016d],.energy-load-scheduler p[data-v-cmcb802239016d]{margin-top:0}\n.energy-load-scheduler button[data-v-cmcb802239016d]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.energy-load-scheduler button.primary[data-v-cmcb802239016d]{border-color:#059669;background:#059669;color:#fff}\n.energy-load-scheduler button[data-v-cmcb802239016d]:disabled{opacity:.45;cursor:not-allowed}\n.energy-load-scheduler input[data-v-cmcb802239016d],.energy-load-scheduler select[data-v-cmcb802239016d],.energy-load-scheduler textarea[data-v-cmcb802239016d]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.energy-load-scheduler .muted[data-v-cmcb802239016d]{color:#71808e;font-size:12px}\n.energy-load-scheduler .toolbar[data-v-cmcb802239016d],.energy-load-scheduler .actions[data-v-cmcb802239016d]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\nheader[data-v-cmcb802239016d]{display:flex;justify-content:space-between}.energy-layout[data-v-cmcb802239016d]{display:grid;grid-template-columns:1fr 220px;gap:14px}.matrix-head[data-v-cmcb802239016d],.device-row[data-v-cmcb802239016d]{display:grid;grid-template-columns:130px repeat(8,1fr);gap:4px;margin-bottom:4px}.matrix-head button.active[data-v-cmcb802239016d]{background:#d1fae5}.device-row strong[data-v-cmcb802239016d]{display:grid}.device-row button.on[data-v-cmcb802239016d]{background:#059669;color:white}.device-row button.off[data-v-cmcb802239016d]{background:#f1f5f9;color:#94a3b8}.load-chart[data-v-cmcb802239016d]{height:130px;display:flex;align-items:flex-end;gap:8px;padding:16px 8px 0;border-bottom:1px solid}.load-chart i[data-v-cmcb802239016d]{flex:1;min-height:3px;background:#34d399;position:relative}.load-chart i.over[data-v-cmcb802239016d]{background:#ef4444}.load-chart span[data-v-cmcb802239016d]{position:absolute;top:-16px;font-size:10px}.energy-layout aside[data-v-cmcb802239016d]{padding:12px;background:#f8fafc}.energy-layout aside input[data-v-cmcb802239016d],.energy-layout aside button[data-v-cmcb802239016d]{width:100%;margin:5px 0}.warn[data-v-cmcb802239016d]{color:#b91c1c}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 5051
+    }
+  ]
+}

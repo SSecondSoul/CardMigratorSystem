@@ -1,0 +1,67 @@
+{
+  "code": "<template><section data-v-cm1d37b932176c class=\"stock-reservation-badge {{ level === 'empty' ? 'empty' : level === 'low' ? 'low' : 'ok' }}\"><h2 data-v-cm1d37b932176c>\u6f14\u793a\u8bbe\u5907\u5e93\u5b58</h2><strong data-v-cm1d37b932176c>\u53ef\u7528 {{remaining}}</strong><span data-v-cm1d37b932176c>\u5df2\u9884\u7559 {{reserved}}</span><div data-v-cm1d37b932176c class=\"actions\"><button data-v-cm1d37b932176c on-click=\"release\" disabled=\"{{ reserved === 0 }}\">\u91ca\u653e</button><button data-v-cm1d37b932176c class=\"primary\" on-click=\"reserve\" disabled=\"{{ remaining === 0 }}\">\u9884\u7559\u4e00\u4ef6</button></div></section></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({name: 'StockReservationBadge',dataTypes: {available: DataTypes.number,warningAt: DataTypes.number},initData() {return {available: 12,warningAt: 3,reserved: 0};},computed: {remaining() {return this.data.get('available') - this.data.get('reserved');},level() {const remaining = this.data.get('remaining');const warningAt = this.data.get('warningAt');return remaining === 0 ? 'empty' : remaining <= warningAt ? 'low' : 'ok';}},setValue(key, value) {this.data.set(key, value);},emitEvent(name, payload) {this.fire(name, payload);},reserve() {this.data.set('reserved', Math.min(this.data.get('available'), this.data.get('reserved') + 1));},release() {this.data.set('reserved', Math.max(0, this.data.get('reserved') - 1));}});</script><style>\n.stock-reservation-badge[data-v-cm1d37b932176c]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.stock-reservation-badge[data-v-cm1d37b932176c] *{box-sizing:border-box}\n.stock-reservation-badge h2[data-v-cm1d37b932176c],.stock-reservation-badge h3[data-v-cm1d37b932176c],.stock-reservation-badge p[data-v-cm1d37b932176c]{margin-top:0}\n.stock-reservation-badge button[data-v-cm1d37b932176c]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.stock-reservation-badge button.primary[data-v-cm1d37b932176c]{border-color:#0f766e;background:#0f766e;color:#fff}\n.stock-reservation-badge button[data-v-cm1d37b932176c]:disabled{opacity:.45;cursor:not-allowed}\n.stock-reservation-badge input[data-v-cm1d37b932176c],.stock-reservation-badge select[data-v-cm1d37b932176c],.stock-reservation-badge textarea[data-v-cm1d37b932176c]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.stock-reservation-badge .muted[data-v-cm1d37b932176c]{color:#71808e;font-size:12px}\n.stock-reservation-badge .toolbar[data-v-cm1d37b932176c],.stock-reservation-badge .actions[data-v-cm1d37b932176c]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.stock-reservation-badge>strong[data-v-cm1d37b932176c]{display:block;font-size:32px}.stock-reservation-badge.low>strong[data-v-cm1d37b932176c]{color:#d97706}.stock-reservation-badge.empty>strong[data-v-cm1d37b932176c]{color:#dc2626}.stock-reservation-badge .actions[data-v-cm1d37b932176c]{margin-top:12px}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/14299a7688b44820a6a373c9d2d7550b/revisions/2.san",
+    "sha256": "765de0804ceddc5042266470bb24fdbbf9e1688fb6b3fd0fa7ba30cff1e66eec"
+  },
+  "number": 2,
+  "origin": "model_repair",
+  "parent": "e1458205dc8821814f4d7268f5fcd884a1c3a897dc171345da5a9a33392c2a60",
+  "raw_model_output": {
+    "kind": "raw_model_san",
+    "relative_path": "migrations/14299a7688b44820a6a373c9d2d7550b/model-outputs/2.san",
+    "sha256": "3e04082b1b2fea74970e447d718bc0910143b232b3ef633c50401e47fb0bd409"
+  },
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 18,
+      "replacement": " data-v-cm1d37b932176c",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 18
+    },
+    {
+      "end": 121,
+      "replacement": " data-v-cm1d37b932176c",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 121
+    },
+    {
+      "end": 140,
+      "replacement": " data-v-cm1d37b932176c",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 140
+    },
+    {
+      "end": 171,
+      "replacement": " data-v-cm1d37b932176c",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 171
+    },
+    {
+      "end": 199,
+      "replacement": " data-v-cm1d37b932176c",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 199
+    },
+    {
+      "end": 223,
+      "replacement": " data-v-cm1d37b932176c",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 223
+    },
+    {
+      "end": 293,
+      "replacement": " data-v-cm1d37b932176c",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 293
+    },
+    {
+      "end": 2445,
+      "replacement": "\n.stock-reservation-badge[data-v-cm1d37b932176c]{max-width:760px;margin:18px auto;padding:20px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:#24313d;font-family:Arial,sans-serif;box-sizing:border-box}\n.stock-reservation-badge[data-v-cm1d37b932176c] *{box-sizing:border-box}\n.stock-reservation-badge h2[data-v-cm1d37b932176c],.stock-reservation-badge h3[data-v-cm1d37b932176c],.stock-reservation-badge p[data-v-cm1d37b932176c]{margin-top:0}\n.stock-reservation-badge button[data-v-cm1d37b932176c]{padding:7px 11px;border:1px solid #aeb8c2;border-radius:5px;background:#fff;color:#273746;cursor:pointer}\n.stock-reservation-badge button.primary[data-v-cm1d37b932176c]{border-color:#0f766e;background:#0f766e;color:#fff}\n.stock-reservation-badge button[data-v-cm1d37b932176c]:disabled{opacity:.45;cursor:not-allowed}\n.stock-reservation-badge input[data-v-cm1d37b932176c],.stock-reservation-badge select[data-v-cm1d37b932176c],.stock-reservation-badge textarea[data-v-cm1d37b932176c]{padding:8px;border:1px solid #b9c3cc;border-radius:5px;font:inherit}\n.stock-reservation-badge .muted[data-v-cm1d37b932176c]{color:#71808e;font-size:12px}\n.stock-reservation-badge .toolbar[data-v-cm1d37b932176c],.stock-reservation-badge .actions[data-v-cm1d37b932176c]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.stock-reservation-badge>strong[data-v-cm1d37b932176c]{display:block;font-size:32px}.stock-reservation-badge.low>strong[data-v-cm1d37b932176c]{color:#d97706}.stock-reservation-badge.empty>strong[data-v-cm1d37b932176c]{color:#dc2626}.stock-reservation-badge .actions[data-v-cm1d37b932176c]{margin-top:12px}\n",
+      "rule": "source_sfc_scoped_css_ownership_v34",
+      "start": 1243
+    }
+  ]
+}

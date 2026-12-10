@@ -1,0 +1,55 @@
+{
+  "code": "<template><form class=\"shipping-estimator\" on-submit=\"estimate\"><h2>\u914d\u9001\u8d39\u7528\u4f30\u7b97</h2><div class=\"shipping-grid\"><label>\u76ee\u7684\u5730\u533a<select value=\"{{regionCode}}\" s-ref=\"__migrationNativeSelect0\" VALUE=\"{{regionCode}}\" on-change=\"updateRegion\"><option s-for=\"region in regions trackby region.code\" value=\"{{region.code}}\">{{region.name}}</option></select></label><label>\u91cd\u91cf\uff08kg\uff09<input type=\"number\" min=\"0\" value=\"{{weight}}\" VALUE=\"{{weight}}\" on-input=\"updateWeight\"></label><label class=\"check-line\"><input type=\"checkbox\" checked=\"{{express===''||!!express}}\" defaultChecked=\"{{express===''||!!express}}\" on-change=\"toggleExpress\"> \u52a0\u6025\u914d\u9001</label></div><p class=\"muted\">{{weightBand}}</p><p class=\"error\" s-if=\"error\">{{error}}</p><div class=\"quote\" s-if=\"result\"><strong>\u00a5{{result.fee}}</strong><span>\u9884\u8ba1 {{result.days}} \u5929\u9001\u8fbe</span></div><div class=\"actions\"><button type=\"button\" on-click=\"reset\">\u91cd\u7f6e</button><button class=\"primary\" type=\"submit\">\u8ba1\u7b97\u8fd0\u8d39</button></div></form></template><script>const san = require('san');const DataTypes = san.DataTypes;module.exports = san.defineComponent({__migrationSyncSelectValues() {\n  const node0 = this.ref(\"__migrationNativeSelect0\");\n  if (node0) node0.value = this.data.get(\"regionCode\") == null ? \"\" : this.data.get(\"regionCode\");\n},\nattached(){this.__migrationSyncSelectValues();},\nupdated(){this.__migrationSyncSelectValues();},\nname: 'ShippingEstimator',dataTypes: {regions: DataTypes.array},initData() {return {regions: [{code: 'near',name: '\u540c\u57ce',base: 8},{code: 'domestic',name: '\u56fd\u5185',base: 16},{code: 'remote',name: '\u504f\u8fdc',base: 28}],regionCode: 'near',weight: 1,express: false,result: null,error: ''};},computed: {selectedRegion() {const regions = this.data.get('regions');const regionCode = this.data.get('regionCode');return regions.find(item => item.code === regionCode) || regions[0];},weightBand() {const weight = this.data.get('weight');return weight <= 1 ? '\u9996\u91cd' : '\u7eed\u91cd ' + Math.ceil(weight - 1) + ' kg';}},setValue(key, value) {this.data.set(key, value);},emitEvent(name, payload) {this.fire(name, payload);},updateRegion(event) {this.data.set('regionCode', event.target.value);},updateWeight(event) {this.data.set('weight', Number(event.target.value) || 0);},toggleExpress(event) {this.data.set('express', event.target.checked);},estimate(event) {event.preventDefault();if (this.data.get('weight') <= 0) {this.data.set('error', '\u91cd\u91cf\u5fc5\u987b\u5927\u4e8e 0');this.data.set('result', null);return;}const region = this.data.get('selectedRegion');const fee = (region.base + Math.max(0, Math.ceil(this.data.get('weight') - 1)) * 5) * (this.data.get('express') ? 1.5 : 1);const result = {fee: fee.toFixed(2),days: this.data.get('express') ? 1 : region.code === 'remote' ? 5 : 3};this.data.set('error', '');this.data.set('result', result);this.fire('estimate', result);},reset() {this.data.set('weight', 1);this.data.set('express', false);this.data.set('result', null);this.data.set('error', '');}});</script><style>\n.shipping-estimator[data-v-cm9f3eac708cc6] { max-width: 760px; margin: 18px auto; padding: 20px; border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #24313d; font-family: Arial, sans-serif; box-sizing: border-box;\n}\n.shipping-estimator[data-v-cm9f3eac708cc6] * { box-sizing: border-box;\n}\n.shipping-estimator h2[data-v-cm9f3eac708cc6], .shipping-estimator h3[data-v-cm9f3eac708cc6], .shipping-estimator p[data-v-cm9f3eac708cc6] { margin-top: 0;\n}\n.shipping-estimator h2[data-v-cm9f3eac708cc6] { margin-bottom: 14px; font-size: 21px;\n}\n.shipping-estimator button[data-v-cm9f3eac708cc6] { padding: 7px 11px; border: 1px solid #aeb8c2; border-radius: 4px; background: #fff; color: #273746; cursor: pointer;\n}\n.shipping-estimator button.primary[data-v-cm9f3eac708cc6] { border-color: #0369a1; background: #0369a1; color: #fff;\n}\n.shipping-estimator button[data-v-cm9f3eac708cc6]:disabled { opacity: .45; cursor: not-allowed;\n}\n.shipping-estimator input[data-v-cm9f3eac708cc6], .shipping-estimator select[data-v-cm9f3eac708cc6], .shipping-estimator textarea[data-v-cm9f3eac708cc6] { padding: 8px; border: 1px solid #b9c3cc; border-radius: 4px; font: inherit;\n}\n.shipping-estimator .toolbar[data-v-cm9f3eac708cc6], .shipping-estimator .summary[data-v-cm9f3eac708cc6], .shipping-estimator .actions[data-v-cm9f3eac708cc6] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;\n}\n.shipping-estimator .muted[data-v-cm9f3eac708cc6] { color: #71808e; font-size: 12px;\n}\n.shipping-estimator .empty[data-v-cm9f3eac708cc6] { padding: 24px; color: #7c8792; text-align: center; border: 1px dashed #c8d0d8;\n}\n.shipping-grid[data-v-cm9f3eac708cc6]{display:grid;grid-template-columns:1fr 1fr;gap:12px}.shipping-grid label[data-v-cm9f3eac708cc6]{display:grid;gap:5px}.check-line[data-v-cm9f3eac708cc6]{display:flex!important;align-items:center}.quote[data-v-cm9f3eac708cc6]{display:flex;justify-content:space-between;padding:16px;background:#e0f2fe}.quote strong[data-v-cm9f3eac708cc6]{font-size:24px}.error[data-v-cm9f3eac708cc6]{color:#b42318}\n</style>",
+  "file": {
+    "kind": "san",
+    "relative_path": "migrations/d8820d1bc1fa41b298ebc9d50b1602ab/revisions/3.san",
+    "sha256": "22cb68a6f3c732e7af4407af54f434b4be220aa9a3ccb1a6e426741db8ae7d2b"
+  },
+  "number": 3,
+  "origin": "model_repair",
+  "parent": "7f8b34d62c6fb5836c88c0b9e0fac7a386e70ab38c00e2a21df1a0e7de6e445d",
+  "raw_model_output": {
+    "kind": "raw_model_san",
+    "relative_path": "migrations/d8820d1bc1fa41b298ebc9d50b1602ab/model-outputs/3.san",
+    "sha256": "546d58a93879664c3c1b16794f80687e21e2b2bd4eea38da75348195a4376b3b"
+  },
+  "repair_focus": "semantics_and_observations",
+  "rules": [
+    {
+      "end": 352,
+      "replacement": " VALUE=\"{{weight}}\"",
+      "rule": "source_native_nullable_value_attribute_reflection_v2",
+      "start": 352
+    },
+    {
+      "end": 936,
+      "replacement": "__migrationSyncSelectValues() {\n  const node0 = this.ref(\"__migrationNativeSelect0\");\n  if (node0) node0.value = this.data.get(\"regionCode\") == null ? \"\" : this.data.get(\"regionCode\");\n},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 936
+    },
+    {
+      "end": 936,
+      "replacement": "attached(){this.__migrationSyncSelectValues();},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 936
+    },
+    {
+      "end": 936,
+      "replacement": "updated(){this.__migrationSyncSelectValues();},\n",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 936
+    },
+    {
+      "end": 147,
+      "replacement": " s-ref=\"__migrationNativeSelect0\" VALUE=\"{{regionCode}}\"",
+      "rule": "source_native_select_post_option_value_v1",
+      "start": 147
+    },
+    {
+      "end": 530,
+      "replacement": "checked=\"{{express===''||!!express}}\" defaultChecked=\"{{express===''||!!express}}\"",
+      "rule": "source_native_checked_attribute_reflection_v19",
+      "start": 509
+    }
+  ]
+}
