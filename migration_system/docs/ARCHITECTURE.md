@@ -1,5 +1,7 @@
 # 当前架构：一条主链、内部引擎、两个持久化职责
 
+2026-12-10 HTTP 层重构：`interfaces/api` 使用原生 FastAPI 路由，`interfaces/asgi.py` 是公网 ASGI 工厂，`serve` 使用 Uvicorn；旧 WSGI 入口删除。`api/http.py` 集中处理 JSON、下载、静态文件与 HEAD／OPTIONS 兼容，`accounts.py` 保留原 Cookie／CSRF／权限规则。同步业务服务在线程池中调用，Worker 和 LangGraph 不进入 Web 请求进程。数据库、已有账号哈希、生成／修复与质量判定不变。测试目录的 `api_test_support.py` 只适配旧断言到原生 ASGI TestClient／Uvicorn，不是部署依赖，也没有挂载 Flask。
+
 2026-11-18 多用户增量：`application/accounts.py` 管理账号、会话、所有权、额度与审计；`interfaces/api/accounts.py` 在所有业务 API 前鉴权，`persistence/accounts.py`／0008 添加 8 表。原任务创建／模型调用事务内接入所有权和额度检查，不引入新迁移器、不改变生成或修复 Prompt、质量阈值。Vue 登录门先于工作台挂载，账号退出／切换会卸载旧页面。原单用户配置保留；多用户独立目录及部署边界见 [多用户指南](../MULTI_USER_GUIDE.md)。
 2026-11-18 闭环 v2：没有新增运行时或编排层。原 `bounded_semantics.cjs` 增加 computed 命名空间诊断／源声明约束下的值读取修复，既有修复入口及调度保护使用同一错误码；方法比较仅归一化普通对象表达式的等效表示。`dom_comparison.py` 提供有上限的控件身份／父拓扑证据，原候选门据此允许可证明的诊断细化，结构检查仍失败。详见 [闭环修复记录](CLOSED_LOOP_V2.md)。
 

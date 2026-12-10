@@ -7,13 +7,13 @@ import sys
 import tempfile
 from threading import Thread
 import unittest
-from werkzeug.serving import make_server,WSGIRequestHandler
+from api_test_support import make_server, QuietHandler as WSGIRequestHandler
 
 PROJECT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(PROJECT/'src'))
 from card_migration_system.config import load_settings
 from card_migration_system.runtime import profile,browser_executable
 from card_migration_system.persistence.database import initialize
-from card_migration_system.interfaces.api.app import create_app
+from api_test_support import create_test_app as create_app
 
 class Quiet(WSGIRequestHandler):
     def log(self,*args,**kwargs):pass

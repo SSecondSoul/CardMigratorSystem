@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-10",
+  "change": "Flask HTTP layer replaced by native FastAPI/ASGI; independent worker retained",
+  "scope": "API refactor, not component migration quality improvement or public deployment certification",
+  "versions": {
+    "fastapi": "0.166.0",
+    "starlette": "1.10.0",
+    "uvicorn": "0.56.0"
+  },
+  "route_parity": {
+    "previous": 41,
+    "current": 41,
+    "missing": [],
+    "added": []
+  },
+  "api_regression": {
+    "successful": true,
+    "tests_run": 203,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 533.218,
+    "implementation_and_tests_unchanged": true,
+    "failure_ids": [],
+    "actual_cloud_model_calls": 0,
+    "cloud_database_access": false,
+    "scope": "api_contract_and_local_browser_regression_not_new70_migration"
+  },
+  "raw_report": "var/verification/fastapi_v1_final/report.json",
+  "raw_report_sha256": "da5597f202363baff1d6d434afc09e8e8d8f8aaa971f1d8ebb43d4329f43a7f6",
+  "protocol": "var/verification/fastapi_v1_final/protocol.json",
+  "protocol_sha256": "fc2ddaede6849added3cebb934b1d0e432ff1514044b0257c092d9ddf3e65443",
+  "frontend_tests": {
+    "passed": 40,
+    "failed": 0,
+    "typecheck": "pass"
+  },
+  "additional_source_diagnostic_browser_test": "pass",
+  "asgi_factory_negative_cases": {
+    "passed": 2,
+    "cloud_access": false
+  },
+  "business_and_migration_implementation_vs_v7": {
+    "files_checked": 256,
+    "unchanged": 256,
+    "changed": []
+  },
+  "preserved": [
+    "database schema and existing password hash format",
+    "worker and LangGraph orchestration",
+    "generation and repair prompts",
+    "migration quality rules and thresholds",
+    "HTTP URLs, status/error codes and JSON contracts",
+    "cookie sessions, CSRF and account isolation"
+  ],
+  "runtime_flask_mount": false,
+  "old_wsgi_entry": "removed; use interfaces/asgi.py",
+  "existing_services_restarted": false,
+  "cloud_database_modified": false,
+  "new70_started": false,
+  "earlier_interface_test_failure": {
+    "cause": "automatic OPTIONS compatibility",
+    "status": "corrected; final 203-case suite passed"
+  },
+  "migration_regression_failures_from_before_refactor": "not claimed resolved by this API refactor"
+}

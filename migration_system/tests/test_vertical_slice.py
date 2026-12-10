@@ -19,12 +19,12 @@ sys.path.insert(0, str(PROJECT / "src"))
 from test_scaffold import copy_fixture
 from sqlalchemy import inspect
 from sqlalchemy.exc import IntegrityError
-from werkzeug.serving import make_server, WSGIRequestHandler
+from api_test_support import make_server, QuietHandler as WSGIRequestHandler
 
 from card_migration_system.config import load_settings
 from card_migration_system.application.service import Service, ServiceError
 from card_migration_system.application.storage import StorageError
-from card_migration_system.interfaces.api.app import create_app
+from api_test_support import create_test_app as create_app
 from card_migration_system.persistence.database import initialize, transaction
 from card_migration_system.persistence.schema_v1 import Attempt, Evaluation, Run, WorkerLock
 from card_migration_system.workers.runner import work_once

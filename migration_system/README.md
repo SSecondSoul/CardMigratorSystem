@@ -1,5 +1,9 @@
 # CardMigrator：独立迁移系统
 
+## HTTP 接口升级（2026-12-10）
+
+当前 HTTP 服务使用 **FastAPI／Uvicorn**，不再使用 Flask／WSGI；原接口、账号和数据库继续复用。迁移 Worker、LangGraph、生成／修复 Prompt 和评估规则不变。升级安装与重启命令见 [系统指南](SYSTEM_GUIDE.md#fastapi-接口升级2026-12-10)，公网 ASGI 入口见 [多用户指南](MULTI_USER_GUIDE.md)。已有云库无需重新建表或创建管理员。
+
 当前交付目标已收敛为[有明确支持范围的迁移闭环](docs/PRODUCTION_CLOSURE_V1.md)：优先跑通真实主链，不以完整公开实例代理兼容为前提。下面的代理研究是保留成果，未启用，也不代表其阻断样本已修复。
 
 当前更正：按用户要求撤销源 AST 规则生成路径，范围更新为 `san-supported-migration-v3`。动态 setter 不再单独触发预检查阻断，统一使用原有 SSM＋模型生成＋校验＋有界修复；不启用业务实例代理、不改 Vue 源码、不豁免质量检查。下文研究成果仅离线保留，不参与生产生成。历史规则结果保留但不计作模型迁移效果。

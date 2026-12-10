@@ -4,7 +4,7 @@ import unittest
 
 from test_modular_system import ModularFixture
 from card_migration_system.contracts.production_scope import production_scope
-from card_migration_system.interfaces.api.app import create_app
+from api_test_support import create_test_app as create_app
 from card_migration_system.application.service import ServiceError
 from card_migration_system.reporting.identity import digest
 

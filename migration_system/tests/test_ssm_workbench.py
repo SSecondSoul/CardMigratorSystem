@@ -8,7 +8,7 @@ import test_registered_ssm_graph as fixtures
 import test_vertical_slice
 from card_migration_system.adapters.ssm import SSMExtractor
 from card_migration_system.application.service import ServiceError
-from card_migration_system.interfaces.api.app import create_app
+from api_test_support import create_test_app as create_app
 from card_migration_system.persistence.database import transaction
 from card_migration_system.persistence.ssm_extractions import SSMExtraction
 

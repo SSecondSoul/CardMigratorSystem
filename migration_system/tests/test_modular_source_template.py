@@ -143,9 +143,9 @@ class SourcePreflightGraphTests(ModularFixture,unittest.TestCase):
     def test_built_workbench_displays_actual_blocked_report_line_column_and_escaped_excerpt(self):
         from dataclasses import replace
         from threading import Thread
-        from werkzeug.serving import make_server
+        from api_test_support import make_server
         from test_modular_workbench import Quiet
-        from card_migration_system.interfaces.api.app import create_app
+        from api_test_support import create_test_app as create_app
         from card_migration_system.runtime import browser_executable
         _,_,result=self.blocked_source()
         settings=replace(self.settings,project_root=PROJECT)

@@ -22,7 +22,7 @@ npm.cmd --prefix frontend run build
 npm.cmd --prefix frontend test
 ```
 
-构建结果 `frontend/dist` 由本系统 Flask 同源提供，默认 http://127.0.0.1:8790/，不需要另启前端端口或宽松 CORS。`npm.cmd --prefix frontend run dev` 只监听并重建，刷新工作台查看，不是另一个网站或 HMR 服务。
+构建结果 `frontend/dist` 由本系统 FastAPI／Uvicorn 同源提供，默认 http://127.0.0.1:8790/，不需要另启前端端口或宽松 CORS。`npm.cmd --prefix frontend run dev` 只监听并重建，刷新工作台查看，不是另一个网站或 HMR 服务。
 
 ## 页面与代码
 

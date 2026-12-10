@@ -167,15 +167,15 @@ def main(argv=None):
                 result = action(settings, backup_id=args.backup_id)
             elif args.command == "serve":
                 if settings.host not in ('127.0.0.1','::1') or settings.public_origin:
-                    raise ValueError('Use a production WSGI server and HTTPS reverse proxy for non-loopback deployments')
-                from werkzeug.serving import make_server
+                    raise ValueError('Use the ASGI factory and HTTPS reverse proxy for non-loopback deployments')
+                import uvicorn
                 from .api.app import create_app
                 app = create_app(settings, write_token=os.environ.get("CARDMIG_SYSTEM_WRITE_TOKEN") or secrets.token_urlsafe(32))
                 try:
-                    with make_server(settings.host, settings.port, app) as server:
-                        server.serve_forever()
+                    uvicorn.run(app, host=settings.host, port=settings.port, proxy_headers=False,
+                                server_header=False)
                 finally:
-                    app.extensions["migration_service"].close()
+                    app.state.migration_service.close()
                 return 0
             else:
                 from ..application.service import Service

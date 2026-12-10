@@ -11,7 +11,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
-from werkzeug.serving import make_server,WSGIRequestHandler
+import socket
+import uvicorn
 
 PROJECT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(PROJECT/'src'))
@@ -19,10 +20,6 @@ from card_migration_system.config import load_settings
 from card_migration_system.persistence.database import initialize
 from card_migration_system.interfaces.api.app import create_app
 from card_migration_system.runtime import profile,browser_executable
-
-
-class Quiet(WSGIRequestHandler):
-    def log(self,*args,**kwargs):pass
 
 
 def main():
@@ -51,17 +48,22 @@ def main():
                 for call in data['calls']:insert('migration_model_calls',call)
             db.commit()
         app=create_app(settings,write_token='disposable-ui-test-token-no-paid-calls')
-        server=make_server('127.0.0.1',0,app,request_handler=Quiet);app.config['ALLOWED_PORT']=server.server_port
-        thread=Thread(target=server.serve_forever,daemon=True);thread.start()
+        listener=socket.socket(socket.AF_INET,socket.SOCK_STREAM)
+        listener.bind(('127.0.0.1',0));listener.listen(128)
+        port=listener.getsockname()[1];app.state.allowed_port=port
+        server=uvicorn.Server(uvicorn.Config(app,host='127.0.0.1',port=port,proxy_headers=False,
+            server_header=False,log_level='critical',access_log=False))
+        thread=Thread(target=server.run,kwargs={'sockets':[listener]},daemon=True);thread.start()
         try:
             result=subprocess.run(['node',str(PROJECT/'tests/browser/workbench-layout.mjs')],input=json.dumps({
-                'url':f'http://127.0.0.1:{server.server_port}','executable':browser_executable(profile(settings)['browser']),
+                'url':f'http://127.0.0.1:{port}','executable':browser_executable(profile(settings)['browser']),
                 'ids':manifest['job_ids'],'output':str(output)}).encode(),capture_output=True,timeout=120)
             if result.returncode:raise RuntimeError(result.stderr.decode('utf-8',errors='replace')[-4000:])
             report=json.loads(result.stdout);report.update(database_scope='temporary_copy_of_frozen_jobs_only',actual_user_database_updated=False)
             (output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
             print(json.dumps(report))
-        finally:server.shutdown();thread.join(timeout=5);server.server_close();app.extensions['migration_service'].close()
+        finally:
+            server.should_exit=True;thread.join(timeout=5);listener.close();app.state.migration_service.close()
 
 
 if __name__=='__main__':main()

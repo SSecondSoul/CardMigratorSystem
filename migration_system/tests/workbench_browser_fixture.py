@@ -15,9 +15,9 @@ from threading import Thread
 
 from test_scaffold import copy_fixture, PROJECT
 from card_migration_system.config import load_settings
-from card_migration_system.interfaces.api.app import create_app
+from api_test_support import create_test_app as create_app
 from card_migration_system.persistence.database import initialize
-from werkzeug.serving import make_server, WSGIRequestHandler
+from api_test_support import make_server, QuietHandler as WSGIRequestHandler
 
 TOKEN = "test-only-workbench-write-token"
 

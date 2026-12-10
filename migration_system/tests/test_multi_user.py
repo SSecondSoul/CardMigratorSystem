@@ -7,7 +7,7 @@ from sqlalchemy import select
 from test_modular_system import ModularFixture, SOURCE
 from card_migration_system.application.accounts import AccountService,DEFAULT_LIMITS
 from card_migration_system.application.service import ServiceError
-from card_migration_system.interfaces.api.app import create_app
+from api_test_support import create_test_app as create_app
 from card_migration_system.persistence.database import transaction
 from card_migration_system.persistence.accounts import User,AuthSession,UserLimit,DailyUsage,AuditLog,JobOwner
 from card_migration_system.persistence.migrations import ModelCall

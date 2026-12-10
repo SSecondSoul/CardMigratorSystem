@@ -22,7 +22,7 @@ from card_migration_system.persistence.migrations import ModelCall
 from card_migration_system.workers.migration import work_once
 from card_migration_system.stages.structure import tree_distance
 from card_migration_system.stages.evaluation import candidate_decision
-from card_migration_system.interfaces.api.app import create_app
+from api_test_support import create_test_app as create_app
 
 PNG=base64.b64encode(bytes.fromhex('89504e470d0a1a0a')).decode() # Fake browser evidence; no image claim.
 SOURCE='<template><div class="card">Hello</div></template><script>export default {}</script><style>.card { color: rgb(20, 40, 60); }</style>'

@@ -26,6 +26,29 @@
 
 所有命令均在 **`migration_system` 目录内**执行，不需要原“毕业设计”根目录的代码或 Node 依赖。需要 Python、Node.js 和本机 Chromium／Edge／Chrome；当前验证环境是 Windows，其他平台须单独复测。
 
+## FastAPI 接口升级（2026-12-10）
+
+HTTP 层已改为 FastAPI／Uvicorn；接口地址、JSON／错误码、Cookie／CSRF、用户隔离和下载方式保持兼容。生成／修复 Prompt、迁移评估、数据库表和独立 Worker 不在本次修改范围。保留 Werkzeug 仅用于已有账号的密码哈希校验，不再用于 HTTP 服务；没有把 Flask 挂载到 FastAPI。
+
+验证：203 项接口／本机浏览器回归、40 项前端测试及 TypeScript 检查通过，未调用付费模型或修改云库。41 个接口的 URL／请求方法逐项一致，迁移与业务相关 256 个文件相对 v7 冻结版未变。详见 [验证收据](docs/verification/2026-12-10_fastapi_v1/report.json)。
+
+升级依赖后停止旧 API，再执行原 `serve` 命令即可。使用云库时，在本目录执行：
+
+```powershell
+uv pip install --python .venv/Scripts/python.exe --require-hashes -r requirements.lock -r requirements-mysql.lock
+& .venv/Scripts/python.exe scripts/run_system.py serve --config configs/mysql_multi_user.local.toml
+```
+
+不要重新初始化云库或管理员。默认本机模式不带 `--config`；公网 ASGI 工厂和反向代理约束见 [多用户指南](MULTI_USER_GUIDE.md)。本次不自动关闭或重启正在运行的服务。实现／依赖指纹更新后，新建迁移任务前应重启旧 Worker；历史任务不改绑定、不自动重发。
+
+接口离线复测（每次指定新的输出目录，避免覆盖证据）：
+
+```powershell
+& .venv/Scripts/python.exe scripts/verify_fastapi.py --output var/verification/fastapi_recheck_01
+```
+
+该脚本使用临时 SQLite 和原生 ASGI／浏览器测试，阻止 Python 连接外网，不提交付费迁移；结果保存为 `report.json`、`test.log` 和包含源码／测试哈希的 `protocol.json`。接口测试通过不表示此前组件迁移缺陷已修复，也不等于公网部署安全验收。
+
 ## 1. 安装（已有对应依赖时可跳过）
 
 ```powershell

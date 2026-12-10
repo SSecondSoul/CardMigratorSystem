@@ -4,7 +4,7 @@
 
 2026-11-18。本版已实现账号与权限、页面和 SQLite 表结构，复用原 SSM → 模型生成 → 评估 → 有界修复主链。不是重新生成一套迁移器，也不需要用户填写模型 Key 或本地写入令牌。
 
-**当前交付范围是受邀可信账号、单台服务器、单 Worker 排队。** 登录隔离不等于不可信源码执行沙箱；不要直接向互联网开放匿名注册或任意源码执行。未来公网部署仍需 HTTPS、正式 WSGI、执行沙箱和资源隔离。MySQL 切换须使用专用配置并完成真实验收，不能只改连接串。
+**当前交付范围是受邀可信账号、单台服务器、单 Worker 排队。** 登录隔离不等于不可信源码执行沙箱；不要直接向互联网开放匿名注册或任意源码执行。公网部署仍需 HTTPS、正式 ASGI 服务、执行沙箱和资源隔离。MySQL 切换须使用专用配置并完成真实验收，不能只改连接串。
 
 ## 1. 先启动本电脑的账号版
 
@@ -112,12 +112,12 @@ Schema 为 **0008_multi_user**：保留原 26 张表，新增 8 张表，共 34 
 
 线上受邀用户部署需要运维方另外完成：
 
-- HTTPS 域名、证书、正式 WSGI 服务和反向代理；后端只由可信代理连接，不直接暴露 Flask 开发服务。
-- 用 `CARDMIG_SYSTEM_CONFIG=configs/multi_user.toml` 和精确的 `CARDMIG_PUBLIC_ORIGIN=https://你的域名` 配置 WSGI 工厂 `card_migration_system.interfaces.wsgi:create_application()`。代理必须保留约定的 Host；不信任任意客户端转发头、不开放通配 CORS。
+- HTTPS 域名、证书、Uvicorn ASGI 服务和反向代理；后端只由可信代理连接，不直接暴露本机开发入口。
+- 用 `CARDMIG_SYSTEM_CONFIG=configs/multi_user.toml`（云库改用 `configs/mysql_multi_user.local.toml`）和精确的 `CARDMIG_PUBLIC_ORIGIN=https://你的域名` 配置 ASGI 工厂 `card_migration_system.interfaces.asgi:create_application`。在系统目录执行 `& .venv/Scripts/python.exe -m uvicorn card_migration_system.interfaces.asgi:create_application --factory --app-dir src --host 127.0.0.1 --port 8790 --no-proxy-headers --no-server-header`。代理必须保留约定的 Host；不信任任意客户端转发头、不开放通配 CORS。此命令不启动迁移 Worker。
 - API 与单 Worker 使用同一套配置和本机持久目录；Worker 与 API 的模型环境按既有指南配置。
 - OS／容器级源码执行沙箱、浏览器与服务网络隔离、CPU／内存／磁盘／运行时限制、日志和备份保护。**Cookie 登录与浏览器独立上下文本身不能证明这些已经具备。**
 
-本轮未部署公网服务器或安装正式 WSGI／容器组件，不把临时 HTTP 测试当作公网安全验收。
+本轮未部署公网服务器或容器，不把临时 HTTP 测试当作公网安全验收。
 
 给另一台电脑 AI 的新交接文件为 [MySQL 多用户交接 v2](docs/deployment/mysql_handoff_v2/MYSQL_MULTI_USER_HANDOFF.md)，已按实际 SQLite 34 张表生成。v1 的 26 表与旧多用户草案保留为历史；新准备库以 v2 为准。MySQL 驱动、迁移、事务锁、备份和图检查点适配仍需另做，不是修改一个数据库 URL 就完成。
 

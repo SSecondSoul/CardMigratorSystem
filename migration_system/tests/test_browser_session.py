@@ -99,14 +99,15 @@ class BrowserSessionTests(unittest.TestCase):
         from card_migration_system.interfaces.api.app import create_app
         for supplied in ('', fixtures.TOKEN):
             with patch.dict(os.environ, {'CARDMIG_SYSTEM_WRITE_TOKEN': supplied}), \
-                    patch('werkzeug.serving.make_server') as server, \
+                    patch('uvicorn.run') as server, \
                     patch('card_migration_system.interfaces.api.app.create_app', wraps=create_app) as factory:
                 self.assertEqual(main(['serve', '--project-root', str(self.project)]), 0)
                 value = factory.call_args.kwargs['write_token']
                 self.assertGreaterEqual(len(value), 24)
                 if supplied:
                     self.assertEqual(value, supplied)
-                server.return_value.__enter__.return_value.serve_forever.assert_called_once()
+                server.assert_called_once()
+                self.assertFalse(server.call_args.kwargs['proxy_headers'])
 
 
 if __name__ == '__main__':
